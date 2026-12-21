@@ -14,15 +14,17 @@ ALT_LINK_RX = re.compile(
 ALT_HREF_RX = re.compile(r'href=["\']([^"\']+)["\']', re.I)
 ALT_LANG_RX = re.compile(r'hreflang=["\']([^"\']+)["\']', re.I)
 CHAP_RX = re.compile(r"^(?:fr/)?(?:en|fr)/(\d+[a-z]?)_[^/]+/index\.html$")
+_T_EN, _T_FR = "en/01-tutorials/", "fr/fr/01-tutoriels/"
+_H_EN, _H_FR = "en/02-how-to-guides/", "fr/fr/02-guides-pratiques/"
 EXPLICIT_PAIRS = (
     ("index.html", "fr/index.html"),
     ("overview-en/index.html", "fr/overview-fr/index.html"),
-    ("en/01-tutorials/index.html", "fr/fr/01-tutoriels/index.html"),
-    ("en/01-tutorials/01-first-docker-poc-lab/index.html", "fr/fr/01-tutoriels/01-premier-lab-poc-docker/index.html"),
-    ("en/01-tutorials/02-pgbench-sysbench-lab/index.html", "fr/fr/01-tutoriels/02-lab-benchmarks-pgbench-sysbench/index.html"),
-    ("en/02-how-to-guides/index.html", "fr/fr/02-guides-pratiques/index.html"),
-    ("en/02-how-to-guides/01-run-topology-benchmarks/index.html", "fr/fr/02-guides-pratiques/01-executer-benchmarks-topologies/index.html"),
-    ("en/02-how-to-guides/02-verify-limits-and-hygiene/index.html", "fr/fr/02-guides-pratiques/02-verifier-limites-et-hygiene/index.html"),
+    (f"{_T_EN}index.html", f"{_T_FR}index.html"),
+    (f"{_T_EN}01-first-docker-poc-lab/index.html", f"{_T_FR}01-premier-lab-poc-docker/index.html"),
+    (f"{_T_EN}02-pgbench-sysbench-lab/index.html", f"{_T_FR}02-lab-benchmarks-pgbench-sysbench/index.html"),
+    (f"{_H_EN}index.html", f"{_H_FR}index.html"),
+    (f"{_H_EN}01-run-topology-benchmarks/index.html", f"{_H_FR}01-executer-benchmarks-topologies/index.html"),
+    (f"{_H_EN}02-verify-limits-and-hygiene/index.html", f"{_H_FR}02-verifier-limites-et-hygiene/index.html"),
     ("en/04-explanation/index.html", "fr/fr/04-explications/index.html"),
 )
 
