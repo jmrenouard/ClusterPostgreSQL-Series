@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import MutableMapping as _MM
 import os
 from pathlib import Path
 import posixpath
@@ -12,21 +13,14 @@ if TYPE_CHECKING:
     from mkdocs.structure.files import Files
 
 DEFAULT_REPO_URL = "https://github.com/jmrenouard/ClusterPostgreSQL-Series"
-VIRTUAL_DOCS: dict[str, tuple[str, str]] = {
-    "overview-en.md": ("README.md", ""),
-    "overview-fr.md": ("README.fr.md", ""),
-    "stacks-overview.md": ("stacks/README.md", "stacks"),
-}
+DEFAULT_CF_BEACON_TOKEN = "758fa4af4a654a5cb95379c949f0d689"
+_CF_BEACON_TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
+VIRTUAL_DOCS = {"overview-en.md": ("README.md", ""), "overview-fr.md": ("README.fr.md", ""), "stacks-overview.md": ("stacks/README.md", "stacks")}
 STATIC_TREES = ("assets", "dashboard")
-_ALT_DIRS = {
-    "en": ("README.fr.md", "/fr/overview-fr", "docs/fr/index.md", "/fr", ("fr/", "01-tutoriels/", "02-guides-pratiques/")),
-    "fr": ("README.md", "/overview-en", "docs/en/index.md", "", ("en/", "01-tutorials/", "02-how-to-guides/")),
-}
+_ALT_DIRS = {"en": ("README.fr.md", "/fr/overview-fr", "docs/fr/index.md", "/fr", ("fr/", "01-tutoriels/", "02-guides-pratiques/")), "fr": ("README.md", "/overview-en", "docs/en/index.md", "", ("en/", "01-tutorials/", "02-how-to-guides/"))}
 ALERT_MAP = {"NOTE": "note", "TIP": "tip", "IMPORTANT": "info", "WARNING": "warning", "CAUTION": "danger"}
 _FENCE_RE = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
-_ALERT_RE = re.compile(
-    r"(?m)^([ \t]*)>[ \t]*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*([^\r\n]*)\r?\n((?:[ \t]*>.*(?:\r?\n|$))*)"
-)
+_ALERT_RE = re.compile(r"(?m)^([ \t]*)>[ \t]*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*([^\r\n]*)\r?\n((?:[ \t]*>.*(?:\r?\n|$))*)")
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 _HTML_ATTR_RE = re.compile(r"""(<(?:img|a|source)\b[^>]*?\b(?:src|href)\s*=\s*)(["'])([^"']+)\2""", re.I)
 
@@ -163,14 +157,7 @@ def _resolve_target(
         return alt
     clean_repo = repo_url.rstrip("/")
     repo_root = docs_dir.parent if docs_dir is not None else None
-    direct = {
-        "README.md": "overview-en.md",
-        "README.fr.md": "overview-fr.md",
-        "stacks/README.md": "stacks-overview.md",
-        "docs/index.md": "index.md",
-        "docs/en/index.md": "index.md",
-        "docs/fr/index.md": "index.md",
-    }
+    direct = {"README.md": "overview-en.md", "README.fr.md": "overview-fr.md", "stacks/README.md": "stacks-overview.md", "docs/index.md": "index.md", "docs/en/index.md": "index.md", "docs/fr/index.md": "index.md"}
     if rel in direct:
         return f"{pfx}{direct[rel]}{anchor}"
     if rel.startswith("docs/"):
@@ -206,12 +193,7 @@ def _rewrite_prose(
 
     def _flush(end_i: int) -> None:
         if end_i > pstart:
-            out.append(
-                _HTML_ATTR_RE.sub(
-                    lambda m: f"{m.group(1)}{m.group(2)}{_resolve_target(m.group(3), page_src, html_pfx, ref, repo_url, docs_dir, lang, ud)}{m.group(2)}",
-                    text[pstart:end_i],
-                )
-            )
+            out.append(_HTML_ATTR_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{_resolve_target(m.group(3), page_src, html_pfx, ref, repo_url, docs_dir, lang, ud)}{m.group(2)}", text[pstart:end_i]))
 
     while i < n:
         ch = text[i]
@@ -244,59 +226,61 @@ def _rewrite_prose(
 
 
 def rewrite_relative_links(
-    markdown: str,
-    page_src_path: str,
-    ref: str = "main",
-    repo_url: str = DEFAULT_REPO_URL,
-    docs_dir: Path | None = None,
-    use_directory_urls: bool = True,
-    lang: str = "en",
+    markdown: str, page_src_path: str, ref: str = "main", repo_url: str = DEFAULT_REPO_URL,
+    docs_dir: Path | None = None, use_directory_urls: bool = True, lang: str = "en",
 ) -> str:
     """Rewrite repo-relative links and HTML attributes outside code fences."""
     norm = page_src_path.replace("\\", "/").lstrip("/")
     md_d = norm.count("/")
-    html_d = md_d + (0 if (not use_directory_urls or norm == "index.md" or norm.endswith("/index.md")) else 1)
-    r_ref, r_docs = _repo_ref(ref), Path(docs_dir) if docs_dir is not None else None
-    return "".join(
-        c if f else _rewrite_prose(c, norm, "../" * md_d, "../" * html_d, r_ref, repo_url, r_docs, lang, use_directory_urls)
-        for f, c in _split_fences(markdown)
-    )
+    html_d = md_d + (0 if not use_directory_urls or posixpath.basename(norm) == "index.md" else 1)
+    r_ref, r_docs = _repo_ref(ref), Path(docs_dir) if docs_dir else None
+    return "".join(c if f else _rewrite_prose(c, norm, "../" * md_d, "../" * html_d, r_ref, repo_url, r_docs, lang, use_directory_urls) for f, c in _split_fences(markdown))
+
+
+def _resolve_cf_beacon_token() -> str:
+    """Return Cloudflare beacon token or '' if disabled."""
+    raw = os.environ.get("CF_BEACON_TOKEN")
+    return DEFAULT_CF_BEACON_TOKEN if raw is None else (t if _CF_BEACON_TOKEN_RE.fullmatch(t := raw.strip().lower()) else "")
 
 
 def on_config(config: Any) -> Any:
-    """Attach GFM heading slugifier without requiring PYTHONPATH on CLI."""
+    """Attach GFM slugifier and CF beacon token."""
     mdx = getattr(config, "mdx_configs", None)
-    if isinstance(mdx, dict):
-        toc_cfg = mdx.setdefault("toc", {})
-        if isinstance(toc_cfg, dict) and not toc_cfg.get("slugify"):
-            toc_cfg["slugify"] = gfm_slugify
+    if isinstance(mdx, dict) and isinstance(toc := mdx.setdefault("toc", {}), dict) and not toc.get("slugify"):
+        toc["slugify"] = gfm_slugify
+    is_map = isinstance(config, _MM)
+    extra = config.get("extra") if is_map else getattr(config, "extra", None)
+    if not isinstance(extra, _MM):
+        extra = {}
+        config.__setitem__("extra", extra) if is_map else setattr(config, "extra", extra)
+    extra["cf_beacon_token"] = _resolve_cf_beacon_token()
     return config
 
 
 def on_files(files: Files, config: Any) -> Files:
-    """Inject language-filtered virtual docs, assets/, and dashboard/."""
+    """Inject virtual docs, assets/, and dashboard/."""
     from mkdocs.structure.files import File
 
     lang, dp = _site_lang(config), Path(config.docs_dir)
-    root, has_excl = dp.parent, bool(getattr(config, "exclude_docs", None))
+    root, gf = dp.parent, files.get_file_from_path
+
+    def _add(u, p):
+        files.append(File.generated(config, u, abs_src_path=str(p)))
+
     if lang == "fr" and (fr_i := dp / "fr" / "index.md").is_file():
         for u in ("index.md", "fr/index.md"):
-            if f := files.get_file_from_path(u):
-                files.remove(f)
-        files.append(File.generated(config, "index.md", abs_src_path=str(fr_i)))
-    skip_v = ("overview-fr.md" if lang == "en" else "overview-en.md") if has_excl else ""
+            if f := gf(u): files.remove(f)
+        _add("index.md", fr_i)
+    skip_v = f"overview-{'fr' if lang == 'en' else 'en'}.md" if getattr(config, "exclude_docs", None) else ""
     for uri, (rel_path, _) in VIRTUAL_DOCS.items():
-        if uri != skip_v and (p := root / rel_path).is_file() and files.get_file_from_path(uri) is None:
-            files.append(File.generated(config, uri, abs_src_path=str(p)))
+        if uri != skip_v and (p := root / rel_path).is_file() and not gf(uri):
+            _add(uri, p)
     for tree in STATIC_TREES:
-        if not (base := root / tree).is_dir():
-            continue
-        for item in sorted(base.rglob("*")):
-            if item.is_file():
+        if (base := root / tree).is_dir():
+            for item in sorted(base.rglob("*")):
                 rel = item.relative_to(base)
-                if not any(pt.startswith(".") or pt == "__pycache__" for pt in rel.parts):
-                    if files.get_file_from_path(uri := f"{tree}/{rel.as_posix()}") is None:
-                        files.append(File.generated(config, uri, abs_src_path=str(item)))
+                if item.is_file() and not any(pt[0] == "." or pt == "__pycache__" for pt in rel.parts) and not gf(uri := f"{tree}/{rel.as_posix()}"):
+                    _add(uri, item)
     return files
 
 

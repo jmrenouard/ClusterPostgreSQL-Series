@@ -58,4 +58,7 @@
     {% endif %}
     <script type="application/ld+json">{{ ld | tojson }}</script>
   {% endif %}
+  {% if config.extra and config.extra.cf_beacon_token %}
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": {{ config.extra.cf_beacon_token | tojson }}}'></script>
+  {% endif %}
 {% endblock %}
