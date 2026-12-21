@@ -383,6 +383,9 @@
 ### APP-016 - Architecture-Only TDE & KMS Custody Evaluation (`Ch. 14` & Matrix F)
 - **Date / Action**: `2026-11-23` (`ACT-259`..`ACT-267`, Issues `#691`..`#707`) | **Approximation**: TDE engine capabilities (`pg_tde` 2.1, `EPAS`/`PGE` `key_wrap_command`, DocDB, CockroachDB Pebble, and Cloud KMS/CMEK) are synthesized from upstream docs and source models alongside `APP-001` ephemeral lab stacks, without live `pgbench`/`sysbench` TDE-on-vs-off throughput/latency A/B runs or live `KMIP`/`OpenBao` hardware enclaves. Remove once dedicated encrypted-heap and WAL benchmark suites execute against `pg_tde` 2.1 with `KMIP`/`OpenBao`.
 
+### APP-017 - MkDocs Cloudflare Beacon & Static Dashboard Exclusion (`#733`)
+- **Date / Action**: `2026-12-21` (`ACT-280`) | **Approximation**: Cloudflare beacon (`758fa4af4a654a5cb95379c949f0d689`, `CF_BEACON_TOKEN` override) injects via `overrides/main.html` on EN/FR MkDocs pages; offline `dashboard/index.html` omits external scripts (`tests/test_benchmark_artifacts.py`).
+
 ## 4. Unimplemented Ideas & Future Roadmap (`IDEA-XXX`)
 
 ### IDEA-001 - Automated Cross-Topology `pgbench` & `sysbench` Matrix

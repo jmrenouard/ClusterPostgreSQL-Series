@@ -31,6 +31,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-280 - Add Cloudflare Web Analytics Beacon (`#733`)
+- **Date**: `2026-12-21` | **Status**: `COMPLETED` | **Issue / Branch**: `#733` (`feat/issue-733-cloudflare-beacon`)
+- **Request / Changes / Result**: Added `DEFAULT_CF_BEACON_TOKEN` (`758fa4af4a654a5cb95379c949f0d689`), `CF_BEACON_TOKEN` `^[0-9a-f]{32}$` validation, and `on_config()` injection in `scripts/mkdocs_hooks.py`, emitted beacon in `overrides/main.html` (EN/FR), added `tests/test_mkdocs_publishing.py` coverage, and logged `APP-017`; `unittest`, `pytest`, and `build_mkdocs.py --strict --check` pass (`< 15,000` chars diff).
+
 ### ACT-279 - Fix Per-Page Reciprocal hreflang on Bilingual Subpages (`#731`)
 - **Date**: `2026-12-21` | **Status**: `COMPLETED` | **Issue / Branch**: `#731` (`fix/issue-731-subpage-hreflang`)
 - **Request / Changes / Result**: Added `rewrite_bilingual_hreflang()` and disk-verified EN/FR alternate mapping plus subpage `hreflang` validation in `scripts/build_mkdocs.py`, updated `overrides/main.html` fallback, and added unit + live-build assertions in `tests/test_mkdocs_publishing.py` (verifying `/ACTION_LOGBOOK/`, chapter, and solution-sheet reciprocity while omitting untranslated or 404 targets); full `unittest` suite and `build_mkdocs.py --strict --check` pass (`< 15,000` chars PR diff).

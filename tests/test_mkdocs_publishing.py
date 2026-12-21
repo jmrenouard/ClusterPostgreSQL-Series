@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import shutil
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -103,6 +106,22 @@ class TestMkDocsPublishing(unittest.TestCase):
         self.assertIn('src="../assets/logo.png"', ov)
         stk = mkdocs_hooks.rewrite_relative_links("[Sub](../env/multi-db-docker-env)", "stacks-overview.md", docs_dir=ROOT / "docs")
         self.assertIn("/tree/main/env/multi-db-docker-env)", stk)
+
+    def test_cloudflare_beacon_token_hook(self) -> None:
+        for name in ("mkdocs.yml", "mkdocs.fr.yml"):
+            c = _MkDocsLoader((ROOT / name).read_text(encoding="utf-8")).get_single_data()
+            self.assertEqual((c["theme"]["custom_dir"], "scripts/mkdocs_hooks.py" in c["hooks"]), ("overrides", True))
+        tok = mkdocs_hooks.DEFAULT_CF_BEACON_TOKEN
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("CF_BEACON_TOKEN", None)
+            ns, cfg = types.SimpleNamespace(extra=None, mdx_configs={}), {"extra": {"alternate": ["en"]}}
+            self.assertEqual((mkdocs_hooks.on_config(ns).extra["cf_beacon_token"], mkdocs_hooks.on_config(cfg)["extra"]), (tok, {"alternate": ["en"], "cf_beacon_token": tok}))
+        custom = "0123456789abcdef0123456789abcdef"
+        with mock.patch.dict(os.environ, {"CF_BEACON_TOKEN": f"  {custom.upper()}  "}):
+            self.assertEqual(mkdocs_hooks._resolve_cf_beacon_token(), custom)
+        for bad in ("", "   ", "invalid", "a" * 31, "a" * 33, "g" * 32, tok + '"}'):
+            with mock.patch.dict(os.environ, {"CF_BEACON_TOKEN": bad}):
+                self.assertEqual(mkdocs_hooks._resolve_cf_beacon_token(), "")
 
     def test_build_mkdocs_htaccess_and_negative_guards(self) -> None:
         self.assertIn("robots.txt", build_mkdocs.REQUIRED_SITE_FILES)
@@ -207,6 +226,8 @@ class TestMkDocsPublishing(unittest.TestCase):
             self.assertIn('lang="fr"', (out / "fr/index.html").read_text(encoding="utf-8")[:512])
             en_home = (out / "index.html").read_text(encoding="utf-8")
             fr_home = (out / "fr/index.html").read_text(encoding="utf-8")
+            beacon = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "758fa4af4a654a5cb95379c949f0d689"}\'></script>'
+            self.assertTrue(beacon in en_home and beacon in fr_home)
             self.assertIn("<title>ClusterPostgreSQL-Series: PostgreSQL HA and Multi-Master</title>", en_home)
             self.assertIn("<title>ClusterPostgreSQL-Series : Clustering PostgreSQL and HA</title>", fr_home)
             for tok in (
