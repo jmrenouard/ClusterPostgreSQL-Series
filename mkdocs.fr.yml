@@ -19,6 +19,7 @@ hooks:
   - scripts/mkdocs_hooks.py
 theme:
   name: material
+  custom_dir: overrides
   language: fr
   logo: assets/clusterpostgresql-series-icon.png
   favicon: assets/clusterpostgresql-series-icon.png
@@ -37,7 +38,7 @@ theme:
 plugins:
   - search: {lang: fr}
 extra:
-  alternate: [{name: English, link: /, lang: en}, {name: Francais, link: /fr/, lang: fr}]
+  alternate: [{name: English, link: "https://postgresql-cluster.lightpath.fr/", lang: en}, {name: Francais, link: "https://postgresql-cluster.lightpath.fr/fr/", lang: fr}]
   social:
     - {icon: fontawesome/brands/github, link: "https://github.com/jmrenouard/ClusterPostgreSQL-Series", name: GitHub}
     - {icon: fontawesome/solid/globe, link: "https://www.lightpath.fr", name: LightPath}

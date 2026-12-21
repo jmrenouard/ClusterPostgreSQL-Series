@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set seo_lang = config.theme.language | default("en", true) %}
+{% set seo_home_title = "ClusterPostgreSQL-Series : Clustering PostgreSQL & HA" if seo_lang == "fr" else "ClusterPostgreSQL-Series: PostgreSQL HA & Multi-Master" %}
+{% set seo_title = seo_home_title if (page and page.is_homepage) else ((page.title | striptags ~ " - " ~ config.site_name) if (page and page.title) else config.site_name) %}
+{% set seo_desc = (page.meta.description if (page and page.meta and page.meta.description) else config.site_description) | default("", true) | striptags %}
+{% set seo_url = (page.canonical_url if (page and page.canonical_url) else config.site_url) | default("https://postgresql-cluster.lightpath.fr/", true) %}
+{% set seo_image = "https://postgresql-cluster.lightpath.fr/assets/clusterpostgresql-series-icon.png" %}
+{% block htmltitle %}
+  {% if page and page.is_homepage %}
+    <title>{{ seo_home_title }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+{% block extrahead %}
+  {{ super() }}
+  <link rel="alternate" href="https://postgresql-cluster.lightpath.fr/" hreflang="x-default">
+  <meta property="og:type" content="{{ 'website' if (page and page.is_homepage) else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:locale" content="{{ 'fr_FR' if seo_lang == 'fr' else 'en_US' }}">
+  <meta property="og:title" content="{{ seo_title }}">
+  <meta property="og:description" content="{{ seo_desc }}">
+  <meta property="og:url" content="{{ seo_url }}">
+  <meta property="og:image" content="{{ seo_image }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ seo_title }}">
+  <meta name="twitter:description" content="{{ seo_desc }}">
+  <meta name="twitter:image" content="{{ seo_image }}">
+  {% if page %}
+    {% set ld_author = {"@type": "Person", "name": "Jean-Marie Renouard", "url": "https://www.lightpath.fr"} %}
+    {% if page.is_homepage %}
+      {% set ld = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "ClusterPostgreSQL-Series",
+        "description": seo_desc,
+        "url": seo_url,
+        "codeRepository": "https://github.com/jmrenouard/ClusterPostgreSQL-Series",
+        "programmingLanguage": ["SQL", "Python", "Shell"],
+        "license": "https://opensource.org/licenses/MIT",
+        "image": seo_image,
+        "author": ld_author
+      } %}
+    {% else %}
+      {% set ld = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": seo_title,
+        "description": seo_desc,
+        "url": seo_url,
+        "inLanguage": seo_lang,
+        "image": seo_image,
+        "author": ld_author,
+        "publisher": {"@type": "Organization", "name": "LightPath", "url": "https://www.lightpath.fr"}
+      } %}
+    {% endif %}
+    <script type="application/ld+json">{{ ld | tojson }}</script>
+  {% endif %}
+{% endblock %}

@@ -28,6 +28,9 @@ REQUIRED_SITE_FILES = (
     "index.html",
     ".htaccess",
     "404.html",
+    "robots.txt",
+    "llms.txt",
+    "BingSiteAuth.xml",
     "dashboard/index.html",
     "assets/charts/chart_01_tps_log_all_suites.png",
     "overview-en/index.html",
@@ -98,6 +101,42 @@ ErrorDocument 404 /404.html
 """
 
 
+def render_robots_txt() -> str:
+    """Render root robots.txt pointing to EN and FR sitemaps."""
+    return (
+        "User-agent: *\n"
+        "Allow: /\n\n"
+        "Sitemap: https://postgresql-cluster.lightpath.fr/sitemap.xml\n"
+        "Sitemap: https://postgresql-cluster.lightpath.fr/fr/sitemap.xml\n"
+    )
+
+
+def render_llms_txt() -> str:
+    """Render curated llms.txt summary for AI crawlers and documentation indexers."""
+    return (
+        "# ClusterPostgreSQL-Series\n\n"
+        "> Comparative study, reproducible Docker PoCs, and empirical benchmarks "
+        "for PostgreSQL High Availability, Multi-Master, and Active-Active architectures.\n\n"
+        "## Portal & Sitemaps\n"
+        "- English Portal: https://postgresql-cluster.lightpath.fr/\n"
+        "- French Portal: https://postgresql-cluster.lightpath.fr/fr/\n"
+        "- Interactive Benchmark Explorer: https://postgresql-cluster.lightpath.fr/dashboard/index.html\n"
+        "- English Sitemap: https://postgresql-cluster.lightpath.fr/sitemap.xml\n"
+        "- French Sitemap: https://postgresql-cluster.lightpath.fr/fr/sitemap.xml\n"
+        "- Source Repository: https://github.com/jmrenouard/ClusterPostgreSQL-Series\n\n"
+        "## Structure\n"
+        "- Overviews & 13 Docker Compose Stacks: /overview-en/, /stacks-overview/\n"
+        "- Tutorials & How-To Guides: /en/01-tutorials/, /en/02-how-to-guides/\n"
+        "- Reference Matrices & 18 Architecture Sheets: /en/04_comprehensive_feature_comparison/, /en/solutions/\n"
+        "- Explanation & Theory (CAP/PACELC, PG 18.6): /en/01_executive_summary_and_taxonomy/, /en/02_theoretical_foundations_cap_pacelc_conflicts/\n"
+    )
+
+
+def render_bing_site_auth() -> str:
+    """Render Bing Webmaster Tools ownership verification XML."""
+    return '<?xml version="1.0"?>\n<users>\n\t<user>26999CE6D22B64092F4F3CB9159AC386</user>\n</users>\n'
+
+
 def _resolve_mkdocs_cmd(mkdocs_bin: str | None) -> list[str]:
     """Resolve the MkDocs CLI invocation command."""
     if mkdocs_bin:
@@ -132,6 +171,9 @@ def build_mkdocs_site(
             cmd.append("--strict")
         subprocess.run(cmd, cwd=str(ROOT), env=env, check=True)
     (out / ".htaccess").write_text(render_htaccess(), encoding="utf-8", newline="\n")
+    (out / "robots.txt").write_text(render_robots_txt(), encoding="utf-8", newline="\n")
+    (out / "llms.txt").write_text(render_llms_txt(), encoding="utf-8", newline="\n")
+    (out / "BingSiteAuth.xml").write_text(render_bing_site_auth(), encoding="utf-8", newline="\n")
     files = [p for p in out.rglob("*") if p.is_file()]
     return {"files": len(files), "bytes": sum(p.stat().st_size for p in files), "out_dir": str(out)}
 

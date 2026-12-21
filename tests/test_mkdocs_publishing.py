@@ -105,6 +105,12 @@ class TestMkDocsPublishing(unittest.TestCase):
         self.assertIn("/tree/main/env/multi-db-docker-env)", stk)
 
     def test_build_mkdocs_htaccess_and_negative_guards(self) -> None:
+        self.assertIn("robots.txt", build_mkdocs.REQUIRED_SITE_FILES)
+        self.assertIn("llms.txt", build_mkdocs.REQUIRED_SITE_FILES)
+        self.assertIn("BingSiteAuth.xml", build_mkdocs.REQUIRED_SITE_FILES)
+        self.assertIn("Sitemap: https://postgresql-cluster.lightpath.fr/sitemap.xml", build_mkdocs.render_robots_txt())
+        self.assertIn("ClusterPostgreSQL-Series", build_mkdocs.render_llms_txt())
+        self.assertIn("26999CE6D22B64092F4F3CB9159AC386", build_mkdocs.render_bing_site_auth())
         ht = build_mkdocs.render_htaccess()
         for tok in ("Options -Indexes", "DirectoryIndex index.html", "ErrorDocument 404 /404.html", "RewriteEngine On", "R=301", "RewriteRule ^overview-fr/?$ /fr/overview-fr/ [R=301,L]"):
             self.assertIn(tok, ht)
@@ -186,6 +192,20 @@ class TestMkDocsPublishing(unittest.TestCase):
             self.assertGreater(st["files"], 100)
             self.assertIn('lang="en"', (out / "index.html").read_text(encoding="utf-8")[:512])
             self.assertIn('lang="fr"', (out / "fr/index.html").read_text(encoding="utf-8")[:512])
+            en_home = (out / "index.html").read_text(encoding="utf-8")
+            fr_home = (out / "fr/index.html").read_text(encoding="utf-8")
+            self.assertIn("<title>ClusterPostgreSQL-Series: PostgreSQL HA &amp; Multi-Master</title>", en_home)
+            self.assertIn("<title>ClusterPostgreSQL-Series : Clustering PostgreSQL &amp; HA</title>", fr_home)
+            for tok in (
+                'href="https://postgresql-cluster.lightpath.fr/" hreflang="en"',
+                'href="https://postgresql-cluster.lightpath.fr/fr/" hreflang="fr"',
+                'href="https://postgresql-cluster.lightpath.fr/" hreflang="x-default"',
+                'property="og:title"',
+                'name="twitter:card"',
+                '"SoftwareSourceCode"',
+            ):
+                self.assertIn(tok, en_home)
+            self.assertIn('"TechArticle"', (out / "en/01_executive_summary_and_taxonomy/index.html").read_text(encoding="utf-8"))
             self.assertTrue((out / "fr/overview-fr/index.html").is_file())
             self.assertEqual(build_mkdocs.verify_mkdocs_site(out), [])
 

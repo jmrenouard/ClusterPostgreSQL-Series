@@ -223,6 +223,13 @@
 - **Applied Change / Fix**: Separated `mkdocs.yml` (`exclude_docs`, EN `nav`) and `mkdocs.fr.yml` (`theme.language: fr`, FR `nav`), added `_alt_url` cross-language rewriting and virtual `docs/fr/index.md` mapping in `scripts/mkdocs_hooks.py`, added Apache `.htaccess` `/overview-fr/` -> `/fr/overview-fr/` redirect plus EN/FR isolation guards in `scripts/build_mkdocs.py`, and executed strict EN+FR checks inside `tests/test_mkdocs_publishing.py` without altering `.github/workflows/*.yml`.
 - **Result & Non-Regression Test**: `40/40` `unittest`, `build_mkdocs.py --strict --check`, and `audit_helpers.py` (`language_mix=0`) pass.
 
+### RCA-032 - Relative hreflang, Missing Portal SEO Files & Bare Homepage Title (`#729`)
+- **Date / Action**: `2026-12-21` (`ACT-278`)
+- **Observed Symptom**: Live portal audit detected missing `robots.txt` / `llms.txt`, unversioned `BingSiteAuth.xml` in CI staging, relative `hreflang` (`/`, `/fr/`) without `x-default`, bare 24-char homepage `<title>`, and zero OpenGraph/Twitter/JSON-LD metadata.
+- **Root Cause Analysis**: `mkdocs.yml` and `mkdocs.fr.yml` set relative `extra.alternate` paths without `overrides/main.html`, and `scripts/build_mkdocs.py` only emitted `.htaccess`.
+- **Applied Change / Fix**: Added `robots.txt`, `llms.txt`, and `BingSiteAuth.xml` emitters and `REQUIRED_SITE_FILES` assertions in `scripts/build_mkdocs.py`, updated `extra.alternate` URLs to absolute `https://postgresql-cluster.lightpath.fr/...`, and added `overrides/main.html` for `<= 60`-char homepage titles, `hreflang="x-default"`, OG/Twitter tags, and `SoftwareSourceCode`/`TechArticle` JSON-LD.
+- **Result & Non-Regression Test**: Full `unittest` suite and `scripts/build_mkdocs.py --strict --check` pass cleanly.
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters
