@@ -22,6 +22,7 @@ hooks:
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   logo: assets/clusterpostgresql-series-icon.png
   favicon: assets/clusterpostgresql-series-icon.png
@@ -60,10 +61,10 @@ plugins:
 extra:
   alternate:
     - name: English
-      link: /
+      link: https://postgresql-cluster.lightpath.fr/
       lang: en
     - name: Francais
-      link: /fr/
+      link: https://postgresql-cluster.lightpath.fr/fr/
       lang: fr
   social:
     - icon: fontawesome/brands/github
