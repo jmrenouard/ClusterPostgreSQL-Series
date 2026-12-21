@@ -14,7 +14,9 @@
 {% endblock %}
 {% block extrahead %}
   {{ super() }}
-  <link rel="alternate" href="https://postgresql-cluster.lightpath.fr/" hreflang="x-default">
+  {% if seo_lang == "en" %}
+  <link rel="alternate" href="{{ seo_url | e }}" hreflang="x-default">
+  {% endif %}
   <meta property="og:type" content="{{ 'website' if (page and page.is_homepage) else 'article' }}">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:locale" content="{{ 'fr_FR' if seo_lang == 'fr' else 'en_US' }}">

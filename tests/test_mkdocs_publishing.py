@@ -155,6 +155,26 @@ class TestMkDocsPublishing(unittest.TestCase):
 
             (out / "leak.js").write_text("// " + "gh" + "p_" + ("A" * 20), encoding="utf-8")
             self.assertTrue(any("Hygiene violation" in e for e in build_mkdocs.verify_mkdocs_site(out)))
+            (out / "leak.js").unlink()
+
+            (out / "en/only-en").mkdir(parents=True, exist_ok=True)
+            (out / "en/only-en/index.html").write_text(
+                '<head><link rel="alternate" href="https://postgresql-cluster.lightpath.fr/" hreflang="en">'
+                '<link rel="alternate" href="https://postgresql-cluster.lightpath.fr/fr/" hreflang="fr">'
+                '<link rel="icon" href="x.png"></head>',
+                encoding="utf-8",
+            )
+            (out / "404.html").write_text('<head><link rel="alternate" href="https://postgresql-cluster.lightpath.fr/" hreflang="en"></head>', encoding="utf-8")
+            build_mkdocs.rewrite_bilingual_hreflang(out)
+            untr = (out / "en/only-en/index.html").read_text(encoding="utf-8")
+            self.assertIn('href="https://postgresql-cluster.lightpath.fr/en/only-en/" hreflang="en"', untr)
+            self.assertNotIn('hreflang="fr"', untr)
+            self.assertNotIn("hreflang", (out / "404.html").read_text(encoding="utf-8"))
+            (out / "en/only-en/index.html").write_text(
+                '<head><link rel="alternate" href="https://postgresql-cluster.lightpath.fr/" hreflang="en"></head>',
+                encoding="utf-8",
+            )
+            self.assertTrue(any("points to root" in e for e in build_mkdocs.verify_mkdocs_site(out)))
 
     def test_workflow_and_makefile_wiring(self) -> None:
         wf_path = ROOT / ".github/workflows/docs-publish.yml"
@@ -206,6 +226,16 @@ class TestMkDocsPublishing(unittest.TestCase):
             ):
                 self.assertIn(tok, en_home)
             self.assertIn('"TechArticle"', (out / "en/01_executive_summary_and_taxonomy/index.html").read_text(encoding="utf-8"))
+            for en_rel, fr_rel, en_u, fr_u in (
+                ("ACTION_LOGBOOK/index.html", "fr/ACTION_LOGBOOK/index.html", "https://postgresql-cluster.lightpath.fr/ACTION_LOGBOOK/", "https://postgresql-cluster.lightpath.fr/fr/ACTION_LOGBOOK/"),
+                ("en/01_executive_summary_and_taxonomy/index.html", "fr/fr/01_synthese_et_taxonomie/index.html", "https://postgresql-cluster.lightpath.fr/en/01_executive_summary_and_taxonomy/", "https://postgresql-cluster.lightpath.fr/fr/fr/01_synthese_et_taxonomie/"),
+                ("en/solutions/yt_cluster_lite/index.html", "fr/fr/solutions/yt_cluster_lite/index.html", "https://postgresql-cluster.lightpath.fr/en/solutions/yt_cluster_lite/", "https://postgresql-cluster.lightpath.fr/fr/fr/solutions/yt_cluster_lite/"),
+            ):
+                for p in (out / en_rel, out / fr_rel):
+                    txt = p.read_text(encoding="utf-8")
+                    self.assertIn(f'href="{en_u}" hreflang="en"', txt)
+                    self.assertIn(f'href="{fr_u}" hreflang="fr"', txt)
+                    self.assertIn(f'href="{en_u}" hreflang="x-default"', txt)
             self.assertTrue((out / "fr/overview-fr/index.html").is_file())
             self.assertEqual(build_mkdocs.verify_mkdocs_site(out), [])
 

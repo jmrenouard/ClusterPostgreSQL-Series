@@ -31,6 +31,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-279 - Fix Per-Page Reciprocal hreflang on Bilingual Subpages (`#731`)
+- **Date**: `2026-12-21` | **Status**: `COMPLETED` | **Issue / Branch**: `#731` (`fix/issue-731-subpage-hreflang`)
+- **Request / Changes / Result**: Added `rewrite_bilingual_hreflang()` and disk-verified EN/FR alternate mapping plus subpage `hreflang` validation in `scripts/build_mkdocs.py`, updated `overrides/main.html` fallback, and added unit + live-build assertions in `tests/test_mkdocs_publishing.py` (verifying `/ACTION_LOGBOOK/`, chapter, and solution-sheet reciprocity while omitting untranslated or 404 targets); full `unittest` suite and `build_mkdocs.py --strict --check` pass (`< 15,000` chars PR diff).
+
 ### ACT-278 - Add Portal SEO Assets, Absolute hreflang, OG/Twitter, and JSON-LD (`#729`)
 - **Date**: `2026-12-21` | **Status**: `COMPLETED` | **Issue / Branch**: `#729` (`feat/issue-729-portal-seo`)
 - **Request / Changes / Result**: Added `robots.txt`, `llms.txt`, and `BingSiteAuth.xml` staging in `scripts/build_mkdocs.py` (`REQUIRED_SITE_FILES`), configured `overrides/main.html` in `mkdocs.yml` and `mkdocs.fr.yml` with descriptive `<= 60`-char homepage `<title>`, absolute `hreflang` (`en`, `fr`, `x-default`), OpenGraph, Twitter Card, and Schema.org `SoftwareSourceCode`/`TechArticle` JSON-LD, and extended `tests/test_mkdocs_publishing.py`; full `unittest` suite and `build_mkdocs.py --strict --check` pass (`< 15,000` chars PR diff).
