@@ -13,6 +13,10 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mkdocs_seo import rewrite_bilingual_hreflang, verify_bilingual_hreflang  # noqa: E402
+
 DEFAULT_OUT = ROOT / "site"
 TEXT_EXTS = {".html", ".css", ".js", ".svg", ".json", ".txt"}
 SKIP_RX = re.compile(r"^(?:https?://|//|mailto:|tel:|data:|javascript:|#)", re.I)
@@ -174,6 +178,7 @@ def build_mkdocs_site(
     (out / "robots.txt").write_text(render_robots_txt(), encoding="utf-8", newline="\n")
     (out / "llms.txt").write_text(render_llms_txt(), encoding="utf-8", newline="\n")
     (out / "BingSiteAuth.xml").write_text(render_bing_site_auth(), encoding="utf-8", newline="\n")
+    rewrite_bilingual_hreflang(out)
     files = [p for p in out.rglob("*") if p.is_file()]
     return {"files": len(files), "bytes": sum(p.stat().st_size for p in files), "out_dir": str(out)}
 
@@ -211,8 +216,10 @@ def verify_mkdocs_site(out_dir: pathlib.Path = DEFAULT_OUT) -> list[str]:
                 errs.append(f"Unexpected EN artifact in FR subsite: {pos}")
             elif not pos.startswith("fr/") and EN_BAD_RX.match(pos):
                 errs.append(f"Unexpected FR artifact in EN site: {pos}")
+            html_txt = path.read_text(encoding="utf-8", errors="ignore")
+            errs.extend(verify_bilingual_hreflang(out, pos, html_txt))
             parser = _LinkCollector()
-            parser.feed(path.read_text(encoding="utf-8", errors="ignore"))
+            parser.feed(html_txt)
             for ref in parser.refs:
                 clean = ref.split("#", 1)[0].split("?", 1)[0]
                 if not clean:

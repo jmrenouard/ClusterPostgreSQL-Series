@@ -230,6 +230,13 @@
 - **Applied Change / Fix**: Added `robots.txt`, `llms.txt`, and `BingSiteAuth.xml` emitters and `REQUIRED_SITE_FILES` assertions in `scripts/build_mkdocs.py`, updated `extra.alternate` URLs to absolute `https://postgresql-cluster.lightpath.fr/...`, and added `overrides/main.html` for `<= 60`-char homepage titles, `hreflang="x-default"`, OG/Twitter tags, and `SoftwareSourceCode`/`TechArticle` JSON-LD.
 - **Result & Non-Regression Test**: Full `unittest` suite and `scripts/build_mkdocs.py --strict --check` pass cleanly.
 
+### RCA-033 - Root-Hardcoded hreflang Alternates on Bilingual Subpages (`#731`)
+- **Date / Action**: `2026-12-21` (`ACT-279`)
+- **Observed Symptom**: Bilingual subpages (`/ACTION_LOGBOOK/`, `/fr/ACTION_LOGBOOK/`) emitted `<link rel="alternate" hreflang="en|fr|x-default">` pointing to portal root instead of each page's own URL and translated counterpart.
+- **Root Cause Analysis**: Static `extra.alternate` entries in `mkdocs.yml` and `mkdocs.fr.yml` apply a single root URL across all pages during separate EN/FR builds.
+- **Applied Change / Fix**: Added `scripts/mkdocs_seo.py`, wired `rewrite_bilingual_hreflang()` / `verify_bilingual_hreflang()` in `scripts/build_mkdocs.py`, updated `overrides/main.html`, and added unit/strict-build assertions in `tests/test_mkdocs_publishing.py`.
+- **Result & Non-Regression Test**: Full `unittest` suite (`44/44`) and `build_mkdocs.py --strict --check` pass cleanly.
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters
