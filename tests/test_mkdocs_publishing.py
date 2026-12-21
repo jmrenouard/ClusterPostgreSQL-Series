@@ -194,8 +194,8 @@ class TestMkDocsPublishing(unittest.TestCase):
             self.assertIn('lang="fr"', (out / "fr/index.html").read_text(encoding="utf-8")[:512])
             en_home = (out / "index.html").read_text(encoding="utf-8")
             fr_home = (out / "fr/index.html").read_text(encoding="utf-8")
-            self.assertIn("<title>ClusterPostgreSQL-Series: PostgreSQL HA &amp; Multi-Master</title>", en_home)
-            self.assertIn("<title>ClusterPostgreSQL-Series : Clustering PostgreSQL &amp; HA</title>", fr_home)
+            self.assertIn("<title>ClusterPostgreSQL-Series: PostgreSQL HA and Multi-Master</title>", en_home)
+            self.assertIn("<title>ClusterPostgreSQL-Series : Clustering PostgreSQL and HA</title>", fr_home)
             for tok in (
                 'href="https://postgresql-cluster.lightpath.fr/" hreflang="en"',
                 'href="https://postgresql-cluster.lightpath.fr/fr/" hreflang="fr"',
