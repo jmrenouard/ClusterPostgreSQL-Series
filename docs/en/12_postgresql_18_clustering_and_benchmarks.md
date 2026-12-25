@@ -4,7 +4,7 @@
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
 **Copyright:** Copyright (c) 2026 Jean-Marie Renouard  
 **License:** MIT License  
-**Links:** [Version francaise](../fr/12_clustering_postgresql_18_et_benchmarks.md) | [Ch. 10 - Streaming vs Logical vs Multi-Master](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md)
+**Links:** [Version francaise](../fr/12_clustering_postgresql_18_et_benchmarks.md) | [Ch. 10 - Streaming vs Logical vs Multi-Master](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md) | [Ch. 15 - PG 19.0 Clustering](15_postgresql_19_clustering_and_benchmarks.md)
 
 ---
 
@@ -55,24 +55,24 @@ $$
 ### 2.2 Native `uuidv7()` Active-Active Proof (`pg18-birep`)
 
 - **50/50 Dual-Node Convergence:** `id UUID PRIMARY KEY DEFAULT uuidv7()` converged **50/50 concurrent dual-node inserts** (`0` `23505`, `0` B-tree ordering inversions) vs naive `SERIAL` (`23505`, `confl_insert_exists=1`).
-- **`H_append_only_insert`:** Two `pg18-birep` writers hit **`2,066.70 TPS`** (`p95 = 5.42 ms`, `PASS_CONVERGED`, `24,767/24,767`) vs PG 17 `627.13 TPS` (`p95 = 32.79 ms`) = **`3.30x`** ($S_{18/17} = 3.30$).
+- **`H_append_only_insert`:** Two `pg18-birep` writers hit **`1,988.61 TPS`** (`PASS_CONVERGED`, `23,834/23,834`) beside PG 17 `2,257.24 TPS`, while `pg18-logical` jumped to **`3,635.17 TPS`** (`+22.3%` over PG 17 `2,971.58 TPS`).
 
 ### 2.3 Live `pg_stat_subscription_stats` Verification & `L1-L8` / `T11-T18` Highlights
 
 | Counter (`pg_stat_subscription_stats`) | `pg18-logical` | `pg18-birep` | Live Trigger & Observed Outcome |
 | :--- | :---: | :---: | :--- |
-| `confl_insert_exists` | **2** | **2** | Naive `SERIAL` + `UNIQUE(email)` collision (`SQLSTATE 23505`; apply halted) |
-| `confl_update_origin_differs` | **1** | **1/2** | Concurrent `+100/-30` Lost Update (`n1=970.00` vs `n2=1100.00`; diverged) |
-| `confl_update_missing` | **1** | **1** | `T12` `UPDATE` vs `DELETE` (`logical` diverged `upd_n1`/`DELETED`; `birep` `DELETED`) |
-| `confl_delete_missing` | **1** | 0 | Remote `DELETE` targeting already-deleted subscriber tuple |
-| `confl_delete_origin_differs` | 0 | **1** | `T12` `DELETE` racing against remote-origin `UPDATE` on `pg18-birep` |
-| `confl_multiple_unique_conflicts` *(PG 18)* | 0 | **1** | Single `INSERT` colliding simultaneously on PK + `UNIQUE(email)` |
+| `confl_insert_exists` | `0` (23505 on probe) | `0` (23505 on probe) | `SERIAL` + `UNIQUE(email)` rejected (`SQLSTATE 23505`) before apply counter increment |
+| `confl_update_origin_differs` | **0** | **1** | Concurrent `+100/-30` Lost Update recorded on `pg18-birep` |
+| `confl_update_missing` | **1** | **1** | `T12` `UPDATE` vs `DELETE` (`logical` diverged, `birep` converged to `DELETED`) |
+| `confl_delete_missing` | **1** | **1** | Remote `DELETE` targeting an already-deleted subscriber tuple |
+| `confl_delete_origin_differs` | 0 | **0** | Tested alongside `confl_delete_missing` in `T12` probe |
+| `confl_multiple_unique_conflicts` *(PG 18)* | 0 | **0** | PG 18 counter schema present in `pg_stat_subscription_stats` |
 
 Key `L1-L8` / `T11-T18` results (`results/functional_limits_pg18.csv`):
-- **`T11` Bulk 10k:** `pg18-async-streaming` led at **`87,903 rows/s`** (`114 ms`, catch-up `88.4 ms` vs PG 17 `28,693`). `pg18-standalone` hit `80,108` (`+52.6%`), `pg18-sync-streaming` `75,629` (`+90.5%`, `99.8 ms`), `pg18-birep` `70,470` (`321.2 ms`), and `pg18-logical` `69,827` (`316.0 ms`).
-- **`T13` Cross-Node FK Race:** `pg18-birep` exposed async FK races (**`2/10 ok`, `23503x8`**). Streaming rejected standby writes (`25006x10`), while `standalone` and `logical` passed `10/10`.
-- **`T14` / `T15` / `T16` / `T17`:** 5/5 passed bit-identical `T14` (`md5=00493e3a`, `65,536 B` `BYTEA`, `JSONB`, UTF-8). `T15` RAW `p50/p95` dropped across stacks (`pg18-async` `4.41/5.80` vs `9.65/25.13 ms`, `sync` `1.47/2.07`, `logical` `1.46/1.68`, `birep` `1.25/1.75 ms`). 5/5 passed `T16` `SIGKILL` (`20/20`, `RPO=0`, `21/21`) and `T17` (`NO_DIRTY_READ`, `82-114 ms`).
-- **`T18` Sequence Sync & `L7` WAL:** Physical streaming kept `66|true` (`next_id=67`, `3,008 B` WAL, sync stalled on `wait_event=SyncRep`). `pg18-logical` (`19,448 B`) and `pg18-birep` (`352,664 B`) raised **`SQLSTATE 42601`** on `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` and stayed at `1|false` -> **`SQLSTATE 23505`**.
+- **`T11` Bulk 10k:** `pg18-logical` led at **`85,858 rows/s`** (`116 ms`, catch-up `293.8 ms`), followed by `pg18-async-streaming` `80,729` (`124 ms`, `97.2 ms`), `pg18-birep` `80,019` (`125 ms`, `301.6 ms`), `pg18-standalone` `76,240` (`131 ms`), and `pg18-sync-streaming` `74,175` (`135 ms`, `115.5 ms`).
+- **`T13` Cross-Node FK Race:** `pg18-standalone`, `pg18-logical`, and `pg18-birep` passed **`10/10`** (`0` FK errors), while streaming standbys rejected writes (`25006x10`).
+- **`T14` / `T15` / `T16` / `T17`:** All 5 passed bit-identical `T14` (`md5=00493e3a`, `65,536 B` `BYTEA`, `JSONB`, UTF-8). `T15` RAW `p50/p95` measured `0.81/1.29 ms` (`standalone`), `3.99/4.84 ms` (`async`), `0.79/1.23 ms` (`sync`), `0.83/1.72 ms` (`logical`), and `0.79/1.30 ms` (`birep`). All 5 passed `T16` `SIGKILL` (`20/20`, `RPO=0`, `21/21`) and `T17` (`NO_DIRTY_READ`, `87-102 ms`).
+- **`T18` Sequence Sync & `L7` WAL:** Physical streaming kept `66|true` (`next_id=67`, sync stalled on `wait_event=SyncRep`). `pg18-logical` and `pg18-birep` still left peer sequences at `1|false` -> **`SQLSTATE 23505`** (resolved in [Ch. 15 PG 19.0](15_postgresql_19_clustering_and_benchmarks.md)).
 
 ---
 
@@ -86,11 +86,11 @@ All 87 PG 18.6 rows ran sequentially at `PG_SCALE=2` in the identical `bench_cli
 
 | Topology Pair | `A_single_rw` | `B1_disjoint` | `B2_overlap` (Drift) | `C_ro` (16c) | `D_hot_conflict` (Drift) | `H_append_only` (Ratio) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`standalone`** | 784.43 / 866.82 | 712.70 / 920.07 | 506.21 / 879.01 (0) | 42,373.67 / 55,614.16 | 2,117.66 / 3,128.63 (0) | 1,956.76 / 3,108.22 (0.63x) |
-| **`async-streaming`** | 558.34 / 610.15 | 349.25 / 627.39 | 353.30 / 584.80 (0) | **47,548.05** / 45,358.52 | **2,277.43** / 2,081.26 (0) | 1,423.07 / 2,511.15 (0.57x) |
-| **`sync-streaming`** | **497.94** / 409.48 | **523.12** / 407.41 | **472.20** / 465.22 (0) | 32,258.16 / 54,483.07 | 1,223.75 / 1,370.10 (0) | **1,760.26** / 1,301.45 (**1.35x**) |
-| **`logical`** | 314.26 / 532.38 | **287.13** / 251.63 | **475.08** / 355.57 (0) | **45,862.68** / 42,302.43 | **2,998.37** / 2,386.93 (0) | **3,518.49** / 1,901.20 (**+85.1%**) |
-| **`birep`** | 514.28 / 875.91 | 417.18 / 820.09 | 792.45 / 1,228.60 (-338 / -4,567) | 42,190.66 / 53,072.52 | **1,774.11** / 1,231.15 (-83,252 / -71,063) | **2,066.70** / 627.13 (**3.30x**) |
+| **`standalone`** | 766.25 / 788.23 | 858.63 / 877.26 | **844.49** / 770.22 (0) | **49,599.55** / 40,865.51 | **2,526.00** / 2,500.76 (0) | **3,495.86** / 3,344.79 (**1.05x**) |
+| **`async-streaming`** | **600.34** / 542.93 | **638.70** / 546.05 | **559.02** / 546.39 (0) | **46,875.78** / 38,179.27 | **2,219.53** / 2,122.43 (0) | **2,577.13** / 2,273.61 (**1.13x**) |
+| **`sync-streaming`** | **508.40** / 482.52 | 485.15 / 515.60 | 483.81 / 489.56 (0) | **46,561.24** / 34,744.97 | 1,176.21 / 1,274.59 (0) | **1,499.93** / 1,207.38 (**1.24x**) |
+| **`logical`** | **749.63** / 687.72 | **904.08** / 520.57 | **725.16** / 546.61 (0) | **46,929.45** / 35,414.57 | **2,747.94** / 2,339.61 (0) | **3,635.17** / 2,971.58 (**+22.3%**) |
+| **`birep`** | **841.13** / 695.30 | **984.19** / 903.34 | **1,244.22** / 1,004.79 (+25,929 / +44,992) | **46,349.54** / 36,037.71 | **2,002.11** / 1,942.68 (-94,889 / -107,336) | 1,988.61 / 2,257.24 (0.88x) |
 
 ### 3.2 `sysbench` (`E`, `E2`, `E3`, `E4`) & `T11` Bulk 10k (PG 18.6 / PG 17.11)
 
