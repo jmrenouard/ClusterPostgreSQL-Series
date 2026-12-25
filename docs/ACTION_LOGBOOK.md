@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-292 - Refresh PostgreSQL 18.6 Benchmark, Limits CSVs, and Solution Sheets (`#775`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#775` (`data/issue-775-pg18-p11`)
+- **Request / Changes / Result**: Refreshed all `87` rows of `results/benchmark_pg18.csv` and all `5` rows of `results/functional_limits_pg18.csv` (`workers=4`, `T11` `74,175-85,858 rows/s`, `T13` `10/10 OK`, `T15` `0.79-3.99 ms`), and synchronized `docs/{en,fr}/solutions/pg18_native_clustering.md` Sections 1-5 across PRs `#787`-`#797` and the closing Part 11 PR (leaving Section 6 for `#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-291 - Refresh YT Cluster 1.21.23 Benchmark CSV and Solution Sheets (`#774`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#774` (`data/issue-774-yt-p4`)
 - **Request / Changes / Result**: Refreshed all `36` rows of `results/benchmark_yt_cluster.csv` (`yt-cluster` and `yt-cluster-async` on YT Cluster `1.21.23` / PostgreSQL `18.7`), updated `tests/test_benchmark_artifacts.py` for `EXPECTED_LIMITATION_UNSUPPORTED` (`0A000` `SAVEPOINT`), and synchronized `docs/{en,fr}/solutions/yt_cluster_lite.md` Sections 1-5 across PRs `#783`, `#784`, `#785`, and the closing Part 4 PR (leaving Section 6 for `#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
