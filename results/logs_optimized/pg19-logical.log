@@ -1,0 +1,210 @@
+=== [pg19-logical] Start (PG_SCALE=20, SB=25000, WARM=5s) ===
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 24093
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.976 ms
+initial connection time = 21.485 ms
+tps = 1607.875406 (without initial connection time)
+  [pg19-logical] A_single_rw: tps=1607.88 qps=N/A avg=4.953ms p95=7.717ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d1.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 6140
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 9.764 ms
+initial connection time = 19.979 ms
+tps = 409.673827 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d2.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 6142
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 9.762 ms
+initial connection time = 19.554 ms
+tps = 409.760711 (without initial connection time)
+  [pg19-logical] B1_disjoint_rw: tps=819.43 qps=N/A avg=9.745ms p95=17.516ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 14765
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.060 ms
+initial connection time = 22.014 ms
+tps = 985.319967 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 14759
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.061 ms
+initial connection time = 24.372 ms
+tps = 984.994304 (without initial connection time)
+  [pg19-logical] B2_overlap_rw: tps=1970.31 qps=N/A avg=4.04ms p95=6.215ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 350742
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.341 ms
+initial connection time = 31.629 ms
+tps = 23428.909656 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 352599
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.340 ms
+initial connection time = 29.515 ms
+tps = 23550.699470 (without initial connection time)
+  [pg19-logical] C_multinode_ro: tps=46979.61 qps=N/A avg=0.32ms p95=0.511ms err=0 rt=0 PASS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_hot.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 28612
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 3.350 ms
+initial connection time = 20.016 ms
+tps = 2387.975792 (without initial connection time)
+  [pg19-logical] D_hot_conflict: tps=2387.98 qps=N/A avg=3.332ms p95=4.806ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
+
+Running the test with following options:
+Number of threads: 8
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+SQL statistics:
+    queries performed:
+        read:                            200620
+        write:                           57226
+        other:                           28708
+        total:                           286554
+    transactions:                        14307  (953.10 per sec.)
+    queries:                             286554 (19089.53 per sec.)
+    ignored errors:                      23     (1.53 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          15.0098s
+    total number of events:              14307
+
+Latency (ms):
+         min:                                    6.07
+         avg:                                    8.39
+         max:                                   74.04
+         95th percentile:                        9.91
+         sum:                               119983.52
+
+Threads fairness:
+    events (avg/stddev):           1788.3750/3.94
+    execution time (avg/stddev):   14.9979/0.00
+
+  [pg19-logical] E_sysbench_oltp_rw: tps=953.1 qps=19089.53 avg=8.39ms p95=9.91ms err=0 rt=23 PASS drift=0
+  [pg19-logical] E2_sysbench_oltp_ro: tps=1507.81 qps=24125.02 avg=5.3ms p95=6.43ms err=0 rt=0 PASS drift=0
+  [pg19-logical] E3_sysbench_oltp_wo: tps=1739.36 qps=10462.17 avg=4.59ms p95=6.32ms err=0 rt=78 PASS drift=0
+  [pg19-logical] E4_sysbench_point_select: tps=108093.69 qps=108093.69 avg=0.15ms p95=0.34ms err=0 rt=0 PASS drift=0
+  [pg19-logical] H_append_only_insert: tps=3412.19 qps=N/A avg=2.329ms p95=2.626ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+  [pg19-logical] G_conc_c1: tps=370.42 qps=N/A avg=2.693ms p95=3.615ms err=0 rt=0 PASS drift=0
+  [pg19-logical] G_conc_c4: tps=880.31 qps=N/A avg=4.523ms p95=5.881ms err=0 rt=0 PASS drift=0
+  [pg19-logical] G_conc_c8: tps=1849.52 qps=N/A avg=4.302ms p95=6.589ms err=0 rt=0 PASS drift=0
+  [pg19-logical] G_conc_c16: tps=3061.7 qps=N/A avg=5.185ms p95=8.995ms err=0 rt=0 PASS drift=0
+  [pg19-logical] G_conc_c32: tps=3855.53 qps=N/A avg=8.211ms p95=17.797ms err=0 rt=0 PASS drift=0
+  [pg19-logical] F_wan_netem_10ms: tps=1977.06 qps=N/A avg=4.026ms p95=6.171ms err=0 rt=0 PASS_NETEM_10MS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 19726
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.858 ms
+initial connection time = 24.907 ms
+tps = 1646.732543 (without initial connection time)
+  [pg19-logical] F_wan_netem_25ms: tps=1646.73 qps=N/A avg=4.837ms p95=7.207ms err=0 rt=0 PASS_NETEM_25MS drift=0
+  [pg19-logical] F_wan_netem_50ms: tps=1817.52 qps=N/A avg=4.381ms p95=6.681ms err=0 rt=0 PASS_NETEM_50MS drift=0
+=== [pg19-logical] Down ===
