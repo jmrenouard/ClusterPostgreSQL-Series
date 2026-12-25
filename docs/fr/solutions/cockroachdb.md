@@ -69,7 +69,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **`SERIALIZABLE` strict & dérive `0` :** Garantit l'absence d'anomalies (`0` dérive en `A`/`B1`/`B2`/`D`/`H`) et `471.61 TPS` sur `D_hot_conflict` (`0` reprise). | **Reprises `40001` & échecs `E` :** `pgbench` a subi `167`/`240`/`148` reprises (`A`/`B1`/`B2`) et `0..88` (`G`, pic `c=4` `74.11` -> `40.25 TPS` `c=32`) ; `E` échoue `685` fois (`902` validées / `1 587` tentées). |
+| **`SERIALIZABLE` strict & dérive `0` :** Garantit l'absence d'anomalies (`0` dérive en `A`/`B1`/`B2`/`D`/`H`) et `371.27 TPS` sur `D_hot_conflict` (`0` reprise). | **Reprises `40001` & échecs `E` :** `pgbench` a subi `167`/`240`/`148` reprises (`A`/`B1`/`B2`) et `0..88` (`G`, pic `c=4` `74.11` -> `40.25 TPS` `c=32`) ; `E` échoue `685` fois (`902` validées / `1 587` tentées). |
 | **Multi-Raft `RPO = 0` & lectures rapides :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `9187.31 TPS` (`C`), `13245.96 TPS` (`E4`), `30511 rows/s` (`T11`). | **Zéro extension C PG & `XCEXF`/`42601` (`L6`) :** Pas de `pgBackRest` ni d'extensions C (`pg_trgm`/`uuid-ossp`/`vector` émulés en Go) ; `TEMP TABLE` lève `XCEXF` sans flag ; `LISTEN` échoue `42601`. |
 | **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `10.06 TPS` (`25 ms`) et `4.53 TPS` (`50 ms`), devançant YugabyteDB (`5.78` / `3.06 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `145.25 TPS` (`54.91 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
 | **`rowid` auto & sûreté `T18` :** `L2` injecte un `rowid` caché ; `L4` applique `23505` global ; `L5` DDL + `SAVEPOINT` et `T13` FK `10/10` passent ; `T18` donne `next_id=51`. | **Arrêt sur perte de quorum (`L8`) & BSL :** Perdre `2/3` nœuds bloque le SQL (`57014` timeout) ; `cockroach.log` journalise un `NOTICE` de bridage licence BSL après grâce. |
@@ -88,7 +88,7 @@ Tests à `pg_scale = 2`. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` s
 | `B1_disjoint_rw` | 8 / 20s | 143.35 | N/A | 55.724 / 109.833 / 186.446 | 2869 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 139.5 | N/A | 56.814 / 98.625 / 206.04 | 2807 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 9187.31 | N/A | 1.715 / 1.138 / 3.557 | 183571 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 471.61 | N/A | 16.913 / 8.303 / 34.165 | 7091 (0) | 0 | `PASS_CONVERGED` |
+| `D_hot_conflict` | 8 / 15s | 371.27 | N/A | 21.499 / 11.499 / 44.712 | 5574 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 44.84 | 1531.47 | 177.91 / 0 / 502.2 | 902 (685) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 522.05 | 8352.78 | 15.31 / 0 / 23.52 | 6271 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 118.69 | 715.64 | 67.29 / 0 / 161.51 | 1430 (13) | 0 | `PASS` |

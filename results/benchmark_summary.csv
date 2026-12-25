@@ -52,7 +52,7 @@ cockroach,A_single_rw,2,8,20,145.25,N/A,54.91,93.997,203.447,2908,0,167,PASS_CON
 cockroach,B1_disjoint_rw,2,8,20,143.35,N/A,55.724,109.833,186.446,2869,0,240,PASS_CONVERGED,0,exp_delta=-93455 crdb_node1:acc=-93455/br=-93455/hist=2869 crdb_node2:acc=-93455/br=-93455/hist=2869 crdb_node3:acc=-93455/br=-93455/hist=2869
 cockroach,B2_overlap_rw,2,8,20,139.5,N/A,56.814,98.625,206.04,2807,0,148,PASS_CONVERGED,0,exp_delta=78122 crdb_node1:acc=78122/br=78122/hist=2807 crdb_node2:acc=78122/br=78122/hist=2807 crdb_node3:acc=78122/br=78122/hist=2807
 cockroach,C_multinode_ro,2,16,20,9187.31,N/A,1.715,1.138,3.557,183571,0,0,PASS,0,select_only 16 clients
-cockroach,D_hot_conflict,2,8,15,471.61,N/A,16.913,8.303,34.165,7091,0,0,PASS_CONVERGED,0,exp_delta=359402 crdb_node1:acc=359402/br=0/hist=7091 crdb_node2:acc=359402/br=0/hist=7091 crdb_node3:acc=359402/br=0/hist=7091
+cockroach,D_hot_conflict,2,8,15,371.27,N/A,21.499,11.499,44.712,5574,0,0,PASS_CONVERGED,0,exp_delta=279485 crdb_node1:acc=279485/br=0/hist=5574 crdb_node2:acc=279485/br=0/hist=5574 crdb_node3:acc=279485/br=0/hist=5574
 cockroach,E_sysbench_oltp_rw,2,8,20,44.84,1531.47,177.91,0,502.2,902,685,0,PASS,0,oltp_read_write tables=4 size=10000
 cockroach,F_wan_netem_25ms,2,8,15,10.06,N/A,715.768,1072.655,2930.542,167,0,14,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
 pg17-async-streaming,A_single_rw,2,8,20,542.93,N/A,14.719,18.755,37.536,10853,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-372977 pg_stream_primary:acc=-372977/br=-372977/hist=10853 pg_stream_standby:acc=-372977/br=-372977/hist=10853

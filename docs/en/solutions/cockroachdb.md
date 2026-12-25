@@ -69,7 +69,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Strict `SERIALIZABLE` & `0` Drift:** Guarantees full serializability (`0` drift across `A`/`B1`/`B2`/`D`/`H`) and `471.61 TPS` in `D_hot_conflict` (`0` retries). | **Mandatory `40001` Retries & `E` Aborts:** `pgbench` needed `167`/`240`/`148` retries (`A`/`B1`/`B2`) and `0..88` (`G`, peaking `c=4` `74.11` -> `40.25 TPS` `c=32`); `E` failed `685` (`902` committed / `1,587` attempted). |
+| **Strict `SERIALIZABLE` & `0` Drift:** Guarantees full serializability (`0` drift across `A`/`B1`/`B2`/`D`/`H`) and `371.27 TPS` in `D_hot_conflict` (`0` retries). | **Mandatory `40001` Retries & `E` Aborts:** `pgbench` needed `167`/`240`/`148` retries (`A`/`B1`/`B2`) and `0..88` (`G`, peaking `c=4` `74.11` -> `40.25 TPS` `c=32`); `E` failed `685` (`902` committed / `1,587` attempted). |
 | **`RPO = 0` Multi-Raft & Read Speed:** Survives `1/3` stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), `9,187.31 TPS` (`C`), `13,245.96 TPS` (`E4`), `30,511 rows/s` (`T11`, `536.1 ms`). | **Zero PG C Extensions & `XCEXF`/`42601` (`L6`):** No `pgBackRest` or C extensions (`pg_trgm`/`uuid-ossp`/`vector` are Go emulations); `TEMP TABLE` fails `XCEXF` unless experimental flag set; `LISTEN` fails `42601`. |
 | **Graceful WAN Curve vs. YugabyteDB:** Parallel commits retain `10.06 TPS` (`25 ms`) and `4.53 TPS` (`50 ms`), beating YugabyteDB (`5.78` / `3.06 TPS`) on WAN despite slower LAN. | **Slow Single-Row Latency & `CACHE 1` Cost:** LAN `A` hits `145.25 TPS` (`54.91 ms` avg); `SEQUENCE CACHE 1` takes `46.07 ms` (`L1`), while `unique_rowid()` is unordered. |
 | **Auto Keyless `rowid` & `T18` Safety:** `L2` injects hidden `rowid`; `L4` enforces global `23505`; `L5` DDL + `SAVEPOINT` and `T13` FK `10/10` pass; `T18` yields `next_id=51`. | **Majority Quorum Halt (`L8`) & BSL Licensing:** Losing `2/3` nodes halts SQL (`57014` timeout); `cockroach.log` emits BSL enterprise throttling `NOTICE` past grace window. |
@@ -88,7 +88,7 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 | `B1_disjoint_rw` | 8 / 20s | 143.35 | N/A | 55.724 / 109.833 / 186.446 | 2869 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 139.5 | N/A | 56.814 / 98.625 / 206.04 | 2807 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 9187.31 | N/A | 1.715 / 1.138 / 3.557 | 183571 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 471.61 | N/A | 16.913 / 8.303 / 34.165 | 7091 (0) | 0 | `PASS_CONVERGED` |
+| `D_hot_conflict` | 8 / 15s | 371.27 | N/A | 21.499 / 11.499 / 44.712 | 5574 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 44.84 | 1531.47 | 177.91 / 0 / 502.2 | 902 (685) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 522.05 | 8352.78 | 15.31 / 0 / 23.52 | 6271 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 118.69 | 715.64 | 67.29 / 0 / 161.51 | 1430 (13) | 0 | `PASS` |
