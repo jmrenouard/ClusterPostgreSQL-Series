@@ -35,7 +35,7 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 | **`pgedge-delta-apply` (#2 CRDT)** | — | — | **`2,050.63` (`0` drift)** | — | — | Zero drift on delta columns |
 | **`bucardo` (#9 Trigger)** | `642.69` | `991.07` | `982.18` (**`-366,798`**) | `874.65` (`62`) | **`514.83`** (`-20%`) | PK req; `23505` sync stall |
 | **`citus` (#7 Sharded 2PC)** | `292.14` | `285.81` | `1,381.76` (`0`) | `72.58` (`6`) | **`18.84`** (`-94%`) | `0A000` non-dist `UNIQUE`; `40001` |
-| **`yugabyte` (#5 DocDB Raft)** | `172.04` | `154.98` | `832.65` (`0`) | `128.24` (`0`) | **`5.78`** (`-97%`) | `40001` (`RR`); `0A000` `LISTEN`; `2/3` halt |
+| **`yugabyte` (#5 DocDB Raft)** | `172.04` | `154.98` | `741.05` (`0`) | `128.24` (`0`) | **`5.78`** (`-97%`) | `40001` (`RR`); `0A000` `LISTEN`; `2/3` halt |
 | **`cockroach` (#6 Pebble Raft)** | `42.08` | `74.17` | `471.61` (`0`) | `44.84` (**`685`**) | **`10.06`** (`-76%`) | `40001`; `XCEXF`; `42601`; `57014` (`2/3`) |
 
 ### PostgreSQL 18.6 Target Topologies (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)

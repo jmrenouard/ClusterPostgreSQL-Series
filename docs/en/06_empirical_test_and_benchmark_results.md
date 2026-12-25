@@ -57,12 +57,12 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | **`pgedge-delta-apply`** | **`2,050.63`** | `3.88` (`5.71`) | `1,557,577` | `1,557,577` (all 3) | **`0`** | **`PASS_CONVERGED` (CRDT)** |
 | **`bucardo`** | `982.18` | `8.14` (`17.52`) | `747,939` | `381,141` (both) | **`-366,798`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
 | **`citus`** | `1,381.76` | `5.78` (`8.78`) | `1,052,350` | `1,052,350` | `0` | `PASS_CONVERGED` |
-| **`yugabyte`** | `832.65` | `9.59` (`15.14`) | `624,295` | `624,295` | `0` | `PASS_CONVERGED` |
+| **`yugabyte`** | `741.05` | `10.78` (`16.92`) | `558,845` | `558,845` | `0` | `PASS_CONVERGED` |
 | **`cockroach`** | `471.61` | `16.91` (`34.17`) | `359,402` | `359,402` | `0` | `PASS_CONVERGED` |
 
 This experiment yields a definitive architectural result:
 - **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits. `bucardo` lost **`49.0%`** (`-366,798`) of committed money! `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
-- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.5x` YugabyteDB throughput and `4.3x` CockroachDB while remaining `PA/EL`.
+- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.8x` YugabyteDB throughput and `4.3x` CockroachDB while remaining `PA/EL`.
 
 ---
 
@@ -126,14 +126,14 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`yt-cluster-async`** (`nodes>=0`) | **`41.45`** | **`88.19`** | **`55.03`** (`0`) | **`163.01`** (`0`) | `40,774.49` | **`124.05`** | **`133.55`** | **`177,442.88`** | **`224.93`** | `8.47->4.78->2.90` | `53.94->91.68->44.20` |
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
-| **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `832.65` (`0`) | `11,582.07` | `128.24` | `360.02` | `11,557.45` | **`2,987.24`** | `15.38->5.78->3.06` | `68.14->111.55->99.49` |
+| **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `128.24` | `360.02` | `11,557.45` | **`2,987.24`** | `15.38->5.78->3.06` | `68.14->111.55->99.49` |
 | **`cockroach`** (`Pebble Raft`) | `42.08` | `60.35` | `74.17` (`0`) | `471.61` (`0`) | `13,185.54` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
 ### Four Empirical Takeaways for YT Cluster
 1. **Sync vs Async Within YT Cluster:** Switching from `cc=half` to `cc=nodes>=0` speeds writes **`2.0x` to `5.1x`** (`A` `20.63->41.45`, `B2` `10.69->55.03`, `D` `67.76->163.01`, `E1` `28.48->124.05`, `E3` `26.43->133.55 TPS`) with **`0` drift**. Trade-offs include higher retry churn (`2,173` in `B2`) and `RPO > 0` async exposure.
-2. **Reads Match Native PG (`177k` `E4`), Writes Trail Raft on LAN:** Native local reads hit **`177,442.88 TPS`** (`E4`) and `48,787.74 TPS` (`C`, `13.4x` CockroachDB on `E4`). Trigger + Rust `ytserv` checkin caps `yt-cluster` (`cc=half`) below CockroachDB on `A` (`20.63` vs `42.08 TPS`) and `11x–12x` below YugabyteDB on `D` (`67.76` vs `832.65`). Still, YT keeps `0` drift unlike `pg18-birep` (`-94,889`) or `pgedge` LWW (`-247,809`).
+2. **Reads Match Native PG (`177k` `E4`), Writes Trail Raft on LAN:** Native local reads hit **`177,442.88 TPS`** (`E4`) and `48,787.74 TPS` (`C`, `13.4x` CockroachDB on `E4`). Trigger + Rust `ytserv` checkin caps `yt-cluster` (`cc=half`) below CockroachDB on `A` (`20.63` vs `42.08 TPS`) and `~11x` below YugabyteDB on `D` (`67.76` vs `741.05`). Still, YT keeps `0` drift unlike `pg18-birep` (`-94,889`) or `pgedge` LWW (`-247,809`).
 3. **WAN `ytserv` Leader Affinity & `SQLSTATE 55000` `recon` Quarantine:** At `10/25/50ms` WAN, `yt-cluster` (`cc=half`) drops to `2.25 -> 1.41 TPS`, while `yt-cluster-async` still calls the Leader (`8.47 -> 4.78 -> 2.90 TPS`). Under `cc=nodes>=0`, running `E3` on reused post-`E1` tables triggered `SQLSTATE 55000` (`recon` blocked). Isolated table prep reached **`133.55 TPS`** (`0` drift).
 4. **Full 17-Topology Visual Traceability:** All 17 topologies render across [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17` + `PG18` + `YT`). Interactive filtering uses the **`YT vs Multi-Master`** preset in [`dashboard/index.html`](../../dashboard/index.html) with CSV lineage in [Chapter 09](09_benchmarks_methodology_and_charts.md).
 

@@ -89,7 +89,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 | `B1_disjoint_rw` | 8 / 20s | 168.2 | N/A | 47.506 / 32.538 / 108.039 | 3359 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 154.98 | N/A | 51.516 / 50.8 / 160.625 | 3099 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 11582.07 | N/A | 1.373 / 0.385 / 2.012 | 230829 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 832.65 | N/A | 9.591 / 7.008 / 15.138 | 12457 (0) | 0 | `PASS_CONVERGED` |
+| `D_hot_conflict` | 8 / 15s | 741.05 | N/A | 10.775 / 5.027 / 16.924 | 11084 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 128.24 | 2564.8 | 62.25 / 0 / 81.48 | 2574 (0) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 191.86 | 3069.76 | 41.63 / 0 / 56.84 | 2310 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 360.02 | 2160.39 | 22.19 / 0 / 33.72 | 4328 (1) | 0 | `PASS` |
