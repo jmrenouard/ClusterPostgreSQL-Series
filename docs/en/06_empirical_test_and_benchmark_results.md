@@ -48,7 +48,7 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 
 | Topology | TPS | `lat_avg_ms` (`p95`) | Expected `SUM(delta)` | Observed `SUM(abalance)` | `balance_drift` | Convergence Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`pg17-standalone`** | `3,128.63` | `2.54` (`3.95`) | `2,362,664` | `2,362,664` | `0` | `PASS_SINGLE_PRIMARY` |
+| **`pg17-standalone`** | `2,500.76` | `3.18` (`4.65`) | `1,880,824` | `1,880,824` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg17-async-streaming`** | `2,081.26` | `3.82` (`6.12`) | `1,578,778` | `1,578,778` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg17-sync-streaming`** | `1,370.10` | `5.83` (`8.73`) | `1,035,721` | `1,035,721` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg17-logical`** | `2,386.93` | `3.33` (`5.47`) | `1,808,364` | `1,808,364` | `0` | `PASS_SINGLE_PRIMARY` |
@@ -72,7 +72,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 
 | Topology | Suite E `sysbench` TPS | Suite E QPS (`p95 ms`) | Suite E `tx_failed` | Suite A Local TPS | Suite F `netem 25ms` TPS (`p95 ms`) | WAN Drop |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`pg17-standalone`** | `1,129.51` | `22,687.48` (`7.56`) | `112` | `788.23` | N/A | N/A |
+| **`pg17-standalone`** | `1,064.38` | `21,380.22` (`8.90`) | `103` | `788.23` | N/A | N/A |
 | **`pg17-async-streaming`** | `962.84` | `19,353.12` (`10.27`) | `107` | `610.15` | **`599.61`** (`34.38`) | `-1.7%` |
 | **`pg17-sync-streaming`** | `819.36` | `16,493.23` (`11.65`) | `118` | `409.48` | **`57.00`** (`353.49`) | **`-86.1%`** |
 | **`pg17-logical`** | `595.81` | `11,974.58` (`23.95`) | `65` | `532.38` | **`654.11`** (`30.58`) | `0%` (+23% var) |

@@ -3,8 +3,8 @@ pg17-standalone,A_single_rw,2,8,20,788.23,N/A,10.13,9.724,24.454,15802,0,0,PASS_
 pg17-standalone,B1_disjoint_rw,2,8,20,877.26,N/A,9.101,5.981,17.369,17536,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=24030 pg17_standalone:acc=24030/br=24030/hist=17536
 pg17-standalone,B2_overlap_rw,2,8,20,770.22,N/A,10.371,10.785,25.802,15398,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-410468 pg17_standalone:acc=-410468/br=-410468/hist=15398
 pg17-standalone,C_multinode_ro,2,16,20,40865.51,N/A,0.356,0.09,0.51,815784,0,0,PASS,0,select_only 16 clients
-pg17-standalone,D_hot_conflict,2,8,15,3128.63,N/A,2.541,0.965,3.946,46888,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=2362664 pg17_standalone:acc=2362664/br=0/hist=46888
-pg17-standalone,E_sysbench_oltp_rw,2,8,20,1129.51,22687.48,7.05,0,7.56,23387,112,0,PASS,0,oltp_read_write tables=4 size=10000
+pg17-standalone,D_hot_conflict,2,8,15,2500.76,N/A,3.18,3.181,4.647,37473,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1880824 pg17_standalone:acc=1880824/br=0/hist=37473
+pg17-standalone,E_sysbench_oltp_rw,2,8,20,1064.38,21380.22,7.51,0,8.9,21299,103,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-sync-streaming,A_single_rw,2,8,20,409.48,N/A,19.516,15.543,50.307,8192,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=472382 pg17_sync_primary:acc=472382/br=472382/hist=8192 pg17_sync_standby:acc=472382/br=472382/hist=8192
 pg17-sync-streaming,B1_disjoint_rw,2,8,20,407.41,N/A,19.612,16.57,45.134,8152,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-190293 pg17_sync_primary:acc=-190293/br=-190293/hist=8152 pg17_sync_standby:acc=-190293/br=-190293/hist=8152
 pg17-sync-streaming,B2_overlap_rw,2,8,20,465.22,N/A,17.171,18.922,46.194,9315,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=230906 pg17_sync_primary:acc=230906/br=230906/hist=9315 pg17_sync_standby:acc=230906/br=230906/hist=9315
