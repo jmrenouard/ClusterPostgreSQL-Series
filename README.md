@@ -104,6 +104,7 @@ See the [Diataxis Documentation Portal](docs/index.md) for a goal-based map acro
 
 | Chapter | English (`docs/en/`) | Français (`docs/fr/`) |
 | :--- | :--- | :--- |
+| **00 — Syllabus** | [00 — Study Syllabus and Glossary](docs/en/00_study_syllabus_and_glossary.md) | [00 — Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) |
 | **01 — Taxonomy** | [01 — Executive Summary & Taxonomy](docs/en/01_executive_summary_and_taxonomy.md) | [01 — Synthèse et taxonomie](docs/fr/01_synthese_et_taxonomie.md) |
 | **02 — Theory** | [02 — CAP, PACELC & Conflict Calculus](docs/en/02_theoretical_foundations_cap_pacelc_conflicts.md) | [02 — Fondements théoriques & conflits](docs/fr/02_fondements_theoriques_cap_pacelc_conflits.md) |
 | **03a — Native/Ext** | [03a — Native Logical, Extensions & Baselines](docs/en/03a_solutions_native_and_extensions.md) | [03a — Solutions natives & extensions](docs/fr/03a_catalogue_natif_et_extensions.md) |
@@ -119,6 +120,7 @@ See the [Diataxis Documentation Portal](docs/index.md) for a goal-based map acro
 | **12 — PG 18.6** | [12 — PostgreSQL 18.6 Clustering & Benchmarks](docs/en/12_postgresql_18_clustering_and_benchmarks.md) | [12 — Clustering PostgreSQL 18.6 et benchmarks](docs/fr/12_clustering_postgresql_18_et_benchmarks.md) |
 | **13 — V5 Tuning** | [13 — Production Tuning & Realistic Scale Benchmarks](docs/en/13_production_tuning_and_realistic_benchmarks.md) | [13 — Optimisation de Production et Benchmarks Réalistes](docs/fr/13_optimisation_production_et_benchmarks_realistes.md) |
 | **14 — TDE** | [14 — Transparent Data Encryption (TDE)](docs/en/14_transparent_data_encryption_tde.md) | [14 — Chiffrement Transparent (TDE)](docs/fr/14_chiffrement_transparent_tde.md) |
+| **15 — PG 19.0** | [15 — PostgreSQL 19.0 Clustering & Benchmarks](docs/en/15_postgresql_19_clustering_and_benchmarks.md) | [15 — Clustering PostgreSQL 19.0 et benchmarks](docs/fr/15_clustering_postgresql_19_et_benchmarks.md) |
 
 ---
 
@@ -162,31 +164,36 @@ PoC topologies, `T11–T18` suites, and V2 benchmarks use [`jmrenouard/multi-db-
 | `docker-compose-pg17-baseline.yml` | PG 17 Standalone & Sync Streaming | `postgres:17` |
 | `docker-compose-pg-streaming.yml` / `pg-logical.yml` | PG 17 Async Streaming & Uni-Logical | `postgres:17` |
 | `docker-compose-pg-birep.yml` | PG 17 Bidirectional (`origin=none`) + HAProxy | `postgres:17`, `haproxy:lts-alpine` |
-| `docker-compose-pgedge.yml` | 3-Node pgEdge Spock `5.0.14` + Snowflake + HAProxy | `ghcr.io/pgedge/pgedge-postgres:17-spock5-minimal` |
-| `docker-compose-bucardo.yml` | 2-Node PG 17 (`plperl`) + Bucardo `5.6.0` Daemon | Custom `postgres:17` + `debian:trixie-slim` |
-| `docker-compose-citus.yml` | Citus `14.2.0` (1 Coordinator + 2 Workers) | `citusdata/citus:14.2.0-pg17` |
-| `docker-compose-yugabyte.yml` | 3-Node YugabyteDB RF=3 YSQL + DocDB + HAProxy `:15470` | `yugabytedb/yugabyte:2026.1.3.0-b100`, `haproxy:lts-alpine` |
-| `docker-compose-cockroach.yml` | 3-Node CockroachDB RF=3 Multi-Raft + HAProxy `:15480` | `cockroachdb/cockroach:latest-v25.4`, `haproxy:lts-alpine` |
+| `docker-compose-pgedge.yml` | 3-Node pgEdge Spock `5.0.15` + Snowflake + HAProxy | `ghcr.io/pgedge/pgedge-postgres:19-spock5-minimal` |
+| `docker-compose-bucardo.yml` | 2-Node PG 18 (`plperl`) + Bucardo `5.6.0` Daemon | `multi-db-bucardo-pg18:latest`, `multi-db-bucardo-daemon:latest` |
+| `docker-compose-citus.yml` | Citus `15.0.0-pg19` (1 Coordinator + 2 Workers) | `citusdata/citus:15.0.0-pg19`, `haproxy:lts-alpine` |
+| `docker-compose-yugabyte.yml` | 3-Node YugabyteDB RF=3 YSQL + DocDB + HAProxy `:15470` | `yugabytedb/yugabyte:2026.1.3.3-b3`, `haproxy:lts-alpine` |
+| `docker-compose-cockroach.yml` | 3-Node CockroachDB `v26.4.3` RF=3 Multi-Raft + HAProxy `:15480` | `cockroachdb/cockroach:latest-v26.4`, `haproxy:lts-alpine` |
 | `docker-compose-pg18-streaming.yml` | PG 18.6 Standalone, Async & Sync Streaming (`AIO worker`) | `postgres:18` (`18.6`) |
 | `docker-compose-pg18-logical.yml` | PG 18.6 Uni-Directional Logical (`substream=p`, `pubgencols=s`) | `postgres:18` (`18.6`) |
 | `docker-compose-pg18-birep.yml` | PG 18.6 Bidirectional Logical (`origin=none`, `uuidv7()`) + HAProxy | `postgres:18` (`18.6`), `haproxy:lts-alpine` |
-| `docker-compose-yt-cluster.yml` | 3-Node YT Cluster 1.21.3 (`yt_cluster` + `ytserv` XA 2PC) | `dbinvent/yt:1.21.3` (`PG 18.7`) |
+| `docker-compose-pg19-streaming.yml` | PG 19.0 Standalone, Async & Sync Streaming (`WAIT FOR LSN`) | `postgres:19` (`19.0`) |
+| `docker-compose-pg19-logical.yml` | PG 19.0 Uni-Directional Logical (`FOR ALL SEQUENCES`) | `postgres:19` (`19.0`) |
+| `docker-compose-pg19-birep.yml` | PG 19.0 Bidirectional Logical (`origin=none`, `uuidv7()`) + HAProxy | `postgres:19` (`19.0`), `haproxy:lts-alpine` |
+| `docker-compose-yt-cluster.yml` | 3-Node YT Cluster `1.21.23` (`yt_cluster` + `ytserv` XA 2PC) | `dbinvent/yt:1.21.23` (`PG 18.7`) |
+| `docker-compose-patroni.yml` / `pgpool.yml` | Submodule HA (`#15b` Patroni + `etcd`, `#11` PgPool-II) | `patroni-rhel8-postgresql`, `postgres:19`, `multi-db-pgpool` |
 
 ### Common Commands
 
 ```bash
-# Initialize the multi-db-docker-env Git submodule (13 Compose stacks; v2.6.4 benchmark harness)
+# Initialize the multi-db-docker-env Git submodule (16 PG Compose stacks; v2.8.0 benchmark harness)
 make init-env
 make help
 
-# Run unit tests (security, math, 13 charts, dual-dataset 18-topology dashboard) and Compose/Bash lint
+# Run unit tests (security, math, 14 charts, dual-dataset 23-topology dashboard) and Compose/Bash lint
 make test && make lint
 
-# Run topology lifecycle, benchmarks (V1/V2 + PG 18.6 + YT + V5 Scale=20), charts, and dashboard
+# Run topology lifecycle, benchmarks (V1/V2 + PG 18.6 + PG 19.0 + YT + V5 Scale=20), charts, and dashboard
 cp .env.example .env
 make build-bench-image  # Build multi-db-pgbench-sysbench:latest from scripts/Dockerfile.bench
 make up-pgedge && make test-pgedge && make down-pgedge
-make bench-all && make bench-pg18 && make bench-yt-cluster && make bench-optimized && make popularity && make charts && make dashboard
+make bench-all && make bench-pg18 && make bench-pg19 && make bench-yt-cluster && make bench-optimized && make popularity && make charts && make dashboard
+make docs-build && make docs-check    # Build & verify EN/FR MkDocs Material portal in site/
 make pages-build && make pages-check  # Stage & verify offline GitHub Pages bundle in _site/
 ```
 
