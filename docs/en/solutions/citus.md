@@ -83,8 +83,8 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 292.14 | N/A | 27.345 / 26.087 / 62.475 | 5847 (0) | 0 | `PASS_CONVERGED` |
-| `B1_disjoint_rw` | 8 / 20s | 265.29 | N/A | 30.123 / 23.832 / 68.37 | 5308 (0) | 0 | `PASS_CONVERGED` |
-| `B2_overlap_rw` | 8 / 20s | 312.98 | N/A | 25.533 / 23.759 / 59.067 | 6263 (0) | 0 | `PASS_CONVERGED` |
+| `B1_disjoint_rw` | 8 / 20s | 279.05 | N/A | 28.628 / 25.621 / 52.893 | 5602 (0) | 0 | `PASS_CONVERGED` |
+| `B2_overlap_rw` | 8 / 20s | 285.81 | N/A | 27.959 / 30.461 / 66.962 | 5719 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 21324.7 | N/A | 0.724 / 0.242 / 1.04 | 425845 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 1691.45 | N/A | 4.716 / 1.265 / 6.722 | 25354 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 189.44 | 3796.81 | 42.17 / 0 / 50.11 | 3797 (9) | 0 | `PASS` |

@@ -27,7 +27,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | **#1 `pg-birep`** | `695.30` (`11.49`) | `903.34` (`8.84`) | `1,004.79` (`7.95`) | `0` | **`+44,992` (Diverged)** | `36,037.71` (`0.420`) |
 | **#2 `pgedge` (Spock 5)** | `665.73` (`12.00`) | `907.42` (`8.80`) | `1,017.54` (`7.85`) | `0` | **`-41,154` (Lost)** | `40,672.59` (`0.372`) |
 | **#9 `bucardo`** | `642.69` (`12.43`) | `816.62` (`9.78`) | `991.07` (`8.06`) | `0` | **`-308,387` (Lost)** | `39,647.01` (`0.383`) |
-| **#7 `citus`** | `292.14` (`27.35`) | `265.29` (`30.12`) | `312.98` (`25.53`) | `0` | `0` | `21,324.70` (`0.724`) |
+| **#7 `citus`** | `292.14` (`27.35`) | `279.05` (`28.63`) | `285.81` (`27.96`) | `0` | `0` | `21,324.70` (`0.724`) |
 | **#5 `yugabyte`** | `173.64` (`45.88`) | `194.75` (`41.04`) | `170.19` (`46.96`) | `0` | `0` | `17,150.58` (`0.922`) |
 | **#6 `cockroach`** | `42.08` (`187.60`) | `60.35` (`132.32`) | `74.17` (`106.44`) | `96` | `0` | `13,185.54` (`1.199`) |
 
@@ -88,7 +88,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2. By contrast, stock `sysbench` lacks `40001` retries and suffered **`685` errors alongside `902` commits (`43.2%` exposure)** at `502.20 ms` `p95`. Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`0` errors** (`128.24 TPS`).
 2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
-   - `citus` collapsed by `-93.0%` (`21.67 TPS`, `avg = 364.81 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
+   - `citus` collapsed by `-92.6%` (`21.67 TPS`, `avg = 364.81 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
    - `yugabyte` (`5.78 TPS`, `avg = 1,327.30 ms`, `p95 = 3,401.33 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.7%` and `-76.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
    - Asynchronous `PA/EL` systems (`pg17-logical` `755.98 TPS`, `pgedge` `713.82 TPS`, `pg-birep` `617.50 TPS`, `bucardo` `514.83 TPS`) committed locally without waiting for WAN round-trips.
 
