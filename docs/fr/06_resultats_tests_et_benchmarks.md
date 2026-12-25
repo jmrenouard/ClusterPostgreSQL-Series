@@ -65,7 +65,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | **`pg17-async-streaming`** | 849,55 | 17 060,14 | 9,41 / 11,87 ms | 77 | **567,81** | 14,07 / 35,27 ms | +4,6 % |
 | **`pg17-sync-streaming`** | 663,82 | 13 349,30 | 12,04 / 17,63 ms | 81 | **60,05** | 132,38 / 330,72 ms | **-87,6 %** |
 | **`pg17-logical`** | 858,97 | 17 239,60 | 9,31 / 10,65 ms | 67 | **755,98** | 10,57 / 26,20 ms | +9,9 % |
-| **`pg-birep` (`#1`)** | 882,73 | 17 724,83 | 9,05 / 12,08 ms | 78 | **824,04** | 9,69 / 24,95 ms | +18,5 % |
+| **`pg-birep` (`#1`)** | 882,73 | 17 724,83 | 9,05 / 12,08 ms | 78 | **617,50** | 12,94 / 32,14 ms | -11,2 % |
 | **`pgedge` (`#2`)** | 888,56 | 17 873,46 | 8,99 / 15,27 ms | 114 | **646,77** | 12,32 / 32,40 ms | +16,3 % |
 | **`bucardo` (`#9`)** | 1 232,84 | 24 757,64 | 6,48 / 7,70 ms | 112 | **763,23** | 10,47 / 27,26 ms | +3,8 % |
 | **`citus` (`#7`)** | 189,44 | 3 796,81 | 42,17 / 50,11 ms | 9 (sur 3 806 ; 3 797 val.) | **21,67** | 364,81 / 633,96 ms | **-93,0 %** |
@@ -73,7 +73,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | **`cockroach` (`#6`)** | 44,84 | 1 531,47 | 177,91 / 502,20 ms | **685** (sur 1 587 ; 902 val.) | **10,06** | 715,77 / 2 930,54 ms | **-76,1 %** (14 retries) |
 
 ### Analyse de l'effondrement WAN et du comportement `sysbench`
-1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 173,64 -> **5,78 TPS**, `-96,7 %`, `p95` `3,40 s`). `cockroach` tombe à **10,06 TPS** (`p95` `2,93 s`), `citus` à **21,67 TPS** (`p95` `633,96 ms`) et `pg17-sync-streaming` à **60,05 TPS**. À l'opposé, les architectures **PA/EL** (`pg-birep` 824,04 TPS, `bucardo` 763,23 TPS, `pgedge` 646,77 TPS) conservent une latence locale quasi constante autour de 10 ms.
+1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 173,64 -> **5,78 TPS**, `-96,7 %`, `p95` `3,40 s`). `cockroach` tombe à **10,06 TPS** (`p95` `2,93 s`), `citus` à **21,67 TPS** (`p95` `633,96 ms`) et `pg17-sync-streaming` à **60,05 TPS**. À l'opposé, les architectures **PA/EL** (`pg-birep` 617,50 TPS, `bucardo` 763,23 TPS, `pgedge` 646,77 TPS) conservent une latence locale autour de 10 à 13 ms.
 2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB. À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **685 erreurs** (`tx_failed`), limitant le débit à 44,84 TPS (`p95` `502,20 ms`). Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **0 erreur**, au prix d'une latence moyenne de 62,25 ms.
 3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers. Ce coût d'orchestration limite le débit local à 309,04 TPS (`A`) et 189,44 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
 

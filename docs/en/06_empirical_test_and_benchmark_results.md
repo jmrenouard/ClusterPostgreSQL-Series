@@ -76,7 +76,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | **`pg17-async-streaming`** | `849.55` | `17,060.14` (`11.87`) | `77` | `542.93` | **`567.81`** (`35.27`) | `+4.6%` |
 | **`pg17-sync-streaming`** | `663.82` | `13,349.30` (`17.63`) | `81` | `482.52` | **`60.05`** (`330.72`) | **`-87.6%`** |
 | **`pg17-logical`** | `858.97` | `17,239.60` (`10.65`) | `67` | `687.72` | **`755.98`** (`26.20`) | `+9.9%` |
-| **`pg-birep`** | `882.73` | `17,724.83` (`12.08`) | `78` | `695.30` | **`824.04`** (`24.95`) | `+18.5%` |
+| **`pg-birep`** | `882.73` | `17,724.83` (`12.08`) | `78` | `695.30` | **`617.50`** (`32.14`) | `-11.2%` |
 | **`pgedge` (Spock 5)** | `888.56` | `17,873.46` (`15.27`) | `114` | `556.06` | **`646.77`** (`32.40`) | `0%` (+16% var) |
 | **`bucardo`** | **`1,232.84`** | `24,757.64` (`7.70`) | `112` | `735.38` | **`763.23`** (`27.26`) | `0%` (+4% var) |
 | **`citus`** | `189.44` | `3,796.81` (`50.11`) | `9` (of `3,806`; `3,797` comm.) | `309.04` | **`21.67`** (`633.96`) | **`-93.0%`** |
@@ -90,7 +90,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.0%` (`21.67 TPS`, `avg = 364.81 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
    - `yugabyte` (`5.78 TPS`, `avg = 1,327.30 ms`, `p95 = 3,401.33 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.7%` and `-76.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
-   - Asynchronous `PA/EL` systems (`pg-birep` `824.04 TPS`, `pgedge` `646.77 TPS`, `bucardo` `763.23 TPS`) committed locally without waiting for WAN round-trips.
+   - Asynchronous `PA/EL` systems (`pg-birep` `617.50 TPS`, `pgedge` `646.77 TPS`, `bucardo` `763.23 TPS`) committed locally without waiting for WAN round-trips.
 
 ---
 
