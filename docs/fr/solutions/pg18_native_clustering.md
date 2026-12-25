@@ -79,7 +79,7 @@ Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`pg18-standalone`** | 766.25 (`27.14 ms`) | 49,599.55 | 1,047.13 | 1,890.07 | 3,495.86 | N/A | 80,108 (`125ms`) |
 | **`pg18-async-streaming`** | 600.34 (`34.281 ms`) | 46,875.78 | 943.75 | 1,547.64 | 2,577.13 | 556.82 | 87,903 (`114ms`, `88.4ms`) |
-| **`pg18-sync-streaming`** | 497.94 (`40.98 ms`) | 32,258.16 | 767.63 | 1,184.57 | 1,760.26 | 41.56 (`p95 529.136 ms`) | 75,629 (`132ms`, `99.8ms`) |
+| **`pg18-sync-streaming`** | 508.40 (`39.19 ms`) | 46,561.24 | 704.41 | 1,163.78 | 1,499.93 | 51.72 (`p95 400.468 ms`) | 75,629 (`132ms`, `99.8ms`) |
 | **`pg18-logical`** | 314.26 (`79.055 ms`) | 45,862.68 | 1,027.84 | 1,582.39 | **3,518.49** (`+85.1%`) | 844.10 | 69,827 (`143ms`, `316.0ms`) |
 | **`pg18-birep`** | 514.28 (`40.902 ms`) | 42,190.66 | 1,055.55 | 1,492.99 | **2,066.70** (`3.30x`, `uuidv7()`) | 747.42 | 70,470 (`142ms`, `321.2ms`) |
 
@@ -102,7 +102,7 @@ Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_
 | **`uuidv7()` natif + bond 3,30x en append-only :** Résout la génération de PK actif-actif nativement (`50/50`, `0` `23505`, `2,066.70 TPS` en `pg18-birep`, `3,518.49 TPS` en `pg18-logical`). | **Sync séquences logiques reportée à PG 19 (`42601`) :** `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` échouent en `SQLSTATE 42601` ; `setval()` scripté reste impératif au basculement. |
 | **Scans froids AIO et checksums par défaut :** `io_method=worker` réduit la latence à froid de `-18.5%` (`829.4` vs `1,018.3 ms`), et `data_checksums=on` protège contre la corruption silencieuse. | **Zéro résolution automatique de conflit ni DDL :** `pg18-birep` diverge sur clés partagées (`B2` `-338`, `D` `-83,252`, `T13` `23503x8`) et gèle l'apply sur `23505` sans Spock/PGD/CRDT. |
 | **Observabilité complète sur 7 compteurs :** `pg_stat_subscription_stats` expose `confl_multiple_unique_conflicts` et les 6 compteurs PG 17 pour les alertes et runbooks `SKIP (lsn=...)`. | **Rupture Docker et surcoût micro-TX :** `PGDATA=/var/lib/postgresql/18/docker` casse les montages PG 17 ; `io_uring` lève `EPERM` ; les micro-commits en cache paient `-8,5%` à `-10,3%`. |
-| **Zéro extension & chargement massif rapide :** 100 % licence PostgreSQL, `T11` atteint `69,827–87,903 rows/s` et le lag `T15` tombe à `1.25–4.41 ms` p50. | **Physique WAN synchrone inchangée :** `pg18-sync-streaming` chute à `41.56 TPS` sous `25ms` WAN (`p95 529.136 ms`) et bloque le primaire (`wait_event=SyncRep`) si son unique standby tombe. |
+| **Zéro extension & chargement massif rapide :** 100 % licence PostgreSQL, `T11` atteint `69,827–87,903 rows/s` et le lag `T15` tombe à `1.25–4.41 ms` p50. | **Physique WAN synchrone inchangée :** `pg18-sync-streaming` chute à `51.72 TPS` sous `25ms` WAN (`p95 400.468 ms`) et bloque le primaire (`wait_event=SyncRep`) si son unique standby tombe. |
 
 ---
 
