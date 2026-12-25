@@ -1,0 +1,110 @@
+=== [pg17-standalone] Starting ===
+  T11: PASS: 86468 rows/s (116ms); catchup=0ms (single-view)
+  T12: PASS: primary row-lock serialized (final=DELETED)
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 1/1 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=0.71ms p95=1.02ms max=1.21ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(92ms); post_commit_vis=96ms (ok=True)
+  T18: PASS: single sequence safe (next_id=51)
+  T16: PASS: WAL crash recovery 20/20 (RPO=0); restart+write OK (21/21)
+=== [pg17-standalone] Down ===
+Saved 1 rows to results/extended_functional_matrix.csv
+=== [pg17-async-streaming] Starting ===
+  T11: PASS: 81101 rows/s (123ms); peer_catchup=94.6ms
+  T12: PASS: standby DELETE rejected (25006); primary row-lock serialized (final=DELETED)
+  T13: EXPECTED_LIMITATION: 0/10 ok; failures=25006x10
+  T14: PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=3.77ms p95=4.46ms max=8.01ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(102ms); post_commit_vis=94ms (ok=True)
+  T18: PASS: physical WAL synced seq on standby (last_value=66|true; safe on pg_promote)
+  T16: PASS: peer_surv=20/20 RPO=0 RO_standby; post_restart=21/21
+=== [pg17-async-streaming] Down ===
+Saved 2 rows to results/extended_functional_matrix.csv
+=== [pg17-sync-streaming] Starting ===
+  T11: PASS: 76666 rows/s (130ms); peer_catchup=94.5ms
+  T12: PASS: standby DELETE rejected (25006); primary row-lock serialized (final=DELETED)
+  T13: EXPECTED_LIMITATION: 0/10 ok; failures=25006x10
+  T14: PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=0.98ms p95=1.43ms max=1.64ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(94ms); post_commit_vis=93ms (ok=True)
+  T18: PASS: physical WAL synced seq on standby (last_value=66|true; safe on pg_promote)
+  T16: PASS: peer_surv=20/20 RPO=0 RO_standby; post_restart=21/21
+=== [pg17-sync-streaming] Down ===
+Saved 3 rows to results/extended_functional_matrix.csv
+=== [pg17-logical] Starting ===
+  T11: PASS: 83460 rows/s (120ms); peer_catchup=295.1ms
+  T12: EXPECTED_LIMITATION: DIVERGED pub=upd_n1 sub=DELETED (missing-row UPDATE ignored)
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=0.91ms p95=1.36ms max=1.69ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(93ms); post_commit_vis=95ms (ok=True)
+  T18: EXPECTED_LIMITATION: peer seq stuck at 1|false -> insert hit SQLSTATE 23505
+  T16: PASS: peer_surv=20/20 RPO=0 sub_writable_local; post_restart=21/21
+=== [pg17-logical] Down ===
+Saved 4 rows to results/extended_functional_matrix.csv
+=== [pg-birep] Starting ===
+  T11: PASS: 61788 rows/s (162ms); peer_catchup=281.3ms
+  T12: EXPECTED_LIMITATION: DELETE won silently n1=DELETED n2=DELETED
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=0.81ms p95=1.08ms max=1.31ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(95ms); post_commit_vis=93ms (ok=True)
+  T18: EXPECTED_LIMITATION: peer seq stuck at 1|false -> insert hit SQLSTATE 23505
+  T16: PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21
+=== [pg-birep] Down ===
+Saved 5 rows to results/extended_functional_matrix.csv
+=== [pgedge] Starting ===
+  T11: PASS: 81118 rows/s (123ms); peer_catchup=519.3ms
+  T12: EXPECTED_LIMITATION: Spock tombstone race n1/n2/n3=DELETED/DELETED/DELETED (resolutions=0)
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 3/3 identical md5=f798eb5a (BYTEA=65536B JSONB/NULL/TS/UTF8; SQL_ASCII chr()=54000)
+  T15: p50=0.85ms p95=1.06ms max=2.23ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(96ms); post_commit_vis=99ms (ok=True)
+  T18: EXPECTED_LIMITATION: peer seq stuck at 1|false -> insert hit SQLSTATE 23505 (use snowflake.nextval)
+  T16: PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21
+=== [pgedge] Down ===
+Saved 6 rows to results/extended_functional_matrix.csv
+=== [bucardo] Starting ===
+  T11: PASS: 50404 rows/s (198ms); peer_catchup=94.6ms
+  T12: EXPECTED_LIMITATION: bucardo_latest race n1=DELETED n2=DELETED
+  T13: EXPECTED_LIMITATION: 0/10 ok; failures=23503x10
+  T14: PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=544.63ms p95=1267.87ms max=1286.92ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(105ms); post_commit_vis=98ms (ok=True)
+  T18: EXPECTED_LIMITATION: peer seq stuck at 1|false -> insert hit SQLSTATE 23505
+  T16: PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=20/21
+=== [bucardo] Down ===
+Saved 7 rows to results/extended_functional_matrix.csv
+=== [citus] Starting ===
+  T11: PASS: 22654 rows/s (441ms); catchup=0ms (single-view)
+  T12: PASS: consensus (upd=OK del=OK) nodes=DELETED
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 1/1 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=1.21ms p95=10.87ms max=16.06ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(106ms); post_commit_vis=108ms (ok=True)
+  T18: PASS: single sequence safe (next_id=51)
+  T16: EXPECTED_LIMITATION: worker2 SIGKILL failed query (rc=1 08006); recovered 21/21
+=== [citus] Down ===
+Saved 8 rows to results/extended_functional_matrix.csv
+=== [yugabyte] Starting ===
+  T11: PASS: 37327 rows/s (268ms); peer_catchup=694.3ms
+  T12: PASS: consensus (upd=OK del=OK) nodes=DELETED/DELETED/DELETED
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 3/3 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=1.83ms p95=2.10ms max=36.32ms (n=30)
+  T17: PASS: NO_DIRTY_READ; side_tx_unblocked(141ms); post_commit_vis=195ms (ok=True)
+  T18: PASS: global sequence safe on node2 (next_id=101; zero 23505)
+  T16: PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21
+=== [yugabyte] Down ===
+Saved 9 rows to results/extended_functional_matrix.csv
+=== [cockroach] Starting ===
+  T11: PASS: 30511 rows/s (328ms); peer_catchup=536.1ms
+  T12: PASS: consensus (upd=OK del=OK) nodes=DELETED/DELETED/DELETED
+  T13: PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)
+  T14: PASS: 3/3 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)
+  T15: p50=2.38ms p95=7.30ms max=18.77ms (n=30)
+  T17: PASS: NO_DIRTY_READ(serializable_intent_wait=2.3s); side_tx_unblocked(107ms); post_commit_vis=88ms (ok=True)
+  T18: PASS: global sequence safe on node2 (next_id=51; zero 23505)
+  T16: PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21
+=== [cockroach] Down ===
+Saved 10 rows to results/extended_functional_matrix.csv
