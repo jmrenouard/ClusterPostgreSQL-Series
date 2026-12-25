@@ -36,11 +36,12 @@ make build-bench-image
 ```bash
 make bench-all
 make bench-pg18
+make bench-pg19
 make bench-yt-cluster
 make bench-optimized
 ```
 
-5. Rebuild the 13 PNG charts and offline HTML explorer from `results/`:
+5. Rebuild the 14 PNG charts and offline HTML explorer from `results/`:
 
 ```bash
 make charts

@@ -36,11 +36,12 @@ make build-bench-image
 ```bash
 make bench-all
 make bench-pg18
+make bench-pg19
 make bench-yt-cluster
 make bench-optimized
 ```
 
-5. Générez les 13 graphiques PNG et l'explorateur HTML :
+5. Générez les 14 graphiques PNG et l'explorateur HTML :
 
 ```bash
 make charts
