@@ -386,6 +386,9 @@
 ### APP-017 - MkDocs Cloudflare Beacon & Static Dashboard Exclusion (`#733`)
 - **Date / Action**: `2026-12-21` (`ACT-280`) | **Approximation**: Cloudflare beacon (`758fa4af4a654a5cb95379c949f0d689`, `CF_BEACON_TOKEN` override) injects via `overrides/main.html` on EN/FR MkDocs pages; offline `dashboard/index.html` omits external scripts (`tests/test_benchmark_artifacts.py`).
 
+### APP-018 - Submodule `43cf9d5` PG 19 & Upgraded Stacks Pending Live Benchmarks (`M6a`)
+- **Date / Action**: `2026-12-25` (`ACT-281`, `#735`) | **Approximation**: `env/multi-db-docker-env` (`43cf9d5`) adds `pg19-streaming`/`logical`/`birep` (`PG 19.0 GA`), `Spock 5.0.15`, `Citus 15.0.0-pg19`, `Bucardo` (`PG 18`), `Yugabyte 2026.1.3.3-b3`, `Cockroach v26.4.3`, and `YT 1.21.23`, while `results/*.csv`, charts, and sheets remain on baseline during M6a. Remove after Phase 16 benchmarks regenerate `results/` and docs.
+
 ## 4. Unimplemented Ideas & Future Roadmap (`IDEA-XXX`)
 
 ### IDEA-001 - Automated Cross-Topology `pgbench` & `sysbench` Matrix
