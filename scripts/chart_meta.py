@@ -1,4 +1,4 @@
-"""Shared 18-topology palette, CSV loaders, and Log10 chart styling helpers."""
+"""Shared 22-topology palette, CSV loaders, and Log10 chart styling helpers."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ CSVS = (
     "benchmark_wan_sweep.csv",
     "benchmark_concurrency_sweep.csv",
     "benchmark_pg18.csv",
+    "benchmark_pg19.csv",
     "benchmark_yt_cluster.csv",
 )
 
@@ -46,10 +47,15 @@ TOPOS = [
     ("pg18-sync-streaming", "PG18 Sync Stream", "#2563eb"),
     ("pg18-logical", "PG18 Logical Uni", "#14b8a6"),
     ("pg18-birep", "PG18 BiRep (uuidv7)", "#059669"),
+    ("pg19-standalone", "PG19 Standalone", "#334155"),
+    ("pg19-async-streaming", "PG19 Async Stream", "#38bdf8"),
+    ("pg19-sync-streaming", "PG19 Sync Stream", "#1e40af"),
+    ("pg19-logical", "PG19 Logical Uni", "#0f766e"),
+    ("pg19-birep", "PG19 BiRep (uuidv7)", "#10b981"),
     ("pgedge", "pgEdge Spock (LWW)", "#f59e0b"),
     ("pgedge-delta-apply", "pgEdge delta_apply", "#16a34a"),
     ("bucardo", "Bucardo 5.6", "#ea580c"),
-    ("citus", "Citus 14.2", "#7c3aed"),
+    ("citus", "Citus 15.0", "#7c3aed"),
     ("yugabyte", "YugabyteDB Raft", "#db2777"),
     ("cockroach", "CockroachDB Raft", "#dc2626"),
     ("cockroach-rc", "CockroachDB (RC)", "#991b1b"),
@@ -80,7 +86,7 @@ SLAB = {
 
 SCOL = ["#1e40af", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444"]
 BKW, NAN = {"ec": "#fff", "lw": 0.4}, float("nan")
-DEFAULT_FOOT = "LightPath | ClusterPostgreSQL-Series | 17-Topology Benchmarks (PG 17/18 + YT)"
+DEFAULT_FOOT = "LightPath | ClusterPostgreSQL-Series | 22-Topology Benchmarks (PG 17/18/19 + YT)"
 
 
 def fnum(v: object, default: float = 0.0) -> float:
