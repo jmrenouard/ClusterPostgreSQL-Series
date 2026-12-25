@@ -22,7 +22,7 @@
 | **Phase 13** | Diataxis Portal, Repo-Wide STE Remediation, Hygiene Gate & Submodule `v2.6.3` (`#565-#681`) | Refactored `README*`, `stacks/README.md`, Ch. `01`-`13` EN/FR, and all `38` solution sheets to 0 STE errors/weak modals/prose `via`; added `docs/index.md` + `tests/test_docs_hygiene.py`; synced submodule `v2.6.3` | Complete | `make test && make lint && make check-math && make check-security && make pages-check` |
 | **Phase 14** | MkDocs Material Portal & IONOS Automated Publishing (`#683-#689`) | Configured MkDocs Material, KaTeX, Mermaid, hooks, `.htaccess` builder/verifier, `Makefile` targets, unit tests, and GitHub Actions SFTP deploy to `postgresql-cluster.lightpath.fr` | Complete | `make docs-check`, `unittest`, live HTTPS |
 | **Phase 15** | Transparent Data Encryption (TDE) Series Integration & Submodule `v2.6.4` (`#691-#711`) | Added EN/FR Ch. 14 (`KEK`/`DEK`, threat model, `pg_tde` 2.1, KMS matrix), Matrix F (`40` criteria) in Ch. 04, Ch. 07 KMS guardrails, 38 TDE sheet rows, Diataxis/MkDocs nav, `README*`, and submodule `v2.6.4` | Complete | `make test && make lint && make docs-check` |
-| **Phase 16** | PostgreSQL 19 & Upgraded Ecosystem (`M6a`) | Submodule `43cf9d5` (`PG 19`, `Spock 5.0.15`, `Citus 15`, `YB 2026.1.3.3-b3`, `CRDB v26.4.3`, `YT 1.21.23`), 16-stack `Makefile`, `stacks/README.md` | In Progress | `make test` |
+| **Phase 16** | PostgreSQL 19.0 & Upgraded Ecosystem (`M6a`-`M9`, `#774`-`#949`) | Submodule `v2.8.0` (`79489e9`: PG `18.6`/`19.0`, `Spock 5.0.15`, `Citus 15`, `YB 2026.1.3.3-b3`, `CRDB v26.4.3`, `YT 1.21.23`), `16` stacks, `802` raw rows / `23` topologies, `14` charts, `20` sheets, `00_*` + `15_*`, dual-dataset dashboard, MkDocs & Pages release | Complete | `make test && make lint && make docs-check && make pages-check` |
 
 ## 1. Ongoing Actions (`IN PROGRESS`)
 
@@ -31,6 +31,10 @@
 | *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-299 - Finalize PG 18.6/19.0 Portal, Syllabus/Glossary Sync, READMEs, MkDocs & Release Registers (#949)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#949` (`docs/issue-949-close-logbook`)
+- **Request / Changes / Result**: Updated `mkdocs.yml`, `mkdocs.fr.yml`, `scripts/build_mkdocs.py`, and `tests/test_mkdocs_publishing.py` for Ch. 15 and Sheet `#19` PG 19.0 (`#1032`), refreshed `docs/index.md` plus EN/FR Diataxis `01`-`04` guides and quadrant indexes (`#1034`), synchronized `docs/en/00_study_syllabus_and_glossary.md` and `docs/fr/00_programme_et_glossaire.md` (`#1036`), appended `RCA-034`-`RCA-036`, `IMP-017`, `APP-018`/`APP-019`, and `IDEA-010` to `docs/RCA_REGISTER.md` (`#1039`), updated `README.fr.md` (`#1040`, `#1042`) and `README.md` (`#1041`, `#1043`) for PG `18.6`/`19.0`, `v2.8.0` (`79489e9`), `16` Compose stacks, `802` raw rows / `23` topologies, `14` charts, and `20` sheets, and closed Phase 16 here (`45/45` unit tests pass, `< 14,500`-byte diff).
 
 ### ACT-298 - Update PG 19.0 Documentation, Audited EN/FR Chapters, Solution Cross-Refs & Summary JSONs (#948)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#948` (`docs/issue-948-close-logbook`)
