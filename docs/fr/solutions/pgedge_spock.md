@@ -20,7 +20,7 @@
 
 ## 1. Description de la technologie et rôle
 
-**pgEdge / Spock** (fork `pglogical`, PG 15–19) exécute `spock` (`5.0.15`) et `snowflake` (`2.6.1`) pour PK 64 bits (`v2.8.0`, baselines V1/V2 avant PG 19).
+**pgEdge / Spock** (fork `pglogical`, PG 15–19) exécute `spock` (`5.0.15`) et `snowflake` (`2.6.1`) pour PK 64 bits (`v2.8.0`, L1–L8 V1 avant PG 19).
 
 Contrairement à `#1 pg-birep` (gèle `23505`), Spock utilise `last_update_wins` (`transdiscard`) ou `spock.delta_apply` (`lolor` `Ch. 03a` absent).
 
@@ -32,7 +32,7 @@ HAProxy répartit le TCP en round-robin sur `pgedge_node1..3` en maillage à 6 l
 
 ```mermaid
 flowchart TB
-    C["Clients Actif-Actif"] -->|"TCP 127.0.0.1:15450->5432"| HAP["haproxy_pgedge (lts-alpine)<br/>roundrobin | Stats :8404 interne"]
+    C["Clients Actif-Actif"] -->|"TCP 127.0.0.1:15450->5432"| HAP["haproxy_pgedge (lts-alpine)<br/>roundrobin | Stats :15459->8404"]
     HAP -->|"RW/RO"| N1["pgedge_node1 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15451->5432 | snowflake.node=1"]
     HAP -->|"RW/RO"| N2["pgedge_node2 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15452->5432 | snowflake.node=2"]
     HAP -->|"RW/RO"| N3["pgedge_node3 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15453->5432 | snowflake.node=3"]
@@ -142,9 +142,9 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 | Paramètre | Configuration / Observation PoC |
 | :--- | :--- |
-| **Compose & Scripts** | `docker-compose-pgedge.yml` + `scripts/pgedge/setup_pgedge.sh` + `scripts/pgedge/haproxy.cfg` + `tests/test_pgedge.sh` |
+| **Compose & Scripts** | `docker-compose-pgedge.yml` + `scripts/pgedge/setup_pgedge.sh` + `conf/haproxy/pgedge.cfg` + `tests/test_pgedge.sh` |
 | **Nœuds & Image** | `pgedge_node1..3` (`127.0.0.1:15451..15453:5432`), `ghcr.io/pgedge/pgedge-postgres:19-spock5-minimal` (`PG 19.0`, Rocky UBI) |
-| **HAProxy LB** | `haproxy_pgedge` (`haproxy:lts-alpine`), `127.0.0.1:15450:5432` (TCP RR `inter 2s fall 2 rise 2`), `:8404/stats` interne seul |
+| **HAProxy LB** | `haproxy_pgedge` (`haproxy:lts-alpine`), `127.0.0.1:15450:5432` (TCP RR `inter 2s fall 2 rise 2`), `127.0.0.1:15459:8404` stats |
 | **GUCs & Maillage** | `shared_preload_libraries=spock,snowflake`, `output_plugin_libraries=pgoutput,spock_output`, `track_commit_timestamp=on`, `spock.conflict_resolution=last_update_wins`, `spock.exception_behaviour=transdiscard` (défaut), `spock.enable_ddl_replication=on`, `spock.include_ddl_repset=on`, `spock.save_resolutions=on`, `snowflake.node=1..3`. |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
