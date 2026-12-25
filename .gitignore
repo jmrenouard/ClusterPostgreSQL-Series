@@ -1,6 +1,7 @@
 .env
 *.log
 !results/logs/*.log
+!results/logs_optimized/*.log
 *.tmp
 *.swp
 *.bak
