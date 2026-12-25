@@ -61,7 +61,7 @@ $$
 | Mode / Paramètre | Portée | Chemin de commit | RPO / Blocage | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
 | **`pg17-async-streaming`** (`N1`, PoC) | `synchronous_standby_names=''` | Flush local ; async | `RPO > 0` ; sans gel | `542.93 TPS` (`A`) ; WAN `25ms` `567.81` |
-| **`pg17-sync-streaming`** (`N2`, PoC) | `synchronous_commit=on` | Flush primaire + standby | **`RPO = 0`** ; perte **gèle** | `482.52 TPS` (`-38,8 %` vs standalone) ; `57.0 TPS` WAN `25ms` |
+| **`pg17-sync-streaming`** (`N2`, PoC) | `synchronous_commit=on` | Flush primaire + standby | **`RPO = 0`** ; perte **gèle** | `482.52 TPS` (`-38,8 %` vs standalone) ; `60.05 TPS` WAN `25ms` |
 | **`remote_write`** | Session/global *(Arch.)* | `write()` OS (sans `fsync`) | Survit crash PG ; `RPO > 0` | Latence < `on` |
 | **`remote_apply`** | Session/global *(Arch.)* | Rejeu standby pré-`COMMIT` | **`RPO = 0`** + RO strict | Latence sync max |
 | **`off` / `local`** | Session *(Arch.)* | `off` : async ; `local` : flush local | Relâche synchro/tx | Fast-path non critique |
@@ -74,7 +74,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Parité PG 100 % :** DML sans PK (`L2`), DDL/`SAVEPOINT` (`L5`), séqs (`T18` : `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **WAN & gel (`N2`) :** `25ms` WAN -> `57.0 TPS` (`-88,2 %` vs LAN), `50ms` -> `25.79` ; perte sync gèle le primaire (`L7`/`L8`). |
+| **Parité PG 100 % :** DML sans PK (`L2`), DDL/`SAVEPOINT` (`L5`), séqs (`T18` : `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **WAN & gel (`N2`) :** `25ms` WAN -> `60.05 TPS` (`-87,6 %` vs LAN), `50ms` -> `25.79` ; perte sync gèle le primaire (`L7`/`L8`). |
 | **Zéro dérive (`0`) :** Zéro conflit (`A`–`D`), zéro `40001`, `RPO = 0` sur `SIGKILL` (`T16` : `20/20`). | **Mono-maître :** Rejet `25006` sur standby (`T12`, `T13`) ; écriture scalée = sharding (`#7`) ou MM. |
 | **Lecture scalée :** `38179.27` (async) / `34744.97 TPS` (sync) en `C` ; `117421.55` / `124105.25 TPS` en `E4`. | **Couplage binaire :** Même majeur PG, CPU et `glibc` requis (pas d'upgrade PG 15 -> 17). |
 | **HA clôturée (Patroni) :** Raft `etcd` + coupure HAProxy sans logique app. | **Inflation WAL (`L7`) :** Slot offline garde WAL (`3088B` en test) sans `max_slot_wal_keep_size`. |
@@ -99,7 +99,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `E3_sysbench_wo` (8/12s) | 1232.97 | 6.48 / 0 / 12.75 | 14804 (163) | 370.71 | 21.56/0/49.21 | 4453(51) | `PASS` (QPS `7452.14`/`2241.22`) |
 | `E4_point_sel` (16/12s) | 117421.55 | 0.14 / 0 / 0.31 | 1410375 (0) | 124105.25 | 0.13/0/0.32 | 1490530(0) | `PASS` (`QPS = TPS`) |
 | `H_append_only` (8/12s) | 2273.61 | 3.493 / 4.88 / 4.563 | 27236 (0) | 1301.45 | 6.126/5.016/8.61 | 15573(0) | `PASS_SINGLE_PRIMARY` |
-| `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 57.0 | 139.564/98.831/353.493 | 866(0) | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 60.05 | 132.38 / 93.374 / 330.722 | 910 (0) | `PASS_NETEM_25MS` |
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -111,7 +111,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `G_conc_c16` (8s) | 16 cl | 622.56 | 25.637 / 28.548 / 73.661 | 4971 | 424.67 | 37.536/35.542/106.896 | 3387 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 539.28 | 58.608 / 70.977 / 196.517 | 4443 | 424.98 | 74.902/89.331/227.512 | 3390 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 541.19 | 14.761 / 16.926 / 37.204 | 6487 | 121.75 | 65.492/47.958/162.898 | 1466 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 567.81 | 14.069 / 16.434 / 35.27 | 8510 | 57.0 | 139.564/98.831/353.493 | 866 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 567.81 | 14.069 / 16.434 / 35.27 | 8510 | 60.05 | 132.38 / 93.374 / 330.722 | 910 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 462.79 | 17.265 / 23.968 / 49.879 | 5549 | 25.79 | 302.966/255.796/779.848 | 323 | `PASS_NETEM_50MS` |
 
 ### Tableau C — Limites (`F1`, `L1–L8`) & sondes (`T11–T18`)
