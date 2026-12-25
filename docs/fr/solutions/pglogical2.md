@@ -81,7 +81,7 @@ $$
 **Pourquoi `pglogical 2` reste hors benchmark direct :** Le PoC Docker (`env/multi-db-docker-env/`) cible **PostgreSQL 17**. Sous PG 17, `pglogical 2` reste en maintenance et remplacé sur chaque rôle :
 1. **Rôle unidirectionnel & montée de version :** Remplacé par `pgoutput` natif PG 17 (`#16 pg17-logical`), intégrant filtres `WHERE`, listes de colonnes (PG 15+), `pg_createsubscriber` et slots `failover=true` sans extension.
 2. **Rôle bidirectionnel sans extension :** Remplacé par `origin = none` natif PG 16+ (`#1 pg-birep`).
-3. **Rôle multi-maîtres avancé :** Remplacé par son fork open source direct **`#2 pgEdge / Spock 5`** (`pgedge` / `pgedge-delta-apply`), ajoutant les CRDT `spock.delta_apply` (`0` dérive vs `-278698` en Suite D), les IDs `snowflake` 64 bits et l'Auto-DDL.
+3. **Rôle multi-maîtres avancé :** Remplacé par son fork open source direct **`#2 pgEdge / Spock 5`** (`pgedge` / `pgedge-delta-apply`), ajoutant les CRDT `spock.delta_apply` (`0` dérive vs `-247809` en Suite D), les IDs `snowflake` 64 bits et l'Auto-DDL.
 
 Partageant le même moteur heap PostgreSQL 17 (`wal_level = logical`, `track_commit_timestamp = on`), son profil de performance et de limites se projette directement sur les références N3/N4 benchmarkées ci-dessous (aucun chiffre synthétique n'est inventé pour `pglogical 2`) :
 
@@ -89,10 +89,10 @@ Partageant le même moteur heap PostgreSQL 17 (`wal_level = logical`, `track_com
 | :--- | :--- | :--- | :--- | :--- |
 | **Versions PG supportées** | `PG 9.4–16/17` (pont upgrade) | `PG 10–18` (`17.11` PoC) | `PG 16–18` (`17.11` PoC) | `PG 15–17` (`17.12`, Spock `5.0.14`) |
 | **Gestion des conflits** | `error` / `apply_remote` / `keep_local` / `LWW` / `FUW` | Arrêt apply (`23505` / `55000`) | Arrêt apply (`23505`, `L1`/`L4`) | `LWW` + `transdiscard` \| **CRDT `spock.delta_apply`** |
-| **Protection *Lost Update*** | Aucune (risque de dérive LWW) | Écrivain unique (`0` dérive) | Aucune (`-71063` dérive en `D`) | **`0` dérive en `D` (`1837.64 TPS`)** |
+| **Protection *Lost Update*** | Aucune (risque de dérive LWW) | Écrivain unique (`0` dérive) | Aucune (`-107336` dérive en `D`) | **`0` dérive en `D` (`2050.63 TPS`)** |
 | **Réplication DDL** | Manuel `replicate_ddl_command()` | Aucune (`L5` échoue sur `ALTER TABLE`) | Aucune (`L5` échoue sur `ALTER TABLE`) | **Automatique (`enable_ddl_replication=on`)** |
 | **Réplica différé** | Paramètre natif `apply_delay` | PG 16+ `min_apply_delay` | PG 16+ `min_apply_delay` | PG 16+ `min_apply_delay` |
-| **Ancre empirique de réf.** | Non benchmarké (maintenance) | `532.38 TPS` (`A`), `1.68 ms` (`T15`) | `875.91 TPS` (`A`), `1.47 ms` (`T15`) | `556.06 TPS` (`A`), `1.16 ms` (`T15`) |
+| **Ancre empirique de réf.** | Non benchmarké (maintenance) | `687.72 TPS` (`A`), `0.91 ms` (`T15`) | `695.30 TPS` (`A`), `0.81 ms` (`T15`) | `665.73 TPS` (`A`), `0.85 ms` (`T15`) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

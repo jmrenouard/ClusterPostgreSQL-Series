@@ -89,8 +89,8 @@ $$
 | **Consensus / Autorité** | **GTM** central + 2PC | Coord 2PC (sans Raft worker) | Raft par tablet (`RF=3`) + HLC | Raft par range (`RF=3`) + HLC | Primaire unique (`CA`) |
 | **Noyau PG & Extensions** | Fork `PG 10–11` (~90 % wire) | **Cœur `PG 17`** (haute parité) | Fork C `PG 15` (`YSQL`, `vector`) | Go `pgwire` (zéro ext. C) | **Cœur `PG 17.11` (`100 %`)** |
 | **Contrainte de schéma clé** | Clé shard en `PK`/`UNIQUE` | **`0A000` sans clé (`L2`/`L4`)** | `23505` global ; `LISTEN` `0A000` | `TEMP` `XCEXF` ; `LISTEN` `42601` | Aucune (`23505` local) |
-| **Ancre réf. (`A_single_rw`)** | Non benchmarké | `309.04 TPS` (`0` dérive) | `173.64 TPS` (`0` reprise) | `42.08 TPS` (`44` reprises) | `866.82 TPS` (`23.958 ms` `p95`) |
-| **Ancre réf. (`D` / WAN `25 ms`)** | Non benchmarké (pénalité GTM + 2PC WAN) | `1691.45` (`D`) / `21.67 TPS` (`-93,0 %`) | `832.65` (`D`) / `5.78 TPS` (`-96,7 %`) | `471.61` (`D`) / `10.06 TPS` (`-76,1 %`) | `3128.63 TPS` (`D`) / N/A |
+| **Ancre réf. (`A_single_rw`)** | Non benchmarké | `292.14 TPS` (`0` dérive) | `172.04 TPS` (`0` reprise) | `145.25 TPS` (`167` reprises) | `788.23 TPS` (`24.454 ms` `p95`) |
+| **Ancre réf. (`D` / WAN `25 ms`)** | Non benchmarké (pénalité GTM + 2PC WAN) | `1381.76` (`D`) / `18.84 TPS` (`-93,6 %`) | `741.05` (`D`) / `6.85 TPS` (`-96,0 %`) | `371.27` (`D`) / `21.24 TPS` (`-85,4 %`) | `2500.76 TPS` (`D`) / N/A |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

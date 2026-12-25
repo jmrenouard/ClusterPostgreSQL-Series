@@ -89,8 +89,8 @@ Instead, `#8` maps cleanly onto the live-benchmarked `T5` (`CP / PC-EC`) and sin
 | **Consensus / Authority** | Central **GTM** + 2PC | Coord 2PC (no worker Raft) | Per-tablet Raft (`RF=3`) + HLC | Per-range Raft (`RF=3`) + HLC | Single primary (`CA`) |
 | **PG Kernel & Extensions** | Fork `PG 10–11` (~90% wire) | **Core `PG 17`** (high parity) | Fork `PG 15` C (`YSQL`, `vector`) | Go `pgwire` (zero C ext.) | **Core `PG 17.11` (`100%`)** |
 | **Key Schema Constraint** | Shard key in `PK`/`UNIQUE` | **`0A000` w/o dist key (`L2`/`L4`)** | Global `23505`; `LISTEN` `0A000` | `TEMP` `XCEXF`; `LISTEN` `42601` | None (local `23505`) |
-| **Reference Anchor (`A_single_rw`)** | Not benchmarked | `309.04 TPS` (`0` drift) | `173.64 TPS` (`0` retries) | `42.08 TPS` (`44` retries) | `866.82 TPS` (`23.958 ms` `p95`) |
-| **Reference Anchor (`D` / `25 ms` WAN)** | Not benchmarked (GTM + 2PC WAN penalty) | `1,691.45` (`D`) / `21.67 TPS` (`-93.0%`) | `832.65` (`D`) / `5.78 TPS` (`-96.7%`) | `471.61` (`D`) / `10.06 TPS` (`-76.1%`) | `3,128.63 TPS` (`D`) / N/A |
+| **Reference Anchor (`A_single_rw`)** | Not benchmarked | `292.14 TPS` (`0` drift) | `172.04 TPS` (`0` retries) | `145.25 TPS` (`167` retries) | `788.23 TPS` (`24.454 ms` `p95`) |
+| **Reference Anchor (`D` / `25 ms` WAN)** | Not benchmarked (GTM + 2PC WAN penalty) | `1,381.76` (`D`) / `18.84 TPS` (`-93.6%`) | `741.05` (`D`) / `6.85 TPS` (`-96.0%`) | `371.27` (`D`) / `21.24 TPS` (`-85.4%`) | `2,500.76 TPS` (`D`) / N/A |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
