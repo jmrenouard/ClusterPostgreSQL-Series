@@ -29,7 +29,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | **#9 `bucardo`** | `642.69` (`12.43`) | `816.62` (`9.78`) | `991.07` (`8.06`) | `0` | **`-308,387` (Lost)** | `39,647.01` (`0.383`) |
 | **#7 `citus`** | `292.14` (`27.35`) | `279.05` (`28.63`) | `285.81` (`27.96`) | `0` | `0` | `15,924.95` (`0.978`) |
 | **#5 `yugabyte`** | `172.04` (`46.42`) | `168.20` (`47.51`) | `154.98` (`51.52`) | `0` | `0` | `11,582.07` (`1.373`) |
-| **#6 `cockroach`** | `42.08` (`187.60`) | `60.35` (`132.32`) | `74.17` (`106.44`) | `96` | `0` | `13,185.54` (`1.199`) |
+| **#6 `cockroach`** | `145.25` (`54.91`) | `60.35` (`132.32`) | `74.17` (`106.44`) | `96` | `0` | `13,185.54` (`1.199`) |
 
 *Catalog ID disambiguation: `#16` (`T3`) designates `pg17-logical` (legacy `results/functional_limits_matrix.csv` tags it `#14 Baseline`), whereas `#14` is reserved for Legacy Trigger Systems (`Slony-I / Londiste / RubyRep`).*
 
