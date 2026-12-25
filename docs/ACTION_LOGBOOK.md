@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-291 - Refresh YT Cluster 1.21.23 Benchmark CSV and Solution Sheets (`#774`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#774` (`data/issue-774-yt-p4`)
+- **Request / Changes / Result**: Refreshed all `36` rows of `results/benchmark_yt_cluster.csv` (`yt-cluster` and `yt-cluster-async` on YT Cluster `1.21.23` / PostgreSQL `18.7`), updated `tests/test_benchmark_artifacts.py` for `EXPECTED_LIMITATION_UNSUPPORTED` (`0A000` `SAVEPOINT`), and synchronized `docs/{en,fr}/solutions/yt_cluster_lite.md` Sections 1-5 across PRs `#783`, `#784`, `#785`, and the closing Part 4 PR (leaving Section 6 for `#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-290 - Complete Empirical Benchmark and Matrix Execution Logs Refresh (`#758`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#758` (`data/issue-758-logs-p19`)
 - **Request / Changes / Result**: Refreshed `results/logs/` baseline execution logs (`yt-cluster-benchmark.log`, `extended_functional_matrix.log`, `citus.log`, `pg-birep.log`, `bucardo.log`, `yugabyte.log`, `pg18-benchmark.log`, `cockroach.log`, `pgedge.log`, `pg17-standalone.log`, `pg17-async-streaming.log`, `pg17-sync-streaming.log`, `pg17-logical.log`) and added `results/logs_optimized/` PG 19 + YT Cluster logs (`!results/logs_optimized/*.log` in `.gitignore`) across PRs `#759`-`#773` and `#776`-`#779`; `45/45` unit tests pass (`< 14,500`-byte diff).
