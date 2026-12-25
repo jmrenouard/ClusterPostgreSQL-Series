@@ -35,7 +35,7 @@ yugabyte,E2_sysbench_oltp_ro,2,8,12,221.97,3551.58,36.01,0,45.79,2671,0,0,PASS,0
 yugabyte,E3_sysbench_oltp_wo,2,8,12,381.18,2287.28,20.94,0,31.37,4588,1,0,PASS,0,oltp_write_only tables=4 size=10000
 yugabyte,E4_sysbench_point_select,2,16,12,12080.84,12080.84,1.32,0,1.86,145062,0,0,PASS,0,oltp_point_select tables=4 size=10000
 yugabyte,H_append_only_insert,2,8,12,3098.21,N/A,2.569,0.956,3.203,36981,0,0,PASS_CONVERGED,0,append_only 2n rows=36981/36981/36981
-cockroach,E2_sysbench_oltp_ro,2,8,12,522.05,8352.78,15.31,0,23.52,6271,0,0,PASS,0,oltp_read_only tables=4 size=10000
-cockroach,E3_sysbench_oltp_wo,2,8,12,118.69,715.64,67.29,0,161.51,1430,13,0,PASS,0,oltp_write_only tables=4 size=10000
-cockroach,E4_sysbench_point_select,2,16,12,13245.96,13245.96,1.21,0,2.48,159016,0,0,PASS,0,oltp_point_select tables=4 size=10000
-cockroach,H_append_only_insert,2,8,12,734.6,N/A,10.861,4.993,17.335,8813,0,0,PASS_CONVERGED,0,append_only 2n rows=8813/8813/8813
+cockroach,E2_sysbench_oltp_ro,2,8,12,649.56,10393.01,12.3,0,21.11,7808,0,0,PASS,0,oltp_read_only tables=4 size=10000
+cockroach,E3_sysbench_oltp_wo,2,8,12,343.83,2063.66,23.19,0,48.34,4144,2,0,PASS,0,oltp_write_only tables=4 size=10000
+cockroach,E4_sysbench_point_select,2,16,12,9731.32,9731.32,1.64,0,2.35,116829,0,0,PASS,0,oltp_point_select tables=4 size=10000
+cockroach,H_append_only_insert,2,8,12,654.63,N/A,12.197,14.186,17.079,7855,0,0,PASS_CONVERGED,0,append_only 2n rows=7855/7855/7855
