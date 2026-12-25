@@ -2,17 +2,19 @@
 
 **Série :** Architectures PostgreSQL Multi-Maîtres & Active-Active  
 **Auteur :** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**Licence :** MIT License
+**Licence :** MIT License  
+**Langue :** [English version](../en/09_benchmarks_methodology_and_charts.md)
 
 ---
 
 ## 1. Harnais d'exécution et isolation expérimentale
 
-Quatre scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.6.1`**) produisent **628 lignes brutes** sur hôte Docker WSL2 (20 vCPU, 16,4 Gio RAM). Ils collectent **310 lignes baseline** à `PG_SCALE=2` (**301 dédupliquées**, **17 topologies**) et **318 lignes V5 optimisées** à `PG_SCALE=20` (**18 topologies**, incl. `cockroach-rc`) :
+Cinq scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) produisent **802 lignes brutes** sur hôte Docker WSL2 (20 vCPU, 16,4 Gio RAM). Ils collectent **397 lignes baseline** à `PG_SCALE=2` (**388 dédupliquées**, **22 topologies**) et **405 lignes V5 optimisées** à `PG_SCALE=20` (**23 topologies**, incl. `cockroach-rc` et `pg19-*`) :
 - `scripts/bench_pg_v2_runner.sh` : **187 lignes** sur 10 topologies PG 17 et SQL distribué (`results/benchmark_summary.csv` `70`, `results/benchmark_extended_workloads.csv` `40`, `results/benchmark_wan_sweep.csv` `27`, `results/benchmark_concurrency_sweep.csv` `50`).
 - `scripts/bench_pg18_runner.sh` : **87 lignes** sur 5 topologies natives PG 18.6 (`results/benchmark_pg18.csv`).
+- `scripts/bench_pg19_runner.sh` : **87 lignes** sur 5 topologies natives PG 19.0 (`results/benchmark_pg19.csv`, [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)).
 - `scripts/bench_yt_runner.sh` : **36 lignes** (`18` `yt-cluster` `cc=half` + `18` `yt-cluster-async` `cc=nodes>=0`) sur 3 nœuds PG 18.7 (`results/benchmark_yt_cluster.csv`).
-- `scripts/bench_pg_optimized_runner.sh` (`v2.6.1`) : **318 lignes** sur **18 topologies** à `PG_SCALE=20`, `sysbench 4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90` et `fsync=on` (`results/benchmark_optimized.csv`, [Ch. 13](13_optimisation_production_et_benchmarks_realistes.md)).
+- `scripts/bench_pg_optimized_runner.sh` (`v2.8.0`) : **405 lignes** sur **23 topologies** à `PG_SCALE=20`, `sysbench 4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90` et `fsync=on` (`results/benchmark_optimized.csv`, [Ch. 13](13_optimisation_production_et_benchmarks_realistes.md)).
 
 - **Isolation stricte :** Une seule pile tourne à la fois (`up -> setup -> chauffe -> suites -> down -v`) pour exclure toute contention RAM/NVMe entre RocksDB, Pebble, `ytserv` et `shared_buffers`.
 - **Zéro biais NAT :** `pgbench` et `sysbench` tournent dans un conteneur éphémère `bench_client` (`multi-db-pgbench-sysbench:latest`) relié au pont Docker interne de chaque cluster (`--cap-add NET_ADMIN`).
@@ -23,14 +25,14 @@ Quatre scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.6.1`**) produisen
 
 ## 2. Adaptations de schéma par moteur
 
-Par défaut, `pgbench -i` crée `pgbench_history` **sans clé primaire**, ce qui bloque `UPDATE`/`DELETE` en logique (`SQLSTATE 55000`) et Bucardo. Pour comparer les 17 piles équitablement tout en testant `L2` à part, l'initialiseur ajoute une clé primaire artificielle `hid` idiomatique :
+Par défaut, `pgbench -i` crée `pgbench_history` **sans clé primaire**, ce qui bloque `UPDATE`/`DELETE` en logique (`SQLSTATE 55000`) et Bucardo. Pour comparer les 22 piles baseline équitablement tout en testant `L2` à part, l'initialiseur ajoute une clé primaire artificielle `hid` idiomatique :
 
 | Groupe de topologies | Clé primaire artificielle `pgbench_history` et distribution | Adaptation `sysbench` |
 | :--- | :--- | :--- |
-| **`pg17-*`, `pg18-streaming/logical`, `yugabyte`** | `hid BIGSERIAL PRIMARY KEY` | Standard `sbtest1..4` (répliqué en streaming/logique) |
+| **`pg17-*`, `pg18/19-streaming/logical`, `yugabyte`** | `hid BIGSERIAL PRIMARY KEY` | Standard `sbtest1..4` (répliqué en streaming/logique) |
 | **`pg-birep` et `bucardo`** | Séquence décalée `INCREMENT BY 2 START WITH {1, 2}` (`BIGINT PK`) | Standard `sbtest1..4` (synchronisé entre nœuds) |
-| **`pg18-birep` et `yt-cluster*`** | Natif PG 18 `hid UUID PRIMARY KEY DEFAULT uuidv7()` (`yt_setup()` sur `yt*`) | `yt_setup('public.sbtest%')` ; `prep_sb()` isolé avant `E3` async (évite `55000` `recon`) |
-| **`pgedge` (Spock 5)** | `hid BIGINT PRIMARY KEY DEFAULT snowflake.nextval('snowflake.id_seq')` | Standard ; `delta_apply` validé sur `abalance` |
+| **`pg18/19-birep` et `yt-cluster*`** | Natif PG 18/19 `hid UUID PRIMARY KEY DEFAULT uuidv7()` (`yt_setup()` sur `yt*`) | `yt_setup('public.sbtest%')`, `prep_sb()` isolé avant `E3` async (évite `55000` `recon`) |
+| **`pgedge` (Spock 5)** | `hid BIGINT PRIMARY KEY DEFAULT snowflake.nextval('snowflake.id_seq')` | Standard, `delta_apply` validé sur `abalance` |
 | **`citus`** | Clé composite `PRIMARY KEY(aid, hid)` + `create_distributed_table` (`bid`/`tid`/`aid`) | `create_distributed_table('sbtest1..4','id')` |
 | **`cockroach`** | `hid INT8 DEFAULT unique_rowid() PRIMARY KEY` | Repli auto `--db-ps-mode=disable` si requis |
 
@@ -42,21 +44,21 @@ Par défaut, `pgbench -i` crée `pgbench_history` **sans clé primaire**, ce qui
 
 Chaque suite `pgbench` utilise `-n -r --max-tries=100 --failures-detailed -l` pour mesurer les retries `SQLSTATE 40001` (`55409`+`40001` pour YT Cluster) :
 
-| Suite | Profil de charge | Clients / Flux | Durée | Plage empirique sur 17 topologies |
+| Suite | Profil de charge | Clients / Flux | Durée | Plage empirique sur 22 topologies baseline |
 | :--- | :--- | :---: | :---: | :--- |
-| **`A_single_rw`** | TPC-B standard (`1` nœud cible) | `8` (`1x8`, `-j 4`) | `15–20 s` | `20,63` (`yt-cluster`) à `875,91 TPS` (`pg-birep`) |
-| **`B1_disjoint_rw`** | Clés partitionnées (`1..100k` vs `100k+1..200k`) | `8` (`2x4`, `-j 2`) | `15–20 s` | `36,14` (`yt-cluster`) à `1 078,90 TPS` (`bucardo`) |
-| **`B2_overlap_rw`** | Chevauchement complet sur `2` écrivains | `8` (`2x4`, `-j 2`) | `15–20 s` | `10,69` (`yt-cluster`, `0`) à `1 267,77 TPS` (`bucardo`, `+123 679`) |
-| **`C_multinode_ro`** | `pgbench -S` lecture seule | `16` (`2x8`/`1x16`) | `15–20 s` | `13 185,54` (`cockroach`) à `55 614,16 TPS` (`standalone`) |
-| **`D_hot_conflict`** | `50` comptes chauds (`aid 1..50`, `delta 1..100`) | `8` (`2x4`/`1x8`) | `12–15 s` | `67,76` (`yt-cluster`, `0`) à `3 128,63 TPS` ; CRDT `1 837,64` (`0`) |
-| **`G_conc_c1..c32`** | Balayage concurrence ($c \in \{1, 4, 8, 16, 32\}$) | `1..32` | `8 s` | `4,60` (`yt c=32`) à `814,33 TPS` (`pg17-standalone` `801`, `pg18-standalone`) |
-| **`H_append_only_insert`** | Pur `INSERT INTO bench_append_events` | `8` (`2x4`/`1x8`) | `12 s` | `110,53` (`yt-cluster`) à `3 518,49 TPS` (`pg18-logical`) ; `yb=2 987,24` |
+| **`A_single_rw`** | TPC-B standard (`1` nœud cible) | `8` (`1x8`, `-j 4`) | `15–20 s` | `24,65` (`yt-cluster`) à `841,13 TPS` (`pg18-birep`) |
+| **`B1_disjoint_rw`** | Clés partitionnées (`1..100k` vs `100k+1..200k`) | `8` (`2x4`, `-j 2`) | `15–20 s` | `49,87` (`yt-cluster`) à `984,19 TPS` (`pg18-birep`) |
+| **`B2_overlap_rw`** | Chevauchement complet sur `2` écrivains | `8` (`2x4`, `-j 2`) | `15–20 s` | `32,36` (`yt-cluster`, `0`) à `1 244,22 TPS` (`pg18-birep`, `+25 929`) |
+| **`C_multinode_ro`** | `pgbench -S` lecture seule | `16` (`2x8`/`1x16`) | `15–20 s` | `9 187,31` (`cockroach`) à `49 675,45 TPS` (`pg19-standalone`) |
+| **`D_hot_conflict`** | `50` comptes chauds (`aid 1..50`, `delta 1..100`) | `8` (`2x4`/`1x8`) | `12–15 s` | `50,69` (`yt-cluster`, `0`) à `2 945,63 TPS`, CRDT `2 050,63` (`0`) |
+| **`G_conc_c1..c32`** | Balayage concurrence ($c \in \{1, 4, 8, 16, 32\}$) | `1..32` | `8 s` | `17,37` (`yt-async c=32`) à `918,44 TPS` (`pg18-standalone c=8`, `c=32` : `827,24` `pgedge`, `823,41` `pg18-standalone`) |
+| **`H_append_only_insert`** | Pur `INSERT INTO bench_append_events` | `8` (`2x4`/`1x8`) | `12 s` | `58,07` (`yt-cluster`) à `3 635,17 TPS` (`pg18-logical`), `yb=3 098,21` |
 
 ### 3.2 Suites `sysbench` OLTP (`E1–E4`, `--db-driver=pgsql`)
 
 La validation croisée exécute `sysbench --db-driver=pgsql --tables=4 --table-size=10000` sur quatre profils Lua : **`E_sysbench_oltp_rw`** (`oltp_read_write`, `8` threads, `15–20 s`), **`E2_sysbench_oltp_ro`** (`oltp_read_only`, `8` threads, `12 s`), **`E3_sysbench_oltp_wo`** (`oltp_write_only`, `8` threads, `12 s`) et **`E4_sysbench_point_select`** (`oltp_point_select`, `16` threads, `12 s`).
 
-- **Contraste critique `40001` et `55000` asynchrone :** Contrairement à MySQL (`--mysql-ignore-errors=all`), `sysbench --db-driver=pgsql` ne ré-essaie pas `SQLSTATE 40001` (`685` erreurs pour `902` commits sous CockroachDB `E`, contre `0` erreur en `READ COMMITTED` YugabyteDB `128,24 TPS`). Sur `yt-cluster-async`, réutiliser les tables `sbtest` après `E` déclenche `SQLSTATE 55000` (`recon` bloqué). Une préparation isolée `prep_sb()` mesure **`133,55 TPS` (`E3`)**. En `E4`, `yt-cluster-async` atteint **`177 442,88 TPS`** (`0,09 ms` moy.) et `pg17-async-streaming` **`148 022,41 TPS`** contre `11 557–19 831 TPS` en moteurs distribués.
+- **Contraste critique `40001` et `0A000` asynchrone :** Contrairement à MySQL (`--mysql-ignore-errors=all`), `sysbench --db-driver=pgsql` ne ré-essaie pas `SQLSTATE 40001` (`1 715` erreurs pour `2 067` commits sous CockroachDB `E`, contre `1` erreur en `READ COMMITTED` YugabyteDB `115,72 TPS`). Sur `yt-cluster*` non patché, les `SAVEPOINT` `sysbench` déclenchent `SQLSTATE 0A000` en `E` et `E3` sync (`28,45 TPS` `E3` async une fois `prep_sb()` isolé sans verrou `55000` `recon`). En `E4`, `pg18-logical` atteint **`137 984,61 TPS`** (`0,12 ms` moy.) et `pg19-async-streaming` **`134 188,19 TPS`** contre `9 731–15 496 TPS` en moteurs distribués.
 
 ### 3.3 Injection de latence WAN (`F_wan_netem_10ms / 25ms / 50ms`)
 
@@ -67,7 +69,7 @@ docker run --rm --network container:<peer> --cap-add NET_ADMIN \
   multi-db-pgbench-sysbench:latest tc qdisc replace dev eth0 root netem delay 25ms
 ```
 
-À `50 ms` unidirectionnels (`~100 ms` RTT), `PC/EC` et `ytserv` tombent à **`25,79 TPS`** (`pg17-sync-streaming`), **`8,84`** (`citus`), **`4,53`** (`cockroach`), **`3,06`** (`yugabyte`), **`2,90`** (`yt-cluster-async`) et **`1,41 TPS`** (`yt-cluster`). En face, `PA/EL` maintient `612,56–782,57 TPS` (`pg18-birep` `782,57`, `pgedge` `687,00`).
+À `50 ms` unidirectionnels (`~100 ms` RTT), `PC/EC` et `ytserv` tombent à **`29,23 TPS`** (`pg18-sync`), **`26,44`** (`pg19-sync`) et **`17,69`** (`pg17-sync`). Les moteurs distribués chutent à **`10,28`** (`citus`), **`7,36`** (`cockroach`), **`3,36`** (`yugabyte`), **`2,63`** (`yt-cluster-async`) et **`1,31 TPS`** (`yt-cluster`). En face, `PA/EL` maintient `462,79–837,92 TPS` (`pg18-logical` `837,92`, `pg19-logical` `790,13`).
 
 ---
 
