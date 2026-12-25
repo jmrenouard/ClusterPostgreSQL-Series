@@ -57,7 +57,7 @@ $$
 
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
-| **`READ COMMITTED` Wait-on-Conflict** *(PoC Default)* | `iso=read_committed` (`F1`) | Pessimistic DocDB row lock queue waits for conflicting TX commit | **`0` `40001` retries** (`A`–`H`), `0` drift, `0` failed `E_sysbench_oltp_rw` | Higher tail wait under hot contention vs abort |
+| **`READ COMMITTED` Wait-on-Conflict** *(PoC Default)* | `iso=read_committed` (`F1`) | Pessimistic DocDB row lock queue waits for conflicting TX commit | **`0` `40001` retries** (`A`–`H`), `0` drift, `1` failed `E_sysbench_oltp_rw` | Higher tail wait under hot contention vs abort |
 | **`REPEATABLE READ` / `SERIALIZABLE`** *(PoC `L3`)* | Explicit `BEGIN ISOLATION LEVEL` | Optimistic SI / SSI checks using HLC and provisional intents | `L3` hits `8x` raw `40001`; converges `bal=1100` after `33` retries | Requires client `40001` retry loop |
 | **Hash Sharding vs. Colocation** *(PoC `1` shard/ts)* | `ysql_num_shards_per_tserver=1` | Hash distributes rows (`pgbench_history` `hid BIGSERIAL PK`); colocation groups tables | Colocated single-tablet DML avoids 2PC RPCs (`H` `2,987.24 TPS`) | Cross-tablet TX incurs 2PC intent overhead |
 | **Global Sequences** *(`CACHE 100` vs `CACHE 1`)* | `CREATE SEQUENCE` (`L1`/`T18`) | YSQL defaults to `CACHE 100` (`1.98 ms`); `CACHE 1` allocates from master (`1.89 ms`) | Zero `23505` PK collisions (`T18` `node2` allocates `next_id=101`) | `CACHE 100` leaves ID gaps across nodes |
@@ -70,7 +70,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`172.04` vs `42.08`), `0` failed in `E` (`128.24 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.6%` at `25 ms` (`5.78 TPS`, `p95=3,401.333 ms`) and `3.06 TPS` at `50 ms` (`p95=5,474.705 ms`). |
+| **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`172.04` vs `42.08`), `1` failed in `E` (`115.72 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.6%` at `25 ms` (`5.78 TPS`, `p95=3,401.333 ms`) and `3.06 TPS` at `50 ms` (`p95=5,474.705 ms`). |
 | **Strong Append, Read & Catch-Up Speed:** Hits `2,987.24 TPS` (`H`), `11,582.07 TPS` (`C`), `11,557.45 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=8` (`122.98 TPS`) -> `99.49` (`c=32`, `p95=797.971 ms`). |
 | **Broad YSQL Extension Parity (`L6`):** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (single-node probed), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` keyless OK. | **`LISTEN/NOTIFY` Disabled & `E3`/`RR` Limits:** `LISTEN` fails `0A000`; `REPEATABLE READ` hits `8x` `40001` (`L3`, `33` retries); `E3` recorded `tx_failed=1`. |
 | **Zero-RPO Raft Resilience (`L7`/`T16`):** Survives `1/3` node stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), plus global `23505` (`L4`). | **Majority Quorum Halt (`L8`) & `T18` Cache Gaps:** Losing `2/3` nodes halts YSQL (`connection timeout`); default `CACHE 100` skips to `next_id=101` on `node2` (`T18`). |
@@ -90,7 +90,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 | `B2_overlap_rw` | 8 / 20s | 154.98 | N/A | 51.516 / 50.8 / 160.625 | 3099 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 11582.07 | N/A | 1.373 / 0.385 / 2.012 | 230829 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 741.05 | N/A | 10.775 / 5.027 / 16.924 | 11084 (0) | 0 | `PASS_CONVERGED` |
-| `E_sysbench_oltp_rw` | 8 / 20s | 128.24 | 2564.8 | 62.25 / 0 / 81.48 | 2574 (0) | 0 | `PASS` |
+| `E_sysbench_oltp_rw` | 8 / 20s | 115.72 | 2315.19 | 68.96 / 0 / 90.78 | 2325 (1) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 191.86 | 3069.76 | 41.63 / 0 / 56.84 | 2310 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 360.02 | 2160.39 | 22.19 / 0 / 33.72 | 4328 (1) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 11557.45 | 11557.45 | 1.38 / 0 / 2.07 | 138762 (0) | 0 | `PASS` |
