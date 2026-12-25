@@ -21,7 +21,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pg17-sync-streaming`** | Stream Sync (`#15`) | 482,52 | 489,56 | 1 274,59 | **0** | 663,82 | **60,05** (-88 %) | `23505`, `25006` |
 | **`pg17-logical`** | Logique Uni (`#16`) | 687,72 | 546,61 | 2 339,61 | **0** | 858,97 | **755,98** | `55000`, piège seq `23505` |
 | **`pg-birep`** | Logique natif (`#1`) | 695,30 | 1 004,79 | 1 942,68 | **-107 336** (Diverge) | 882,73 | **617,50** | `23505`, `55000` |
-| **`pgedge` (LWW)** | Extension (`#2`) | 665,73 | 1 017,54 | 2 280,11 | **-278 698** (Lost Upd.) | 888,56 | **646,77** | `23505` (`transdiscard`) |
+| **`pgedge` (LWW)** | Extension (`#2`) | 665,73 | 1 017,54 | 1 989,65 | **-247 809** (Lost Upd.) | 888,56 | **646,77** | `23505` (`transdiscard`) |
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **1 837,64** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
 | **`bucardo`** | Triggers Perl (`#9`) | 735,38 | 1 267,77 | 1 378,79 | **-531 620** (Lost Upd.) | 1 232,84 | **763,23** | `23505`, rejet sans PK |
 | **`citus`** | Sharding MPP (`#7`) | 309,04 | 312,98 | 1 691,45 | **0** | 189,44 | **21,67** (-93 %) | `0A000`, `40001` |
