@@ -16,7 +16,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 
 | Topologie | Famille (`#`) | Suite A : Single RW (TPS) | Suite B2 : Overlap RW (TPS) | Suite D : Hot 50c (TPS) | Dérive solde (`Suite D`) | Suite E : `sysbench` (TPS) | Suite F : `netem 25ms` (TPS) | Limites `SQLSTATE` vérifiées |
 |:---|:---|---:|---:|---:|---:|---:|---:|:---|
-| **`pg17-standalone`** | Baseline (`#15`) | 866,82 | 879,01 | 3 128,63 | **0** | 1 129,51 | N/A | `23505` |
+| **`pg17-standalone`** | Baseline (`#15`) | 788,23 | 770,22 | 3 128,63 | **0** | 1 129,51 | N/A | `23505` |
 | **`pg17-async-streaming`** | Stream Async (`#15`) | 610,15 | 584,80 | 2 081,26 | **0** | 962,84 | **599,61** | `25006` RO ; seq `66\|true` |
 | **`pg17-sync-streaming`** | Stream Sync (`#15`) | 409,48 | 465,22 | 1 370,10 | **0** | 819,36 | **57,00** (-86 %) | `23505`, `25006` |
 | **`pg17-logical`** | Logique Uni (`#16`) | 532,38 | 355,57 | 2 386,93 | **0** | 595,81 | **654,11** | `55000`, piège seq `23505` |

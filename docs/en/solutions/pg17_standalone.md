@@ -87,10 +87,10 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0`
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 866.82 | N/A | 9.216 / 9.408 / 23.958 | 17328 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `B1_disjoint_rw` | 8 / 20s | 920.07 | N/A | 8.679 / 4.625 / 16.543 | 18397 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `B2_overlap_rw` | 8 / 20s | 879.01 | N/A | 9.088 / 7.091 / 23.395 | 17577 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `C_multinode_ro` | 16 / 20s | 55614.16 | N/A | 0.257 / 0.068 / 0.355 | 1110839 (0) | 0 | `PASS` |
+| `A_single_rw` | 8 / 20s | 788.23 | N/A | 10.13 / 9.724 / 24.454 | 15802 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `B1_disjoint_rw` | 8 / 20s | 877.26 | N/A | 9.101 / 5.981 / 17.369 | 17536 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `B2_overlap_rw` | 8 / 20s | 770.22 | N/A | 10.371 / 10.785 / 25.802 | 15398 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `C_multinode_ro` | 16 / 20s | 40865.51 | N/A | 0.356 / 0.09 / 0.51 | 815784 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 3128.63 | N/A | 2.541 / 0.965 / 3.946 | 46888 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1129.51 | 22687.48 | 7.05 / 0 / 7.56 | 23387 (112) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1774.04 | 28384.66 | 4.5 / 0 / 6.09 | 21300 (0) | 0 | `PASS` |

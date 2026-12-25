@@ -20,7 +20,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 
 | Topology | Suite A TPS (`avg ms`) | Suite B1 Disjoint TPS (`avg ms`) | Suite B2 Overlap TPS (`avg ms`) | B2 Retries (`40001`) | B2 Balance Drift | Suite C RO TPS (`avg ms`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **#15 `pg17-standalone`** | `866.82` (`9.22`) | `920.07` (`8.68`) | `879.01` (`9.09`) | `0` | `0` | **`55,614.16`** (`0.257`) |
+| **#15 `pg17-standalone`** | `788.23` (`10.13`) | `877.26` (`9.10`) | `770.22` (`10.37`) | `0` | `0` | **`40,865.51`** (`0.356`) |
 | **#15 `pg17-async-streaming`** | `610.15` (`13.09`) | `627.39` (`12.73`) | `584.80` (`13.66`) | `0` | `0` | `45,358.52` (`0.325`) |
 | **#15 `pg17-sync-streaming`** | `409.48` (`19.52`) | `407.41` (`19.61`) | `465.22` (`17.17`) | `0` | `0` | `54,483.07` (`0.271`) |
 | **#16 `pg17-logical`** | `532.38` (`14.99`) | `251.63` (`31.75`) | `355.57` (`22.48`) | `0` | `0` | `42,302.43` (`0.348`) |
@@ -72,7 +72,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 
 | Topology | Suite E `sysbench` TPS | Suite E QPS (`p95 ms`) | Suite E `tx_failed` | Suite A Local TPS | Suite F `netem 25ms` TPS (`p95 ms`) | WAN Drop |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`pg17-standalone`** | `1,129.51` | `22,687.48` (`7.56`) | `112` | `866.82` | N/A | N/A |
+| **`pg17-standalone`** | `1,129.51` | `22,687.48` (`7.56`) | `112` | `788.23` | N/A | N/A |
 | **`pg17-async-streaming`** | `962.84` | `19,353.12` (`10.27`) | `107` | `610.15` | **`599.61`** (`34.38`) | `-1.7%` |
 | **`pg17-sync-streaming`** | `819.36` | `16,493.23` (`11.65`) | `118` | `409.48` | **`57.00`** (`353.49`) | **`-86.1%`** |
 | **`pg17-logical`** | `595.81` | `11,974.58` (`23.95`) | `65` | `532.38` | **`654.11`** (`30.58`) | `0%` (+23% var) |
