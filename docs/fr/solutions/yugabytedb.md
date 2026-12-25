@@ -70,7 +70,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`172.04` vs `42.08 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,6 %` à `25 ms` (`5.78 TPS`, `p95=3401.333 ms`) et `3.06 TPS` à `50 ms` (`p95=5474.705 ms`). |
+| **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`172.04` vs `42.08 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
 | **Débit ajout, lecture et rattrapage :** Atteint `2987.24 TPS` (`H`), `11582.07 TPS` (`C`), `11557.45 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
@@ -95,7 +95,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | `E3_sysbench_oltp_wo` | 8 / 12s | 360.02 | 2160.39 | 22.19 / 0 / 33.72 | 4328 (1) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 11557.45 | 11557.45 | 1.38 / 0 / 2.07 | 138762 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 2987.24 | N/A | 2.662 / 1.804 / 3.71 | 35624 (0) | 0 | `PASS_CONVERGED` |
-| `F_wan_netem_25ms` | 8 / 15s | 5.78 | N/A | 1327.297 / 1114.498 / 3401.333 | 95 (0) | 0 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` | 8 / 15s | 6.85 | N/A | 1131.759 / 1057.631 / 2984.066 | 110 (0) | 0 | `PASS_NETEM_25MS` |
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -106,9 +106,9 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | `G_conc_c8` (8s) | 8 cl | 122.98 | 64.764 / 59.333 / 182.469 | 985 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 105.22 | 150.573 / 131.232 / 400.039 | 843 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 99.49 | 316.73 / 258.259 / 797.971 | 805 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 15.38 | 504.823 / 433.067 / 1311.879 | 194 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 5.78 | 1327.297 / 1114.498 / 3401.333 | 95 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 3.06 | 2380.804 / 1783.389 / 5474.705 | 44 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 16.05 | 487.863 / 460.993 / 1454.247 | 200 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 6.85 | 1131.759 / 1057.631 / 2984.066 | 110 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 3.36 | 2150.232 / 1472.219 / 4962.905 | 48 | `PASS_NETEM_50MS` |
 
 ### Tableau C — Limites fonctionnelles (`F1`, `L1–L8`) et sondes étendues (`T11–T18`)
 
