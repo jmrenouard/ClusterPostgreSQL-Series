@@ -14,7 +14,7 @@ This repository provides a comparative PostgreSQL study, a 40-criterion matrix, 
 
 PostgreSQL is built on a **single-writer WAL engine** (`LSN`, `XID`, `ProcArray`, local heap pages). Turning PostgreSQL into an "active-active multi-master" system forces an unavoidable trade-off along the **PACELC** spectrum:
 
-- **Asynchronous Logical & Trigger Meshes (`PA/EL`):** Nodes commit locally under `15 ms` even with `50 ms` WAN RTT (`647–824 TPS`). Contended workloads lose updates (`-107K` to `-531K` drift) or stall on `23505`. **CRDT Delta-Apply** avoids this (`spock.delta_apply` reached `1,837.64 TPS` with **`0` drift**).
+- **Asynchronous Logical & Trigger Meshes (`PA/EL`):** Nodes commit locally under `15 ms` even with `50 ms` WAN RTT (`618–763 TPS`). Contended workloads lose updates (`-107K` to `-531K` drift) or stall on `23505`. **CRDT Delta-Apply** avoids this (`spock.delta_apply` reached `1,837.64 TPS` with **`0` drift**).
 - **Distributed Consensus Raft/Paxos (`PC/EC`):** Raft guarantees `RPO = 0` and `0` drift. Cross-node RTT cuts throughput (`-76%` to `-97%` under `25 ms` WAN delay). Clients need `SQLSTATE 40001` retries (`sysbench` failed `685` of `1,587` attempts on CockroachDB).
 - **Single-Primary HA Control (`#15 Patroni + etcd`):** Remains the lowest-TCO, zero-conflict optimal choice for 80%+ of OLTP workloads.
 
@@ -30,7 +30,7 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 | **`pg17-async-streaming` (#15)** | `542.93` | `546.39` | `2,122.43` (`0`) | `849.55` (`77`) | **`567.81`** (`0%`) | `25006` RO; WAL seq `66\|true` |
 | **`pg17-sync-streaming` (#15)** | `482.52` | `489.56` | `1,274.59` (`0`) | `663.82` (`81`) | **`60.05`** (`-88%`) | `23505; 25006`; `17.69` @ `50ms` |
 | **`pg17-logical` (#16 Uni)** | `687.72` | `546.61` | `2,339.61` (`0`) | `858.97` (`67`) | **`755.98`** (`0%`) | `55000`; seq trap `23505`; `T12` diverge |
-| **`pg-birep` (#1 Native)** | `695.30` | `1,004.79` | `1,942.68` (**`-107,336`**) | `882.73` (`78`) | **`824.04`** (`+19%`) | `23505` halt; `55000` keyless |
+| **`pg-birep` (#1 Native)** | `695.30` | `1,004.79` | `1,942.68` (**`-107,336`**) | `882.73` (`78`) | **`617.50`** (`-11%`) | `23505` halt; `55000` keyless |
 | **`pgedge` (#2 Spock LWW)** | `556.06` | `818.65` | `2,280.11` (**`-278,698`**) | `888.56` (`114`) | **`646.77`** (`0%`) | `23505` transdiscard; LWW loss |
 | **`pgedge-delta-apply` (#2 CRDT)** | — | — | **`1,837.64` (`0` drift)** | — | — | Zero drift on delta columns |
 | **`bucardo` (#9 Trigger)** | `735.38` | `1,267.77` | `1,378.79` (**`-531,620`**) | `1,232.84` (`112`) | **`763.23`** (`0%`) | PK req; `23505` sync stall |
