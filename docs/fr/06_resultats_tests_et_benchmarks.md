@@ -93,7 +93,7 @@ Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmar
 
 - **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`). Les moteurs distribués atteignent `66–650` (`E2`), `344–612` (`E3`) et `9 731–15 496 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`3 098,21 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
 - **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `541,2->567,8->462,8`, `pgedge` `766->714->642`, `bucardo` `656,6->514,8->684,1 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `122,2->60,1->17,7`, `citus` `43,9->18,8->10,3`, `cockroach` `40,8->21,2->7,4`, `yugabyte` `16,1->6,9->3,4 TPS`, `p95 = 4 962,9 ms`).
-- **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` culmine à `c = 8` (`410,5`, puis `295,5 TPS` à `c = 32`). `cockroach` culmine à `c = 4` (`74,11`) puis recule à `40,25 TPS` (`88` retries, `p95 = 3 400 ms`) à `c = 32`.
+- **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` culmine à `c = 8` (`410,5`, puis `295,5 TPS` à `c = 32`). `cockroach` culmine à `c = 16` (`165,03`) puis recule à `127,66 TPS` (`300` retries, `p95 = 1 203 ms`) à `c = 32`.
 
 ![Débit Log10 toutes suites](../../assets/charts/chart_01_tps_log_all_suites.png)
 ![Latence Log10 toutes suites](../../assets/charts/chart_02_latency_log_all_suites.png)
@@ -120,7 +120,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
 | **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `381,18` | `12 080,84` | **`3 098,21`** | `16,05->6,85->3,36` | `83,08->174,11->102,56` |
-| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `371,27` (`0`) | `9 187,31` | `102,99` | `343,83` | `9 731,32` | `654,63` | `40,76->21,24->7,36` | `36,07->74,11->40,25` |
+| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `371,27` (`0`) | `9 187,31` | `102,99` | `343,83` | `9 731,32` | `654,63` | `40,76->21,24->7,36` | `75,12->150,01->127,66` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
@@ -146,7 +146,7 @@ Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (colocalisation 1-shard ; scan `4x25k` `+5.8%`) |
 | **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.75x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
-| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`9.08x`** avec HAProxy `:15480` |
+| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`2.86x`** avec HAProxy `:15480` |
 | **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`1.49x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` retry `40001`) |
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` moy. / `0.21ms` `p95` (`E4`) |
 
