@@ -59,7 +59,7 @@ $$
 | :--- | :--- | :--- | :--- | :--- |
 | **`READ COMMITTED` Wait-on-Conflict** *(Défaut PoC)* | `iso=read_committed` (`F1`) | File d'attente pessimiste sur verrou de ligne DocDB | **`0` reprise `40001`** (`A`–`H`), dérive `0`, `1` échec `E` | Attente en queue plus élevée sous contention |
 | **`REPEATABLE READ` / `SERIALIZABLE`** *(PoC `L3`)* | `BEGIN ISOLATION LEVEL` | Contrôle optimiste SI / SSI par HLC et intentions | `L3` lève `8x` `40001` ; converge `bal=1100` (`33` reprises) | Impose boucle de reprise client `40001` |
-| **Sharding hachage vs colocalisation** *(PoC `1` shard/ts)* | `ysql_num_shards_per_tserver=1` | Hachage (`pgbench_history` `hid BIGSERIAL PK`) ; colocalisation regroupe les tables | DML mono-tablet sans RPC 2PC (`H` `2987.24 TPS`) | Les transactions multi-tablets paient le 2PC |
+| **Sharding hachage vs colocalisation** *(PoC `1` shard/ts)* | `ysql_num_shards_per_tserver=1` | Hachage (`pgbench_history` `hid BIGSERIAL PK`) ; colocalisation regroupe les tables | DML mono-tablet sans RPC 2PC (`H` `3098.21 TPS`) | Les transactions multi-tablets paient le 2PC |
 | **Séquences globales** *(`CACHE 100` vs `CACHE 1`)* | `CREATE SEQUENCE` (`L1`/`T18`) | YSQL préalloue `CACHE 100` (`1.98 ms`) ; `CACHE 1` appelle le master (`1.89 ms`) | Zéro collision PK `23505` (`T18` `node2` obtient `next_id=101`) | `CACHE 100` crée des trous d'IDs entre nœuds |
 | **xCluster Async DR** *(Arch. — Hors PoC)* | Réplication inter-clusters | Flux CDC asynchrone entre deux univers YugabyteDB distincts | Bascule le lien inter-DC en `AP / PA-EL` (survit perte région) | `RPO > 0` ; pas de linéarisabilité inter-régions |
 | **Geo-Partitioning** *(Arch. — Hors PoC)* | Tablespaces par ligne | Épingle partitions/tablets et leaders Raft sur `cloud.region.zone` | Garde les accès régionaux à faible latence locale | Jointures/écritures inter-régions paient le RTT WAN |
@@ -71,7 +71,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`172.04` vs `42.08 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
-| **Débit ajout, lecture et rattrapage :** Atteint `2987.24 TPS` (`H`), `11582.07 TPS` (`C`), `11557.45 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
+| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
 
@@ -91,10 +91,10 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | `C_multinode_ro` | 16 / 20s | 11582.07 | N/A | 1.373 / 0.385 / 2.012 | 230829 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 741.05 | N/A | 10.775 / 5.027 / 16.924 | 11084 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 115.72 | 2315.19 | 68.96 / 0 / 90.78 | 2325 (1) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 191.86 | 3069.76 | 41.63 / 0 / 56.84 | 2310 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 360.02 | 2160.39 | 22.19 / 0 / 33.72 | 4328 (1) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 11557.45 | 11557.45 | 1.38 / 0 / 2.07 | 138762 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 2987.24 | N/A | 2.662 / 1.804 / 3.71 | 35624 (0) | 0 | `PASS_CONVERGED` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 221.97 | 3551.58 | 36.01 / 0 / 45.79 | 2671 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 381.18 | 2287.28 | 20.94 / 0 / 31.37 | 4588 (1) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 12080.84 | 12080.84 | 1.32 / 0 / 1.86 | 145062 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 3098.21 | N/A | 2.569 / 0.956 / 3.203 | 36981 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 6.85 | N/A | 1131.759 / 1057.631 / 2984.066 | 110 (0) | 0 | `PASS_NETEM_25MS` |
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
