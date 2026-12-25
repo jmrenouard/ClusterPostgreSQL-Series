@@ -176,13 +176,10 @@ def chart_10() -> None:
 
     fig, axes = plt.subplots(2, 6, figsize=(18.8, 9.8), sharey="row", sharex="col")
     xs, w = list(range(len(PAIRS))), 0.37
-    ht = {(4, 4): ("uuidv7\n3.30x", 11.5), (3, 2): ("3.20x", 6.2), (3, 3): ("1.98x", 7.8), (4, 3): ("1.85x", 6.2), (2, 3): ("1.73x", 6.4), (4, 2): ("1.35x", 6.0), (5, 3): ("1.29x", 6.4)}
-    hp = {(4, 4): ("-83%\nuuidv7", 6.2), (3, 2): ("-79%", 5.4), (4, 3): ("-69%", 5.4), (3, 3): ("-59%", 5.2), (2, 3): ("-56%", 5.4), (4, 2): ("-32%", 5.2)}
-    pill = {"boxstyle": "round,pad=0.22", "fc": "#dcfce7", "ec": "#16a34a", "lw": 0.75}
     vkw = {"ha": "center", "va": "bottom", "rotation": 90}
 
     for ci, (su, slab) in enumerate(suites):
-        for ri, (fld, hero, ylo, yhi, mul) in enumerate((("tps", ht, 18.0, 420000.0, 1.18), ("lat_p95_ms", hp, 0.14, 2600.0, 1.22))):
+        for ri, (fld, ylo, yhi, mul) in enumerate((("tps", 18.0, 420000.0, 1.18), ("lat_p95_ms", 0.14, 2600.0, 1.22))):
             ax = axes[ri, ci]
             v17 = [fnum(idx[a].get(su, {}).get(fld)) for _, a, _ in PAIRS]
             v18 = [fnum(idx[b].get(su, {}).get(fld)) for _, _, b in PAIRS]
@@ -196,9 +193,6 @@ def chart_10() -> None:
                     ax.text(i - w / 2, a * mul, fval(a), size=6.1, color="#334155", **vkw)
                 if b > 0:
                     ax.text(i + w / 2, b * mul, fval(b), size=6.2, color="#0369a1", weight="bold", **vkw)
-                if (ci, i) in hero:
-                    tag, ym = hero[(ci, i)]
-                    ax.text(i, max(a, b) * ym, tag, ha="center", va="bottom", size=6.5, weight="bold", color="#065f46", bbox=pill)
             log_axis(ax, "y")
             ax.set(xlim=(-0.62, 4.62), ylim=(ylo, yhi), xticks=xs)
             if ri == 0:
@@ -210,11 +204,10 @@ def chart_10() -> None:
                 ax.set_ylabel("Throughput TPS (Log10)" if ri == 0 else "p95 Latency ms (Log10)", size=9.1)
 
     hnd, _ = axes[0, 0].get_legend_handles_labels()
-    hnd.append(Patch(fc="#dcfce7", ec="#16a34a", label="PG 18.6 Hero Gain (TPS speedup / p95 drop)"))
-    fig.legend(handles=hnd, loc="upper center", bbox_to_anchor=(0.5, 0.915), ncol=3, fontsize=8.4)
+    fig.legend(handles=hnd, loc="upper center", bbox_to_anchor=(0.5, 0.915), ncol=2, fontsize=8.4)
     fig.subplots_adjust(top=0.84, bottom=0.10, hspace=0.14, wspace=0.14)
     save_fig(fig, "chart_10_pg18_vs_pg17_log.png", "PostgreSQL 18.6 vs PostgreSQL 17.11 Head-to-Head (5 Native Topologies, Log10)",
-             "Top: Log10 TPS (higher is better) | Bottom: Log10 p95 Latency ms (lower is better) | Native uuidv7() & substream=p drive 1.7x-3.3x gains",
+             "Top: Log10 TPS (higher is better) | Bottom: Log10 p95 Latency ms (lower is better) | Unified TLS verify-ca baseline",
              "LightPath | ClusterPostgreSQL-Series | Empirical Docker PoC: PG 18.6 (87 rows) vs PG 17.11", sub_y=0.942, foot_y=0.008)
 
 

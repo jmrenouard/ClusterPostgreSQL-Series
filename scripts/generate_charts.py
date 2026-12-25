@@ -37,7 +37,7 @@ def draw_bars(ax: plt.Axes, topos: list[str], su: list[str], idx: dict, fld: str
     ns, av, xs = max(len(su), 1), [], list(range(len(topos)))
     w = min(0.84 / ns, 0.24)
     rot = 88 if (ns >= 4 and len(topos) >= 10) else (72 if ns >= 3 else (45 if ns == 2 else 0))
-    fsz = 4.7 if len(topos) >= 14 and ns >= 4 else (5.2 if len(topos) >= 14 else (5.6 if len(topos) >= 10 and ns >= 4 else 6.3))
+    fsz = 4.3 if len(topos) >= 20 and ns >= 4 else (4.7 if len(topos) >= 14 and ns >= 4 else (5.2 if len(topos) >= 14 else (5.6 if len(topos) >= 10 and ns >= 4 else 6.3)))
     for si, s in enumerate(su):
         off, vals = (si - (ns - 1) / 2.0) * w, [fnum(idx[t].get(s, {}).get(fld)) for t in topos]
         bars = ax.bar([x + off for x in xs], [v or float("nan") for v in vals], w * 0.9, label=SLAB.get(s, s), color=SCOL[si % len(SCOL)], ec="#fff", lw=0.45)
@@ -49,7 +49,7 @@ def draw_bars(ax: plt.Axes, topos: list[str], su: list[str], idx: dict, fld: str
     if av:
         ax.set_ylim(max(10 ** math.floor(math.log10(min(av)) - 0.15), 0.05), max(av) * (5.8 if rot else 2.6))
     ax.set_xticks(xs)
-    ax.set_xticklabels([LBL.get(t, t) for t in topos], rotation=30, ha="right", fontsize=7.4)
+    ax.set_xticklabels([LBL.get(t, t) for t in topos], rotation=30, ha="right", fontsize=7.2)
     ax.legend(fontsize=7.4, ncol=min(ns, 5), loc="lower center", bbox_to_anchor=(0.5, 1.01))
 
 
@@ -64,31 +64,32 @@ def spread(items: list, gap: float = 0.085) -> list:
 
 def draw_sweep(idx: dict, xl: list[str], seq: list[str], xlab: str, fn: str, ti: str, sub: str, ann: bool = False) -> None:
     """Render side-by-side Log10 TPS and Avg Latency sweep line charts."""
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(17.2, 7.0))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(17.6, 7.2))
     et, el = [], []
     for t in get_topos(idx):
         pt = [(i, v) for i, s in enumerate(seq) if (v := fnum(idx[t].get(s, {}).get("tps"))) > 0]
         pl = [(i, v) for i, s in enumerate(seq) if (v := fnum(idx[t].get(s, {}).get("lat_avg_ms"))) > 0]
-        c, ls = COL.get(t, "#334155"), "--" if t.startswith("pg18-") else ("-." if t.startswith("yt-") else "-")
+        c = COL.get(t, "#334155")
+        ls = ":" if t.startswith("pg19-") else ("--" if t.startswith("pg18-") else ("-." if t.startswith("yt-") else "-"))
         for ax, p, mk, arr, fnf in ((a1, pt, "o" + ls, et, fval), (a2, pl, "s" + ls, el, fms)):
             if len(p) >= 2:
-                ax.plot([x for x, _ in p], [y for _, y in p], mk, lw=1.7, ms=4.5, color=c, label=LBL.get(t, t))
+                ax.plot([x for x, _ in p], [y for _, y in p], mk, lw=1.6, ms=4.2, color=c, label=LBL.get(t, t))
                 arr.append((p[-1][1], fnf(p[-1][1]), c))
     xr = len(xl) - 1
     for ax, yl, pti, pts in ((a1, "TPS (Log10)", "Throughput (Log10 TPS)", et), (a2, "Avg ms (Log10)", "Avg Latency (Log10 ms)", el)):
         log_y(ax, yl, pti)
         if ann and pts:
-            sp = spread(pts, 0.068 if len(pts) >= 13 else (0.08 if len(pts) >= 9 else 0.095))
+            sp = spread(pts, 0.058 if len(pts) >= 18 else (0.068 if len(pts) >= 13 else (0.08 if len(pts) >= 9 else 0.095)))
             ax.set_ylim(ax.get_ylim()[0], max(ax.get_ylim()[1], max(y for y, _, _ in sp) * 1.35))
             for y, txt, c in sp:
-                ax.annotate(txt, (xr, y), (5, 0), textcoords="offset points", fontsize=6.5, color=c, weight="bold", va="center")
+                ax.annotate(txt, (xr, y), (5, 0), textcoords="offset points", fontsize=6.2, color=c, weight="bold", va="center")
         ax.set_xticks(range(len(xl)))
         ax.set_xticklabels(xl, fontsize=8.4)
         if ann:
             ax.set_xlim(-0.15, xr + 0.65)
         ax.set_xlabel(xlab, fontsize=8.8, color="#334155")
-    fig.legend(*a1.get_legend_handles_labels(), loc="lower center", ncol=6, fontsize=7.4, bbox_to_anchor=(0.5, 0.02))
-    fig.subplots_adjust(top=0.84, bottom=0.24, wspace=0.22)
+    fig.legend(*a1.get_legend_handles_labels(), loc="lower center", ncol=6, fontsize=7.2, bbox_to_anchor=(0.5, 0.02))
+    fig.subplots_adjust(top=0.84, bottom=0.25, wspace=0.22)
     save_fig(fig, fn, ti, sub)
 
 
@@ -102,7 +103,7 @@ def chart_07(idx: dict) -> None:
     ad = [abs(d) for d in rd]
     oks = [d == 0 and not any(k in r.get("convergence_status", "") for k in ("DIVERGED", "LOST_UPDATE")) for d, r in zip(ad, dr)]
     ys = list(range(len(topos)))
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(15.8, 8.6), sharey=True)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(16.2, 9.6), sharey=True)
     for ax, xl, ti in ((a1, "Suite D TPS (Log10)", "Hot-Row TPS (Green=0 Drift, Red=Loss)"), (a2, "Abs Drift |delta| (Log10)", "Silent Drift (50-Key Contention)")):
         ax.set_xscale("log")
         ax.xaxis.set_major_formatter(FuncFormatter(ftick))
@@ -133,11 +134,12 @@ def main() -> None:
     sc = pk(("A_single_rw", "B1_disjoint_rw", "C_multinode_ro", e1, "H_append_only_insert"))
     sl = pk(("A_single_rw", "B1_disjoint_rw", "C_multinode_ro", e1, "F_wan_netem_25ms"))
     sb = pk((e1, "E2_sysbench_oltp_ro", "E3_sysbench_oltp_wo", "E4_sysbench_point_select"))
+    n_t = len(topos)
     specs = [
-        ("chart_01_tps_log_all_suites.png", (1, 1), (19.8, 6.8), {"top": 0.83, "bottom": 0.22}, "PostgreSQL 17-Topology Throughput (Log10)", "Core pgbench, Sysbench & Append-Only TPS (PG 17/18 + YT Cluster)", [(sc, "tps", "TPS (Log10)", "Core Workloads (All 17 Topologies)")]),
-        ("chart_02_latency_log_all_suites.png", (2, 1), (19.6, 10.6), {"top": 0.84, "bottom": 0.11, "hspace": 0.56}, "Average and p95 Latency Across 17 Topologies (Log10)", "Log10 separates sub-ms reads from sync/2PC/Raft WAN consensus", [(sl, "lat_avg_ms", "Avg ms (Log10)", "Average Latency (ms)"), (sl, "lat_p95_ms", "p95 ms (Log10)", "p95 Latency (ms)")]),
-        ("chart_05_sysbench_profile_log.png", (1, 2), (21.0, 6.6), {"top": 0.82, "bottom": 0.24, "wspace": 0.16}, "Sysbench OLTP Profile E1-E4 (Log10)", "OLTP RW/RO/WO & Point-Select (17 topologies)", [(sb, "tps", "Sysbench TPS (Log10)", "Sysbench TPS (E1-E4)"), (sb, "lat_p95_ms", "p95 ms (Log10)", "Sysbench p95 (E1-E4)")]),
-        ("chart_06_streaming_vs_logical_vs_mm.png", (1, 2), (21.0, 6.6), {"top": 0.82, "bottom": 0.24, "wspace": 0.16}, "Streaming vs Logical vs Multi-Master & YT Cluster (Log10)", "17-topology comparison across PG 17, PG 18.6, YT Cluster 1.21.3 & Raft", [(pk(("A_single_rw", "C_multinode_ro", "F_wan_netem_25ms")), "tps", "TPS (Log10)", "TPS by Tier (LAN / RO / WAN 25ms)"), (pk(("A_single_rw", "F_wan_netem_25ms")), "lat_p95_ms", "p95 ms (Log10)", "p95 Latency (LAN vs WAN 25ms)")]),
+        ("chart_01_tps_log_all_suites.png", (1, 1), (21.0, 7.0), {"top": 0.83, "bottom": 0.23}, f"PostgreSQL {n_t}-Topology Throughput (Log10)", "Core pgbench, Sysbench & Append-Only TPS (PG 17/18/19 + YT Cluster)", [(sc, "tps", "TPS (Log10)", f"Core Workloads (All {n_t} Topologies)")]),
+        ("chart_02_latency_log_all_suites.png", (2, 1), (20.8, 10.8), {"top": 0.84, "bottom": 0.12, "hspace": 0.58}, f"Average and p95 Latency Across {n_t} Topologies (Log10)", "Log10 separates sub-ms reads from sync/2PC/Raft WAN consensus", [(sl, "lat_avg_ms", "Avg ms (Log10)", "Average Latency (ms)"), (sl, "lat_p95_ms", "p95 ms (Log10)", "p95 Latency (ms)")]),
+        ("chart_05_sysbench_profile_log.png", (1, 2), (21.6, 6.8), {"top": 0.82, "bottom": 0.25, "wspace": 0.16}, "Sysbench OLTP Profile E1-E4 (Log10)", f"OLTP RW/RO/WO & Point-Select ({n_t} topologies)", [(sb, "tps", "Sysbench TPS (Log10)", "Sysbench TPS (E1-E4)"), (sb, "lat_p95_ms", "p95 ms (Log10)", "Sysbench p95 (E1-E4)")]),
+        ("chart_06_streaming_vs_logical_vs_mm.png", (1, 2), (21.6, 6.8), {"top": 0.82, "bottom": 0.25, "wspace": 0.16}, "Streaming vs Logical vs Multi-Master & YT Cluster (Log10)", f"{n_t}-topology comparison across PG 17, PG 18.6, PG 19.0, YT 1.21.23 & Raft", [(pk(("A_single_rw", "C_multinode_ro", "F_wan_netem_25ms")), "tps", "TPS (Log10)", "TPS by Tier (LAN / RO / WAN 25ms)"), (pk(("A_single_rw", "F_wan_netem_25ms")), "lat_p95_ms", "p95 ms (Log10)", "p95 Latency (LAN vs WAN 25ms)")]),
     ]
     for fn, (nr, nc), fsz, adj, ti, sub, panels in specs:
         fig, axes = plt.subplots(nr, nc, figsize=fsz)
@@ -148,12 +150,12 @@ def main() -> None:
     cm = {int(m.group(1)): s for s in su if (m := re.match(r"^G_conc_c?(\d+)$", s))}
     cs = sorted(cm)
     xl, seq = ([f"c={c}" for c in cs], [cm[c] for c in cs]) if cm else (["c=8", "c=16"], ["A_single_rw", "C_multinode_ro"])
-    draw_sweep(idx, xl, seq, "Clients", "chart_03_concurrency_sweep_log.png", "Concurrency Scalability (c=1..32, Log10)", "pgbench concurrency scaling (17 topologies)", bool(cm))
+    draw_sweep(idx, xl, seq, "Clients", "chart_03_concurrency_sweep_log.png", "Concurrency Scalability (c=1..32, Log10)", f"pgbench concurrency scaling ({n_t} topologies)", bool(cm))
     rm = {0: "A_single_rw", **{int(m.group(1)): s for s in su if (m := re.match(r"^F_wan_netem_(\d+)ms$", s))}}
     rtts = sorted(rm)
-    draw_sweep(idx, [f"{r} ms" for r in rtts], [rm[r] for r in rtts], "Delay (tc netem)", "chart_04_wan_netem_sweep_log.png", "WAN Latency Sensitivity (0-50ms, Log10)", "Sync/2PC/Raft collapse; async stays flat (17 topologies)", True)
+    draw_sweep(idx, [f"{r} ms" for r in rtts], [rm[r] for r in rtts], "Delay (tc netem)", "chart_04_wan_netem_sweep_log.png", "WAN Latency Sensitivity (0-50ms, Log10)", f"Sync/2PC/Raft collapse; async stays flat ({n_t} topologies)", True)
     chart_07(idx)
-    print(f"Rendered 7 charts ({len(topos)} topologies x {len(su)} suites).")
+    print(f"Rendered 7 charts ({n_t} topologies x {len(su)} suites).")
 
 
 if __name__ == "__main__":
