@@ -72,7 +72,7 @@ Durability depends on `synchronous_commit` and `wal_sync_method` (Linux PG 17 de
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Peak Single-Node Baseline:** `55,614.16 TPS` (`C_multinode_ro`), `143,147.96 TPS` (`E4`), `52,496 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
+| **Peak Single-Node Baseline:** `55,614.16 TPS` (`C_multinode_ro`), `143,147.96 TPS` (`E4`), `86,468 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
 | **100% PostgreSQL Parity:** Keyless DML (`L2`), transactional DDL/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, advisory locks, `TEMP TABLE`, extensions (`L6`). | **No Horizontal Read/Write Scale:** All clients contend on one node's CPU, RAM, and IOPS. |
 | **Zero Drift (`0`):** Row locks prevent Lost Updates (`B2`, `D`), dirty reads (`T17`), and FK races (`T13`: `10/10`). | **No HA or Cross-Region DR:** Enforces local `23505` (`L4`), but maintenance/upgrades require downtime. |
 | **Zero Replication Overhead:** No slot WAL bloat, no sequence drift (`T18` `next_id = 51`), clean crash recovery (`T16`). | **Vertical Ceiling:** Requires `#15b` (streaming) or `#16` (logical) for HA or zero-downtime upgrades. |
@@ -123,13 +123,13 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0`
 | `L6` PG Features | `PASS: advisory_lock LISTEN/NOTIFY TEMP TABLE extensions OK` |
 | `L7` Node Outage | `N/A: single node full outage on stop` |
 | `L8` Quorum Loss | `N/A: no replication quorum` |
-| `T11` Bulk 10k | `PASS: 52496 rows/s (190ms); catchup=0ms (single-view)` |
+| `T11` Bulk 10k | `PASS: 86468 rows/s (116ms); catchup=0ms (single-view)` |
 | `T12` Upd vs Del | `PASS: primary row-lock serialized (final=DELETED)` |
 | `T13` FK Race | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Rich MD5 | `PASS: 1/1 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Visibility Lag | `p50=1.15ms p95=1.55ms max=1.56ms (n=30)` |
+| `T15` Visibility Lag | `p50=0.71ms p95=1.02ms max=1.21ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: WAL crash recovery 20/20 (RPO=0); restart+write OK (21/21)` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(115ms); post_commit_vis=144ms (ok=True)` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(92ms); post_commit_vis=96ms (ok=True)` |
 | `T18` Seq Sync (50) | `PASS: single sequence safe (next_id=51)` |
 | **Verified SQLSTATEs** | `L1–L8: 23505` \| `T11–T18: NONE` |
 
