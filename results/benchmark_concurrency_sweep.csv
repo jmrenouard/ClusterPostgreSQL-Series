@@ -44,8 +44,8 @@ yugabyte,G_conc_c4,2,4,8,174.11,N/A,22.898,14.9,47.316,1394,0,0,PASS,0,pgbench_r
 yugabyte,G_conc_c8,2,8,8,126.2,N/A,63.069,60.229,182.931,1010,0,0,PASS,0,pgbench_rw c=8 j=4
 yugabyte,G_conc_c16,2,16,8,130.47,N/A,121.604,106.68,328.136,1045,0,0,PASS,0,pgbench_rw c=16 j=4
 yugabyte,G_conc_c32,2,32,8,102.56,N/A,306.29,225.238,707.159,831,0,0,PASS,0,pgbench_rw c=32 j=4
-cockroach,G_conc_c1,2,1,8,36.07,N/A,27.7,10.1,49.442,289,0,0,PASS,0,pgbench_rw c=1 j=1
-cockroach,G_conc_c4,2,4,8,74.11,N/A,53.722,33.733,113.615,598,0,5,PASS,0,pgbench_rw c=4 j=2
-cockroach,G_conc_c8,2,8,8,64.46,N/A,121.346,168.766,440.652,525,0,26,PASS,0,pgbench_rw c=8 j=4
-cockroach,G_conc_c16,2,16,8,51.64,N/A,290.743,584.597,1289.289,436,0,64,PASS,0,pgbench_rw c=16 j=4
-cockroach,G_conc_c32,2,32,8,40.25,N/A,683.976,1173.039,3400.035,341,0,88,PASS,0,pgbench_rw c=32 j=4
+cockroach,G_conc_c1,2,1,8,75.12,N/A,13.297,8.437,20.368,601,0,0,PASS,0,pgbench_rw c=1 j=1
+cockroach,G_conc_c4,2,4,8,150.01,N/A,26.629,13.708,47.54,1201,0,5,PASS,0,pgbench_rw c=4 j=2
+cockroach,G_conc_c8,2,8,8,129.76,N/A,61.375,97.039,228.718,1045,0,65,PASS,0,pgbench_rw c=8 j=4
+cockroach,G_conc_c16,2,16,8,165.03,N/A,92.384,243.493,420.608,1330,0,163,PASS,0,pgbench_rw c=16 j=4
+cockroach,G_conc_c32,2,32,8,127.66,N/A,227.592,518.237,1202.582,1043,0,300,PASS,0,pgbench_rw c=32 j=4

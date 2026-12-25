@@ -69,7 +69,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Strict `SERIALIZABLE` & `0` Drift:** Guarantees full serializability (`0` drift across `A`/`B1`/`B2`/`D`/`H`) and `371.27 TPS` in `D_hot_conflict` (`0` retries). | **Mandatory `40001` Retries & `E` Aborts:** `pgbench` needed `167`/`240`/`148` retries (`A`/`B1`/`B2`) and `0..88` (`G`, peaking `c=4` `74.11` -> `40.25 TPS` `c=32`); `E` failed `1715` (`2067` committed / `3,782` attempted). |
+| **Strict `SERIALIZABLE` & `0` Drift:** Guarantees full serializability (`0` drift across `A`/`B1`/`B2`/`D`/`H`) and `371.27 TPS` in `D_hot_conflict` (`0` retries). | **Mandatory `40001` Retries & `E` Aborts:** `pgbench` needed `167`/`240`/`148` retries (`A`/`B1`/`B2`) and `0..300` (`G`, peaking `c=16` `165.03` -> `127.66 TPS` `c=32`); `E` failed `1715` (`2067` committed / `3,782` attempted). |
 | **`RPO = 0` Multi-Raft & Read Speed:** Survives `1/3` stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), `9,187.31 TPS` (`C`), `9,731.32 TPS` (`E4`), `30,511 rows/s` (`T11`, `536.1 ms`). | **Zero PG C Extensions & `XCEXF`/`42601` (`L6`):** No `pgBackRest` or C extensions (`pg_trgm`/`uuid-ossp`/`vector` are Go emulations); `TEMP TABLE` fails `XCEXF` unless experimental flag set; `LISTEN` fails `42601`. |
 | **Graceful WAN Curve vs. YugabyteDB:** Parallel commits retain `21.24 TPS` (`25 ms`) and `7.36 TPS` (`50 ms`), beating YugabyteDB (`6.85` / `3.36 TPS`) on WAN despite slower LAN. | **Slow Single-Row Latency & `CACHE 1` Cost:** LAN `A` hits `145.25 TPS` (`54.91 ms` avg); `SEQUENCE CACHE 1` takes `46.07 ms` (`L1`), while `unique_rowid()` is unordered. |
 | **Auto Keyless `rowid` & `T18` Safety:** `L2` injects hidden `rowid`; `L4` enforces global `23505`; `L5` DDL + `SAVEPOINT` and `T13` FK `10/10` pass; `T18` yields `next_id=51`. | **Majority Quorum Halt (`L8`) & BSL Licensing:** Losing `2/3` nodes halts SQL (`57014` timeout); `cockroach.log` emits BSL enterprise throttling `NOTICE` past grace window. |
@@ -102,16 +102,16 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 
 | Sweep Suite | Param | TPS | Avg / Stddev / p95 (ms) | Committed | Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `G_conc_c1` (8s) | 1 cl | 36.07 | 27.7 / 10.1 / 49.442 | 289 | `PASS` |
-| `G_conc_c4` (8s) | 4 cl | 74.11 | 53.722 / 33.733 / 113.615 | 598 | `PASS` |
-| `G_conc_c8` (8s) | 8 cl | 64.46 | 121.346 / 168.766 / 440.652 | 525 | `PASS` |
-| `G_conc_c16` (8s) | 16 cl | 51.64 | 290.743 / 584.597 / 1289.289 | 436 | `PASS` |
-| `G_conc_c32` (8s) | 32 cl | 40.25 | 683.976 / 1173.039 / 3400.035 | 341 | `PASS` |
+| `G_conc_c1` (8s) | 1 cl | 75.12 | 13.297 / 8.437 / 20.368 | 601 | `PASS` |
+| `G_conc_c4` (8s) | 4 cl | 150.01 | 26.629 / 13.708 / 47.54 | 1201 | `PASS` |
+| `G_conc_c8` (8s) | 8 cl | 129.76 | 61.375 / 97.039 / 228.718 | 1045 | `PASS` |
+| `G_conc_c16` (8s) | 16 cl | 165.03 | 92.384 / 243.493 / 420.608 | 1330 | `PASS` |
+| `G_conc_c32` (8s) | 32 cl | 127.66 | 227.592 / 518.237 / 1202.582 | 1043 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 40.76 | 192.537 / 360.817 / 570.44 | 507 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 21.24 | 372.832 / 731.929 / 2078.042 | 325 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 7.36 | 1021.872 / 1873.0 / 4647.314 | 98 | `PASS_NETEM_50MS` |
 
-*(Recorded `retries_40001`: `G_conc_c1..c32 = 0/5/26/64/88` and `F_wan_netem_10ms/25ms/50ms = 28/25/11`.)*
+*(Recorded `retries_40001`: `G_conc_c1..c32 = 0/5/65/163/300` and `F_wan_netem_10ms/25ms/50ms = 28/25/11`.)*
 
 ### Table C — Functional Limits (`F1`, `L1–L8`) & Extended Probes (`T11–T18`)
 
