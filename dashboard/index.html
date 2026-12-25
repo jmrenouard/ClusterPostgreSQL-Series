@@ -35,7 +35,7 @@
 <main class="container">
   <nav class="tabs" role="tablist">
     <button type="button" class="tab-btn active" data-tab="bench" data-fr="Benchmarks &amp; Graphiques Log10">Benchmarks &amp; Log10 Charts</button>
-    <button type="button" class="tab-btn" data-tab="matrix" data-fr="Matrice Fonctionnelle &amp; Limites (L1-L8 / T11-T18 / PG 18.6 / YT)">Functional &amp; Limits Matrix (L1-L8 / T11-T18 / PG 18.6 / YT)</button>
+    <button type="button" class="tab-btn" data-tab="matrix" data-fr="Matrice Fonctionnelle &amp; Limites (L1-L8 / T11-T18 / PG 18-19 / YT)">Functional &amp; Limits Matrix (L1-L8 / T11-T18 / PG 18-19 / YT)</button>
     <button type="button" class="tab-btn" data-tab="popularity" data-fr="Popularit&#233; &amp; Vitalit&#233; &#201;cosyst&#232;me">Ecosystem Popularity &amp; Vitality</button>
     <button type="button" class="tab-btn" data-tab="pacelc" data-fr="S&#233;lecteur PACELC">PACELC Selector</button>
     <span id="meta-stamp" class="meta-stamp"></span>
@@ -46,17 +46,17 @@
       <div class="ctrl-head">
         <span class="ctrl-label" data-fr="Jeu de donn&#233;es">Benchmark Dataset</span>
         <div class="seg" role="group" aria-label="Dataset">
-          <button type="button" class="seg-btn active" data-dataset="baseline" data-fr="Baseline (301 l., PG_SCALE=2)">Baseline Default (301 rows, PG_SCALE=2)</button>
-          <button type="button" class="seg-btn" data-dataset="optimized" data-fr="Optimis&#233; Prod (318 l., PG_SCALE=20)">Production-Tuned Realistic (318 rows, PG_SCALE=20)</button>
+          <button type="button" class="seg-btn active" data-dataset="baseline" data-fr="Baseline (388 l., PG_SCALE=2)">Baseline Default (388 rows, PG_SCALE=2)</button>
+          <button type="button" class="seg-btn" data-dataset="optimized" data-fr="Optimis&#233; Prod (405 l., PG_SCALE=20)">Production-Tuned (405 rows, PG_SCALE=20)</button>
           <button type="button" class="seg-btn" data-dataset="compare" data-fr="Comparatif Avant / Apr&#232;s">Before vs. After Delta</button>
         </div>
       </div>
     </div>
     <div class="ctrl-row">
       <div class="ctrl-head">
-        <span id="sol-count-label" class="ctrl-label" data-fr="Solutions (17 topologies)">Solutions (17 Topologies)</span>
+        <span id="sol-count-label" class="ctrl-label" data-fr="Solutions (22 topologies)">Solutions (22 Topologies)</span>
         <div class="presets">
-          <button type="button" class="preset-btn" data-preset="all" data-fr="Toutes (17)">All 17</button>
+          <button type="button" class="preset-btn" data-preset="all" data-fr="Toutes (22)">All 22</button>
           <button type="button" class="preset-btn preset-pg18" data-preset="pg18_vs_pg17" data-fr="PG 18 vs PG 17">PG 18 vs PG 17</button>
           <button type="button" class="preset-btn" data-preset="stream_logical" data-fr="Streaming vs Logique vs BiRep">Streaming vs Logical vs BiRep</button>
           <button type="button" class="preset-btn" data-preset="active_active" data-fr="Actif-Actif">Active-Active Only</button>
@@ -91,7 +91,7 @@
     </section>
   </section>
 
-<section id="panel-matrix" class="hidden"><div class="card table-card"><div class="table-head"><div class="seg" role="group"><button type="button" class="seg-btn active" data-mtab="core" data-fr="Limites de base (L1-L8)">Core Limits (L1-L8)</button><button type="button" class="seg-btn" data-mtab="ext" data-fr="R&#233;silience &#233;tendue (T11-T18)">Extended Resilience (T11-T18)</button><button type="button" class="seg-btn" data-mtab="pg18" data-fr="Capacit&#233;s &amp; Limites PostgreSQL 18.6">PostgreSQL 18.6 Capabilities &amp; Limits</button><button type="button" class="seg-btn" data-mtab="yt" data-fr="YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)">YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)</button></div><input type="search" id="matrix-filter" class="search-input" placeholder="Search SQLSTATE, test, limitation..."></div>
+<section id="panel-matrix" class="hidden"><div class="card table-card"><div class="table-head"><div class="seg" role="group"><button type="button" class="seg-btn active" data-mtab="core" data-fr="Limites de base (L1-L8)">Core Limits (L1-L8)</button><button type="button" class="seg-btn" data-mtab="ext" data-fr="R&#233;silience &#233;tendue (T11-T18)">Extended Resilience (T11-T18)</button><button type="button" class="seg-btn" data-mtab="pg18" data-fr="Limites PG 18.6 (5)">PG 18.6 Limits (5)</button><button type="button" class="seg-btn" data-mtab="pg19" data-fr="Limites PG 19.0 (5)">PG 19.0 Limits (5)</button><button type="button" class="seg-btn" data-mtab="yt" data-fr="YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)">YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)</button></div><input type="search" id="matrix-filter" class="search-input" placeholder="Search SQLSTATE, test, limitation..."></div>
 <div id="matrix-notice" class="notice hidden"></div>
 <div class="table-wrap"><table id="matrix-table" class="data-table matrix-table"><thead id="matrix-thead"></thead><tbody id="matrix-tbody"></tbody></table></div></div></section><section id="panel-pacelc" class="hidden"></section>
 
