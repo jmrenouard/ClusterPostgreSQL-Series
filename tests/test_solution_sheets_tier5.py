@@ -247,12 +247,12 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
         with (RESULTS / "project_popularity.csv").open(encoding="utf-8", newline="") as fh:
             pop = {r["solution_id"].strip(): r for r in csv.DictReader(fh)}
         self.assertEqual((len(pop), set(pop_map), {s for ss in pop_map.values() for s in ss}), (22, set(SLUGS), set(pop)))
-        # Batch 8 transition overrides for 3 native sheets deferred to Batch 9/10 (removed when Batch 10 finishes).
+        # Batch 9 transition override for the 1 native+patroni sheet deferred to Batch 10 (removed in Batch 10).
         TRANSITION_2026_11_20 = {
             "postgres-core": {**pop["postgres-core"], "stars": "22894", "forks": "6123", "watchers": "589", "total_commits": "66091", "commits_12m": "3446", "pushed_at": "2026-11-20T16:52:40Z", "snapshot_utc": "2026-11-20T17:26:02Z"},
             "patroni": {**pop["patroni"], "account_public_repos": "1", "stars": "8847", "forks": "1049", "watchers": "124", "open_issues": "68", "total_commits": "2713", "commits_12m": "142", "contributors": "246", "pushed_at": "2026-11-20T17:03:56Z", "latest_release": "v4.1.5", "snapshot_utc": "2026-11-20T17:26:02Z"},
         }
-        transition_slugs = {"pg17_bidirectional_logical", "pg17_physical_streaming_patroni", "pg18_native_clustering"}
+        transition_slugs = {"pg18_native_clustering"}
 
         sec_re = rc(r"(?:popularit.*vitalit|vitalit.*popularit)", re.I)
         sec_hdr = {
