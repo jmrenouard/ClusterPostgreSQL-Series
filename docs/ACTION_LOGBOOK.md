@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-296 - Regenerate All 14 Log10 Charts and Metadata Scripts (`#946`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#946` (`feat/issue-946-charts-pngs`)
+- **Request / Changes / Result**: Updated `scripts/chart_meta.py` (22 baseline / 24 catalog topologies), extracted `scripts/chart_opt_meta.py`, added `scripts/generate_charts_v6.py` (`chart_14`), updated `generate_charts.py`, `generate_charts_v3.py`, `generate_charts_v4.py`, `generate_charts_v5.py`, and `Makefile` across PRs `#950`, `#953`, `#954`, and `#956`, regenerated all 14 Log10 PNG charts (`assets/charts/chart_01..chart_14.png`), and expanded `tests/test_benchmark_artifacts.py` (`EXPECTED_CHARTS` 14 + `v5._pill_badge` unit checks); `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-295 - Refresh GitHub Ecosystem Popularity CSV and 38 Solution Sheets (`#782`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#782` (`data/issue-782-pop-b10`)
 - **Request / Changes / Result**: Refreshed all `22` rows of `results/project_popularity.csv` to the `2026-12-24T19:44:06Z` live GitHub telemetry snapshot and synchronized Section 6 telemetry tables plus maintenance, freshness, and manageability bullets across all `38` EN/FR solution sheets (`docs/{en,fr}/solutions/*.md`) across PRs `#936`-`#945`, restoring strict `2026-12-24T19:44:06Z` matching in `tests/test_solution_sheets_tier5.py` with zero remaining `2026-11-20` entries; `45/45` unit tests pass (`< 14,500`-byte diff per PR).

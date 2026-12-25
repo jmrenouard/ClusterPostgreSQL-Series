@@ -84,6 +84,7 @@ EXPECTED_CHARTS = (
     "chart_11_yt_cluster_vs_multimaster_log.png",
     "chart_12_baseline_vs_optimized_log.png",
     "chart_13_optimized_all_topologies_log.png",
+    "chart_14_pg19_vs_pg18_vs_pg17_log.png",
 )
 
 EXPECTED_DASH_FILES = (
@@ -535,6 +536,12 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             v5.draw_c13_sweep(ax, defaultdict(dict), "T", "X", [("A_single_rw", "0 ms"), ("F_wan_netem_10ms", "10 ms")], 1.0, 1.0)
         finally:
             cm.plt.close(fig)
+
+        self.assertEqual(v5._pill_badge("ratio", {}, 100.0, 250.0), ("2.5x", False))
+        self.assertEqual(v5._pill_badge("crdt", {"balance_drift": "0"}, 100.0, 200.0), ("CRDT 0 drift", False))
+        self.assertEqual(v5._pill_badge("drift", {"balance_drift": "-345485"}, 100.0, 200.0), ("LWW\n-345k", True))
+        self.assertEqual(v5._pill_badge("rc", {"retries_40001": "0"}, 0.0, 153.76), ("RC 0 retries", False))
+        self.assertEqual(v5._pill_badge("ratio", {}, 0.0, 1797.43), ("1.80k", False))
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             tmp_res = pathlib.Path(tmp)
