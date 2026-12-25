@@ -100,17 +100,17 @@ $$
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Slony-I (#14a)** | `Yes` -- `Primary (Maintainer Repo)` | [`ssinger/slony1-engine`](https://github.com/ssinger/slony1-engine) (`User / 36`) | 42 / 19 / 4 | 2569 / 0 | 23 / 6 | C / `NOASSERTION` | `REL_2_2_11` / `2024-03-11T01:27:53Z` |
-| **PGQ Queue (#14b)** | `Yes` -- `Primary` | [`pgq/pgq`](https://github.com/pgq/pgq) (`Org / 13`) | 427 / 23 / 15 | 89 / 8 | 7 / 0 | PLpgSQL / `ISC` | `v3.5.2` / `2026-07-09T12:49:14Z` |
+| **PGQ Queue (#14b)** | `Yes` -- `Primary` | [`pgq/pgq`](https://github.com/pgq/pgq) (`Org / 13`) | 426 / 24 / 15 | 93 / 12 | 7 / 0 | PLpgSQL / `ISC` | `v3.5.3` / `2026-12-14T14:17:17Z` |
 | **Londiste (#14c)** | `Yes` -- `Primary` | [`pgq/londiste`](https://github.com/pgq/londiste) (`Org / 13`) | 26 / 8 / 5 | 195 / 8 | 5 / 2 | Python / `ISC` | `v3.12` / `2026-07-22T11:29:04Z` |
 | **RubyRep (#14d)** | `Yes` -- `Primary (Dormant)` | [`rubyrep/rubyrep`](https://github.com/rubyrep/rubyrep) (`User / 2`) | 179 / 74 / 6 | 556 / 0 | 2 / 58 | Ruby / `MIT` | `v2.0.0` / `2023-07-10T16:53:19Z` |
 
-- **Niveau de maintenance :** **Niveau D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) et `rubyrep` (`0`/12m, `58` issues) sont figés. `pgq/pgq` et `pgq/londiste` comptent `8` commits/12m chacun.
-- **Fraîcheur / Actualité :** **Dormant / Maintenance minimale** -- Dernier push `2024-03-11T01:27:53Z` (`Slony-I`), `2023-07-10T16:53:19Z` (`RubyRep`), `2026-07-09T12:49:14Z` / `2026-07-22T11:29:04Z` (`PGQ`/`Londiste`), dernières versions `REL_2_2_11`, `v3.5.2`, `v3.12`, `v2.0.0`.
+- **Niveau de maintenance :** **Niveau D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) et `rubyrep` (`0`/12m, `58` issues) sont figés. `pgq/pgq` compte `12` commits/12m et `pgq/londiste` `8` commits/12m.
+- **Fraîcheur / Actualité :** **Dormant / Maintenance minimale** -- Dernier push `2024-03-11T01:27:53Z` (`Slony-I`), `2023-07-10T16:53:19Z` (`RubyRep`), `2026-12-14T14:17:17Z` / `2026-07-22T11:29:04Z` (`PGQ`/`Londiste`), dernières versions `REL_2_2_11`, `v3.5.3`, `v3.12`, `v2.0.0`.
 - **Maintenabilité opérationnelle :** **Ne pas déployer** -- Surcoût de triggers, fragilité FK/DDL et absence de support PG 17+ bloquent la production. Migrer vers `pgoutput` natif, `#2 pgEdge Spock 5` ou `#10 SymmetricDS`.
 
 ---
