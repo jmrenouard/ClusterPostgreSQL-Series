@@ -1,55 +1,55 @@
 topology,suite,pg_scale,clients,duration_s,tps,qps,lat_avg_ms,lat_stddev_ms,lat_p95_ms,tx_committed,tx_failed,retries_40001,convergence_status,balance_drift,notes
-pg17-standalone,A_single_rw,20,8,15,1833.98,N/A,4.342,2.887,6.936,27489,0,0,PASS_SINGLE_PRIMARY,0,d=197251 acc=197251 h=27489
-pg17-standalone,B1_disjoint_rw,20,8,15,620.74,N/A,12.865,25.352,24.083,9309,0,0,PASS_SINGLE_PRIMARY,0,d=-169875 acc=-169875 h=9309
-pg17-standalone,B2_overlap_rw,20,8,15,1574.23,N/A,5.061,4.517,8.404,23591,0,0,PASS_SINGLE_PRIMARY,0,d=-584851 acc=-584851 h=23591
-pg17-standalone,C_multinode_ro,20,16,15,54157.59,N/A,0.257,0.07,0.352,810209,0,0,PASS,0,m=1 c=16 j=4
-pg17-standalone,D_hot_conflict,20,8,12,2999.19,N/A,2.649,1.298,4.082,35928,0,0,PASS_SINGLE_PRIMARY,0,d=1811554 acc=1811554 h=35928
-pg17-standalone,E_sysbench_oltp_rw,20,8,15,975.67,19551.82,8.19,0,10.46,14643,0,32,PASS,0,oltp_read_write 4x25k
-pg17-standalone,E2_sysbench_oltp_ro,20,8,12,1926.97,30831.51,4.15,0,4.74,23139,0,0,PASS,0,oltp_read_only 4x25k
-pg17-standalone,E3_sysbench_oltp_wo,20,8,12,2059.73,12391.72,3.88,0,5.28,24727,0,100,PASS,0,oltp_write_only 4x25k
-pg17-standalone,E4_sysbench_point_select,20,16,12,131517.94,131517.94,0.12,0,0.3,1579325,0,0,PASS,0,oltp_point_select 4x25k
-pg17-standalone,H_append_only_insert,20,8,12,2430.82,N/A,3.264,4.144,6.727,29127,0,0,PASS_SINGLE_PRIMARY,0,1n rows=29127
-pg17-standalone,G_conc_c1,20,1,8,357.94,N/A,2.783,2.774,3.716,2862,0,0,PASS,0,m=1 c=1 j=1
-pg17-standalone,G_conc_c4,20,4,8,1034.03,N/A,3.847,3.635,5.405,8262,0,0,PASS,0,m=1 c=4 j=2
-pg17-standalone,G_conc_c8,20,8,8,2041.36,N/A,3.9,1.558,6.048,16308,0,0,PASS,0,m=1 c=8 j=4
-pg17-standalone,G_conc_c16,20,16,8,2988.82,N/A,5.317,3.089,9.613,23848,0,0,PASS,0,m=1 c=16 j=4
-pg17-standalone,G_conc_c32,20,32,8,3026.06,N/A,10.501,13.98,34.052,24045,0,0,PASS,0,m=1 c=32 j=4
-pg17-async-streaming,A_single_rw,20,8,15,1276.91,N/A,6.241,4.527,11.259,19142,0,0,PASS_SINGLE_PRIMARY,0,d=176757 acc=176757/176757 h=19142/19142
-pg17-async-streaming,B1_disjoint_rw,20,8,15,359.45,N/A,22.229,24.9,51.502,5392,0,0,PASS_SINGLE_PRIMARY,0,d=59159 acc=59159/59159 h=5392/5392
-pg17-async-streaming,B2_overlap_rw,20,8,15,1230.92,N/A,6.477,6.234,11.848,18447,0,0,PASS_SINGLE_PRIMARY,0,d=673491 acc=673491/673491 h=18447/18447
-pg17-async-streaming,C_multinode_ro,20,16,15,52531.55,N/A,0.274,0.152,0.485,786746,0,0,PASS,0,m=2 c=16 j=4
-pg17-async-streaming,D_hot_conflict,20,8,12,2045.29,N/A,3.89,4.08,6.174,24506,0,0,PASS_SINGLE_PRIMARY,0,d=1243620 acc=1243620/1243620 h=24506/24506
-pg17-async-streaming,E_sysbench_oltp_rw,20,8,15,878.29,17595.69,9.1,0,11.45,13184,0,25,PASS,0,oltp_read_write 4x25k
-pg17-async-streaming,E2_sysbench_oltp_ro,20,8,12,1694.68,27114.93,4.72,0,6.32,20348,0,0,PASS,0,oltp_read_only 4x25k
-pg17-async-streaming,E3_sysbench_oltp_wo,20,8,12,1723.46,10364.71,4.64,0,6.43,20697,0,72,PASS,0,oltp_write_only 4x25k
-pg17-async-streaming,E4_sysbench_point_select,20,16,12,142307.91,142307.91,0.11,0,0.28,1709145,0,0,PASS,0,oltp_point_select 4x25k
-pg17-async-streaming,H_append_only_insert,20,8,12,2425.19,N/A,3.282,2.003,4.274,29049,0,0,PASS_SINGLE_PRIMARY,0,1n rows=29049/29049
-pg17-async-streaming,F_wan_netem_10ms,20,8,12,1186.41,N/A,6.696,12.088,12.655,14407,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_stream_standby)
-pg17-async-streaming,F_wan_netem_25ms,20,8,12,1163.62,N/A,6.852,12.86,12.49,13941,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
-pg17-async-streaming,F_wan_netem_50ms,20,8,12,1384.07,N/A,5.76,5.991,10.745,16590,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_stream_standby)
-pg17-async-streaming,G_conc_c1,20,1,8,346.67,N/A,2.872,2.077,3.801,2772,0,0,PASS,0,m=1 c=1 j=1
-pg17-async-streaming,G_conc_c4,20,4,8,731.33,N/A,5.444,5.26,8.052,5845,0,0,PASS,0,m=1 c=4 j=2
-pg17-async-streaming,G_conc_c8,20,8,8,1492.35,N/A,5.337,2.166,8.856,11919,0,0,PASS,0,m=1 c=8 j=4
-pg17-async-streaming,G_conc_c16,20,16,8,2039.56,N/A,7.8,9.332,14.88,16254,0,0,PASS,0,m=1 c=16 j=4
-pg17-async-streaming,G_conc_c32,20,32,8,2891.42,N/A,10.982,12.486,28.691,22971,0,0,PASS,0,m=1 c=32 j=4
-pg17-sync-streaming,A_single_rw,20,8,15,947.8,N/A,8.422,6.186,14.895,14235,0,0,PASS_SINGLE_PRIMARY,0,d=380315 acc=380315/380315 h=14235/14235
-pg17-sync-streaming,B1_disjoint_rw,20,8,15,486.71,N/A,16.41,13.774,30.876,7300,0,0,PASS_SINGLE_PRIMARY,0,d=-14479 acc=-14479/-14479 h=7300/7300
-pg17-sync-streaming,B2_overlap_rw,20,8,15,985.62,N/A,8.1,6.88,13.993,14773,0,0,PASS_SINGLE_PRIMARY,0,d=521639 acc=521639/521639 h=14773/14773
-pg17-sync-streaming,C_multinode_ro,20,16,15,54327.86,N/A,0.266,0.118,0.44,813867,0,0,PASS,0,m=2 c=16 j=4
-pg17-sync-streaming,D_hot_conflict,20,8,12,1103.53,N/A,7.235,7.989,11.286,13221,0,0,PASS_SINGLE_PRIMARY,0,d=668017 acc=668017/668017 h=13221/13221
-pg17-sync-streaming,E_sysbench_oltp_rw,20,8,15,721.28,14455.64,11.08,0,16.12,10827,0,25,PASS,0,oltp_read_write 4x25k
-pg17-sync-streaming,E2_sysbench_oltp_ro,20,8,12,1958.06,31329.03,4.08,0,4.65,23508,0,0,PASS,0,oltp_read_only 4x25k
-pg17-sync-streaming,E3_sysbench_oltp_wo,20,8,12,1113.51,6701.74,7.18,0,11.45,13370,0,62,PASS,0,oltp_write_only 4x25k
-pg17-sync-streaming,E4_sysbench_point_select,20,16,12,139858.21,139858.21,0.11,0,0.28,1679736,0,0,PASS,0,oltp_point_select 4x25k
-pg17-sync-streaming,H_append_only_insert,20,8,12,1584.88,N/A,5.035,4.927,6.097,18999,0,0,PASS_SINGLE_PRIMARY,0,1n rows=18999/18999
-pg17-sync-streaming,F_wan_netem_10ms,20,8,12,416.54,N/A,19.18,8.303,33.609,4999,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg17_sync_standby)
-pg17-sync-streaming,F_wan_netem_25ms,20,8,12,115.73,N/A,68.943,58.226,174.875,1392,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)
-pg17-sync-streaming,F_wan_netem_50ms,20,8,12,108.43,N/A,73.224,30.923,118.616,1318,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg17_sync_standby)
-pg17-sync-streaming,G_conc_c1,20,1,8,241.75,N/A,4.127,3.722,5.715,1933,0,0,PASS,0,m=1 c=1 j=1
-pg17-sync-streaming,G_conc_c4,20,4,8,650.5,N/A,6.135,1.504,8.78,5195,0,0,PASS,0,m=1 c=4 j=2
-pg17-sync-streaming,G_conc_c8,20,8,8,1038.84,N/A,7.681,3.069,13.163,8295,0,0,PASS,0,m=1 c=8 j=4
-pg17-sync-streaming,G_conc_c16,20,16,8,1439.47,N/A,11.085,10.822,24.454,11485,0,0,PASS,0,m=1 c=16 j=4
-pg17-sync-streaming,G_conc_c32,20,32,8,1957.79,N/A,16.176,20.578,45.827,15793,0,0,PASS,0,m=1 c=32 j=4
+pg17-standalone,A_single_rw,20,8,15,1632.12,N/A,4.88,6.197,7.06,24447,0,0,PASS_SINGLE_PRIMARY,0,d=-472070 acc=-472070 h=24447
+pg17-standalone,B1_disjoint_rw,20,8,15,833.58,N/A,9.576,7.81,18.142,12492,0,0,PASS_SINGLE_PRIMARY,0,d=153799 acc=153799 h=12492
+pg17-standalone,B2_overlap_rw,20,8,15,1734.04,N/A,4.592,4.044,6.802,25983,0,0,PASS_SINGLE_PRIMARY,0,d=84207 acc=84207 h=25983
+pg17-standalone,C_multinode_ro,20,16,15,44852.74,N/A,0.312,0.081,0.439,670964,0,0,PASS,0,m=1 c=16 j=4
+pg17-standalone,D_hot_conflict,20,8,12,2457.21,N/A,3.236,4.478,4.948,29446,0,0,PASS_SINGLE_PRIMARY,0,d=1481475 acc=1481475 h=29446
+pg17-standalone,E_sysbench_oltp_rw,20,8,15,900.8,18042.36,8.87,0,11.65,13521,0,22,PASS,0,oltp_read_write 4x25k
+pg17-standalone,E2_sysbench_oltp_ro,20,8,12,1739.24,27827.84,4.6,0,5.28,20883,0,0,PASS,0,oltp_read_only 4x25k
+pg17-standalone,E3_sysbench_oltp_wo,20,8,12,2057.73,12378.66,3.88,0,4.91,24708,0,97,PASS,0,oltp_write_only 4x25k
+pg17-standalone,E4_sysbench_point_select,20,16,12,73182.23,73182.23,0.22,0,0.55,879440,0,0,PASS,0,oltp_point_select 4x25k
+pg17-standalone,H_append_only_insert,20,8,12,3091.1,N/A,2.567,2.513,3.292,37040,0,0,PASS_SINGLE_PRIMARY,0,1n rows=37040
+pg17-standalone,G_conc_c1,20,1,8,387.85,N/A,2.571,2.551,3.64,3099,0,0,PASS,0,m=1 c=1 j=1
+pg17-standalone,G_conc_c4,20,4,8,1156.62,N/A,3.439,1.726,4.744,9240,0,0,PASS,0,m=1 c=4 j=2
+pg17-standalone,G_conc_c8,20,8,8,1486.3,N/A,5.358,5.76,8.403,11862,0,0,PASS,0,m=1 c=8 j=4
+pg17-standalone,G_conc_c16,20,16,8,2806.75,N/A,5.653,3.036,10.138,22321,0,0,PASS,0,m=1 c=16 j=4
+pg17-standalone,G_conc_c32,20,32,8,3643.91,N/A,8.676,6.116,18.924,28974,0,0,PASS,0,m=1 c=32 j=4
+pg17-async-streaming,A_single_rw,20,8,15,1343.46,N/A,5.934,6.266,10.555,20122,0,0,PASS_SINGLE_PRIMARY,0,d=110388 acc=110388/110388 h=20122/20122
+pg17-async-streaming,B1_disjoint_rw,20,8,15,521.33,N/A,15.325,17.718,31.761,7812,0,0,PASS_SINGLE_PRIMARY,0,d=4281 acc=4281/4281 h=7812/7812
+pg17-async-streaming,B2_overlap_rw,20,8,15,1289.46,N/A,6.181,7.359,9.814,19318,0,0,PASS_SINGLE_PRIMARY,0,d=-417717 acc=-417717/-417717 h=19318/19318
+pg17-async-streaming,C_multinode_ro,20,16,15,31821.76,N/A,0.469,0.423,0.951,476715,0,0,PASS,0,m=2 c=16 j=4
+pg17-async-streaming,D_hot_conflict,20,8,12,1773.77,N/A,4.486,4.213,7.131,21248,0,0,PASS_SINGLE_PRIMARY,0,d=1076943 acc=1076943/1076943 h=21248/21248
+pg17-async-streaming,E_sysbench_oltp_rw,20,8,15,858.81,17198.9,9.31,0,11.45,12892,0,19,PASS,0,oltp_read_write 4x25k
+pg17-async-streaming,E2_sysbench_oltp_ro,20,8,12,1575.12,25201.89,5.07,0,6.55,18914,0,0,PASS,0,oltp_read_only 4x25k
+pg17-async-streaming,E3_sysbench_oltp_wo,20,8,12,1719.77,10348.28,4.65,0,6.55,20650,0,89,PASS,0,oltp_write_only 4x25k
+pg17-async-streaming,E4_sysbench_point_select,20,16,12,110662.16,110662.16,0.14,0,0.34,1329255,0,0,PASS,0,oltp_point_select 4x25k
+pg17-async-streaming,H_append_only_insert,20,8,12,2292.03,N/A,3.471,4.12,4.432,27462,0,0,PASS_SINGLE_PRIMARY,0,1n rows=27462/27462
+pg17-async-streaming,F_wan_netem_10ms,20,8,12,1348.36,N/A,5.912,6.295,9.803,16159,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_stream_standby)
+pg17-async-streaming,F_wan_netem_25ms,20,8,12,1433.68,N/A,5.559,4.296,9.237,17182,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
+pg17-async-streaming,F_wan_netem_50ms,20,8,12,1335.32,N/A,5.969,6.81,9.086,15988,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_stream_standby)
+pg17-async-streaming,G_conc_c1,20,1,8,401.28,N/A,2.485,1.039,3.449,3206,0,0,PASS,0,m=1 c=1 j=1
+pg17-async-streaming,G_conc_c4,20,4,8,700.85,N/A,5.686,7.312,10.631,5598,0,0,PASS,0,m=1 c=4 j=2
+pg17-async-streaming,G_conc_c8,20,8,8,1384.25,N/A,5.756,4.936,9.036,11050,0,0,PASS,0,m=1 c=8 j=4
+pg17-async-streaming,G_conc_c16,20,16,8,2181.85,N/A,7.276,6.7,13.446,17407,0,0,PASS,0,m=1 c=16 j=4
+pg17-async-streaming,G_conc_c32,20,32,8,3046.39,N/A,10.394,9.263,25.825,24240,0,0,PASS,0,m=1 c=32 j=4
+pg17-sync-streaming,A_single_rw,20,8,15,848.42,N/A,9.41,10.125,17.194,12718,0,0,PASS_SINGLE_PRIMARY,0,d=299253 acc=299253/299253 h=12718/12718
+pg17-sync-streaming,B1_disjoint_rw,20,8,15,558.7,N/A,14.294,6.622,26.827,8379,0,0,PASS_SINGLE_PRIMARY,0,d=-168456 acc=-168456/-168456 h=8379/8379
+pg17-sync-streaming,B2_overlap_rw,20,8,15,1018.37,N/A,7.84,7.143,13.516,15256,0,0,PASS_SINGLE_PRIMARY,0,d=-470462 acc=-470462/-470462 h=15256/15256
+pg17-sync-streaming,C_multinode_ro,20,16,15,41316.58,N/A,0.366,0.279,0.678,618262,0,0,PASS,0,m=2 c=16 j=4
+pg17-sync-streaming,D_hot_conflict,20,8,12,1169.26,N/A,6.826,5.729,10.258,14017,0,0,PASS_SINGLE_PRIMARY,0,d=710031 acc=710031/710031 h=14017/14017
+pg17-sync-streaming,E_sysbench_oltp_rw,20,8,15,611.73,12281.27,13.07,0,30.81,9183,0,39,PASS,0,oltp_read_write 4x25k
+pg17-sync-streaming,E2_sysbench_oltp_ro,20,8,12,1576.37,25221.9,5.07,0,6.55,18930,0,0,PASS,0,oltp_read_only 4x25k
+pg17-sync-streaming,E3_sysbench_oltp_wo,20,8,12,1337.19,8046.09,5.98,0,7.56,16059,0,69,PASS,0,oltp_write_only 4x25k
+pg17-sync-streaming,E4_sysbench_point_select,20,16,12,107255.59,107255.59,0.15,0,0.35,1288042,0,0,PASS,0,oltp_point_select 4x25k
+pg17-sync-streaming,H_append_only_insert,20,8,12,1245.28,N/A,6.409,8.775,12.898,14919,0,0,PASS_SINGLE_PRIMARY,0,1n rows=14919/14919
+pg17-sync-streaming,F_wan_netem_10ms,20,8,12,421.23,N/A,18.967,8.293,31.699,5050,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg17_sync_standby)
+pg17-sync-streaming,F_wan_netem_25ms,20,8,12,201.61,N/A,39.556,19.291,64.035,2427,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)
+pg17-sync-streaming,F_wan_netem_50ms,20,8,12,112.1,N/A,71.076,28.331,116.797,1353,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg17_sync_standby)
+pg17-sync-streaming,G_conc_c1,20,1,8,283.49,N/A,3.521,2.405,5.132,2266,0,0,PASS,0,m=1 c=1 j=1
+pg17-sync-streaming,G_conc_c4,20,4,8,596.68,N/A,6.684,7.62,9.432,4771,0,0,PASS,0,m=1 c=4 j=2
+pg17-sync-streaming,G_conc_c8,20,8,8,799.02,N/A,9.987,9.922,16.715,6380,0,0,PASS,0,m=1 c=8 j=4
+pg17-sync-streaming,G_conc_c16,20,16,8,1619.93,N/A,9.838,5.61,19.713,12919,0,0,PASS,0,m=1 c=16 j=4
+pg17-sync-streaming,G_conc_c32,20,32,8,1981.6,N/A,16.034,13.565,40.709,15736,0,0,PASS,0,m=1 c=32 j=4
 pg17-logical,A_single_rw,20,8,15,1857.44,N/A,4.286,2.796,6.661,27825,0,0,PASS_SINGLE_PRIMARY,0,d=933030 acc=933030/933030 h=27825/27825
 pg17-logical,B1_disjoint_rw,20,8,15,728.8,N/A,10.958,9.158,22.341,10928,0,0,PASS_SINGLE_PRIMARY,0,d=485838 acc=485838/485838 h=10928/10928
 pg17-logical,B2_overlap_rw,20,8,15,1709.59,N/A,4.656,3.665,7.398,25688,0,0,PASS_SINGLE_PRIMARY,0,d=-413412 acc=-413412/-413412 h=25688/25688
