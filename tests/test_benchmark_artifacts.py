@@ -91,6 +91,7 @@ EXPECTED_DASH_FILES = (
     "index.html",
     "styles.css",
     "pacelc.css",
+    "charts_meta.js",
     "charts.js",
     "popularity.js",
     "matrix.js",
@@ -622,8 +623,10 @@ const c1 = makeCtx({
   LP_MATRIX_CORE: { cols: ["topology", "f1_health"], rows: [["citus", "PASS: ok"], ["pgedge", "LIMIT: lww"]] },
   LP_MATRIX_EXT: { cols: [], rows: [] }, LP_MATRIX_PG18: { cols: [], rows: [] }, LP_MATRIX_YT: { cols: [], rows: [] },
 });
-loadFiles(c1.ctx, ["charts.js", "matrix.js"]);
+loadFiles(c1.ctx, ["charts_meta.js", "charts.js", "matrix.js"]);
 const { LPCharts, LPUtil, LPMatrix } = c1.ctx;
+assert.ok(Array.isArray(LPCharts.TOPOS) && LPCharts.TOPOS.length > 0, "LPCharts.TOPOS must load from charts_meta.js");
+assert.ok(Object.keys(LPCharts.SNAME || {}).length > 0, "LPCharts.SNAME must load from charts_meta.js");
 
 assert.equal(LPCharts.esc('<img src=x onerror="1">'), "&lt;img src=x onerror=&quot;1&quot;&gt;");
 const tip = LPCharts.makeTip({ topology: "pg17-standalone", suite: "A", tps: 100, lat_avg_ms: 1, lat_p95_ms: 2, tx_committed: 10, retries_40001: "<img src=x>", convergence_status: "PASS", balance_drift: 0 });
@@ -666,7 +669,7 @@ for (const popPack of [
   { cols: ["solution_id", "project_name", "stars", "commits_12m", "pushed_at"], rows: [["edb", "EDB PGD", "N/A", "N/A", "N/A"]] },
 ]) {
   const cp = makeCtx({ LP_POPULARITY: popPack });
-  loadFiles(cp.ctx, ["charts.js", "matrix.js", "popularity.js"]);
+  loadFiles(cp.ctx, ["charts_meta.js", "charts.js", "matrix.js", "popularity.js"]);
   cp.ctx.LPPopularity.render("en");
   assert.ok(cp.getEl("pop-kpi-grid").innerHTML.includes("N/A"));
   assert.ok(cp.getEl("pop-chart-1").innerHTML.includes("No public GitHub repos"));
@@ -686,7 +689,7 @@ for (const t of ten) {
   }
 }
 const co = makeCtx({ LP_BENCH_OPT_META: { cols, pg_scale: 20 }, LP_BENCH_OPT_ROWS: optRows });
-loadFiles(co.ctx, ["charts.js", "matrix.js", "opt.js"]);
+loadFiles(co.ctx, ["charts_meta.js", "charts.js", "matrix.js", "opt.js"]);
 co.ctx.LPOpt.renderCompare(baseIdx, { lang: "en", dataset: "compare", scale: "log", lat: "both", suite: "B2_overlap_rw", sel: new Set(["bucardo"]), qB: "" }, ten, "E_sysbench_oltp_rw");
 assert.ok(co.getEl("kpi-grid").innerHTML.includes("0 newly fixed"));
 assert.ok(!co.getEl("kpi-grid").innerHTML.includes("All selected clean"));

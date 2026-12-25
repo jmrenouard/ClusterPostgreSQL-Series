@@ -61,7 +61,8 @@
       else if (hasDr) add(-34, `Drift ${dr} loses updates`, `D\u00e9rive ${dr} : pertes`, 1);
       else if (raft) add(8, "Raft 0 drift (40001)");
       else if (p === "sharded_2pc") add(4, "2PC 0 drift co-located");
-      else add(-6, "XA 0 drift, low TPS");
+      else if (p === "xa_sync" || p === "xa_async") add(-6, "XA 0 drift, low TPS");
+      else add(-22, "Async LWW/23505 risk", "", 1);
     } else {
       if (hasDr) add(-40, `Drift ${dr} breaks integrity`, `D\u00e9rive ${dr} critique`, 1);
       else if (p === "crdt" || p === "lww_crdt") add(-22, "CRDT: no global UNIQUE/FK", "", 1);
