@@ -30,10 +30,10 @@ The harness instantiates **16 Docker Compose stacks** covering **23 active bench
 | `pg-logical` | #16 Native Uni-Logical | `pg17-logical` | `postgres:17` | Native `CREATE PUBLICATION` / `SUBSCRIPTION` uni-directional stream |
 | `pg-birep` | #1 Native Bidirectional | `pg-birep` | `postgres:17` + HAProxy | `wal_level=logical`, `origin=none`, stepped seq (`+2`), `track_commit_timestamp=on` |
 | `pgedge` | #2 pgEdge / Spock v5 | `pgedge` (plus V1/V2 `pgedge-delta-apply`) | PG 19 + `spock 5.0.15` + `snowflake` | 3-node mesh, `last_update_wins`, `enable_ddl_replication=on`, `delta_apply` probe |
-| `bucardo` | #9 Bucardo 5 | `bucardo` | PG 17/18 (`plperl`) + Perl `5.6.0` | `dbgroup` (`db1:source,db2:source`), `bucardo_latest` (PG 19 incompatible) |
+| `bucardo` | #9 Bucardo 5 | `bucardo` | PG 17/18 (`plperl`) + Bucardo `5.6.0` | `dbgroup` (`db1:source,db2:source`), `bucardo_latest` (PG 19 incompatible) |
 | `citus` | #7 Citus | `citus` | `citusdata/citus:15.0.0-pg19` | 1 Coordinator + 2 Workers, hash-distributed + 2PC reference tables |
 | `yugabyte` | #5 YugabyteDB | `yugabyte` | `yugabytedb/yugabyte:2026.1.3.3-b3` | YSQL (`5433`), DocDB Raft RF=3, HAProxy `:15470`, bounded memory |
-| `cockroach` | #6 CockroachDB | `cockroach`, `cockroach-rc` | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`) | SQL (`26257`), `--insecure`, HAProxy `:15480`, `bench` role (`cockroach-rc`) |
+| `cockroach` | #6 CockroachDB | `cockroach`, `cockroach-rc` | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`) | SQL (`26257`), mTLS (`--certs-dir`), HAProxy `:15480`, `bench` role (`cockroach-rc`) |
 | `pg18-streaming`, `pg18-logical`, `pg18-birep` | #17 PostgreSQL 18.6 | `pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep` | `postgres:18` (`18.6`, Debian `pgdg13+2`) | `io_method=worker` (`io_workers=3`), `data_checksums=on`, `uuidv7()` |
 | `yt-cluster` | #18 YT Cluster | `yt-cluster` (`cc=half`), `yt-cluster-async` (`nodes>=0`) | `dbinvent/yt:1.21.23` (PG 18.7) | 3-node Paxos/Raft (`yt_cluster 1.21` / `ytserv`), `YT_MAX_PREPARED=300` |
 | `pg19-streaming`, `pg19-logical`, `pg19-birep` | #19 PostgreSQL 19.0 | `pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep` | `postgres:19` (`19.0-2.pgdg13+1`) | Dynamic `wal_level`, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, `FOR ALL SEQUENCES` |
