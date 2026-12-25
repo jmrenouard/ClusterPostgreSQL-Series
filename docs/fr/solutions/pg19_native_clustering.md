@@ -69,7 +69,7 @@ flowchart LR
 
 ## 4. Résultats empiriques et limites vérifiées (`results/benchmark_pg19.csv` & `results/functional_limits_pg19.csv`)
 
-Les 87 lignes `PG_SCALE=2` (`results/benchmark_pg19.csv`) et 87 lignes `PG_SCALE=20` (`results/benchmark_optimized.csv`) ont tourné séquentiellement sous TLS. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée). Voir [Ch. 15](../15_clustering_postgresql_19_et_benchmarks.md).
+Les 87 lignes `PG_SCALE=2` (`results/benchmark_pg19.csv`) et 87 lignes `PG_SCALE=20` (`results/benchmark_optimized.csv`) ont tourné séquentiellement sous TLS. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée). Voir [`chart_14`](../../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png) et [Ch. 15](../15_clustering_postgresql_19_et_benchmarks.md).
 
 | Topologie | `A_single_rw` TPS (`Scale=20`) | `C_multinode_ro` TPS | `E_sysbench_oltp_rw` TPS (`Scale=20`) | `E3_wo` TPS | `H_append_only_insert` TPS (`Scale=20`) | `F_wan_netem_25ms` TPS (`Scale=20`) | `T11` Bulk (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

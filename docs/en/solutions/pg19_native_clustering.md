@@ -2,7 +2,8 @@
 
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
-**License:** MIT License
+**License:** MIT License  
+**Language:** [Version française](../../fr/solutions/pg19_native_clustering.md)
 
 ---
 
@@ -68,7 +69,7 @@ flowchart LR
 
 ## 4. Empirical Benchmarks & Verified Limits (`results/benchmark_pg19.csv` & `results/functional_limits_pg19.csv`)
 
-All 87 `PG_SCALE=2` rows (`results/benchmark_pg19.csv`) and 87 `PG_SCALE=20` rows (`results/benchmark_optimized.csv`) ran sequentially under TLS. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is not measured). See [Ch. 15](../15_postgresql_19_clustering_and_benchmarks.md).
+All 87 `PG_SCALE=2` rows (`results/benchmark_pg19.csv`) and 87 `PG_SCALE=20` rows (`results/benchmark_optimized.csv`) ran sequentially under TLS. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is not measured). See [`chart_14`](../../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png) and [Ch. 15](../15_postgresql_19_clustering_and_benchmarks.md).
 
 | Topology | `A_single_rw` TPS (`Scale=20`) | `C_multinode_ro` TPS | `E_sysbench_oltp_rw` TPS (`Scale=20`) | `E3_wo` TPS | `H_append_only_insert` TPS (`Scale=20`) | `F_wan_netem_25ms` TPS (`Scale=20`) | `T11` Bulk (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -113,4 +114,4 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 ---
 
-**Navigation:** [Index](../../../README.md) | [Ch. 03a - Native & Extensions](../03a_solutions_native_and_extensions.md) | [Ch. 11 - Ecosystem Popularity](../11_ecosystem_popularity_and_vitality.md) | [Ch. 15 - PG 19 Clustering & Benchmarks](../15_postgresql_19_clustering_and_benchmarks.md) | [PG 18.6 Native](pg18_native_clustering.md)
+**Navigation:** [Index](../../../README.md) | [Ch. 03a - Native & Extensions](../03a_solutions_native_and_extensions.md) | [Ch. 11 - Ecosystem Popularity](../11_ecosystem_popularity_and_vitality.md) | [Ch. 15 - PG 19 Clustering & Benchmarks](../15_postgresql_19_clustering_and_benchmarks.md) | [PG 18.6 Native](pg18_native_clustering.md) | [Version française](../../fr/solutions/pg19_native_clustering.md)

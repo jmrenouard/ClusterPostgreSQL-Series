@@ -4,7 +4,7 @@
 **Auteur :** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
 **Copyright :** Copyright (c) 2026 Jean-Marie Renouard  
 **Licence :** MIT License  
-**Liens :** [English version](../en/15_postgresql_19_clustering_and_benchmarks.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md)
+**Liens :** [English version](../en/15_postgresql_19_clustering_and_benchmarks.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md) · [Fiche #19](solutions/pg19_native_clustering.md)
 
 ---
 
@@ -67,6 +67,8 @@ $$
 
 Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_client` (`results/benchmark_pg19.csv` et `results/benchmark_optimized.csv`). Seules `Avg`, `Stddev` et `p95` sont enregistrées.
 
+![Comparaison Log10 PostgreSQL 19.0 vs 18.6 vs 17.11](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
+
 ### 3.1 Baseline `PG_SCALE=2` : `pgbench` & `H_append_only` (PG 19.0 / PG 18.6 / PG 17.11)
 
 | Niveau | `A_single_rw` | `B1_disjoint_rw` | `B2_overlap_rw` (Dérive) | `C_multinode_ro` | `D_hot_conflict` (Dérive) | `H_append_only` |
@@ -113,4 +115,4 @@ Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_cl
 
 ---
 
-**Navigation :** [Index](../../README.fr.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md) · [English version](../en/15_postgresql_19_clustering_and_benchmarks.md)
+**Navigation :** [Index](../../README.fr.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md) · [Fiche #19](solutions/pg19_native_clustering.md) · [English version](../en/15_postgresql_19_clustering_and_benchmarks.md)
