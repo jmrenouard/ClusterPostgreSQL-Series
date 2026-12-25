@@ -11,10 +11,10 @@ pg17-sync-streaming,E2_sysbench_oltp_ro,2,8,12,1543.31,24693.02,5.18,0,6.55,1853
 pg17-sync-streaming,E3_sysbench_oltp_wo,2,8,12,926.85,5599.5,8.62,0,16.12,11196,116,0,PASS,0,oltp_write_only tables=4 size=10000
 pg17-sync-streaming,E4_sysbench_point_select,2,16,12,105757.24,105757.24,0.15,0,0.35,1270555,0,0,PASS,0,oltp_point_select tables=4 size=10000
 pg17-sync-streaming,H_append_only_insert,2,8,12,1207.38,N/A,6.612,7.695,12.917,14461,0,0,PASS_SINGLE_PRIMARY,0,append_only 1n rows=14461/14461
-pg17-logical,E2_sysbench_oltp_ro,2,8,12,1806.08,28897.23,4.42,0,5.77,21690,0,0,PASS,0,oltp_read_only tables=4 size=10000
-pg17-logical,E3_sysbench_oltp_wo,2,8,12,801.11,4830.94,9.97,0,21.5,9627,73,0,PASS,0,oltp_write_only tables=4 size=10000
-pg17-logical,E4_sysbench_point_select,2,16,12,146564.77,146564.77,0.11,0,0.27,1760391,0,0,PASS,0,oltp_point_select tables=4 size=10000
-pg17-logical,H_append_only_insert,2,8,12,1901.2,N/A,4.181,3.298,8.348,22778,0,0,PASS_SINGLE_PRIMARY,0,append_only 1n rows=22778/22778
+pg17-logical,E2_sysbench_oltp_ro,2,8,12,1694.81,27116.97,4.72,0,5.57,20349,0,0,PASS,0,oltp_read_only tables=4 size=10000
+pg17-logical,E3_sysbench_oltp_wo,2,8,12,1859.22,11230.77,4.3,0,5.88,22323,227,0,PASS,0,oltp_write_only tables=4 size=10000
+pg17-logical,E4_sysbench_point_select,2,16,12,107316.38,107316.38,0.15,0,0.35,1288991,0,0,PASS,0,oltp_point_select tables=4 size=10000
+pg17-logical,H_append_only_insert,2,8,12,2971.58,N/A,2.671,2.546,3.528,35608,0,0,PASS_SINGLE_PRIMARY,0,append_only 1n rows=35608/35608
 pg-birep,E2_sysbench_oltp_ro,2,8,12,1658.72,26539.51,4.82,0,7.04,19914,0,0,PASS,0,oltp_read_only tables=4 size=10000
 pg-birep,E3_sysbench_oltp_wo,2,8,12,1308.81,7907.06,6.11,0,10.84,15716,163,0,PASS,0,oltp_write_only tables=4 size=10000
 pg-birep,E4_sysbench_point_select,2,16,12,141203.99,141203.99,0.11,0,0.27,1695873,0,0,PASS,0,oltp_point_select tables=4 size=10000
