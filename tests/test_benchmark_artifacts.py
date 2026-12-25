@@ -108,6 +108,7 @@ EXPECTED_DASH_FILES = (
     "data_bench_yt.js",
     "data_bench_opt_1.js",
     "data_bench_opt_2.js",
+    "data_bench_opt_2_2.js",
     "data_bench_opt_3.js",
     "data_bench_opt_4.js",
     "data_matrix.js",
@@ -197,6 +198,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "data_bench_yt.js",
             "data_bench_opt_1.js",
             "data_bench_opt_2.js",
+            "data_bench_opt_2_2.js",
             "data_bench_opt_3.js",
             "data_bench_opt_4.js",
             "data_matrix.js",
@@ -275,10 +277,10 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertEqual(opt_meta["pg_scale"], 20)
         self.assertEqual(opt_meta["suite_count"], 18)
         opt_rows: list[list[object]] = []
-        for idx in range(1, 5):
-            sh_txt = (DASH / f"data_bench_opt_{idx}.js").read_text(encoding="utf-8")
+        for suf in ("1", "2", "2_2", "3", "4"):
+            sh_txt = (DASH / f"data_bench_opt_{suf}.js").read_text(encoding="utf-8")
             m_sh = re.search(r"window\.LP_BENCH_OPT_ROWS=(?:\(window\.LP_BENCH_OPT_ROWS\|\|\[\]\)\.concat\()?(\[.*\])\)?;", sh_txt)
-            self.assertIsNotNone(m_sh, f"Missing LP_BENCH_OPT_ROWS in data_bench_opt_{idx}.js")
+            self.assertIsNotNone(m_sh, f"Missing LP_BENCH_OPT_ROWS in data_bench_opt_{suf}.js")
             opt_rows.extend(json.loads(m_sh.group(1)))
         self.assertEqual(len(opt_rows), 318)
         self.assertEqual(len({r[0] for r in opt_rows}), 18)
