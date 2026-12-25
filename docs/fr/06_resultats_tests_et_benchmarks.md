@@ -16,7 +16,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 | **`pg17-async-streaming`** | 542,93 / 14,72 ms | 546,05 / 14,62 ms | 546,39 / 14,62 ms | **0** (Async) | 38 179,27 / 0,40 ms |
 | **`pg17-sync-streaming`** | 482,52 / 16,56 ms | 515,60 / 15,49 ms | 489,56 / 16,32 ms | **0** (Sync) | 34 744,97 / 0,44 ms |
 | **`pg17-logical` (`#16`)** | 687,72 / 11,62 ms | 520,57 / 15,34 ms | 546,61 / 14,62 ms | **0** (Logique) | 35 414,57 / 0,43 ms |
-| **`pg-birep` (`#1`)** | 695,30 / 11,49 ms | 903,34 / 8,84 ms | 1 228,60 / 6,50 ms | **-4 567 (Diverge)** | 53 072,52 / 0,28 ms |
+| **`pg-birep` (`#1`)** | 695,30 / 11,49 ms | 903,34 / 8,84 ms | 1 004,79 / 7,95 ms | **+44 992 (Diverge)** | 53 072,52 / 0,28 ms |
 | **`pgedge` LWW (`#2`)** | 556,06 / 14,37 ms | 346,95 / 23,03 ms | 818,65 / 9,76 ms | **-66 328 (Lost Upd.)** | 54 124,99 / 0,27 ms |
 | **`bucardo` (`#9`)** | 735,38 / 10,86 ms | 1 078,90 / 7,40 ms | 1 267,77 / 6,30 ms | **+123 679 (Lost Upd.)** | 53 731,92 / 0,27 ms |
 | **`citus` (`#7`)** | 309,04 / 25,85 ms | 265,29 / 30,12 ms | 312,98 / 25,53 ms | **0** (Converge) | 21 324,70 / 0,72 ms |
@@ -26,7 +26,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 *Désambiguïsation des ID : `#16` (`N3`) désigne `pg17-logical` (le fichier historique `results/functional_limits_matrix.csv` mentionne `#14 Baseline`), tandis que `#14` est réservé aux systèmes historiques à triggers (`Slony-I / Londiste / RubyRep`).*
 
 ### Enseignements majeurs des suites A à C
-1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `bucardo` (1 267,77 TPS) et `pg-birep` (1 228,60 TPS) affichent les débits bruts les plus élevés sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `+123 679` (`acc=786206` vs `exp_delta=662527`), `pgedge` LWW de `-66 328` (`-144853` vs `-78525`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=-193944` vs `node2=-208996`, `branches=-27614` vs `-19115`).
+1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `bucardo` (1 267,77 TPS) et `pg-birep` (1 004,79 TPS) affichent les débits bruts les plus élevés sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `+123 679` (`acc=786206` vs `exp_delta=662527`), `pgedge` LWW de `-66 328` (`-144853` vs `-78525`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
 2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 44 (`A`), 87 (`B1`) et 96 (`B2`) ré-essais `SQLSTATE 40001`.
 3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 34 745 TPS en lecture seule (`C`).
 
