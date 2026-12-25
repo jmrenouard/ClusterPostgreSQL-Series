@@ -87,7 +87,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 556.06 | N/A | 14.368 / 13.796 / 38.157 | 11122 (0) | 0 | `PASS_CONVERGED` |
+| `A_single_rw` | 8 / 20s | 665.73 | N/A | 12.0 / 13.348 / 29.101 | 13310 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 346.95 | N/A | 23.028 / 18.442 / 52.575 | 6944 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 818.65 | N/A | 9.759 / 11.037 / 28.907 | 16366 (0) | -66328 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 54124.99 | N/A | 0.273 / 0.089 / 0.431 | 1081446 (0) | 0 | `PASS` |
