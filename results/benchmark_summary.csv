@@ -20,7 +20,7 @@ pg-birep,D_hot_conflict,2,8,15,1942.68,N/A,4.098,5.364,6.164,29101,0,0,EXPECTED_
 pg-birep,E_sysbench_oltp_rw,2,8,20,882.73,17724.83,9.05,0,12.08,17666,78,0,PASS,0,oltp_read_write tables=4 size=10000
 pg-birep,F_wan_netem_25ms,2,8,15,617.5,N/A,12.936,15.584,32.141,9254,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_birep_node2)
 pgedge,A_single_rw,2,8,20,665.73,N/A,12.0,13.348,29.101,13310,0,0,PASS_CONVERGED,0,exp_delta=-217443 pgedge_node1:acc=-217443/br=-217443/hist=13310 pgedge_node2:acc=-217443/br=-217443/hist=13310 pgedge_node3:acc=-217443/br=-217443/hist=13310
-pgedge,B1_disjoint_rw,2,8,20,346.95,N/A,23.028,18.442,52.575,6944,0,0,PASS_CONVERGED,0,exp_delta=370940 pgedge_node1:acc=370940/br=370940/hist=6944 pgedge_node2:acc=370940/br=370940/hist=6944 pgedge_node3:acc=370940/br=370940/hist=6944
+pgedge,B1_disjoint_rw,2,8,20,907.42,N/A,8.8,6.821,16.469,18131,0,0,PASS_CONVERGED,0,exp_delta=417428 pgedge_node1:acc=417428/br=417428/hist=18131 pgedge_node2:acc=417428/br=417428/hist=18131 pgedge_node3:acc=417428/br=417428/hist=18131
 pgedge,B2_overlap_rw,2,8,20,818.65,N/A,9.759,11.037,28.907,16366,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-66328,exp_delta=-78525 pgedge_node1:acc=-144853/br=93351/hist=16366 pgedge_node2:acc=-144853/br=93351/hist=16366 pgedge_node3:acc=-144853/br=93351/hist=16366
 pgedge,C_multinode_ro,2,16,20,54124.99,N/A,0.273,0.089,0.431,1081446,0,0,PASS,0,select_only 16 clients
 pgedge,D_hot_conflict,2,8,15,2280.11,N/A,3.492,3.187,5.311,34175,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-278698,exp_delta=1737102 pgedge_node1:acc=1458404/br=0/hist=34175 pgedge_node2:acc=1458404/br=0/hist=34175 pgedge_node3:acc=1458404/br=0/hist=34175
