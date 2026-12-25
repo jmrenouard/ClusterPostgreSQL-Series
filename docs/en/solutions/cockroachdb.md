@@ -149,14 +149,14 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **CockroachDB (#6)** | `Yes` -- `Primary` | [`cockroachdb/cockroach`](https://github.com/cockroachdb/cockroach) (`Org / 227`) | 32639 / 4240 / 664 | 118999 / 7574 | 1123 / 8029 | Go / `NOASSERTION` | `v25.2.29` / `2026-11-18T18:29:46Z` |
+| **CockroachDB (#6)** | `Yes` -- `Primary` | [`cockroachdb/cockroach`](https://github.com/cockroachdb/cockroach) (`Org / 229`) | 32747 / 4204 / 712 | 119001 / 6437 | 1124 / 7697 | Go / `NOASSERTION` | `v25.4.24` / `2026-12-17T19:10:53Z` |
 
-- **Maintenance Level:** **Tier A (Active OSS)** -- `cockroachdb/cockroach` logs `7,574` commits/12m (`118,999` total, `1,123` contributors, `32,639` stars, `8,029` open issues).
-- **Currency / Freshness:** **Current -- High Velocity** -- Last push `2026-11-18T18:29:46Z`, `7,574` commits/12m, latest release `v25.2.29`.
+- **Maintenance Level:** **Tier A (Active OSS)** -- `cockroachdb/cockroach` logs `6,437` commits/12m (`119,001` total, `1,124` contributors, `32,747` stars, `7,697` open issues).
+- **Currency / Freshness:** **Current -- High Velocity** -- Last push `2026-12-17T19:10:53Z`, `6,437` commits/12m, latest release `v25.4.24`.
 - **Operational Manageability:** **Moderate** -- High Go engineering velocity (`BSL 1.1`, `NOASSERTION` SPDX) requires `40001` retry logic and lacks PG C extensions.
 
 ---

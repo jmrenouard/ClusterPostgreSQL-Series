@@ -141,14 +141,14 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **Citus (#7)** | `Yes` -- `Primary` | [`citusdata/citus`](https://github.com/citusdata/citus) (`Org / 67`) | 12865 / 810 / 212 | 7400 / 222 | 152 / 475 | C / `AGPL-3.0` | `v14.3.0` / `2026-11-20T12:28:36Z` |
+| **Citus (#7)** | `Yes` -- `Primary` | [`citusdata/citus`](https://github.com/citusdata/citus) (`Org / 67`) | 12900 / 816 / 211 | 7418 / 217 | 154 / 507 | C / `AGPL-3.0` | `v15.0.0` / `2026-12-23T17:35:45Z` |
 
-- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `citusdata/citus` totalise `222` commits/12m (`7 400` total, `152` contributeurs, `12 865` stars, `475` issues).
-- **Fraîcheur / Actualité :** **À jour -- Actif** -- Dernier push `2026-11-20T12:28:36Z`, `222` commits/12m, dernière version `v14.3.0`.
+- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `citusdata/citus` totalise `217` commits/12m (`7 418` total, `154` contributeurs, `12 900` stars, `507` issues).
+- **Fraîcheur / Actualité :** **À jour -- Actif** -- Dernier push `2026-12-23T17:35:45Z`, `217` commits/12m, dernière version `v15.0.0`.
 - **Maintenabilité opérationnelle :** **Modéré** -- Extension C PG (`AGPL-3.0`). Elle impose la clé de distribution (`0A000`) et une HA externe (`08006`).
 
 ---
