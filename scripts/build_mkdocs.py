@@ -43,7 +43,9 @@ REQUIRED_SITE_FILES = (
     "en/02-how-to-guides/01-run-topology-benchmarks/index.html",
     "en/01_executive_summary_and_taxonomy/index.html",
     "en/14_transparent_data_encryption_tde/index.html",
+    "en/15_postgresql_19_clustering_and_benchmarks/index.html",
     "en/solutions/yt_cluster_lite/index.html",
+    "en/solutions/pg19_native_clustering/index.html",
     "fr/index.html",
     "fr/overview-fr/index.html",
     "fr/dashboard/index.html",
@@ -51,7 +53,9 @@ REQUIRED_SITE_FILES = (
     "fr/fr/02-guides-pratiques/01-executer-benchmarks-topologies/index.html",
     "fr/fr/01_synthese_et_taxonomie/index.html",
     "fr/fr/14_chiffrement_transparent_tde/index.html",
+    "fr/fr/15_clustering_postgresql_19_et_benchmarks/index.html",
     "fr/fr/solutions/yt_cluster_lite/index.html",
+    "fr/fr/solutions/pg19_native_clustering/index.html",
 )
 
 
@@ -129,10 +133,10 @@ def render_llms_txt() -> str:
         "- French Sitemap: https://postgresql-cluster.lightpath.fr/fr/sitemap.xml\n"
         "- Source Repository: https://github.com/jmrenouard/ClusterPostgreSQL-Series\n\n"
         "## Structure\n"
-        "- Overviews & 13 Docker Compose Stacks: /overview-en/, /stacks-overview/\n"
+        "- Overviews & 16 Docker Compose Stacks: /overview-en/, /stacks-overview/\n"
         "- Tutorials & How-To Guides: /en/01-tutorials/, /en/02-how-to-guides/\n"
-        "- Reference Matrices & 18 Architecture Sheets: /en/04_comprehensive_feature_comparison/, /en/solutions/\n"
-        "- Explanation & Theory (CAP/PACELC, PG 18.6): /en/01_executive_summary_and_taxonomy/, /en/02_theoretical_foundations_cap_pacelc_conflicts/\n"
+        "- Reference Matrices & 20 Architecture Sheets: /en/04_comprehensive_feature_comparison/, /en/solutions/\n"
+        "- Explanation & Theory (CAP/PACELC, PG 18.6/19.0): /en/01_executive_summary_and_taxonomy/, /en/02_theoretical_foundations_cap_pacelc_conflicts/\n"
     )
 
 
