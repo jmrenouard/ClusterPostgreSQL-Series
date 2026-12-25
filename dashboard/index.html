@@ -68,40 +68,15 @@
       <div id="topo-pills" class="pill-grid"></div>
     </div>
     <div id="bench-controls" class="ctrl-row ctrl-split">
-      <div class="ctrl-group">
-        <span class="ctrl-label" data-fr="Suite de charge / Vue courbe">Workload Suite / View</span>
-        <select id="suite-select" class="select-input"></select>
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-label" data-fr="&#201;chelle axe Y">Y-Axis Scale</span>
-        <div class="seg" role="group">
-          <button type="button" class="seg-btn active" id="scale-log" data-scale="log" data-fr="Logarithmique (log10)">Logarithmic (log10)</button>
-          <button type="button" class="seg-btn" id="scale-linear" data-scale="linear" data-fr="Lin&#233;aire">Linear</button>
-        </div>
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-label" data-fr="M&#233;trique latence">Latency Metric</span>
-        <div class="seg" role="group">
-          <button type="button" class="seg-btn active" data-lat="both" data-fr="Moy + p95">Avg + p95</button>
-          <button type="button" class="seg-btn" data-lat="avg" data-fr="Moy ms">Avg ms</button>
-          <button type="button" class="seg-btn" data-lat="p95" data-fr="p95 ms">p95 ms</button>
-        </div>
-      </div>
+<div class="ctrl-group"><span class="ctrl-label" data-fr="Suite de charge / Vue courbe">Workload Suite / View</span><select id="suite-select" class="select-input"></select></div>
+<div class="ctrl-group"><span class="ctrl-label" data-fr="&#201;chelle axe Y">Y-Axis Scale</span><div class="seg" role="group"><button type="button" class="seg-btn active" id="scale-log" data-scale="log" data-fr="Logarithmique (log10)">Logarithmic (log10)</button><button type="button" class="seg-btn" id="scale-linear" data-scale="linear" data-fr="Lin&#233;aire">Linear</button></div></div>
+<div class="ctrl-group"><span class="ctrl-label" data-fr="M&#233;trique latence">Latency Metric</span><div class="seg" role="group"><button type="button" class="seg-btn active" data-lat="both" data-fr="Moy + p95">Avg + p95</button><button type="button" class="seg-btn" data-lat="avg" data-fr="Moy ms">Avg ms</button><button type="button" class="seg-btn" data-lat="p95" data-fr="p95 ms">p95 ms</button></div></div>
     </div>
   </section>
 
   <section id="panel-bench">
     <div id="kpi-grid" class="kpi-grid"></div>
-    <div class="charts-grid">
-      <article class="card chart-card">
-        <div class="chart-head"><h2 id="title-tps" data-fr="D&#233;bit (TPS)">Throughput (TPS)</h2><span id="badge-scale-tps" class="scale-pill">log10</span></div>
-        <div id="chart-tps" class="chart-box"></div>
-      </article>
-      <article class="card chart-card">
-        <div class="chart-head"><h2 id="title-lat" data-fr="Latence transactionnelle (ms)">Transaction Latency (ms)</h2><span id="badge-scale-lat" class="scale-pill">log10</span></div>
-        <div id="chart-lat" class="chart-box"></div>
-      </article>
-    </div>
+<div class="charts-grid"><article class="card chart-card"><div class="chart-head"><h2 id="title-tps" data-fr="D&#233;bit (TPS)">Throughput (TPS)</h2><span id="badge-scale-tps" class="scale-pill">log10</span></div><div id="chart-tps" class="chart-box"></div></article><article class="card chart-card"><div class="chart-head"><h2 id="title-lat" data-fr="Latence transactionnelle (ms)">Transaction Latency (ms)</h2><span id="badge-scale-lat" class="scale-pill">log10</span></div><div id="chart-lat" class="chart-box"></div></article></div>
     <section class="card table-card">
       <div class="table-head">
         <h2 data-fr="Tableau comparatif empirique">Empirical Comparison Table</h2>
@@ -116,22 +91,9 @@
     </section>
   </section>
 
-  <section id="panel-matrix" class="hidden">
-    <div class="card table-card">
-      <div class="table-head">
-        <div class="seg" role="group">
-          <button type="button" class="seg-btn active" data-mtab="core" data-fr="Limites de base (L1-L8)">Core Limits (L1-L8)</button>
-          <button type="button" class="seg-btn" data-mtab="ext" data-fr="R&#233;silience &#233;tendue (T11-T18)">Extended Resilience (T11-T18)</button>
-          <button type="button" class="seg-btn" data-mtab="pg18" data-fr="Capacit&#233;s &amp; Limites PostgreSQL 18.6">PostgreSQL 18.6 Capabilities &amp; Limits</button>
-          <button type="button" class="seg-btn" data-mtab="yt" data-fr="YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)">YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)</button>
-        </div>
-        <input type="search" id="matrix-filter" class="search-input" placeholder="Search SQLSTATE, test, limitation...">
-      </div>
-      <div id="matrix-notice" class="notice hidden"></div>
-      <div class="table-wrap"><table id="matrix-table" class="data-table matrix-table"><thead id="matrix-thead"></thead><tbody id="matrix-tbody"></tbody></table></div>
-    </div>
-  </section>
-  <section id="panel-pacelc" class="hidden"></section>
+<section id="panel-matrix" class="hidden"><div class="card table-card"><div class="table-head"><div class="seg" role="group"><button type="button" class="seg-btn active" data-mtab="core" data-fr="Limites de base (L1-L8)">Core Limits (L1-L8)</button><button type="button" class="seg-btn" data-mtab="ext" data-fr="R&#233;silience &#233;tendue (T11-T18)">Extended Resilience (T11-T18)</button><button type="button" class="seg-btn" data-mtab="pg18" data-fr="Capacit&#233;s &amp; Limites PostgreSQL 18.6">PostgreSQL 18.6 Capabilities &amp; Limits</button><button type="button" class="seg-btn" data-mtab="yt" data-fr="YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)">YT Cluster 1.21 (L1-L8 / T11-T18 / Revert)</button></div><input type="search" id="matrix-filter" class="search-input" placeholder="Search SQLSTATE, test, limitation..."></div>
+<div id="matrix-notice" class="notice hidden"></div>
+<div class="table-wrap"><table id="matrix-table" class="data-table matrix-table"><thead id="matrix-thead"></thead><tbody id="matrix-tbody"></tbody></table></div></div></section><section id="panel-pacelc" class="hidden"></section>
 
   <section id="panel-popularity" class="hidden">
     <div id="pop-kpi-grid" class="kpi-grid"></div>
@@ -161,7 +123,7 @@
 <script src="data_bench.js"></script><script src="data_bench_2.js"></script><script src="data_bench_3.js"></script>
 <script src="data_bench_pg18_2.js"></script><script src="data_bench_pg18.js"></script><script src="data_bench_yt.js"></script>
 <script src="data_bench_opt_1.js"></script><script src="data_bench_opt_2.js"></script><script src="data_bench_opt_3.js"></script><script src="data_bench_opt_4.js"></script>
-<script src="data_matrix.js"></script><script src="data_matrix_ext.js"></script><script src="data_matrix_pg18.js"></script><script src="data_popularity.js"></script>
+<script src="data_matrix.js"></script><script src="data_matrix_ext.js"></script><script src="data_matrix_pg18_2.js"></script><script src="data_matrix_pg18.js"></script><script src="data_popularity.js"></script>
 <script src="data_pacelc.js"></script><script src="pacelc_engine.js"></script><script src="pacelc_ui.js"></script>
 <script src="charts_meta.js"></script><script src="charts.js"></script><script src="matrix.js"></script><script src="popularity.js"></script><script src="opt.js"></script><script src="app.js"></script>
 </body>
