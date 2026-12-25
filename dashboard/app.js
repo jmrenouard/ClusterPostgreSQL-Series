@@ -16,9 +16,9 @@
 
   const W = window;
   const BCOLS = (W.LP_BENCH_META || {}).cols || [];
-  const BASE_BENCH = upk(BCOLS, [].concat(W.LP_BENCH_ROWS_1 || [], W.LP_BENCH_ROWS_2 || [], W.LP_BENCH_ROWS_3 || [], W.LP_BENCH_ROWS_PG18 || [], W.LP_BENCH_ROWS_YT || []));
-  const MAT = (W.LPMatrix && W.LPMatrix.MAT) || { core: { cols: [], rows: [] }, ext: { cols: [], rows: [] }, pg18: { cols: [], rows: [] }, yt: { cols: [], rows: [] } };
-  const BASE_T = (() => { const s = new Set([...BASE_BENCH, ...MAT.core.rows, ...MAT.pg18.rows, ...MAT.yt.rows].map((r) => r.topology)); return [...TO.filter((t) => s.has(t)), ...[...s].filter((t) => !TO.includes(t)).sort()]; })();
+  const BASE_BENCH = upk(BCOLS, [].concat(W.LP_BENCH_ROWS_1 || [], W.LP_BENCH_ROWS_2 || [], W.LP_BENCH_ROWS_3 || [], W.LP_BENCH_ROWS_PG18 || [], W.LP_BENCH_ROWS_PG19 || [], W.LP_BENCH_ROWS_YT || []));
+  const MAT = (W.LPMatrix && W.LPMatrix.MAT) || { core: { cols: [], rows: [] }, ext: { cols: [], rows: [] }, pg18: { cols: [], rows: [] }, pg19: { cols: [], rows: [] }, yt: { cols: [], rows: [] } };
+  const BASE_T = (() => { const s = new Set([...BASE_BENCH, ...MAT.core.rows, ...MAT.pg18.rows, ...MAT.pg19.rows, ...MAT.yt.rows].map((r) => r.topology)); return [...TO.filter((t) => s.has(t)), ...[...s].filter((t) => !TO.includes(t)).sort()]; })();
   const BASE_S = [...new Set(BASE_BENCH.map((r) => r.suite))], BASE_IDX = {};
   BASE_BENCH.forEach((r) => { (BASE_IDX[r.topology] = BASE_IDX[r.topology] || {})[r.suite] = r; });
   const Opt = W.LPOpt || null;
@@ -128,7 +128,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const P = { all: "ALL", clear: [], pg18_vs_pg17: TO.slice(0, 10), stream_logical: TO.slice(0, 5), active_active: ["pg-birep", "pg18-birep", "pgedge", "pgedge-delta-apply", "bucardo", "yugabyte", "cockroach", "cockroach-rc", "yt-cluster", "yt-cluster-async"], raft_async: ["pg-birep", "pgedge", "bucardo", "yugabyte", "cockroach", "cockroach-rc"], yt_vs_mm: ["yt-cluster", "yt-cluster-async", "pg18-birep", "pgedge", "yugabyte", "cockroach", "cockroach-rc"] };
+    const P = (W.LPChartsMeta && W.LPChartsMeta.PRESETS) || { all: "ALL", clear: [] };
     const cmpOr = (fn) => (st.dataset === "compare" && Opt ? Opt.renderCompare(BASE_IDX, st, Opt.OPT_T, e1S(Opt.OPT_S)) : fn());
     const wire = (a, k, cb) => $$(`[${a}]`).forEach((b) => { b.onclick = () => { st[k] = b.getAttribute(a); $$(`[${a}]`).forEach((x) => x.classList.toggle("active", x.getAttribute(a) === st[k])); cb(); }; });
     [["data-lang", "lang", renderAll], ["data-tab", "tab", renderAll], ["data-mtab", "mtab", () => W.LPMatrix && W.LPMatrix.render(st)], ["data-scale", "scale", () => cmpOr(renderCharts)], ["data-lat", "lat", () => cmpOr(renderCharts)]].forEach((x) => wire(...x));
