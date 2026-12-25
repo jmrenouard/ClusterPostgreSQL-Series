@@ -85,10 +85,10 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 687.72 | N/A | 11.617 / 11.921 / 30.107 | 13750 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `B1_disjoint_rw` | 8 / 20s | 251.63 | N/A | 31.747 / 28.543 / 78.407 | 5038 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `B2_overlap_rw` | 8 / 20s | 355.57 | N/A | 22.475 / 29.148 / 77.992 | 7109 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `B1_disjoint_rw` | 8 / 20s | 520.57 | N/A | 15.343 / 14.109 / 39.218 | 10419 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `B2_overlap_rw` | 8 / 20s | 546.61 | N/A | 14.618 / 17.043 / 41.08 | 10928 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` | 16 / 20s | 42302.43 | N/A | 0.348 / 0.213 / 0.637 | 845078 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 2386.93 | N/A | 3.327 / 1.17 / 5.468 | 35747 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `D_hot_conflict` | 8 / 15s | 2339.61 | N/A | 3.392 / 2.206 / 5.109 | 35150 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 595.81 | 11974.58 | 13.42 / 0 / 23.95 | 11926 (65) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1806.08 | 28897.23 | 4.42 / 0 / 5.77 | 21690 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 801.11 | 4830.94 | 9.97 / 0 / 21.5 | 9627 (73) | 0 | `PASS` |

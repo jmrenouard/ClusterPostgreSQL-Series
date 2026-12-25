@@ -15,7 +15,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 | **`pg17-standalone`** | 788,23 / 10,13 ms | 877,26 / 9,10 ms | 770,22 / 10,37 ms | **0** (Mono) | 40 865,51 / 0,36 ms |
 | **`pg17-async-streaming`** | 542,93 / 14,72 ms | 546,05 / 14,62 ms | 546,39 / 14,62 ms | **0** (Async) | 38 179,27 / 0,40 ms |
 | **`pg17-sync-streaming`** | 482,52 / 16,56 ms | 515,60 / 15,49 ms | 489,56 / 16,32 ms | **0** (Sync) | 34 744,97 / 0,44 ms |
-| **`pg17-logical` (`#16`)** | 687,72 / 11,62 ms | 251,63 / 31,75 ms | 355,57 / 22,48 ms | **0** (Logique) | 42 302,43 / 0,35 ms |
+| **`pg17-logical` (`#16`)** | 687,72 / 11,62 ms | 520,57 / 15,34 ms | 546,61 / 14,62 ms | **0** (Logique) | 42 302,43 / 0,35 ms |
 | **`pg-birep` (`#1`)** | 875,91 / 9,12 ms | 820,09 / 9,74 ms | 1 228,60 / 6,50 ms | **-4 567 (Diverge)** | 53 072,52 / 0,28 ms |
 | **`pgedge` LWW (`#2`)** | 556,06 / 14,37 ms | 346,95 / 23,03 ms | 818,65 / 9,76 ms | **-66 328 (Lost Upd.)** | 54 124,99 / 0,27 ms |
 | **`bucardo` (`#9`)** | 735,38 / 10,86 ms | 1 078,90 / 7,40 ms | 1 267,77 / 6,30 ms | **+123 679 (Lost Upd.)** | 53 731,92 / 0,27 ms |
@@ -39,7 +39,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | Topologie | TPS | Lat. moy. (ms) | p95 (ms) | Tx validées | Attendu (`exp_delta`) | Observé (`abalance`) | Dérive (`drift`) | Statut |
 |:---|---:|---:|---:|---:|---:|---:|---:|:---|
 | **`pg17-standalone`** | 2 500,76 | 3,180 | 4,647 | 37 473 | 1 880 824 | 1 880 824 | **0** | `PASS_SINGLE_PRIMARY` |
-| **`pg17-logical`** | 2 386,93 | 3,327 | 5,468 | 35 747 | 1 808 364 | 1 808 364 | **0** | `PASS_SINGLE_PRIMARY` |
+| **`pg17-logical`** | 2 339,61 | 3,392 | 5,109 | 35 150 | 1 772 514 | 1 772 514 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg17-async-streaming`** | 2 122,43 | 3,749 | 5,813 | 31 786 | 1 607 298 | 1 607 298 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pgedge` (LWW défaut)** | 2 280,11 | 3,492 | 5,311 | 34 175 | 1 737 102 | 1 458 404 | **-278 698** | `LOST_UPDATE` (-16,0 %) |
 | **`pgedge-delta-apply`** | **1 837,64** | 4,336 | 9,347 | 27 545 | **1 391 780** | **1 391 780 (x3)** | **0** | **`PASS_CONVERGED`** |
