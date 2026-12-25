@@ -67,7 +67,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Écritures locales rapides (disjoint & `sysbench`) :** `816.62 TPS` (`B1`), `1232.84 TPS` (`E`), `1607.89 TPS` (`E3`), `39647.01 TPS` (`C`) et `0` dérive sur `B1`/`E`/`H`. | **Dérive massive à chaud (`D`/`B2`/`L3`) :** `D_hot_conflict` perd `-531620` (`50,8 %` de `1046798`) ; `B2` dérive `-308387` ; `L3` perd `+100` (`970.00`). |
+| **Écritures locales rapides (disjoint & `sysbench`) :** `816.62 TPS` (`B1`), `1232.84 TPS` (`E`), `1607.89 TPS` (`E3`), `39647.01 TPS` (`C`) et `0` dérive sur `B1`/`E`/`H`. | **Dérive massive à chaud (`D`/`B2`/`L3`) :** `D_hot_conflict` perd `-366798` (`49,0 %` de `747939`) ; `B2` dérive `-308387` ; `L3` perd `+100` (`970.00`). |
 | **Portabilité inter-versions PG :** Opère en `PL/pgSQL` + `plperlu` sans slots de décodage WAL ni `pgoutput` (`wal_level` indifférent). | **Lag de polling (`T15`) & échec course FK (`T13`) :** `p50=544.63 ms` / `p95=1267.87 ms` (300x–500x plus lent que WAL) cause `0/10` (`23503x10`) en `T13`. |
 | **Résilience WAN et débit bulk :** `763.23 TPS` à `25 ms` WAN (`612.56` à `50 ms`), `50404 rows/s` (`T11`, `94.6 ms`) et rattrapage panne `5/5` (`L7`). | **SPOF métadonnées (`T16`) & arrêt sync (`L4`) :** Base `bucardo` sur `node1` (`SIGKILL` finit `20/21`) ; `L4` `23505` bloque `sync_mm` (`Bad`, `Error=7`). |
 | **Garde-fou PK strict (`L2`) :** `validate_sync` refuse les tables sans PK au lieu d'ignorer silencieusement `UPDATE`/`DELETE` comme Spock. | **Zéro Auto-DDL (`L5`), amplification I/O & bruit `E` :** `ALTER TABLE` non propagé ; tables delta chargent `VACUUM` ; `112` (`E`)/`193` (`E3`) = bruit Lua. |
@@ -86,7 +86,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `B1_disjoint_rw` | 8 / 20s | 816.62 | N/A | 9.781 / 6.435 / 19.126 | 16325 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 991.07 | N/A | 8.057 / 7.286 / 14.943 | 19812 (0) | -308387 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 39647.01 | N/A | 0.383 / 0.12 / 0.605 | 792122 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 1378.79 | N/A | 5.794 / 1.232 / 8.033 | 20671 (0) | -531620 | `EXPECTED_LIMITATION_LOST_UPDATE` |
+| `D_hot_conflict` | 8 / 15s | 982.18 | N/A | 8.135 / 8.113 / 17.521 | 14728 (0) | -366798 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1232.84 | 24757.64 | 6.48 / 0 / 7.7 | 24667 (112) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1757.72 | 28123.53 | 4.55 / 0 / 5.99 | 21108 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1607.89 | 9707.55 | 4.97 / 0 / 6.43 | 20529 (193) | 0 | `PASS` |
@@ -94,7 +94,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `H_append_only_insert` | 8 / 12s | 1105.99 | N/A | 7.222 / 1.98 / 10.472 | 13255 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 763.23 | N/A | 10.466 / 8.486 / 27.255 | 11444 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Détails dérive : `B2` `exp=565115`, `n1/n2=256728`. `D` `exp=1046798`, `n1/n2=515178`.)*
+*(Détails dérive : `B2` `exp=565115`, `n1/n2=256728`. `D` `exp=747939`, `n1/n2=381141`.)*
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
