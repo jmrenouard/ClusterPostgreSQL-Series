@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-294 - Refresh 4-CSV V2 Benchmark Suite and Lockstep Solution Sheets (`#781`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#781` (`data/issue-781-v2-p10j`)
+- **Request / Changes / Result**: Refreshed all 10 V2 benchmark topologies (`pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming`, `pg17-logical`, `pg-birep`, `pgedge`, `pgedge-delta-apply`, `bucardo`, `citus`, `yugabyte`, `cockroach`) across `results/benchmark_summary.csv` (`61` rows), `results/benchmark_wan_sweep.csv` (`27` rows), `results/benchmark_extended_workloads.csv` (`40` rows), and `results/benchmark_concurrency_sweep.csv` (`50` rows), and synchronized all corresponding EN/FR solution sheets, `README.md`, `README.fr.md`, EN/FR Chapter 06 tables/takeaways, and `tests/test_solution_sheets_tier5.py` across PRs `#812`-`#934` and the closing Part 10j PR (deferred PG 19 solution-sheet metadata and `results/benchmark_summary_part{1,2}.json` split updates to follow-up); `45/45` unit tests pass (`< 14,500`-byte diff per PR).
+
 ### ACT-293 - Refresh Extended Functional Matrix and Lockstep Sheet Probes (`#780`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#780` (`data/issue-780-efm-p9`)
 - **Request / Changes / Result**: Refreshed all `10` topology rows of `results/extended_functional_matrix.csv` (`pg17-*`, `pg-birep`, `pgedge`, `bucardo`, `citus`, `yugabyte`, `cockroach`) and synchronized `T11`/`T15`/`T17` + SQLSTATE probes across all corresponding EN/FR solution sheets in lockstep via PRs `#799`-`#807` and the closing Part 9 PR (preserving `benchmark_summary` metrics, versions, and Section 6 for `#781`/`#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
