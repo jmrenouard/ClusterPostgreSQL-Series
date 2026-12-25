@@ -63,8 +63,12 @@ class TestMkDocsPublishing(unittest.TestCase):
             "stacks-overview.md",
             "dashboard/index.html",
             "en/14_transparent_data_encryption_tde.md",
+            "en/15_postgresql_19_clustering_and_benchmarks.md",
+            "en/solutions/pg19_native_clustering.md",
         ):
             self.assertIn(req, nav)
+        self.assertIn("16 Compose Stacks", (ROOT / "mkdocs.yml").read_text(encoding="utf-8"))
+        self.assertIn("09 Methodology & 14 Charts", (ROOT / "mkdocs.yml").read_text(encoding="utf-8"))
         self.assertFalse(any(p == "overview-fr.md" or p.startswith("fr/") for p in nav))
         self.assertIn("fr/", cfg["exclude_docs"])
         self.assertEqual({a["lang"] for a in cfg["extra"]["alternate"]}, {"en", "fr"})
@@ -74,7 +78,7 @@ class TestMkDocsPublishing(unittest.TestCase):
         fr = _MkDocsLoader((ROOT / "mkdocs.fr.yml").read_text(encoding="utf-8")).get_single_data()
         fn = _flat_nav(fr["nav"])
         self.assertEqual((fr["theme"]["language"], {a["lang"] for a in fr["extra"]["alternate"]}), ("fr", {"en", "fr"}))
-        self.assertTrue("en/" in fr["exclude_docs"] and len(fn) >= 36 and {"index.md", "overview-fr.md", "fr/14_chiffrement_transparent_tde.md"}.issubset(fn))
+        self.assertTrue("en/" in fr["exclude_docs"] and len(fn) >= 36 and {"index.md", "overview-fr.md", "fr/14_chiffrement_transparent_tde.md", "fr/15_clustering_postgresql_19_et_benchmarks.md", "fr/solutions/pg19_native_clustering.md"}.issubset(fn))
         self.assertFalse(any(p == "overview-en.md" or p.startswith("en/") for p in fn))
 
     def test_hooks_alerts_links_and_gfm_slugify(self) -> None:
@@ -128,7 +132,11 @@ class TestMkDocsPublishing(unittest.TestCase):
         self.assertIn("llms.txt", build_mkdocs.REQUIRED_SITE_FILES)
         self.assertIn("BingSiteAuth.xml", build_mkdocs.REQUIRED_SITE_FILES)
         self.assertIn("Sitemap: https://postgresql-cluster.lightpath.fr/sitemap.xml", build_mkdocs.render_robots_txt())
-        self.assertIn("ClusterPostgreSQL-Series", build_mkdocs.render_llms_txt())
+        self.assertIn("16 Docker Compose Stacks", build_mkdocs.render_llms_txt())
+        self.assertIn("20 Architecture Sheets", build_mkdocs.render_llms_txt())
+        self.assertIn("PG 18.6/19.0", build_mkdocs.render_llms_txt())
+        self.assertIn("en/15_postgresql_19_clustering_and_benchmarks/index.html", build_mkdocs.REQUIRED_SITE_FILES)
+        self.assertIn("fr/fr/solutions/pg19_native_clustering/index.html", build_mkdocs.REQUIRED_SITE_FILES)
         self.assertIn("26999CE6D22B64092F4F3CB9159AC386", build_mkdocs.render_bing_site_auth())
         ht = build_mkdocs.render_htaccess()
         for tok in ("Options -Indexes", "DirectoryIndex index.html", "ErrorDocument 404 /404.html", "RewriteEngine On", "R=301", "RewriteRule ^overview-fr/?$ /fr/overview-fr/ [R=301,L]"):
@@ -244,7 +252,9 @@ class TestMkDocsPublishing(unittest.TestCase):
             for en_r, fr_r, en_u, fr_u in (
                 ("ACTION_LOGBOOK/index.html", "fr/ACTION_LOGBOOK/index.html", f"{b}/ACTION_LOGBOOK/", f"{b}/fr/ACTION_LOGBOOK/"),
                 ("en/01_executive_summary_and_taxonomy/index.html", "fr/fr/01_synthese_et_taxonomie/index.html", f"{b}/en/01_executive_summary_and_taxonomy/", f"{b}/fr/fr/01_synthese_et_taxonomie/"),
+                ("en/15_postgresql_19_clustering_and_benchmarks/index.html", "fr/fr/15_clustering_postgresql_19_et_benchmarks/index.html", f"{b}/en/15_postgresql_19_clustering_and_benchmarks/", f"{b}/fr/fr/15_clustering_postgresql_19_et_benchmarks/"),
                 ("en/solutions/yt_cluster_lite/index.html", "fr/fr/solutions/yt_cluster_lite/index.html", f"{b}/en/solutions/yt_cluster_lite/", f"{b}/fr/fr/solutions/yt_cluster_lite/"),
+                ("en/solutions/pg19_native_clustering/index.html", "fr/fr/solutions/pg19_native_clustering/index.html", f"{b}/en/solutions/pg19_native_clustering/", f"{b}/fr/fr/solutions/pg19_native_clustering/"),
             ):
                 for p in (out / en_r, out / fr_r):
                     txt = p.read_text(encoding="utf-8")
