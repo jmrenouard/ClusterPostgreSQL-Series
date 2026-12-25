@@ -78,7 +78,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | **`pg17-logical`** | `858.97` | `17,239.60` (`10.65`) | `67` | `687.72` | **`755.98`** (`26.20`) | `+9.9%` |
 | **`pg-birep`** | `882.73` | `17,724.83` (`12.08`) | `78` | `695.30` | **`617.50`** (`32.14`) | `-11.2%` |
 | **`pgedge` (Spock 5)** | `961.57` | `19,304.29` (`10.09`) | `81` | `665.73` | **`713.82`** (`26.80`) | `+7.2%` |
-| **`bucardo`** | `874.65` | `17,548.76` (`11.45`) | `62` | `642.69` | **`763.23`** (`27.26`) | `+18.8%` |
+| **`bucardo`** | `874.65` | `17,548.76` (`11.45`) | `62` | `642.69` | **`514.83`** (`43.33`) | `-19.9%` |
 | **`citus`** | `189.44` | `3,796.81` (`50.11`) | `9` (of `3,806`; `3,797` comm.) | `309.04` | **`21.67`** (`633.96`) | **`-93.0%`** |
 | **`yugabyte`** | `128.24` | `2,564.80` (`81.48`) | **`0`** (of `2,574`) | `173.64` | **`5.78`** (`3,401.33`) | **`-96.7%`** |
 | **`cockroach`** | `44.84` | `1,531.47` (`502.20`) | **`685`** (of `1,587`; `902` comm.) | `42.08` | **`10.06`** (`2,930.54`) | **`-76.1%`** |
@@ -90,7 +90,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.0%` (`21.67 TPS`, `avg = 364.81 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
    - `yugabyte` (`5.78 TPS`, `avg = 1,327.30 ms`, `p95 = 3,401.33 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.7%` and `-76.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
-   - Asynchronous `PA/EL` systems (`pg-birep` `617.50 TPS`, `pgedge` `713.82 TPS`, `bucardo` `763.23 TPS`) committed locally without waiting for WAN round-trips.
+   - Asynchronous `PA/EL` systems (`pg17-logical` `755.98 TPS`, `pgedge` `713.82 TPS`, `pg-birep` `617.50 TPS`, `bucardo` `514.83 TPS`) committed locally without waiting for WAN round-trips.
 
 ---
 
@@ -99,7 +99,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 Expanded 10-topology sweeps (`187` rows total) confirm those trends. See [Chapter 09](09_benchmarks_methodology_and_charts.md) for methodology, [Chapter 10](10_streaming_vs_logical_vs_multimaster.md) for tiers, and [**`dashboard/index.html`**](../../dashboard/index.html) to explore:
 
 - **`sysbench` `E2–E4` & `H`:** Native PG reached `1,235–1,758` (`E2`), `927–2,167` (`E3`, `pg17-sync` `926.85`), and `91.7k–144k TPS` (`E4`) vs distributed `180–522` (`E2`), `119–563` (`E3`), `11.6k–19.8k` (`E4`). Append-only `H` hit `3,345` (`standalone`), `2,987` (`yugabyte`), and `2,257` (`pg-birep`).
-- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `593->763->613`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `44.4->21.7->8.8`, `cockroach` `19.4->10.1->4.5`, `yugabyte` `15.4->5.8->3.1 TPS`, `p95=5,475 ms`).
+- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `657->515->684`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `44.4->21.7->8.8`, `cockroach` `19.4->10.1->4.5`, `yugabyte` `15.4->5.8->3.1 TPS`, `p95=5,475 ms`).
 - **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`). `cockroach` peaked at `c=4` (`74.1`) then fell to `40.3` (`88` retries, `p95=3,400 ms`) at `c=32`.
 
 ![Log10 Throughput All Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
