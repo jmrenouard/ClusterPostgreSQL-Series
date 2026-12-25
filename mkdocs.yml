@@ -119,6 +119,7 @@ nav:
       - Interactive Explorer: dashboard/index.html
   - Tutorials:
       - Tutorials Overview: en/01-tutorials/index.md
+      - "00 Study Syllabus & Glossary": en/00_study_syllabus_and_glossary.md
       - "01 First Docker PoC Lab": en/01-tutorials/01-first-docker-poc-lab.md
       - "02 pgbench & sysbench Lab": en/01-tutorials/02-pgbench-sysbench-lab.md
   - How-To Guides:
