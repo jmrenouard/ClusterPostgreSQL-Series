@@ -142,7 +142,7 @@ Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner
 | Mesure représentative (`PG_SCALE=2 -> 20`) | Baseline (`Scale=2`) | Optimisé (`Scale=20`) | Gain et levier technique |
 | :--- | :---: | :---: | :--- |
 | **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `556.06` / `2280.11` (`-278698`) | **`1948.84`** / **`2125.19`** (**`0` dérive**) | **`3.50x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-95989`) |
-| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `254.43` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`15.29x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
+| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `309.04` / `260.76` / `189.44` | **`493.76`** / **`894.14`** / `76.76` | **`1.60x`** / **`3.43x`** (colocalisation 1-shard ; scan `4x25k` `-59.5%`) |
 | **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `173.64` / `99.49` / `2987.24` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.54x`** (`A`), **`5.93x`** (`G_c32`), `RC + CACHE 1000 + :15470` |

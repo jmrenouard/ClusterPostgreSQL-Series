@@ -19,11 +19,11 @@ pg17-logical,G_conc_c4,2,4,8,542.31,N/A,7.351,6.829,14.431,4337,0,0,PASS,0,pgben
 pg17-logical,G_conc_c8,2,8,8,706.84,N/A,11.289,11.271,27.587,5655,0,0,PASS,0,pgbench_rw c=8 j=4
 pg17-logical,G_conc_c16,2,16,8,691.69,N/A,23.076,25.014,69.354,5525,0,0,PASS,0,pgbench_rw c=16 j=4
 pg17-logical,G_conc_c32,2,32,8,776.57,N/A,41.058,45.243,124.059,6194,0,0,PASS,0,pgbench_rw c=32 j=4
-pg-birep,G_conc_c1,2,1,8,201.0,N/A,4.96,3.081,10.119,1607,0,0,PASS,0,pgbench_rw c=1 j=1
-pg-birep,G_conc_c4,2,4,8,196.63,N/A,20.011,35.612,54.679,1627,0,0,PASS,0,pgbench_rw c=4 j=2
-pg-birep,G_conc_c8,2,8,8,162.43,N/A,49.087,78.957,169.136,1303,0,0,PASS,0,pgbench_rw c=8 j=4
-pg-birep,G_conc_c16,2,16,8,337.61,N/A,47.265,157.109,112.233,2692,0,0,PASS,0,pgbench_rw c=16 j=4
-pg-birep,G_conc_c32,2,32,8,254.43,N/A,125.201,178.846,445.723,2037,0,0,PASS,0,pgbench_rw c=32 j=4
+pg-birep,G_conc_c1,2,1,8,391.06,N/A,2.55,0.644,3.721,3126,0,0,PASS,0,pgbench_rw c=1 j=1
+pg-birep,G_conc_c4,2,4,8,795.28,N/A,5.011,1.911,8.562,6353,0,0,PASS,0,pgbench_rw c=4 j=2
+pg-birep,G_conc_c8,2,8,8,694.84,N/A,11.492,10.944,28.625,5554,0,0,PASS,0,pgbench_rw c=8 j=4
+pg-birep,G_conc_c16,2,16,8,788.78,N/A,20.241,17.872,57.272,6297,0,0,PASS,0,pgbench_rw c=16 j=4
+pg-birep,G_conc_c32,2,32,8,809.27,N/A,39.375,39.414,117.265,6456,0,0,PASS,0,pgbench_rw c=32 j=4
 pgedge,G_conc_c1,2,1,8,312.94,N/A,3.183,1.137,4.969,2501,0,0,PASS,0,pgbench_rw c=1 j=1
 pgedge,G_conc_c4,2,4,8,616.09,N/A,6.467,3.116,11.799,4914,0,0,PASS,0,pgbench_rw c=4 j=2
 pgedge,G_conc_c8,2,8,8,672.46,N/A,11.869,8.935,29.606,5363,0,0,PASS,0,pgbench_rw c=8 j=4
