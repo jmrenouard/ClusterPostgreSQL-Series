@@ -68,7 +68,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Actif-Actif natif sans extension :** S'appuie sur `postgres:17` `pgoutput` (`origin = none`), préservant toutes les extensions (`L6`). | **Divergence garantie sur clés partagées (`L3`, `B2`, `D`) :** `+100/-30` diverge (`n1=970.00` vs `n2=1100.00`, att. `1070.00`) ; `D` dérive de `-71063` (`851810`/`851747`) ; `B2` de `+44992`. |
+| **Actif-Actif natif sans extension :** S'appuie sur `postgres:17` `pgoutput` (`origin = none`), préservant toutes les extensions (`L6`). | **Divergence garantie sur clés partagées (`L3`, `B2`, `D`) :** `+100/-30` diverge (`n1=970.00` vs `n2=1100.00`, att. `1070.00`) ; `D` dérive de `-107336` (`1360116`/`1360097`) ; `B2` de `+44992`. |
 | **Débit local insensible au WAN :** `695.30 TPS` (`A`), `824.04 TPS` sous `25ms` WAN (`+18,5 %`), `36037.71 TPS` (`C`), `61788 rows/s` (`T11`), `0.81 ms` p50 (`T15`). | **Gel silencieux de l'apply (`23505`) :** Toute collision `UNIQUE(email)` ou `SERIAL` incrémente `apply_error_count` (`0->1->2`) et bloque la réplication jusqu'à `SKIP (lsn=...)` (`L1`, `L4`). |
 | **Convergence sur clés disjointes :** Dérive `0` sur `B1_disjoint_rw` (`903.34 TPS`), `E` (`1105.32 TPS`) et `H_append_only_insert` (`627.13 TPS`). | **DML sans PK (`55000`), zéro Auto-DDL (`L2`/`L5`) & piège Seq (`T18`) :** `ALTER TABLE` non répliqué ; `T12` `DELETE` gagne (`DELETED/DELETED`) ; `T18` `1\|false` -> `23505`. |
 | **Reprise après panne pair (`L7`/`T16`) :** `node1` reste inscriptible (`54432B` WAL retenu ; rattrapage `5/5` ; `20/20` SIGKILL RPO=0). | **Pas de quorum / inflation WAL (`L7`/`L8`) :** Coupure prolongée gonfle le WAL sans `max_slot_wal_keep_size` ni timeouts de transaction. |
@@ -87,7 +87,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `B1_disjoint_rw` | 8 / 20s | 903.34 | N/A | 8.838 / 7.981 / 17.22 | 18056 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 1004.79 | N/A | 7.946 / 10.501 / 15.399 | 20079 (0) | 44992 | `EXPECTED_LIMITATION_DIVERGED` |
 | `C_multinode_ro` | 16 / 20s | 36037.71 | N/A | 0.42 / 0.252 / 0.721 | 719833 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 1231.15 | N/A | 6.476 / 5.517 / 13.007 | 18469 (0) | -71063 | `EXPECTED_LIMITATION_DIVERGED` |
+| `D_hot_conflict` | 8 / 15s | 1942.68 | N/A | 4.098 / 5.364 / 6.164 | 29101 (0) | -107336 | `EXPECTED_LIMITATION_DIVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1105.32 | 22192.83 | 7.23 / 0 / 10.84 | 22115 (96) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1658.72 | 26539.51 | 4.82 / 0 / 7.04 | 19914 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1308.81 | 7907.06 | 6.11 / 0 / 10.84 | 15716 (163) | 0 | `PASS` |
@@ -95,7 +95,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `H_append_only_insert` | 8 / 12s | 627.13 | N/A | 12.717 / 11.294 / 32.793 | 7522 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 824.04 | N/A | 9.694 / 10.444 / 24.949 | 12354 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Détails divergence : `B2` `exp=633991`, `n1=678983` vs `n2=593871`. `D` `exp=922873`, `n1=851810` vs `n2=851747`.)*
+*(Détails divergence : `B2` `exp=633991`, `n1=678983` vs `n2=593871`. `D` `exp=1467452`, `n1=1360116` vs `n2=1360097`.)*
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
