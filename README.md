@@ -61,7 +61,7 @@ Measured sequentially on `PostgreSQL 19.0` with `FOR ALL SEQUENCES` / `REFRESH S
 | Topology (`#19` PG 19.0) | `A_single_rw` TPS | `B2_overlap_rw` TPS (`Drift`) | `D_hot_conflict` TPS (`Drift`) | `E_sysbench_oltp_rw` TPS (`Failed`) | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | Verified `SQLSTATE` Limits |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`pg19-standalone`** | `807.12` | `758.79` (`0`) | `2,945.63` (`0`) | `1,029.77` (`61`) | `3,143.38` | N/A | `23505`, `REPACK (CONCURRENTLY)` PASS |
-| **`pg19-async-streaming`** | `654.64` | `546.99` (`0`) | `2,494.81` (`0`) | `975.45` (`65`) | `2,223.59` | **`581.27`** | `25006`, `WAIT_FOR_LSN=PASS`, seq `75\|true` |
+| **`pg19-async-streaming`** | `654.64` | `546.99` (`0`) | `2,494.81` (`0`) | `975.45` (`65`) | `2,223.59` | **`581.27`** | `25006`, `WAIT_FOR_LSN=PASS`, seq `66\|true` |
 | **`pg19-sync-streaming`** | `522.88` | `514.18` (`0`) | `862.82` (`0`) | `677.83` (`77`) | `1,695.89` | **`37.12`** | `25006`, `WAIT_FOR_LSN=PASS`, `26.44` @ `50ms` |
 | **`pg19-logical`** | `776.64` | `766.29` (`0`) | `2,282.21` (`0`) | `936.42` (`61`) | `2,774.20` | **`713.81`** | `23505`, `55000`, `FOR ALL SEQUENCES` (`75\|true`) |
 | **`pg19-birep`** (`uuidv7()`) | `752.48` | `1,020.99` (**`+27,870`**) | `2,063.24` (**`-95,197`**) | `899.40` (`48`) | `2,335.14` | **`783.78`** | `23505`, `55000`, `confl_*`, `FOR ALL SEQUENCES` |
