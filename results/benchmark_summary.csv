@@ -10,7 +10,7 @@ pg17-sync-streaming,B1_disjoint_rw,2,8,20,515.6,N/A,15.494,11.132,29.992,10308,0
 pg17-sync-streaming,B2_overlap_rw,2,8,20,489.56,N/A,16.32,15.714,41.752,9791,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=247117 pg17_sync_primary:acc=247117/br=247117/hist=9791 pg17_sync_standby:acc=247117/br=247117/hist=9791
 pg17-sync-streaming,C_multinode_ro,2,16,20,34744.97,N/A,0.436,0.153,0.705,694048,0,0,PASS,0,select_only 16 clients
 pg17-sync-streaming,D_hot_conflict,2,8,15,1274.59,N/A,6.263,3.676,9.656,19103,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=960772 pg17_sync_primary:acc=960772/br=0/hist=19103 pg17_sync_standby:acc=960772/br=0/hist=19103
-pg17-sync-streaming,E_sysbench_oltp_rw,2,8,20,819.36,16493.23,9.76,0,11.65,16397,118,0,PASS,0,oltp_read_write tables=4 size=10000
+pg17-sync-streaming,E_sysbench_oltp_rw,2,8,20,663.82,13349.3,12.04,0,17.63,13287,81,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-sync-streaming,F_wan_netem_25ms,2,8,15,57.0,N/A,139.564,98.831,353.493,866,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)
 pg-birep,A_single_rw,2,8,20,875.91,N/A,9.121,6.78,22.938,17512,0,0,PASS_CONVERGED,0,exp_delta=412424 pg_birep_node1:acc=412424/br=412424/hist=17512 pg_birep_node2:acc=412424/br=412424/hist=17512
 pg-birep,B1_disjoint_rw,2,8,20,820.09,N/A,9.738,7.935,24.124,16395,0,0,PASS_CONVERGED,0,exp_delta=278752 pg_birep_node1:acc=278752/br=278752/hist=16395 pg_birep_node2:acc=278752/br=278752/hist=16395
