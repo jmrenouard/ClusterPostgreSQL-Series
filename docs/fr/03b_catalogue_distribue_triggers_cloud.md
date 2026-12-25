@@ -47,7 +47,7 @@ Sous forte contention, les transactions concurrentes reçoivent `SQLSTATE 40001`
 
 **Fiche dédiée :** [#7 — Citus (`citus`)](solutions/citus.md)
 
-**Architecture** : Extension C open-source (AGPLv3) pour PostgreSQL 17 distribuant les requêtes entre un **coordinateur** et des nœuds **workers**. Les tables se classent en trois catégories :
+**Architecture** : Extension C open-source (`15.0.0-pg19`, AGPLv3) pour PostgreSQL 17–19 distribuant les requêtes entre un **coordinateur** et des nœuds **workers**. Les tables se classent en trois catégories :
 1. **Tables distribuées** : partitionnées par hachage sur une colonne clé (`create_distributed_table`). Les requêtes filtrant cette clé ciblent un shard unique sans 2PC.
 2. **Tables de référence** : répliquées sur tous les workers et synchronisées par **2PC** (`create_reference_table`).
 3. **Tables locales** : résidentes sur le coordinateur seul. Le mode **Citus MX** permet d'exposer aussi les workers comme points d'entrée SQL.
@@ -72,7 +72,7 @@ Sous forte contention, les transactions concurrentes reçoivent `SQLSTATE 40001`
 
 **Architecture** : Daemon Perl externe pilotant une réplication par lots avec des déclencheurs `PL/pgSQL` générés sur chaque table. Chaque modification alimente une table tampon `bucardo_delta` sur la base source, tandis qu'une base de contrôle requiert `PL/Perl`.
 
-**Conflits et limites** : Supporte les topologies multi-maîtres (`dbgroup` à plusieurs sources) avec résolution configurable (`bucardo_latest`, `bucardo_source`, `bucardo_target`, `bucardo_skip`). Limites majeures : chaque table exige une PK ou clé unique, et chaque écriture alimente `bucardo_delta` (nécessitant des `VACUUM` fréquents). La scrutation ajoute une latence visible et le DDL ne se propage pas.
+**Conflits et limites** : Supporte les topologies multi-maîtres (`dbgroup` à plusieurs sources) avec résolution configurable (`bucardo_latest`, `bucardo_source`, `bucardo_target`, `bucardo_skip`). Limites majeures : chaque table exige une PK ou clé unique, chaque écriture alimente `bucardo_delta` (`VACUUM` fréquents), et le DDL ne se propage pas. Bucardo 5.6.0 tourne sur PG 17/18 mais casse sur PG 19 (paramètre `escape_string_warning` modifié).
 
 ---
 
@@ -120,3 +120,7 @@ Ces trois outils illustrent la génération antérieure à PostgreSQL 9.4 (avant
 - **RubyRep** : outil Ruby open-source de comparaison et réplication bidirectionnelle par triggers. Abandonné, limité par l'interpréteur et les verrous au rattrapage.
 - **Slony-I** : réplication asynchrone mono-maître vers cascades de réplicas par triggers C/SQL. Fiable pour les migrations PG historiques, mais inapte au multi-maîtres.
 - **Londiste (Skytools)** : file asynchrone **PgQ** par triggers SQL, conçue pour le mono-maître asynchrone et certaines topologies en étoile, aujourd'hui supplantée par la réplication logique native et Spock.
+
+---
+
+**Navigation :** [Index](../../README.fr.md) · [Ch. 03a — Catalogue natif (20 fiches)](03a_catalogue_natif_et_extensions.md) · [Ch. 04 — Étude comparative](04_etude_comparative_fonctionnalites.md) · [English version](../en/03b_solutions_distributed_triggers_cloud.md)
