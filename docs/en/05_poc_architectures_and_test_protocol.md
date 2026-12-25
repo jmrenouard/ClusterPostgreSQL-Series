@@ -22,20 +22,21 @@ To remove hidden vendor assumptions, all probes, failure drills, and benchmarks 
 
 ## 2. Reproducible PoC Topologies Matrix
 
-The harness instantiates **13 Docker Compose stacks** covering **18 active benchmark topologies** (plus the V1/V2 `pgedge-delta-apply` mode) in `env/multi-db-docker-env`:
+The harness instantiates **16 Docker Compose stacks** covering **23 active benchmark topologies** (plus the V1/V2 `pgedge-delta-apply` mode) in `env/multi-db-docker-env` (`v2.8.0`):
 
-| Compose Stack | Architecture (#) | Active Topologies (18 Total) | Core Image Basis | Key Lab Configuration |
+| Compose Stack | Architecture (#) | Active Topologies (23 Total) | Core Image Basis | Key Lab Configuration |
 | :--- | :--- | :--- | :--- | :--- |
-| `pg17-baseline`, `pg-streaming` (plus `patroni` HA) | #15 Control Baselines | `pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming` (plus Patroni HA) | `postgres:17`, Patroni + `etcd` | Single-writer WAL baseline (`synchronous_commit=on` / `remote_apply`) |
+| `pg17-baseline`, `pg-streaming` (plus `patroni` HA) | #15 Control Baselines | `pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming` (plus Patroni HA) | `postgres:17`, Patroni `5.0.0` + `etcd` | Single-writer WAL baseline (`synchronous_commit=on` / `remote_apply`) |
 | `pg-logical` | #16 Native Uni-Logical | `pg17-logical` | `postgres:17` | Native `CREATE PUBLICATION` / `SUBSCRIPTION` uni-directional stream |
 | `pg-birep` | #1 Native Bidirectional | `pg-birep` | `postgres:17` + HAProxy | `wal_level=logical`, `origin=none`, stepped seq (`+2`), `track_commit_timestamp=on` |
-| `pgedge` | #2 pgEdge / Spock v5 | `pgedge` (plus V1/V2 `pgedge-delta-apply`) | PG 17 + `spock 5.0.14` + `snowflake` | 3-node mesh, `last_update_wins`, `enable_ddl_replication=on`, `delta_apply` probe |
-| `bucardo` | #9 Bucardo 5 | `bucardo` | PG 17 (`plperl`) + Perl `5.6.0` | `dbgroup` (`db1:source,db2:source`), `conflict_strategy=bucardo_latest` |
-| `citus` | #7 Citus | `citus` | `citusdata/citus` (`14.2.0` on PG 17) | 1 Coordinator + 2 Workers, hash-distributed + 2PC reference tables |
-| `yugabyte` | #5 YugabyteDB | `yugabyte` | `yugabytedb/yugabyte:2026.1.3.0` | YSQL (`5433`), DocDB Raft RF=3, HAProxy `:15470`, bounded memory |
-| `cockroach` | #6 CockroachDB | `cockroach`, `cockroach-rc` | `cockroachdb/cockroach:latest-v25.4` (V1/V2 baseline: `v24.3.0`) | SQL (`26257`), `--insecure`, HAProxy `:15480`, `bench` role (`cockroach-rc`) |
-| `pg18-streaming`, `pg18-logical`, `pg18-birep` | #17 PostgreSQL 18.6 | `pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep` | `postgres:18.6` (Debian `pgdg13+2`) | `io_method=worker` (`io_workers=3`), `data_checksums=on`, `uuidv7()` |
-| `yt-cluster` | #18 YT Cluster | `yt-cluster` (`cc=half`), `yt-cluster-async` (`nodes>=0`) | `dbinvent/yt:1.21.3` (PG 18.7) | 3-node Paxos/Raft (`yt_cluster 1.21` / `ytserv`), `YT_MAX_PREPARED=300` |
+| `pgedge` | #2 pgEdge / Spock v5 | `pgedge` (plus V1/V2 `pgedge-delta-apply`) | PG 19 + `spock 5.0.15` + `snowflake` | 3-node mesh, `last_update_wins`, `enable_ddl_replication=on`, `delta_apply` probe |
+| `bucardo` | #9 Bucardo 5 | `bucardo` | PG 17/18 (`plperl`) + Perl `5.6.0` | `dbgroup` (`db1:source,db2:source`), `bucardo_latest` (PG 19 incompatible) |
+| `citus` | #7 Citus | `citus` | `citusdata/citus:15.0.0-pg19` | 1 Coordinator + 2 Workers, hash-distributed + 2PC reference tables |
+| `yugabyte` | #5 YugabyteDB | `yugabyte` | `yugabytedb/yugabyte:2026.1.3.3-b3` | YSQL (`5433`), DocDB Raft RF=3, HAProxy `:15470`, bounded memory |
+| `cockroach` | #6 CockroachDB | `cockroach`, `cockroach-rc` | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`) | SQL (`26257`), `--insecure`, HAProxy `:15480`, `bench` role (`cockroach-rc`) |
+| `pg18-streaming`, `pg18-logical`, `pg18-birep` | #17 PostgreSQL 18.6 | `pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep` | `postgres:18` (`18.6`, Debian `pgdg13+2`) | `io_method=worker` (`io_workers=3`), `data_checksums=on`, `uuidv7()` |
+| `yt-cluster` | #18 YT Cluster | `yt-cluster` (`cc=half`), `yt-cluster-async` (`nodes>=0`) | `dbinvent/yt:1.21.23` (PG 18.7) | 3-node Paxos/Raft (`yt_cluster 1.21` / `ytserv`), `YT_MAX_PREPARED=300` |
+| `pg19-streaming`, `pg19-logical`, `pg19-birep` | #19 PostgreSQL 19.0 | `pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep` | `postgres:19` (`19.0-2.pgdg13+1`) | Dynamic `wal_level`, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, `FOR ALL SEQUENCES` |
 
 ---
 
@@ -96,7 +97,7 @@ After `F1–F10` and `L1–L8` complete cleanly, each cluster runs standardized 
 - **Suite E — `sysbench` OLTP (`--db-driver=pgsql`):** Cross-validates `oltp_read_write`, `oltp_read_only`, and `oltp_write_only` multi-table range scans and point lookups outside `pgbench` biases.
 - **Suites H, F_wan & G_conc (`V2–V5`):** Measure append-only `INSERT` scaling (`H`), `tc netem 10/25/50 ms` WAN delay (`F_wan`), and tuned concurrency scaling (`G_conc`, `PG_SCALE=20`).
 
-*[Chapter 06](06_empirical_test_and_benchmark_results.md), [Chapter 12](12_postgresql_18_clustering_and_benchmarks.md), and [Chapter 13](13_production_tuning_and_realistic_benchmarks.md) report all empirical measurements from Suites A–H and Protocols F/L verbatim.*
+*[Chapter 06](06_empirical_test_and_benchmark_results.md), [Chapter 12](12_postgresql_18_clustering_and_benchmarks.md), [Chapter 13](13_production_tuning_and_realistic_benchmarks.md), and [Chapter 15](15_postgresql_19_clustering_and_benchmarks.md) report all empirical measurements from Suites A–H and Protocols F/L verbatim.*
 
 ---
 
@@ -109,3 +110,7 @@ Honest interpretation of Chapter 06 requires acknowledging five structural gaps 
 3. **Virtualization Storage Stack:** WSL2 virtual disk/overlayfs layers alter `fsync()` durability timing compared to dedicated bare-metal NVMe RAID or cloud EBS volumes.
 4. **Correlated Failure Domain:** Stopping containers simulates process/network loss cleanly, not independent host kernel panics or asymmetric split-brain partitions with asymmetric routing.
 5. **Memory Capping:** Tight container memory caps protect host stability (`16.4 GiB`) but constrain large RocksDB/Pebble compactions and PostgreSQL `shared_buffers` below production sizing.
+
+---
+
+**Navigation:** [Index](../../README.md) | [Ch. 04 - Feature Matrix](04_comprehensive_feature_comparison.md) | [Ch. 06 - Benchmarks](06_empirical_test_and_benchmark_results.md) | [Ch. 15 - PG 19.0 Clustering](15_postgresql_19_clustering_and_benchmarks.md) | [Version française](../fr/05_architectures_poc_et_protocole_de_test.md)
