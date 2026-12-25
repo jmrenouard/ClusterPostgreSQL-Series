@@ -55,7 +55,7 @@ $$
 | Mode / Type de table | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
 | **Distribuée par hachage (1PC)** *(PoC `D`/`H`)* | `create_distributed_table(..., col)` | Routage mono-shard (`citus.shard_count=8`) ; FK colocalisées (`T13`) | Verrous PG natifs ; dérive `0` ; sans surcoût 2PC | Exige la clé de sharding en `WHERE`, `PK` et `UNIQUE` |
-| **Distribuée par hachage (2PC)** *(PoC `A`/`B1`/`B2`)* | DML multi-shards | Le coordinateur exécute `PREPARE` / `COMMIT PREPARED` sur les workers | Dérive `0` (`PASS_CONVERGED`) ; `RR` lève `40001` (`L3`) | `-64,3 %` TPC-B LAN (`309.04` vs `866.82` seul) et `-93,0 %` WAN |
+| **Distribuée par hachage (2PC)** *(PoC `A`/`B1`/`B2`)* | DML multi-shards | Le coordinateur exécute `PREPARE` / `COMMIT PREPARED` sur les workers | Dérive `0` (`PASS_CONVERGED`) ; `RR` lève `40001` (`L3`) | `-62,9 %` TPC-B LAN (`292.14` vs `788.23` seul) et `-92,6 %` WAN |
 | **Tables de référence** *(PoC `L7`)* | `create_reference_table(...)` | Copie complète maintenue synchrone par 2PC sur tous les workers | Lecture résiliente (`L7` : `worker2` arrêté, réf. OK) | Bloque les écritures si un worker est injoignable |
 | **Tables locales coordinateur** *(PoC)* | Tables non shardées sur `citus_coord` | Stockage local au coordinateur (`groupid=0`, `shouldhaveshards=f`) | Séquence unique (`L1` `1.62 ms`, `T18` `next_id=51`) | Non distribué ; coordinateur SPOF |
 | **Citus MX Multi-Coord** *(Arch. — Hors PoC)* | `start_metadata_sync_to_node` | Synchronise les métadonnées pour entrer en SQL sur chaque worker | Supprime le goulot d'entrée du coordinateur unique | Exige toujours une HA externe ; coût sync métadonnées |
@@ -67,8 +67,8 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Débit colocalisé et ajout élevé :** `1691.45 TPS` (`D`, dérive `0`), `2040.36 TPS` (`H`), `21324.7 TPS` (`C`), `19831.34 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-64,3 %` (`309.04` vs `866.82 TPS`) ; `G_conc` sature à `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
-| **Sémantique cœur PG 17 & dérive `0` :** `0` reprise `40001` en `A`–`H`, `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-93,0 %` à `25 ms` WAN (`21.67 TPS`, `p95=633.963 ms`) et `8.84 TPS` à `50 ms` (`p95=1486.044 ms`). |
+| **Débit colocalisé et ajout élevé :** `1691.45 TPS` (`D`, dérive `0`), `2040.36 TPS` (`H`), `21324.7 TPS` (`C`), `19831.34 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-62,9 %` (`292.14` vs `788.23 TPS`) ; `G_conc` sature à `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
+| **Sémantique cœur PG 17 & dérive `0` :** `0` reprise `40001` en `A`–`H`, `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-92,6 %` à `25 ms` WAN (`21.67 TPS`, `p95=633.963 ms`) et `8.84 TPS` à `50 ms` (`p95=1486.044 ms`). |
 | **Riche compatibilité PG & séquence unique :** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` et `pg_try_advisory_lock(42)` sur coord passent (`L6`) ; `L1` `1.62 ms`, `T18` `next_id=51`. | **Pièges de schéma `0A000` (`L2`/`L4`/`L6`) :** `ADD PRIMARY KEY`/`serial` post-sharding et `UNIQUE` sans clé bloqués (`0A000`) ; `vector` renvoie `ERR(0A000)` dans l'image `citus:14.2.0-pg17`. |
 | **2PC déterministe & lectures réf. (`L7`) :** Garantit `0` dérive (`A`/`B1`/`B2`/`D`) et maintient tables de référence + `worker1` lisibles si `worker2` tombe (`L7`). | **Zéro HA native (`L8`/`T16`) :** Arrêt du coordinateur bloque tout (`L8`) ; `SIGKILL` `worker2` lève `08006` (`T16`, `21/21` au redémarrage) ; `E`/`E3` `9`/`68` erreurs vs `112`/`192` seul. |
 
