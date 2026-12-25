@@ -47,7 +47,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`bucardo`** | 982,18 | 8,135 | 17,521 | 14 728 | 747 939 | 381 141 | **-366 798** | `LOST_UPDATE` (-49,0 %) |
 | **`pg17-sync-streaming`** | 1 274,59 | 6,263 | 9,656 | 19 103 | 960 772 | 960 772 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg-birep`** | 1 942,68 | 4,098 | 6,164 | 29 101 | 1 467 452 | n1=1360116 / n2=1360097 | **-107 336** | `DIVERGED` |
-| **`yugabyte`** | 832,65 | 9,591 | 15,138 | 12 457 | 624 295 | 624 295 | **0** | `PASS_CONVERGED` |
+| **`yugabyte`** | 741,05 | 10,775 | 16,924 | 11 084 | 558 845 | 558 845 | **0** | `PASS_CONVERGED` |
 | **`cockroach`** | 471,61 | 16,913 | 34,165 | 7 091 | 359 402 | 359 402 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
@@ -119,14 +119,14 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`yt-cluster-async`** (`nodes>=0`) | **`41,45`** | **`88,19`** | **`55,03`** (`0`) | **`163,01`** (`0`) | `40 774,49` | **`124,05`** | **`133,55`** | **`177 442,88`** | **`224,93`** | `8,47->4,78->2,90` | `53,94->91,68->44,20` |
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
-| **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `832,65` (`0`) | `11 582,07` | `128,24` | `360,02` | `11 557,45` | **`2 987,24`** | `15,38->5,78->3,06` | `68,14->111,55->99,49` |
+| **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `128,24` | `360,02` | `11 557,45` | **`2 987,24`** | `15,38->5,78->3,06` | `68,14->111,55->99,49` |
 | **`cockroach`** (`Pebble Raft`) | `42,08` | `60,35` | `74,17` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
 ### Quatre enseignements empiriques sur YT Cluster
 1. **Sync vs Async dans YT Cluster :** Passer de `cc=half` à `cc=nodes>=0` accélère les écritures **`2,0x` à `5,1x`** (`A` `20,63->41,45`, `B2` `10,69->55,03`, `D` `67,76->163,01`, `E1` `28,48->124,05`, `E3` `26,43->133,55 TPS`) avec **`0` dérive**. Le coût reste plus de retries (`2 173` en `B2`) et `RPO > 0`.
-2. **Lectures au niveau de PG natif (`177k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`177 442,88 TPS`** (`E4`) et `48 787,74 TPS` (`C`, `13,4x` CockroachDB en `E4`). Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`20,63` vs `42,08 TPS`) et `11x–12x` sous YugabyteDB en `D` (`67,76` vs `832,65`). Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-247 809`).
+2. **Lectures au niveau de PG natif (`177k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`177 442,88 TPS`** (`E4`) et `48 787,74 TPS` (`C`, `13,4x` CockroachDB en `E4`). Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`20,63` vs `42,08 TPS`) et `~11x` sous YugabyteDB en `D` (`67,76` vs `741,05`). Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-247 809`).
 3. **Affinité Leader WAN et quarantaine `SQLSTATE 55000` `recon` :** Sur WAN (`10/25/50 ms`), `yt-cluster` (`cc=half`) chute à `2,25 -> 1,41 TPS` et `yt-cluster-async` paie le checkin Leader (`8,47 -> 4,78 -> 2,90 TPS`). Sous `cc=nodes>=0`, lancer `E3` sur des tables `sbtest` réutilisées après `E1` a levé `SQLSTATE 55000` (`recon` bloqué). Une préparation isolée atteint **`133,55 TPS`** (`0` dérive).
 4. **Traçabilité visuelle sur 17 topologies :** Les 17 topologies figurent dans [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17` + `PG18` + `YT`), avec filtrage **`YT vs Multi-Master`** dans [`dashboard/index.html`](../../dashboard/index.html) et matrice complète au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md).
 
