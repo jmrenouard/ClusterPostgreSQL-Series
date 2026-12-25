@@ -79,7 +79,7 @@ All 87 rows ran sequentially at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`pg18-standalone`** | 766.25 (`27.14 ms`) | 49,599.55 | 1,047.13 | 1,890.07 | 3,495.86 | N/A | 80,108 (`125ms`) |
 | **`pg18-async-streaming`** | 600.34 (`34.281 ms`) | 46,875.78 | 943.75 | 1,547.64 | 2,577.13 | 556.82 | 87,903 (`114ms`, `88.4ms`) |
-| **`pg18-sync-streaming`** | 497.94 (`40.98 ms`) | 32,258.16 | 767.63 | 1,184.57 | 1,760.26 | 41.56 (`p95 529.136 ms`) | 75,629 (`132ms`, `99.8ms`) |
+| **`pg18-sync-streaming`** | 508.40 (`39.19 ms`) | 46,561.24 | 704.41 | 1,163.78 | 1,499.93 | 51.72 (`p95 400.468 ms`) | 75,629 (`132ms`, `99.8ms`) |
 | **`pg18-logical`** | 314.26 (`79.055 ms`) | 45,862.68 | 1,027.84 | 1,582.39 | **3,518.49** (`+85.1%`) | 844.10 | 69,827 (`143ms`, `316.0ms`) |
 | **`pg18-birep`** | 514.28 (`40.902 ms`) | 42,190.66 | 1,055.55 | 1,492.99 | **2,066.70** (`3.30x`, `uuidv7()`) | 747.42 | 70,470 (`142ms`, `321.2ms`) |
 
@@ -102,7 +102,7 @@ All 87 rows ran sequentially at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`
 | **Native `uuidv7()` + 3.30x Append-Only Leap:** Solves active-active PK generation natively (`50/50`, `0` `23505`, `2,066.70 TPS` on `pg18-birep`, `3,518.49 TPS` on `pg18-logical`). | **Logical Sequence Sync Deferred to PG 19 (`42601`):** `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` fail with `SQLSTATE 42601`; scripted `setval()` remains mandatory on cutover. |
 | **AIO Cold Scans & Default Checksums:** `io_method=worker` cuts uncached scan latency `-18.5%` (`829.4` vs `1,018.3 ms`), while `data_checksums=on` guards against silent page corruption by default. | **No Auto Conflict Resolution or DDL Replication:** `pg18-birep` still diverges on shared rows (`B2` `-338`, `D` `-83,252`, `T13` `23503x8`) and halts apply on `23505` without Spock/PGD/CRDTs. |
 | **Complete 7-Counter Conflict Diagnostics:** `pg_stat_subscription_stats` exposes `confl_multiple_unique_conflicts` plus all 6 PG 17 counters for clean alerting and `SKIP (lsn=...)` runbooks. | **Docker Layout & Small-TX Checksum/IPC Tax:** `PGDATA=/var/lib/postgresql/18/docker` breaks PG 17 mounts; `io_uring` hits `EPERM`; tiny cached `pgbench` commits pay `-8.5%` to `-10.3%` overhead. |
-| **Zero-Extension Ecosystem & Fast Bulk Load:** 100% core PostgreSQL License, `T11` bulk load jumps to `69,827-87,903 rows/s`, and `T15` visibility lag drops to `1.25-4.41 ms` p50. | **Sync WAN Physics Unchanged:** `pg18-sync-streaming` still drops to `41.56 TPS` at `25ms` WAN (`p95 529.136 ms`) and stalls primary writes (`wait_event=SyncRep`) if its sole sync standby fails. |
+| **Zero-Extension Ecosystem & Fast Bulk Load:** 100% core PostgreSQL License, `T11` bulk load jumps to `69,827-87,903 rows/s`, and `T15` visibility lag drops to `1.25-4.41 ms` p50. | **Sync WAN Physics Unchanged:** `pg18-sync-streaming` drops to `51.72 TPS` at `25ms` WAN (`p95 400.468 ms`) and stalls primary writes (`wait_event=SyncRep`) if its sole sync standby fails. |
 
 ---
 
