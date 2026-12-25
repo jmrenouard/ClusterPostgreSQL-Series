@@ -227,42 +227,42 @@ citus,G_conc_c4,20,4,8,377.76,N/A,10.562,3.27,15.194,3022,0,0,PASS,0,m=1 c=4 j=2
 citus,G_conc_c8,20,8,8,506.23,N/A,15.765,10.615,25.689,4048,0,0,PASS,0,m=1 c=8 j=4
 citus,G_conc_c16,20,16,8,692.44,N/A,23.014,20.613,48.091,5535,0,0,PASS,0,m=1 c=16 j=4
 citus,G_conc_c32,20,32,8,1059.54,N/A,29.94,20.063,67.39,8498,0,0,PASS,0,m=1 c=32 j=4
-yugabyte,A_single_rw,20,8,15,441.44,N/A,18.089,6.564,25.593,6605,0,0,PASS_CONVERGED,0,d=-94515 acc=-94515/-94515/-94515 h=6605/6605/6605
-yugabyte,B1_disjoint_rw,20,8,15,180.9,N/A,44.163,26.359,98.919,2715,0,0,PASS_CONVERGED,0,d=265370 acc=265370/265370/265370 h=2715/2715/2715
-yugabyte,B2_overlap_rw,20,8,15,379.44,N/A,21.051,17.02,30.179,5674,0,0,PASS_CONVERGED,0,d=-50113 acc=-50113/-50113/-50113 h=5674/5674/5674
-yugabyte,C_multinode_ro,20,16,15,12755.72,N/A,1.242,0.544,1.781,190628,0,0,PASS,0,m=2 c=16 j=4
-yugabyte,D_hot_conflict,20,8,12,703.15,N/A,11.352,5.887,17.894,8409,0,0,PASS_CONVERGED,0,d=426375 acc=426375/426375/426375 h=8409/8409/8409
-yugabyte,E_sysbench_oltp_rw,20,8,15,68.85,1377.06,115.81,0,155.8,1042,0,0,PASS,0,oltp_read_write 4x25k
-yugabyte,E2_sysbench_oltp_ro,20,8,12,119.31,1908.9,66.86,0,78.6,1439,0,0,PASS,0,oltp_read_only 4x25k
-yugabyte,E3_sysbench_oltp_wo,20,8,12,336.28,2017.71,23.76,0,31.94,4044,0,0,PASS,0,oltp_write_only 4x25k
-yugabyte,E4_sysbench_point_select,20,16,12,11283.4,11283.4,1.42,0,2.11,135506,0,0,PASS,0,oltp_point_select 4x25k
-yugabyte,H_append_only_insert,20,8,12,3161.72,N/A,2.514,1.083,3.111,37787,0,0,PASS_CONVERGED,0,2n rows=37787/37787/37787
-yugabyte,F_wan_netem_10ms,20,8,12,49.91,N/A,159.056,32.094,223.678,606,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (yb_node2,yb_node3)"
-yugabyte,F_wan_netem_25ms,20,8,12,20.8,N/A,381.337,86.108,545.21,253,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (yb_node2,yb_node3)"
-yugabyte,F_wan_netem_50ms,20,8,12,10.56,N/A,745.012,177.149,1091.249,132,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (yb_node2,yb_node3)"
-yugabyte,G_conc_c1,20,1,8,80.06,N/A,12.471,4.726,15.414,639,0,0,PASS,0,m=1 c=1 j=1
-yugabyte,G_conc_c4,20,4,8,230.02,N/A,17.35,6.791,21.948,1832,0,0,PASS,0,m=1 c=4 j=2
-yugabyte,G_conc_c8,20,8,8,385.84,N/A,20.689,8.714,28.738,3075,0,0,PASS,0,m=1 c=8 j=4
-yugabyte,G_conc_c16,20,16,8,529.94,N/A,30.063,16.855,48.298,4208,0,0,PASS,0,m=1 c=16 j=4
-yugabyte,G_conc_c32,20,32,8,589.52,N/A,53.6,42.512,114.407,4646,0,0,PASS,0,m=1 c=32 j=4
-cockroach,A_single_rw,20,8,15,307.95,N/A,25.924,22.925,51.183,4626,0,0,PASS_CONVERGED,0,d=-5180 acc=-5180/-5180/-5180 h=4626/4626/4626
-cockroach,B1_disjoint_rw,20,8,15,143.28,N/A,55.687,88.5,193.466,2156,0,155,PASS_CONVERGED,0,d=-42824 acc=-42824/-42824/-42824 h=2156/2156/2156
-cockroach,B2_overlap_rw,20,8,15,355.81,N/A,22.44,18.798,40.944,5347,0,0,PASS_CONVERGED,0,d=-109064 acc=-109064/-109064/-109064 h=5347/5347/5347
-cockroach,C_multinode_ro,20,16,15,10964.12,N/A,1.444,0.466,2.17,164426,0,0,PASS,0,m=2 c=16 j=4
-cockroach,D_hot_conflict,20,8,12,603.44,N/A,13.233,9.59,25.093,7242,0,0,PASS_CONVERGED,0,d=362941 acc=362941/362941/362941 h=7242/7242/7242
-cockroach,E_sysbench_oltp_rw,20,8,15,85.38,2475.28,93.36,0,253.35,1292,0,650,PASS,0,oltp_read_write 4x25k
-cockroach,E2_sysbench_oltp_ro,20,8,12,427.25,6836.06,18.71,0,26.68,5135,0,0,PASS,0,oltp_read_only 4x25k
-cockroach,E3_sysbench_oltp_wo,20,8,12,316.91,1901.45,25.22,0,44.98,3809,0,0,PASS,0,oltp_write_only 4x25k
-cockroach,E4_sysbench_point_select,20,16,12,11275.47,11275.47,1.42,0,2.35,135359,0,0,PASS,0,oltp_point_select 4x25k
-cockroach,H_append_only_insert,20,8,12,1305.7,N/A,6.107,7.039,7.449,15669,0,0,PASS_CONVERGED,0,2n rows=15669/15669/15669
-cockroach,F_wan_netem_10ms,20,8,12,57.05,N/A,139.194,55.378,239.975,693,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (crdb_node2,crdb_node3)"
-cockroach,F_wan_netem_25ms,20,8,12,27.1,N/A,285.933,89.436,464.053,341,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
-cockroach,F_wan_netem_50ms,20,8,12,14.33,N/A,540.624,156.316,895.388,182,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (crdb_node2,crdb_node3)"
-cockroach,G_conc_c1,20,1,8,34.25,N/A,29.178,30.841,90.752,276,0,0,PASS,0,m=1 c=1 j=1
-cockroach,G_conc_c4,20,4,8,169.75,N/A,23.455,14.98,42.838,1371,0,0,PASS,0,m=1 c=4 j=2
-cockroach,G_conc_c8,20,8,8,258.6,N/A,29.847,23.987,61.247,2183,0,0,PASS,0,m=1 c=8 j=4
-cockroach,G_conc_c16,20,16,8,240.83,N/A,65.978,91.375,183.234,1943,0,6,PASS,0,m=1 c=16 j=4
-cockroach,G_conc_c32,20,32,8,365.47,N/A,83.477,123.714,229.026,3070,0,56,PASS,0,m=1 c=32 j=4
+yugabyte,A_single_rw,20,8,15,296.8,N/A,26.908,14.73,45.586,4376,0,0,PASS_CONVERGED,0,d=148142 acc=148142/148142/148142 h=4376/4376/4376
+yugabyte,B1_disjoint_rw,20,8,15,153.39,N/A,52.073,29.987,106.969,2291,0,0,PASS_CONVERGED,0,d=121389 acc=121389/121389/121389 h=2291/2291/2291
+yugabyte,B2_overlap_rw,20,8,15,240.7,N/A,33.155,19.067,65.105,3609,0,0,PASS_CONVERGED,0,d=-133873 acc=-133873/-133873/-133873 h=3609/3609/3609
+yugabyte,C_multinode_ro,20,16,15,11070.15,N/A,1.431,1.033,2.189,165012,0,0,PASS,0,m=2 c=16 j=4
+yugabyte,D_hot_conflict,20,8,12,693.33,N/A,11.514,7.547,18.829,8290,0,0,PASS_CONVERGED,0,d=416853 acc=416853/416853/416853 h=8290/8290/8290
+yugabyte,E_sysbench_oltp_rw,20,8,15,71.8,1437.04,111.12,0,150.29,1084,0,1,PASS,0,oltp_read_write 4x25k
+yugabyte,E2_sysbench_oltp_ro,20,8,12,120.0,1919.98,66.51,0,78.6,1447,0,0,PASS,0,oltp_read_only 4x25k
+yugabyte,E3_sysbench_oltp_wo,20,8,12,332.2,1993.2,24.04,0,33.12,3996,0,0,PASS,0,oltp_write_only 4x25k
+yugabyte,E4_sysbench_point_select,20,16,12,10933.13,10933.13,1.46,0,2.18,131288,0,0,PASS,0,oltp_point_select 4x25k
+yugabyte,H_append_only_insert,20,8,12,3117.98,N/A,2.548,1.138,3.16,37220,0,0,PASS_CONVERGED,0,2n rows=37220/37220/37220
+yugabyte,F_wan_netem_10ms,20,8,12,49.44,N/A,160.259,36.323,231.828,600,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (yb_node2,yb_node3)"
+yugabyte,F_wan_netem_25ms,20,8,12,19.7,N/A,398.185,103.719,605.04,244,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (yb_node2,yb_node3)"
+yugabyte,F_wan_netem_50ms,20,8,12,10.39,N/A,744.545,167.149,1038.769,132,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (yb_node2,yb_node3)"
+yugabyte,G_conc_c1,20,1,8,70.34,N/A,14.195,4.285,17.779,561,0,0,PASS,0,m=1 c=1 j=1
+yugabyte,G_conc_c4,20,4,8,232.26,N/A,17.18,6.721,22.152,1850,0,0,PASS,0,m=1 c=4 j=2
+yugabyte,G_conc_c8,20,8,8,378.4,N/A,21.079,8.858,29.716,3014,0,0,PASS,0,m=1 c=8 j=4
+yugabyte,G_conc_c16,20,16,8,509.46,N/A,31.257,17.162,51.66,4039,0,0,PASS,0,m=1 c=16 j=4
+yugabyte,G_conc_c32,20,32,8,566.21,N/A,55.889,47.07,116.892,4430,0,0,PASS,0,m=1 c=32 j=4
+cockroach,A_single_rw,20,8,15,352.47,N/A,22.637,19.151,50.211,5298,0,0,PASS_CONVERGED,0,d=332267 acc=332267/332267/332267 h=5298/5298/5298
+cockroach,B1_disjoint_rw,20,8,15,105.76,N/A,70.428,190.38,324.66,1592,0,145,PASS_CONVERGED,0,d=99992 acc=99992/99992/99992 h=1592/1592/1592
+cockroach,B2_overlap_rw,20,8,15,381.74,N/A,20.92,19.347,51.084,5733,0,1,PASS_CONVERGED,0,d=-260817 acc=-260817/-260817/-260817 h=5733/5733/5733
+cockroach,C_multinode_ro,20,16,15,14840.84,N/A,1.06,0.565,2.07,222469,0,0,PASS,0,m=2 c=16 j=4
+cockroach,D_hot_conflict,20,8,12,673.24,N/A,11.858,8.493,23.198,8078,0,0,PASS_CONVERGED,0,d=409664 acc=409664/409664/409664 h=8078/8078/8078
+cockroach,E_sysbench_oltp_rw,20,8,15,115.25,3325.54,69.17,0,179.94,1740,0,834,PASS,0,oltp_read_write 4x25k
+cockroach,E2_sysbench_oltp_ro,20,8,12,410.54,6568.67,19.47,0,28.67,4933,0,0,PASS,0,oltp_read_only 4x25k
+cockroach,E3_sysbench_oltp_wo,20,8,12,465.94,2795.63,17.11,0,37.56,5618,0,0,PASS,0,oltp_write_only 4x25k
+cockroach,E4_sysbench_point_select,20,16,12,11318.32,11318.32,1.41,0,2.39,135883,0,0,PASS,0,oltp_point_select 4x25k
+cockroach,H_append_only_insert,20,8,12,1407.46,N/A,5.665,5.132,7.317,16881,0,0,PASS_CONVERGED,0,2n rows=16881/16881/16881
+cockroach,F_wan_netem_10ms,20,8,12,183.71,N/A,43.377,44.119,116.029,2216,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (crdb_node2,crdb_node3)"
+cockroach,F_wan_netem_25ms,20,8,12,104.67,N/A,75.985,66.597,193.156,1269,0,1,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
+cockroach,F_wan_netem_50ms,20,8,12,49.3,N/A,160.108,178.423,568.125,605,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (crdb_node2,crdb_node3)"
+cockroach,G_conc_c1,20,1,8,65.73,N/A,15.197,10.859,27.161,526,0,0,PASS,0,m=1 c=1 j=1
+cockroach,G_conc_c4,20,4,8,235.64,N/A,16.946,12.327,37.187,1886,0,0,PASS,0,m=1 c=4 j=2
+cockroach,G_conc_c8,20,8,8,326.42,N/A,24.45,19.653,58.015,2614,0,1,PASS,0,m=1 c=8 j=4
+cockroach,G_conc_c16,20,16,8,410.88,N/A,38.56,44.163,98.184,3308,0,5,PASS,0,m=1 c=16 j=4
+cockroach,G_conc_c32,20,32,8,459.2,N/A,69.051,113.184,211.114,3681,0,61,PASS,0,m=1 c=32 j=4
 cockroach-rc,A_single_rw,20,8,15,287.18,N/A,27.819,28.323,48.099,4312,0,0,PASS_CONVERGED,0,d=245019 acc=245019/245019/245019 h=4312/4312/4312
 cockroach-rc,B1_disjoint_rw,20,8,15,111.27,N/A,71.782,78.136,192.531,1674,0,0,PASS_CONVERGED,0,d=-15235 acc=-15235/-15235/-15235 h=1674/1674/1674
 cockroach-rc,B2_overlap_rw,20,8,15,276.54,N/A,28.883,22.769,68.067,4153,0,0,PASS_CONVERGED,0,d=-170138 acc=-170138/-170138/-170138 h=4153/4153/4153
