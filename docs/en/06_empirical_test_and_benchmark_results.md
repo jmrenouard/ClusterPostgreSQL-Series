@@ -139,26 +139,35 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 
 ---
 
-## 8. V5 Production-Tuned Benchmark Summary (`PG_SCALE=20`, `v2.6.1`, `318` Rows)
+## 8. V5 Production-Tuned Benchmark Summary (`PG_SCALE=20`, `v2.8.0`, `405` Rows)
 
-In `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) re-ran all suites under **durable production tunings** (`fsync=on`, `PG_SCALE=20` = `2M` accounts, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/YT `io_method=worker`/`io_workers=4`, Spock `delta_apply`, Citus 1-shard colocation, Yugabyte `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v25.4` HAProxy `:15480` + `cockroach-rc` non-root `bench` role, YT `YT_MAX_PREPARED=300` + `ytctl` parallel + Leader affinity + Lua `55409` hook), adding **318 rows** across **18 topologies** in [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)). Complete tables and tuning recipes live in [**Chapter 13 — Production Tuning & Realistic Scale Benchmarks**](13_production_tuning_and_realistic_benchmarks.md).
+In `env/multi-db-docker-env` **`v2.8.0`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) re-ran all suites under **durable production tunings** (`fsync=on`, `PG_SCALE=20` = `2M` accounts, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/19/YT `io_method=worker`, Spock `delta_apply`, Citus `15.0` 1-shard colocation, Yugabyte `2026.1.3.3` `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v26.4.3` HAProxy `:15480` + `cockroach-rc` non-root `bench`, YT `1.21.23` `YT_MAX_PREPARED=300` + Leader affinity + Lua `55409` hook), adding **405 rows** across **23 topologies** in [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)). Complete tables live in [**Chapter 13 — Production Tuning & Realistic Scale Benchmarks**](13_production_tuning_and_realistic_benchmarks.md).
 
 ![Log10 Baseline vs Production-Tuned Throughput](../../assets/charts/chart_12_baseline_vs_optimized_log.png)
-![Log10 Production-Tuned Panorama Across All 18 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
+![Log10 Production-Tuned Panorama Across All 23 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
 
 | Representative Metric (`PG_SCALE=2 -> 20`) | Baseline (`Scale=2`) | Tuned (`Scale=20`) | Speedup & Key Engineering Driver |
 | :--- | :---: | :---: | :--- |
-| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1948.84`** / **`2125.19`** (**`0` drift**) | **`2.93x`** (`A`), **`0` drift** using `spock.delta_apply` vs `pg18-birep` (`-95989`) |
-| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + `lz4` WAL) |
-| **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` faster), **`7.58x`** (`G_conc_c32`) |
-| **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (1-shard colocation; `4x25k` scan `+5.8%`) |
-| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.75x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
-| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`2.86x`** using HAProxy `:15480` |
-| **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`1.49x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` `40001` retries) |
-| **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` avg / `0.21ms` `p95` (`E4`) |
+| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1784.63`** / **`2293.45`** (**`0` drift**) | **`2.68x`** (`A`), **`0` drift** using `spock.delta_apply` vs `pg18-birep` (`-123160`) |
+| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `785.37` / `809.27` | **`3953.26`** / **`1680.20`** | **`5.03x`** / **`2.08x`** (`-M prepared` + `fillfactor=90` + `lz4` WAL) |
+| **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `51.72` (`p95 400.47ms`) / `401.99` | **`184.56`** (`p95 71.59ms`) / **`1767.30`** | **`3.57x`** WAN (`p95` `5.6x` faster), **`4.40x`** (`G_conc_c32`) |
+| **`pg19-logical`** / **`pg19-birep`** (`A` / `c=32`) | `776.64` / `752.48` | **`1607.88`** / **`1699.28`** (`3855.53` / `3345.89`) | **`2.07x`** / **`2.26x`** (`A`), PG 19 AIO + `lz4` WAL |
+| **`citus` `15.0`** (`A_single_rw` / `G_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`449.05`** / **`1059.54`** / `69.67` | **`1.54x`** / **`3.38x`** (1-shard colocation, `4x25k` `sb` scan) |
+| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`296.80`** / **`566.21`** / **`3117.98`** | **`1.73x`** (`A`), **`5.52x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
+| **`cockroach` `v26.4.3`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`352.47`** (`rt=0`) / **`459.20`** | **`2.43x`** (`p95 203.45->50.21ms`), **`3.60x`** using HAProxy `:15480` |
+| **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `115.25` (`rt=834`) | **`153.76`** (`fl=0, rt=0`, `p95 82.96ms`) | **`1.49x`** vs base, **`1.33x`** vs `v26.4.3` Serializable (`0` `40001` retries) |
+| **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `24.65` / `125262.95` / `58.16` | **`27.74`** / **`116207.43`** / **`58.17`** | **`1.13x`** (`yt` `A`), `0.14ms` avg / `0.32ms` `p95` (`E4`) |
 
 ### Key Takeaways from the `PG_SCALE=20` Campaign
-1. **Prepared + HOT + `lz4` Dominate Native PG:** Removing parse overhead and enabling HOT lifts PG 17/18 + Spock `A` to `1276.91–1948.84 TPS` (`2.1x–5.9x`). Concurrency `c=32` hits `2891.42–4163.31 TPS` despite a `10x` larger dataset (`2M` accounts).
-2. **`delta_apply` Fixes Async Arithmetic While LWW Still Breaks:** At `2125.19 TPS` on `D_hot_conflict`, `pgedge` holds **`0` drift** (`B2` and `D`). By contrast, `pg-birep` (`-94514`), `pg18-birep` (`-95989`), and `bucardo` (`-303741`) lose hot increments.
-3. **HAProxy + RC Unlock Distributed SQL (`1.5x–5.8x`), Except Heavy `4x25k` Scans:** CockroachDB `v25.4` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`). Larger `2.5x` `sysbench` tables (`100k` rows) keep range scans bounded on `citus` (`76.76 TPS`) and `yugabyte` (`68.85 TPS`).
-4. **Full Dual-Dataset Lineage (`628` Total Raw Rows):** Compare Baseline (`310` rows / `301` dedup) vs Tuned (`318` rows across `18` topologies) interactively in [**`dashboard/index.html`**](../../dashboard/index.html) and inspect all recipes in [**Chapter 13**](13_production_tuning_and_realistic_benchmarks.md) and [**Chapter 09**](09_benchmarks_methodology_and_charts.md).
+1. **Prepared + HOT + `lz4` Dominate Native PG:** Removing parse overhead and enabling HOT lifts PG 17–19 async/logical/single + Spock `A` to `1343.46–1912.36 TPS` (`2.1x–2.7x`). Concurrency `c=32` hits `1680.20–3953.26 TPS` despite a `10x` larger dataset (`2M` accounts).
+2. **`delta_apply` Fixes Async Arithmetic While LWW Still Breaks:** At `2293.45 TPS` on `D_hot_conflict`, `pgedge` holds **`0` drift** (`B2` and `D`). By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-345485`) lose hot increments.
+3. **HAProxy + RC Unlock Distributed SQL (`1.5x–5.5x`), Except Heavy `4x25k` Scans:** CockroachDB `v26.4.3` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`). Larger `2.5x` `sysbench` tables (`100k` rows) keep range scans bounded on `citus` (`69.67 TPS`) and `yugabyte` (`71.80 TPS`).
+4. **Full Dual-Dataset Lineage (`802` Total Raw Rows):** Compare Baseline (`397` raw / `388` dedup across `22` topologies) vs Tuned (`405` rows across `23` topologies) interactively in [**`dashboard/index.html`**](../../dashboard/index.html) and inspect all recipes in [**Chapter 13**](13_production_tuning_and_realistic_benchmarks.md) and [**Chapter 09**](09_benchmarks_methodology_and_charts.md).
+
+---
+
+## 9. V6 Extension: PostgreSQL 19.0 Benchmarks ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md))
+
+[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` rows) and [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` rows, [Solution #19](solutions/pg19_native_clustering.md)) add native PostgreSQL 19.0 measurements across all 5 clustering modes (`87` baseline + `87` tuned rows). Highlights include `pg19-standalone` (`807.12 A` / `49,675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95,197` drift `D`, tuned `3,345.89` `c32`), and `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, online `REPACK (CONCURRENTLY)`).
+
+![PostgreSQL 19.0 vs 18.6 vs 17 Log10](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
