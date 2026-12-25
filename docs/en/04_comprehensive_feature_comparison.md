@@ -2,23 +2,24 @@
 
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**License:** MIT License
+**License:** MIT License  
+**Language:** [Version française](../fr/04_etude_comparative_fonctionnalites.md)
 
 ---
 
-All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](solutions/pg18_native_clustering.md)** ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)) and **[#18 YT Cluster](solutions/yt_cluster_lite.md)** -- are evaluated across **40 technical and operational criteria** grouped into six matrices (see [Ch. 14](14_transparent_data_encryption_tde.md) for TDE depth). Abbreviations: **Ext** (Extension), **RI** (`REPLICA IDENTITY`), **LWW** (Last-Write-Wins), **CRDT** (Conflict-Free Replicated Data Type), **2PC** (Two-Phase Commit), **HLC** (Hybrid Logical Clock), **OSS** (Open Source), **Std PG** (Standard PostgreSQL heap/B-tree).
+All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](solutions/pg18_native_clustering.md)** ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)**, and **[#19 PG 19.0 Native](solutions/pg19_native_clustering.md)** ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)) -- are evaluated across **40 technical and operational criteria** grouped into six matrices (see [Ch. 14](14_transparent_data_encryption_tde.md) for TDE depth). Abbreviations: **Ext** (Extension), **RI** (`REPLICA IDENTITY`), **LWW** (Last-Write-Wins), **CRDT** (Conflict-Free Replicated Data Type), **2PC** (Two-Phase Commit), **HLC** (Hybrid Logical Clock), **OSS** (Open Source), **Std PG** (Standard PostgreSQL heap/B-tree).
 
 ## Matrix A — Core Engine, Replication & CAP/PACELC (Criteria 1–8)
 
 | # | Solution | 1. Engine Base | 2. Storage | 3. Sync / Consensus | 4. CAP | 5. PACELC | 6. Write Topology | 7. Min HA | 8. Quorum |
 | :---: | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
-| #1 | PG Native Birep | Core PG 16-18 | Std PG | Async `pgoutput` | AP | PA/EL | Full Mesh | 2 | None |
-| #2 | pgEdge Spock v5 | PG 15-17 Ext | Std PG | Async Spock WAL | AP | PA/EL | Full Mesh | 2-3 | None |
-| #3 | pglogical 2 | PG 9.4-17 Ext | Std PG | Async `pglogical` | AP | PA/EL | Mesh / Hub | 2 | None |
+| #1 | PG Native Birep | Core PG 16-19 | Std PG | Async `pgoutput` | AP | PA/EL | Full Mesh | 2 | None |
+| #2 | pgEdge Spock v5 | PG 15-19 Ext | Std PG | Async Spock WAL | AP | PA/EL | Full Mesh | 2-3 | None |
+| #3 | pglogical 2 | PG 9.4-19 Ext | Std PG | Async `pglogical` | AP | PA/EL | Mesh / Hub | 2 | None |
 | #4 | EDB PGD (BDR) | PG Ext + Proxy | Std PG | Logical + Raft | Hybrid | PA/EL or PC/EC | Mesh / Lead | 3 | Raft (CAMO/Eager) |
 | #5 | YugabyteDB | Fork PG C (YSQL) | DocDB LSM | Per-Tablet Raft | CP | PC/EC | Active-Active | 3 | Raft Majority |
 | #6 | CockroachDB | Go SQL Engine | Pebble LSM | Per-Range Raft | CP | PC/EC | Active-Active | 3 | Raft Majority |
-| #7 | Citus | PG 17 Ext | Std PG | Shards + 2PC Ref | CP | PC/EC | Coord / MX | 3 (+HA) | Worker Health |
+| #7 | Citus | PG 17-19 Ext | Std PG | Shards + 2PC Ref | CP | PC/EC | Coord / MX | 3 (+HA) | Worker Health |
 | #8 | OpenTenBase/XL | Fork PG MPP | Std PG | GTM + 2PC | CP | PC/EC | Coord + DN | 3+ | GTM + DN |
 | #9 | Bucardo 5 | PG + Perl | Std PG | Async PL/Perl Trig | AP | PA/EL | `dbgroup` | 2+ | None |
 | #10 | SymmetricDS | PG + Java | Std PG | Async Trig Batch | AP | PA/EL | Mesh / Tier | 2+ | None |
@@ -29,6 +30,7 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | #15 | Patroni + etcd | Core PG 17 | Std PG | WAL + etcd Raft | CP/AP | PC/EC or PA/EL | Single Primary | 3 (etcd) | etcd Raft |
 | #17 | PG 18.6 Native (AIO/uuidv7) | Core PG 18.6 | Std PG (AIO+chk) | Stream/Log `substream=p` | AP/CP | PA/EL or PC/EC | 1-Pri or Mesh | 2-3 | None / SyncRep |
 | #18 | YT Cluster 1.21 | Unmod PG 18+Ext | Std PG | Trig + Leader XA 2PC | CP(W)/AP(R) | PC(W)/EL(R) | Active-Active | 3 | Leader (`min=2`) |
+| #19 | PG 19.0 Native (REPACK/WAIT) | Core PG 19.0 | Std PG (AIO+chk) | Dynamic WAL / Seq sync | AP/CP | PA/EL or PC/EC | 1-Pri or Mesh | 2-3 | None / SyncRep |
 
 ## Matrix B — Conflict Management, Identity & Commit Semantics (Criteria 9–16)
 
@@ -51,6 +53,7 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | #15 | Patroni + etcd | Single-Writer | None Needed | N/A | Local / Sync WAL | No | None | Native `SERIAL` | **Yes** |
 | #17 | PG 18.6 Native (AIO/uuidv7) | 7 `confl_*` (`23505`) | Manual (Birep halts) | No | Local / SyncRep | No | Low (Birep) | Native `uuidv7()` | **Sync:Yes/Birep:No** |
 | #18 | YT Cluster 1.21 | Leader checkin | Abort (`55409`/`40001`) | Opt-in merge | XA 2PC (`cc=half`) | **Yes (`40001`/`55409`)** | Low (term) | `uuidv7()`/Step | **Yes (`0` drift)** |
+| #19 | PG 19.0 Native (REPACK/WAIT) | 7 `confl_*` (`23505`) | Manual (Birep halts) | No | Local / SyncRep | No | Low (Birep) | `uuidv7()`+`FOR ALL SEQ` | **Sync:Yes/Birep:No** |
 
 ## Matrix C — PostgreSQL Wire/Driver Compatibility, DDL & Data Model (Criteria 17–25)
 
@@ -71,8 +74,9 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | #13 | GCP Spanner PG | ~65% (PGAdapter) | **PK Required** | Global | Interleaved | **Yes** | **Minimal** (no trig) | **No** | Change Streams | **None** |
 | #14 | Legacy Triggers | 100% (`libpq`/JDBC) | Rejected | Async collision | Cycle risk | **No** | Local | **No** | Node-Local | **100%** |
 | #15 | Patroni + etcd | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100% (Global)** | **100%** |
-| #17 | PG 18.6 Native (AIO/uuidv7) | 100% (`libpq`/JDBC) | Stream/Log `55000` | Birep `23505` | Stream/Birep `23503` | Stream/**No (Log)** | Full (local) | Stream/**No (Log)** | Node-Local | **100%** |
-| #18 | YT Cluster 1.21 | 100% (`libpq`/JDBC) | DML OK (copy PK) | Global (`40001`) | Global (`half` 10/10) | **No** (`sge`) | Full+`yt_sync` | **No** | Node-Local | **High** (cast) |
+| #17 | PG 18.6 Native (AIO/uuidv7) | 100% (`libpq`/JDBC) | Stream/Log `55000` | Birep `23505` | Local (`T13` 10/10) | Stream/**No (Log)** | Full (local) | Stream/**No (Log)** | Node-Local | **100%** |
+| #18 | YT Cluster 1.21 | 100% (`libpq`/JDBC) | DML OK (copy PK) | Global (`40001`) | Global (`half` 10/10) | **No** (`1/0/0`) | Full+`yt_sync` | **No** | Node-Local | **High** (cast) |
+| #19 | PG 19.0 Native (REPACK/WAIT) | 100% (`libpq`/JDBC) | Stream/Log `55000` | Birep `23505` | Local (`T13` 10/10) | Stream/**No (Log)** | Full (local) | Stream/**No (Log)** | Node-Local | **100%** |
 
 ## Matrix D — Resilience, Failover & Operations (Criteria 26–31)
 
@@ -94,29 +98,31 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | #14 | Legacy Triggers | `> 0` | Manual | **High** | Low | Per-node | High (Legacy debt) |
 | #15 | Patroni + etcd | `0` (Sync) / `> 0` | `10–30 s` | **Low** (Watchdog) | High if Sync WAN | `pgBackRest` | **Low-Medium (Standard)** |
 | #17 | PG 18.6 Native (AIO/uuidv7) | `0` (Sync) / `> 0` | `< 5 s` / `10-30 s` | Low (HA) / High (Birep) | Low (Log) / High (Sync) | `pgBackRest`/Node | Low-Med (Stream) / Med (Birep) |
-| #18 | YT Cluster 1.21 | **`0`** (`cc=half`) | `~8 s` (`57P03`) | Low (Leader term) | **Very High** (`2.25` 25ms) | Per-node (rev.) | Med-High (`ytserv`+2PC) |
+| #18 | YT Cluster 1.21 | **`0`** (`cc=half`) | `~8 s` (`57P03`) | Low (Leader term) | **Very High** (`2.02` 25ms) | Per-node (rev.) | Med-High (`ytserv`+2PC) |
+| #19 | PG 19.0 Native (REPACK/WAIT) | `0` (Sync) / `> 0` | `< 5 s` / `10-30 s` | Low (HA) / High (Birep) | Low (Log) / High (Sync) | `pgBackRest`/Node | Low-Med (dyn WAL, `REPACK`) |
 
 ## Matrix E — Licensing, TCO & Optimal Fit (Criteria 32–36)
 
 | # | Solution | 32. License | 33. Operational TCO & Licensing | 34. PG Parity | 35. Production Status | 36. Optimal Target Use Case |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | PG Native Birep | PostgreSQL (OSS) | Low SW cost; manual ops risk | Core PG 16-18 | Prod (partitioned) | Partitioned regional writers / upgrades |
-| #2 | pgEdge Spock v5 | PostgreSQL (OSS) | Low SW cost; optional support | PG 15–17 | Active Production | Geo-distributed low-latency active-active |
-| #3 | pglogical 2 | PostgreSQL (OSS) | Low SW cost; legacy debt | PG 9.4–17 | Maintenance | Legacy upgrades & selective subsets |
+| #1 | PG Native Birep | PostgreSQL (OSS) | Low SW cost; manual ops risk | Core PG 16-19 | Prod (partitioned) | Partitioned regional writers / upgrades |
+| #2 | pgEdge Spock v5 | PostgreSQL (OSS) | Low SW cost; optional support | PG 15–19 | Active Production | Geo-distributed low-latency active-active |
+| #3 | pglogical 2 | PostgreSQL (OSS) | Low SW cost; legacy debt | PG 9.4–19 | Maintenance | Legacy upgrades & selective subsets |
 | #4 | EDB PGD (BDR) | **Proprietary** | **High** (per-core EDB license + witness) | PG 14–17 | Mature Enterprise | Regulated multi-region enterprise SLA |
 | #5 | YugabyteDB | Apache 2.0 (OSS) | Medium-High (min 3 nodes, ops) | Fork PG 11/15+ | Mature Production | Cloud-native OLTP needing `RPO=0` + PL/pgSQL |
 | #6 | CockroachDB | BSL / Enterprise | Medium-High (BSL prod limits/cloud) | Wire only | Mature Production | Greenfield SaaS built with `40001` retries |
-| #7 | Citus | AGPLv3 (OSS) | Medium (infra scales linearly) | Core PG 17 | Mature Production | Multi-tenant SaaS sharded on `tenant_id` |
+| #7 | Citus | AGPLv3 (OSS) | Medium (infra scales linearly) | Core PG 17-19 | Mature Production | Multi-tenant SaaS sharded on `tenant_id` |
 | #8 | OpenTenBase/XL | Open Source | High engineering ops cost | PG 10–11 fork | Niche / XL Dormant | Intra-DC MPP HTAP (OpenTenBase) |
-| #9 | Bucardo 5 | BSD (OSS) | Low SW; high trigger/ops cost | PG 9–17 | Legacy Maint | Low-volume tables needing Perl hooks |
+| #9 | Bucardo 5 | BSD (OSS) | Low SW; high trigger/ops cost | PG 9–18 (No PG19) | Legacy Maint | Low-volume tables needing Perl hooks |
 | #10 | SymmetricDS | LGPL / Pro | Low-Med (Pro GUI/connectors paid) | Any JDBC/PG | Mature Niche | Heterogeneous DB & offline retail edge |
 | #11 | PgPool-II | BSD (OSS) | Low SW; high divergence risk | Core PG | **Streaming mode** | Pooling + single-primary reads (no bcast) |
 | #12 | Aurora Limitless | AWS Proprietary | **High** (ACU router+shard cloud bill) | Aurora PG 16+ | GA Cloud Service | AWS-native horizontal PG write scaling |
 | #13 | GCP Spanner PG | GCP Proprietary | **Very High** (Spanner nodes + net) | PG Wire Subset | Mature Cloud | Global ledgers needing TrueTime ACID |
 | #14 | Legacy Triggers | OSS (BSD/GPL) | High maintenance debt | Legacy PG | **Deprecated/EOL** | Migration away from legacy triggers |
 | #15 | Patroni + etcd | MIT / PostgreSQL | **Lowest TCO** for `RPO=0` HA | Core PG 17 | **Industry Std** | 80%+ OLTP workloads needing single-writer HA |
-| #17 | PG 18.6 Native (AIO/uuidv7) | PostgreSQL (OSS) | Lowest SW; AIO+checksums | Core PG 18.6 | **Current Target** | PG 18 HA, upgrades (`substream=p`), `uuidv7()` mesh |
-| #18 | YT Cluster 1.21 | MIT + PolyForm/Com | Closed `ytserv`; bus=1 | Core PG 18.7 | Young (`v1.21`) | Low-TPS zero-drift reversible PG 18 mesh |
+| #17 | PG 18.6 Native (AIO/uuidv7) | PostgreSQL (OSS) | Lowest SW; AIO+checksums | Core PG 18.6 | Supported LTS | PG 18 HA, upgrades (`substream=p`), `uuidv7()` mesh |
+| #18 | YT Cluster 1.21 | MIT + PolyForm/Com | Closed `ytserv`; bus=1 | Core PG 18.7 | Young (`v1.21.23`) | Low-TPS zero-drift reversible PG 18.7 mesh |
+| #19 | PG 19.0 Native (REPACK/WAIT) | PostgreSQL (OSS) | Lowest SW; online `REPACK` | Core PG 19.0 | **Current Target** | Dynamic `wal_level`, `WAIT FOR LSN`, seq cutovers |
 
 ## Matrix F — TDE & Encryption at Rest (Criteria 37–40)
 
@@ -142,3 +148,4 @@ Evaluated in detail in [Chapter 14 — Transparent Data Encryption](14_transpare
 | #16 | PG 17 Uni-Logical | None in core (`pg_tde` opt.) | Independent Pub/Sub KEKs | Logical rows over TLS (`hostssl`) | Target `pg_tde`/LUKS + `pgBackRest` AES |
 | #17 | PG 18.6 Native | None in core (`pg_tde` 2.1) | `pg_tde` 2.1 (AIO) or OS/LUKS | `pg_tde.wal_encrypt` GA WAL | `pg_tde_basebackup` / `pgBackRest` AES |
 | #18 | YT Cluster 1.21 | None in PG 18.7 core | OS/LUKS on PG + `ytserv` | Unix gRPC + peer `ytserv` mTLS | LUKS on PG + `ytserv` + AES backups |
+| #19 | PG 19.0 Native | None in core PG 19.0 | OS/LUKS or Percona `pg_tde` | Shared KEK (phys.) / TLS (log.) | LUKS/KMS + `pgBackRest` AES + `WAIT FOR LSN` |
