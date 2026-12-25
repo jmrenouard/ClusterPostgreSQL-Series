@@ -6,7 +6,7 @@
 
 **Author:** Jean-Marie Renouard (`jmrenouard`) | **Supported by:** [LightPath](https://www.lightpath.fr) | **License:** [MIT](LICENSE) | **Version française :** [README.fr.md](README.fr.md)
 
-This repository provides a comparative PostgreSQL study, a 40-criterion matrix, and 13 Docker Compose labs ([`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) `v2.6.4`). The harness runs 18 functional/limit probes (`L1-L8`, `T11-T18`) plus PG 18.6 AIO, `uuidv7()`, conflict, and YT `T_REVERT` checks. We collected **628 raw benchmark rows** (**310 baseline `PG_SCALE=2`** / **301 deduplicated** + **318 V5 tuned `PG_SCALE=20`** `pgbench`/`sysbench`/`tc netem`) across **18 live PostgreSQL topologies** (`cockroach-rc` included, `16` solutions / `19` architecture sheets). The repo also stores **22 GitHub popularity rows** (`19` repos + `3` closed/managed), **13 `log10` charts**, and [**`dashboard/index.html`**](dashboard/index.html).
+This repository provides a comparative PostgreSQL study, a 40-criterion matrix, and 16 Docker Compose labs ([`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) `v2.8.0`). The harness runs 18 functional/limit probes (`L1-L8`, `T11-T18`) plus PG 18.6 AIO, `uuidv7()`, PG 19.0 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`), and YT `T_REVERT` checks. We collected **802 raw benchmark rows** (**397 baseline `PG_SCALE=2`** / **388 deduplicated** + **405 V5 tuned `PG_SCALE=20`**) across **23 live PostgreSQL topologies** (`22` base + `pgedge-delta-apply` / `cockroach-rc`, `20` architecture sheets). The repo also stores **22 GitHub popularity rows** (`19` repos + `3` closed/managed), **14 `log10` charts**, and [**`dashboard/index.html`**](dashboard/index.html).
 
 ---
 
@@ -38,29 +38,41 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 | **`yugabyte` (#5 DocDB Raft)** | `172.04` | `154.98` | `741.05` (`0`) | `115.72` (`1`) | **`6.85`** (`-96%`) | `40001` (`RR`); `0A000` `LISTEN`; `2/3` halt |
 | **`cockroach` (#6 Pebble Raft)** | `145.25` | `139.50` | `371.27` (`0`) | `102.99` (**`1,715`**) | **`21.24`** (`-85%`) | `40001`; `XCEXF`; `42601`; `57014` (`2/3`) |
 
-### PostgreSQL 18.6 Target Topologies (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)
+### PostgreSQL 18.6 & YT Cluster Target Topologies (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)
 
-Measured sequentially in the same isolated Docker harness on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` with default `io_method=worker` (`io_workers=3`) and `data_checksums=on` (see [Solution #17](docs/en/solutions/pg18_native_clustering.md) and [Chapter 12](docs/en/12_postgresql_18_clustering_and_benchmarks.md)):
+Measured sequentially in the same isolated Docker harness on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` with `io_method=worker` and `data_checksums=on` (see [Solution #17](docs/en/solutions/pg18_native_clustering.md) and [Chapter 12](docs/en/12_postgresql_18_clustering_and_benchmarks.md)):
 
-| Topology (`#17` PG 18.6) | `A_single_rw` TPS | `B2_overlap_rw` TPS (`Drift`) | `D_hot_conflict` TPS (`Drift`) | `E_sysbench_oltp_rw` TPS (`Failed`) | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | Verified `SQLSTATE` Limits |
+| Topology (`#17` / `#18`) | `A_single_rw` TPS | `B2_overlap_rw` TPS (`Drift`) | `D_hot_conflict` TPS (`Drift`) | `E_sysbench_oltp_rw` TPS (`Failed`) | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | Verified `SQLSTATE` Limits |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`pg18-standalone`** | `784.43` | `506.21` (`0`) | `2,117.66` (`0`) | `1,046.67` (`74`) | `1,956.76` | N/A | `23505`; `42601` (`FOR ALL SEQUENCES`) |
-| **`pg18-async-streaming`** | `558.34` | `353.30` (`0`) | `2,277.43` (`0`) | `980.72` (`75`) | `1,423.07` | **`554.93`** | `25006` RO standby; WAL seq `66\|true` |
-| **`pg18-sync-streaming`** | `497.94` | `472.20` (`0`) | `1,223.75` (`0`) | `767.63` (`76`) | `1,760.26` | **`41.56`** | `25006`; `SyncRep` stall; `25.60` @ `50ms` |
-| **`pg18-logical`** | `314.26` | `475.08` (`0`) | `2,998.37` (`0`) | `1,027.84` (`79`) | **`3,518.49`** | **`844.10`** | `23505`; `42601`; `55000` (`substream=p`) |
-| **`pg18-birep`** (`uuidv7()`) | `514.28` | `792.45` (**`-338`**) | `1,774.11` (**`-83,252`**) | `1,055.55` (`76`) | **`2,066.70`** (`3.30x`) | **`747.42`** | `23503`; `23505`; `42601`; `55000`; 7 `confl_*` |
-| **`yt-cluster`** (`#18` `cc=half`) | `20.63` | `10.69` (`0`) | `67.76` (`0`) | `28.48` (`12`) | `110.53` | `2.25` | `0A000`; `40001`; `55409`; `57P03` (`T_REVERT` OK) |
-| **`yt-cluster-async`** (`#18` `nodes>=0`) | `41.45` | `55.03` (`0`) | `163.01` (`0`) | `124.05` (`34`) | `224.93` | `4.78` | `40001`; `55000`; `55409` (`2.0x-5.1x` vs `half`, `0` drift) |
+| **`pg18-standalone`** | `766.25` | `844.49` (`0`) | `2,526.00` (`0`) | `1,047.13` (`63`) | `3,495.86` | N/A | `23505`, `42601` (`FOR ALL SEQUENCES`) |
+| **`pg18-async-streaming`** | `600.34` | `559.02` (`0`) | `2,219.53` (`0`) | `943.75` (`63`) | `2,577.13` | **`556.82`** | `25006` RO standby, WAL seq `66\|true` |
+| **`pg18-sync-streaming`** | `508.40` | `483.81` (`0`) | `1,176.21` (`0`) | `704.41` (`57`) | `1,499.93` | **`51.72`** | `25006`, `SyncRep` stall, `29.23` @ `50ms` |
+| **`pg18-logical`** | `749.63` | `725.16` (`0`) | `2,747.94` (`0`) | `853.18` (`56`) | **`3,635.17`** | **`735.02`** | `23505`, `42601`, `55000` (`substream=p`) |
+| **`pg18-birep`** (`uuidv7()`) | `841.13` | `1,244.22` (**`+25,929`**) | `2,002.11` (**`-94,889`**) | `1,076.80` (`74`) | **`1,988.61`** (`1.33x`) | **`814.63`** | `23505`, `42601`, `55000`, `confl_*` (`10/10` `T13`) |
+| **`yt-cluster`** (`#18` `cc=half`) | `24.65` | `32.36` (`0`) | `50.69` (`0`) | `0` (`0A000`) | `58.07` | `2.02` | `0A000`, `40001`, `55409`, `57P03` (`T_REVERT` OK) |
+| **`yt-cluster-async`** (`#18` `nodes>=0`) | `25.67` | `39.19` (`0`) | `50.90` (`0`) | `0` (`0A000`) | `58.16` | `5.08` | `0A000`, `40001`, `55409` (`2.0x-2.5x` WAN vs `half`, `0` drift) |
 
-*Note: `yt-cluster` / `yt-cluster-async` ran on 3-node `dbinvent/yt:1.21.3` (PG 18.7 + `yt_cluster 1.21` / `ytserv`, `results/benchmark_yt_cluster.csv`, `36` rows across 18 suites). See [Solution #18](docs/en/solutions/yt_cluster_lite.md) and [Chapter 06 §7](docs/en/06_empirical_test_and_benchmark_results.md).*
+*Note: `yt-cluster` / `yt-cluster-async` ran on 3-node `dbinvent/yt:1.21.23` (PG 18.7 + `yt_cluster 1.21` / `ytserv`, `results/benchmark_yt_cluster.csv`, `36` rows across 18 suites). See [Solution #18](docs/en/solutions/yt_cluster_lite.md) and [Chapter 06 §7](docs/en/06_empirical_test_and_benchmark_results.md).*
+
+### PostgreSQL 19.0 Target Topologies (`results/benchmark_pg19.csv`, `PG_SCALE = 2`)
+
+Measured sequentially on `PostgreSQL 19.0` with `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, and adaptive AIO (`io_min_workers=2`, `io_max_workers=4`, see [Solution #19](docs/en/solutions/pg19_native_clustering.md) and [Chapter 15](docs/en/15_postgresql_19_clustering_and_benchmarks.md)):
+
+| Topology (`#19` PG 19.0) | `A_single_rw` TPS | `B2_overlap_rw` TPS (`Drift`) | `D_hot_conflict` TPS (`Drift`) | `E_sysbench_oltp_rw` TPS (`Failed`) | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | Verified `SQLSTATE` Limits |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`pg19-standalone`** | `807.12` | `758.79` (`0`) | `2,945.63` (`0`) | `1,029.77` (`61`) | `3,143.38` | N/A | `23505`, `REPACK (CONCURRENTLY)` PASS |
+| **`pg19-async-streaming`** | `654.64` | `546.99` (`0`) | `2,494.81` (`0`) | `975.45` (`65`) | `2,223.59` | **`581.27`** | `25006`, `WAIT_FOR_LSN=PASS`, seq `66\|true` |
+| **`pg19-sync-streaming`** | `522.88` | `514.18` (`0`) | `862.82` (`0`) | `677.83` (`77`) | `1,695.89` | **`37.12`** | `25006`, `WAIT_FOR_LSN=PASS`, `26.44` @ `50ms` |
+| **`pg19-logical`** | `776.64` | `766.29` (`0`) | `2,282.21` (`0`) | `936.42` (`61`) | `2,774.20` | **`713.81`** | `23505`, `55000`, `FOR ALL SEQUENCES` (`75\|true`) |
+| **`pg19-birep`** (`uuidv7()`) | `752.48` | `1,020.99` (**`+27,870`**) | `2,063.24` (**`-95,197`**) | `899.40` (`48`) | `2,335.14` | **`783.78`** | `23505`, `55000`, `confl_*`, `FOR ALL SEQUENCES` |
 
 ---
 
 ## Interactive Benchmark Explorer & Logarithmic Charts (`log10`)
 
-Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser with zero CDN dependencies and an EN/FR switcher. Toggle **Baseline `PG_SCALE=2` (`301` rows)** vs **Tuned `PG_SCALE=20` (`318` rows)**, or open `compare`. Use 18-topology presets (`YT vs Multi-Master`), `log10`/linear axes, `L1-L8`/`T11-T18`/`PG 18.6`/`YT` tabs, Popularity (`22` rows), and CSV export. Browse the **13 charts** in [Chapter 09](docs/en/09_benchmarks_methodology_and_charts.md) (`chart_01`-`07`), [Chapter 11](docs/en/11_ecosystem_popularity_and_vitality.md) (`chart_08`-`09`), and [Chapter 12](docs/en/12_postgresql_18_clustering_and_benchmarks.md) (`chart_10`). See [Chapter 06 §7–§8](docs/en/06_empirical_test_and_benchmark_results.md) (`chart_11`) and [**Chapter 13 (`PG_SCALE=20`)**](docs/en/13_production_tuning_and_realistic_benchmarks.md) (`chart_12`-`13`).
+Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser with zero CDN dependencies and an EN/FR switcher. Toggle **Baseline `PG_SCALE=2` (`388` rows)** vs **Tuned `PG_SCALE=20` (`405` rows)**, or open `compare`. Use 22-topology presets (`YT vs Multi-Master`), `log10`/linear axes, `L1-L8`/`T11-T18`/`PG 18.6`/`PG 19.0`/`YT` tabs, Popularity (`22` rows), and CSV export. Browse the **14 charts** in [Chapter 09](docs/en/09_benchmarks_methodology_and_charts.md) (`chart_01`-`07`), [Chapter 11](docs/en/11_ecosystem_popularity_and_vitality.md) (`chart_08`-`09`), and [Chapter 12](docs/en/12_postgresql_18_clustering_and_benchmarks.md) (`chart_10`). See [Chapter 06 §7–§9](docs/en/06_empirical_test_and_benchmark_results.md) (`chart_11`), [**Chapter 13 (`PG_SCALE=20`)**](docs/en/13_production_tuning_and_realistic_benchmarks.md) (`chart_12`-`13`), and [**Chapter 15 (`PG 19.0`)**](docs/en/15_postgresql_19_clustering_and_benchmarks.md) (`chart_14`).
 
-> **Live GitHub Pages & PACELC Architecture Selector:** Browse the hosted [**GitHub Pages Benchmark Explorer**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) (Pages workflow tracked in `#506`) or open the **PACELC Selector** tab locally to score all 17 topologies + V5/CRDT variants across `RPO`, `WAN RTT`, write conflicts, and `TCO` with copyable `Makefile` / `./mdb` commands and EN/FR sheet links.
+> **Live GitHub Pages & PACELC Architecture Selector:** Browse the hosted [**GitHub Pages Benchmark Explorer**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) (Pages workflow tracked in `#506`) or open the **PACELC Selector** tab locally to score all 22 base topologies + V5/CRDT variants (`24` profiles) across `RPO`, `WAN RTT`, write conflicts, and `TCO` with copyable `Makefile` / `./mdb` commands and EN/FR sheet links.
 
 ![Log10 Throughput All Suites](assets/charts/chart_01_tps_log_all_suites.png)
 
@@ -78,9 +90,11 @@ Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser w
 
 ![Log10 Baseline vs Production-Tuned Throughput](assets/charts/chart_12_baseline_vs_optimized_log.png)
 
-![Log10 Production-Tuned Panorama Across All 18 Topologies](assets/charts/chart_13_optimized_all_topologies_log.png)
+![Log10 Production-Tuned Panorama Across All 23 Topologies](assets/charts/chart_13_optimized_all_topologies_log.png)
 
-> **V5 Production-Tuned Highlight (`PG_SCALE=20`, `318` rows, `fsync=on`, `v2.6.1`):** Applying durable tunings (`fillfactor=90`, `wal_compression=lz4`, PG 18/YT `io_method=worker`/`4`, `-M prepared`, `5s` warm-up, Spock `delta_apply`, Citus 1-shard colocation, Yugabyte `RC + CACHE 1000` + HAProxy `:15470`, CockroachDB `v25.4` HAProxy `:15480` + non-root `bench` `cockroach-rc`, YT `YT_MAX_PREPARED=300` + parallel `ytctl` + Leader affinity + Lua `55409` hook) drives `pg18-birep` `G_c32` to `4,163.31 TPS`, keeps `pgedge` at **`0` drift** (`2,125.19 TPS` `D`), lifts CockroachDB `v25.4` **`2.12x`** on `A` (`307.95 TPS`) and `cockroach-rc` to `0` `40001` retries in `sysbench` (`153.70 TPS`), and accelerates `yt-cluster-async` `E4` to **`189,286.48 TPS`** (`0` drift) — see [Chapter 13](docs/en/13_production_tuning_and_realistic_benchmarks.md).
+![PostgreSQL 19.0 vs PG 18.6 vs PG 17.11 Log10](assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
+
+> **V5 Production-Tuned Highlight (`PG_SCALE=20`, `405` rows across `23` topologies, `fsync=on`, `v2.8.0`):** Applying durable tunings (`fillfactor=90`, `wal_compression=lz4`, PG 18/19/YT `io_method=worker`/`4`, `-M prepared`, `5s` warm-up, Spock `delta_apply`, Citus `15.0` 1-shard colocation, Yugabyte `2026.1.3.3-b3` `RC + CACHE 1000` + HAProxy `:15470`, CockroachDB `v26.4.3` HAProxy `:15480` + non-root `bench` `cockroach-rc`, YT `1.21.23` `YT_MAX_PREPARED=300` + parallel `ytctl` + Leader affinity + Lua `55409` hook) drives `pg18-birep` `G_c32` to `3,953.26 TPS` (`pg19-logical` `3,855.53 TPS`), keeps `pgedge` at **`0` drift** (`2,293.45 TPS` `D`), lifts CockroachDB `v26.4.3` **`2.43x`** on `A` (`352.47 TPS`) and `cockroach-rc` to `0` `40001` retries in `sysbench` (`153.76 TPS`), and reaches **`116,207.43 TPS`** on `yt-cluster-async` `E4` (`0` drift) — see [Chapter 13](docs/en/13_production_tuning_and_realistic_benchmarks.md).
 
 ---
 
