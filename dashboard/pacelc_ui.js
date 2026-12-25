@@ -24,7 +24,7 @@
     st.tab = tab;
     if (!isM && st.dataset === "compare") st.dataset = "baseline";
     if (tp) st.sel = new Set(isM ? [mt] : tp === "pgedge-delta-apply" ? [tp, "pgedge"] : [tp]);
-    if (isM) st.mtab = /^pg18/.test(mt) ? "pg18" : /^yt/.test(mt) ? "yt" : "core";
+    if (isM) st.mtab = /^pg19/.test(mt) ? "pg19" : /^pg18/.test(mt) ? "pg18" : /^yt/.test(mt) ? "yt" : "core";
     ["tab", "mtab", "dataset"].forEach((a) => $$(`[data-${a}]`).forEach((x) => x.classList.toggle("active", x.dataset[a] === st[a])));
     redraw();
   };
