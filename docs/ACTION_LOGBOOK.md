@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-290 - Complete Empirical Benchmark and Matrix Execution Logs Refresh (`#758`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#758` (`data/issue-758-logs-p19`)
+- **Request / Changes / Result**: Refreshed `results/logs/` baseline execution logs (`yt-cluster-benchmark.log`, `extended_functional_matrix.log`, `citus.log`, `pg-birep.log`, `bucardo.log`, `yugabyte.log`, `pg18-benchmark.log`, `cockroach.log`, `pgedge.log`, `pg17-standalone.log`, `pg17-async-streaming.log`, `pg17-sync-streaming.log`, `pg17-logical.log`) and added `results/logs_optimized/` PG 19 + YT Cluster logs (`!results/logs_optimized/*.log` in `.gitignore`) across PRs `#759`-`#773` and `#776`-`#779`; `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-289 - Complete 405-Row PG_SCALE=20 Optimized Benchmark Refresh (`#749`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#749` (`data/issue-749-opt-p8`)
 - **Request / Changes / Result**: Completed `results/benchmark_optimized.csv` (`405` rows / `23` topologies, adding `87` `pg19-*` rows) across PRs `#750`-`#756` and `#749` Part 8, and updated `OPT_TOPOLOGIES` (`23`) + `405`-row assertions in `tests/test_benchmark_artifacts.py`; `45/45` unit tests pass (`< 14,500`-byte diff).
