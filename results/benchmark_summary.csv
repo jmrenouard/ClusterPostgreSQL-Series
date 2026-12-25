@@ -42,8 +42,8 @@ citus,D_hot_conflict,2,8,15,1381.76,N/A,5.775,5.761,8.784,20719,0,0,PASS_CONVERG
 citus,E_sysbench_oltp_rw,2,8,20,72.58,1456.92,110.05,0,132.49,1460,6,0,PASS,0,oltp_read_write tables=4 size=10000
 citus,F_wan_netem_25ms,2,8,15,18.84,N/A,420.524,214.947,863.507,288,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (citus_worker1,citus_worker2)"
 yugabyte,A_single_rw,2,8,20,172.04,N/A,46.418,33.595,111.821,3438,0,0,PASS_CONVERGED,0,exp_delta=29971 yb-node1:acc=29971/br=29971/hist=3438 yb-node2:acc=29971/br=29971/hist=3438 yb-node3:acc=29971/br=29971/hist=3438
-yugabyte,B1_disjoint_rw,2,8,20,194.75,N/A,41.039,31.351,101.369,3895,0,0,PASS_CONVERGED,0,exp_delta=192538 yb-node1:acc=192538/br=192538/hist=3895 yb-node2:acc=192538/br=192538/hist=3895 yb-node3:acc=192538/br=192538/hist=3895
-yugabyte,B2_overlap_rw,2,8,20,170.19,N/A,46.962,49.146,152.133,3407,0,0,PASS_CONVERGED,0,exp_delta=-69540 yb-node1:acc=-69540/br=-69540/hist=3407 yb-node2:acc=-69540/br=-69540/hist=3407 yb-node3:acc=-69540/br=-69540/hist=3407
+yugabyte,B1_disjoint_rw,2,8,20,168.2,N/A,47.506,32.538,108.039,3359,0,0,PASS_CONVERGED,0,exp_delta=76473 yb-node1:acc=76473/br=76473/hist=3359 yb-node2:acc=76473/br=76473/hist=3359 yb-node3:acc=76473/br=76473/hist=3359
+yugabyte,B2_overlap_rw,2,8,20,154.98,N/A,51.516,50.8,160.625,3099,0,0,PASS_CONVERGED,0,exp_delta=72250 yb-node1:acc=72250/br=72250/hist=3099 yb-node2:acc=72250/br=72250/hist=3099 yb-node3:acc=72250/br=72250/hist=3099
 yugabyte,C_multinode_ro,2,16,20,17150.58,N/A,0.922,0.438,1.423,341974,0,0,PASS,0,select_only 16 clients
 yugabyte,D_hot_conflict,2,8,15,832.65,N/A,9.591,7.008,15.138,12457,0,0,PASS_CONVERGED,0,exp_delta=624295 yb-node1:acc=624295/br=0/hist=12457 yb-node2:acc=624295/br=0/hist=12457 yb-node3:acc=624295/br=0/hist=12457
 yugabyte,E_sysbench_oltp_rw,2,8,20,128.24,2564.8,62.25,0,81.48,2574,0,0,PASS,0,oltp_read_write tables=4 size=10000
