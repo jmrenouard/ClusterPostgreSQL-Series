@@ -71,7 +71,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`172.04` vs `42.08`), `1` failed in `E` (`115.72 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.0%` at `25 ms` (`6.85 TPS`, `p95=2,984.066 ms`) and `3.36 TPS` at `50 ms` (`p95=4,962.905 ms`). |
-| **Strong Append, Read & Catch-Up Speed:** Hits `3,098.21 TPS` (`H`), `11,582.07 TPS` (`C`), `12,080.84 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=8` (`122.98 TPS`) -> `99.49` (`c=32`, `p95=797.971 ms`). |
+| **Strong Append, Read & Catch-Up Speed:** Hits `3,098.21 TPS` (`H`), `11,582.07 TPS` (`C`), `12,080.84 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=4` (`174.11 TPS`) -> `102.56` (`c=32`, `p95=707.159 ms`). |
 | **Broad YSQL Extension Parity (`L6`):** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (single-node probed), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` keyless OK. | **`LISTEN/NOTIFY` Disabled & `E3`/`RR` Limits:** `LISTEN` fails `0A000`; `REPEATABLE READ` hits `8x` `40001` (`L3`, `33` retries); `E3` recorded `tx_failed=1`. |
 | **Zero-RPO Raft Resilience (`L7`/`T16`):** Survives `1/3` node stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), plus global `23505` (`L4`). | **Majority Quorum Halt (`L8`) & `T18` Cache Gaps:** Losing `2/3` nodes halts YSQL (`connection timeout`); default `CACHE 100` skips to `next_id=101` on `node2` (`T18`). |
 
@@ -101,11 +101,11 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 
 | Sweep Suite | Param | TPS | Avg / Stddev / p95 (ms) | Committed | Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `G_conc_c1` (8s) | 1 cl | 68.14 | 14.654 / 6.22 / 19.205 | 544 | `PASS` |
-| `G_conc_c4` (8s) | 4 cl | 111.55 | 35.792 / 28.844 / 95.447 | 889 | `PASS` |
-| `G_conc_c8` (8s) | 8 cl | 122.98 | 64.764 / 59.333 / 182.469 | 985 | `PASS` |
-| `G_conc_c16` (8s) | 16 cl | 105.22 | 150.573 / 131.232 / 400.039 | 843 | `PASS` |
-| `G_conc_c32` (8s) | 32 cl | 99.49 | 316.73 / 258.259 / 797.971 | 805 | `PASS` |
+| `G_conc_c1` (8s) | 1 cl | 83.08 | 12.019 / 4.376 / 14.904 | 663 | `PASS` |
+| `G_conc_c4` (8s) | 4 cl | 174.11 | 22.898 / 14.9 / 47.316 | 1394 | `PASS` |
+| `G_conc_c8` (8s) | 8 cl | 126.2 | 63.069 / 60.229 / 182.931 | 1010 | `PASS` |
+| `G_conc_c16` (8s) | 16 cl | 130.47 | 121.604 / 106.68 / 328.136 | 1045 | `PASS` |
+| `G_conc_c32` (8s) | 32 cl | 102.56 | 306.29 / 225.238 / 707.159 | 831 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 16.05 | 487.863 / 460.993 / 1454.247 | 200 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 6.85 | 1131.759 / 1057.631 / 2984.066 | 110 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 3.36 | 2150.232 / 1472.219 / 4962.905 | 48 | `PASS_NETEM_50MS` |
