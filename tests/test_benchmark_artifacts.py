@@ -157,7 +157,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertIn("Soutenu par", readme_fr)
 
     def test_ten_png_charts_valid(self) -> None:
-        """Verify all 13 generated PNG charts (01-13) exist with valid PNG headers."""
+        """Verify all 14 generated PNG charts (01-14) exist with valid PNG headers."""
         png_magic = b"\x89PNG\r\n\x1a\n"
         for fname in EXPECTED_CHARTS:
             path = CHARTS / fname
@@ -167,7 +167,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             self.assertGreater(len(raw), 10000, f"Chart unexpectedly small: {fname}")
 
     def test_dashboard_structure_and_offline_features(self) -> None:
-        """Verify offline dashboard assets, 15-topology PG17+PG18 bundles, Popularity tab, and logo."""
+        """Verify offline dashboard assets, 22-topology PG17/18/19 + YT bundles, Popularity tab, and logo."""
         for fname in EXPECTED_DASH_FILES:
             path = DASH / fname
             self.assertTrue(path.is_file(), f"Missing dashboard file: {fname}")
@@ -324,7 +324,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertEqual(len(mp18_rows), 5, "Expected 5 rows in data_matrix_pg18")
 
     def test_all_benchmark_and_matrix_csvs_integrity(self) -> None:
-        """Confirm V2, PG 18.6, and ecosystem popularity CSVs pass schema and row integrity."""
+        """Confirm V2, PG 18/19, YT Cluster, and ecosystem popularity CSVs pass schema and row integrity."""
         required = {"topology", "suite", "tps", "lat_avg_ms", "lat_p95_ms", "convergence_status", "balance_drift"}
         seen_topos: set[str] = set()
         seen_pairs: set[tuple[str, str]] = set()
@@ -442,6 +442,18 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         for crdt_suite in ("B2_overlap_rw", "D_hot_conflict"):
             self.assertEqual(float(pgedge_map[crdt_suite]["balance_drift"]), 0.0)
             self.assertEqual(pgedge_map[crdt_suite]["convergence_status"].strip(), "PASS_CONVERGED")
+
+        with (RESULTS / "benchmark_summary.csv").open(encoding="utf-8", newline="") as fh:
+            sum_rows = list(csv.DictReader(fh))
+        json_rows: list[dict[str, str]] = []
+        for shard_name in ("benchmark_summary_part1.json", "benchmark_summary_part2.json"):
+            raw_bytes = (RESULTS / shard_name).read_bytes()
+            self.assertFalse(raw_bytes.startswith(b"\xef\xbb\xbf"), f"Unexpected UTF-8 BOM in {shard_name}")
+            shard = json.loads(raw_bytes.decode("utf-8"))
+            self.assertEqual(len(shard), 35, f"Expected 35 items in {shard_name}")
+            json_rows.extend(shard)
+        self.assertEqual(len(json_rows), 70)
+        self.assertEqual(json_rows, sum_rows)
 
     def test_dashboard_and_scripts_file_size_cap(self) -> None:
         """Enforce < 14,000 byte limit on every text file in dashboard/ and scripts/."""
