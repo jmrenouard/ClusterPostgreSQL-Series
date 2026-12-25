@@ -8,52 +8,10 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from chart_meta import COL, TOPOS, fnum, fval, load_csv_idx, log_axis, plt, resolve_e1, save_fig
+from chart_meta import COL, fnum, fval, load_csv_idx, log_axis, plt, resolve_e1, save_fig
+from chart_opt_meta import C12_SUITES, FOOT_12, FOOT_13, OPT_LBL, OPT_ORD, SHORT_LBL
 from generate_charts import draw_bars as draw_base_bars
 from matplotlib.patches import Patch
-
-OPT_ORD = [
-    "pg17-standalone", "pg17-async-streaming", "pg17-sync-streaming", "pg17-logical", "pg-birep",
-    "pg18-standalone", "pg18-async-streaming", "pg18-sync-streaming", "pg18-logical", "pg18-birep",
-    "pgedge", "bucardo", "citus", "yugabyte", "cockroach", "cockroach-rc", "yt-cluster", "yt-cluster-async",
-]
-
-SHORT_LBL = {
-    "pg17-standalone": "PG17 Stand.", "pg17-async-streaming": "PG17 Async",
-    "pg17-sync-streaming": "PG17 Sync", "pg17-logical": "PG17 Logic.", "pg-birep": "PG17 BiRep",
-    "pg18-standalone": "PG18 Stand.", "pg18-async-streaming": "PG18 Async",
-    "pg18-sync-streaming": "PG18 Sync", "pg18-logical": "PG18 Logic.", "pg18-birep": "PG18 BiRep",
-    "pgedge": "pgEdge CRDT", "bucardo": "Bucardo 5.6", "citus": "Citus 14.2",
-    "yugabyte": "YugabyteDB", "cockroach": "CRDB (Ser)", "cockroach-rc": "CRDB (RC)",
-    "yt-cluster": "YT (half)", "yt-cluster-async": "YT (async)",
-}
-
-OPT_LBL = {**{k: v for k, v, _ in TOPOS}, "pgedge": "pgEdge (delta_apply)", "cockroach": "CockroachDB (Ser)"}
-
-C12_SUITES = [
-    ("A_single_rw", "A. Single-Node RW (c=8, Log10 TPS)", {
-        "pg18-logical": ("5.9x", 6.2), "cockroach": ("7.3x", 6.4), "yt-cluster-async": ("2.8x", 5.8),
-    }),
-    ("B2_overlap_rw", "B2. Multi-Node Overlap RW (c=8, Log10 TPS)", {
-        "pg-birep": ("0 drift", 6.2), "pgedge": ("CRDT 0 drift\n(was -66k)", 7.2), "yt-cluster": ("5.7x", 6.0),
-    }),
-    ("D_hot_conflict", "D. 50-Key Hot Conflict (Log10 TPS & Integrity)", {
-        "pgedge": ("CRDT 0 drift\n(was -279k)", 11.5), "pg-birep": ("LWW\n-94.5k", 7.0),
-        "bucardo": ("LWW\n-304k", 5.8),
-    }),
-    ("E_sysbench_oltp_rw", "E1. Sysbench OLTP RW (4x10k vs 4x25k, Log10 TPS)", {
-        "pg17-logical": ("1.7x", 5.8), "cockroach": ("1.9x (0 fail)", 4.8), "cockroach-rc": ("RC 0 retries\n(3.4x Ser base)", 10.5),
-    }),
-    ("H_append_only_insert", "H. Append-Only Bulk Insert (uuidv7 / CACHE 1000)", {
-        "pg-birep": ("3.8x", 6.2), "pg18-async-streaming": ("1.9x", 6.0), "yt-cluster-async": ("2.0x", 6.0),
-    }),
-    ("F_wan_netem_25ms", "F. WAN Netem 25 ms RTT (Log10 TPS)", {
-        "pg17-logical": ("3.0x", 6.2), "pg18-sync-streaming": ("4.3x", 6.2), "yugabyte": ("3.6x", 6.2),
-    }),
-]
-
-FOOT_12 = "LightPath | ClusterPostgreSQL-Series | Baseline (301 rows, PG_SCALE=2) vs Production-Tuned (318 rows, PG_SCALE=20, fsync=on)"
-FOOT_13 = "LightPath | ClusterPostgreSQL-Series | Production-Tuned V5 Panorama (18 topologies, 318 rows, PG_SCALE=20, 4x25k Sysbench)"
 
 
 def _row_for(topo_map: dict[str, dict[str, str]], suite: str) -> dict[str, str]:
@@ -72,8 +30,25 @@ def has_drift(row: dict[str, str]) -> bool:
     return drift > 0 or "DIVERGED" in status or "LOST_UPDATE" in status
 
 
+def _pill_badge(mode: str, orow: dict[str, str], bv: float, ov: float) -> tuple[str, bool]:
+    """Compute pill text and warning flag dynamically from CSV metrics."""
+    drift, rt = fnum(orow.get("balance_drift", "0")), int(fnum(orow.get("retries_40001", "0")))
+    if mode == "ratio" and bv > 0:
+        return f"{ov / bv:.1f}x", False
+    if mode == "crdt":
+        return ("CRDT 0 drift", False) if abs(drift) < 1e-6 else (f"CRDT {drift:+.0f}", True)
+    if mode == "drift":
+        if abs(drift) < 1e-6:
+            return "0 drift", False
+        k = drift / 1000.0
+        return f"LWW\n{k:+.1f}k" if abs(k) < 10 else f"LWW\n{k:+.0f}k", True
+    if mode == "rc":
+        return f"RC {rt} retries", rt > 0
+    return fval(ov), False
+
+
 def draw_c12_panel(ax: plt.Axes, base: dict, opt: dict, suite: str, title: str, pills: dict) -> None:
-    """Draw one Baseline vs Production-Tuned Log10 panel across all 18 topologies."""
+    """Draw one Baseline vs Production-Tuned Log10 panel across all 23 topologies."""
     xs, w = list(range(len(OPT_ORD))), 0.39
     vals_all: list[float] = []
     new_slots: list[int] = []
@@ -91,7 +66,7 @@ def draw_c12_panel(ax: plt.Axes, base: dict, opt: dict, suite: str, title: str, 
         if bv > 0:
             vals_all.append(bv)
             ax.bar(i - w / 2, bv, w * 0.92, color=b_col, ec=b_ec, lw=0.7 if b_bad else 0.4, hatch="///" if b_bad else None)
-            ax.text(i - w / 2, bv * 1.15, fval(bv), ha="center", va="bottom", fontsize=5.6, rotation=86, color="#991b1b" if b_bad else "#334155")
+            ax.text(i - w / 2, bv * 1.15, fval(bv), ha="center", va="bottom", fontsize=5.0, rotation=88, color="#991b1b" if b_bad else "#334155")
         elif topo == "cockroach-rc" and ov > 0:
             new_slots.append(i)
 
@@ -99,16 +74,16 @@ def draw_c12_panel(ax: plt.Axes, base: dict, opt: dict, suite: str, title: str, 
             vals_all.append(ov)
             ax.bar(i + w / 2, ov, w * 0.92, color=o_col, ec=o_ec, lw=0.7 if o_bad else 0.4, hatch="///" if o_bad else None)
             tcol = "#991b1b" if o_bad else ("#166534" if o_col == "#16a34a" else "#0369a1")
-            ax.text(i + w / 2, ov * 1.15, fval(ov), ha="center", va="bottom", fontsize=5.7, rotation=86, color=tcol, weight="bold")
+            ax.text(i + w / 2, ov * 1.15, fval(ov), ha="center", va="bottom", fontsize=5.1, rotation=88, color=tcol, weight="bold")
         elif bv <= 0:
             na_slots.append(i)
 
         if topo in pills and ov > 0:
-            tag, mul = pills[topo]
-            is_warn = "LWW" in tag and "was " not in tag
+            mode, mul = pills[topo]
+            tag, is_warn = _pill_badge(mode, orow, bv, ov)
             fc, ec, tc = ("#fee2e2", "#dc2626", "#991b1b") if is_warn else ("#dcfce7", "#16a34a", "#065f46")
-            ax.text(i, max(bv, ov) * mul, tag, ha="center", va="bottom", fontsize=5.9, weight="bold", color=tc,
-                    bbox={"boxstyle": "round,pad=0.20", "fc": fc, "ec": ec, "lw": 0.75})
+            ax.text(i, max(bv, ov) * mul, tag, ha="center", va="bottom", fontsize=5.5, weight="bold", color=tc,
+                    bbox={"boxstyle": "round,pad=0.18", "fc": fc, "ec": ec, "lw": 0.7})
 
     log_axis(ax, "y")
     ax.set_title(title, fontsize=9.8, pad=8)
@@ -122,12 +97,12 @@ def draw_c12_panel(ax: plt.Axes, base: dict, opt: dict, suite: str, title: str, 
         ax.text(i, lo * 1.18, "N/A\n(1n)", ha="center", va="bottom", fontsize=5.6, color="#94a3b8", weight="bold")
     ax.set_xlim(-0.7, len(OPT_ORD) - 0.3)
     ax.set_xticks(xs)
-    ax.set_xticklabels([SHORT_LBL[t] for t in OPT_ORD], rotation=28, ha="right", fontsize=7.6, weight="semibold")
+    ax.set_xticklabels([SHORT_LBL[t] for t in OPT_ORD], rotation=30, ha="right", fontsize=7.0, weight="semibold")
 
 
 def chart_12(base: dict, opt: dict) -> None:
-    """Render chart_12_baseline_vs_optimized_log.png across 6 key suites."""
-    fig, axes = plt.subplots(3, 2, figsize=(21.0, 14.8), sharex=True)
+    """Render chart_12_baseline_vs_optimized_log.png across all 23 topologies."""
+    fig, axes = plt.subplots(3, 2, figsize=(22.5, 15.2), sharex=True)
     for ax, (su, title, pills) in zip(axes.flat, C12_SUITES):
         draw_c12_panel(ax, base, opt, su, title, pills)
     handles = [
@@ -141,8 +116,8 @@ def chart_12(base: dict, opt: dict) -> None:
     save_fig(
         fig,
         "chart_12_baseline_vs_optimized_log.png",
-        "Baseline (PG_SCALE=2) vs Production-Tuned (PG_SCALE=20) Across 18 Topologies (Log10)",
-        "Durable fsync=on | Tuned PG18/Logical/Raft deliver 1.7x-7.3x speedups; pgEdge delta_apply removes -279k LWW drift; CRDB RC removes 40001 retries",
+        "Baseline (PG_SCALE=2) vs Production-Tuned (PG_SCALE=20) Across 23 Topologies (Log10)",
+        "Durable fsync=on | Tuned PG 17/18/19 + pgEdge CRDT + CRDB v26.4 RC + YB 2026.1.3.3 + Citus 15.0 + YT 1.21.23",
         FOOT_12, sub_y=0.942, foot_y=0.008,
     )
     print("Rendered chart_12_baseline_vs_optimized_log.png")
@@ -181,7 +156,7 @@ def draw_c13_sweep(ax: plt.Axes, opt: dict, title: str, xlab: str, steps: list[t
         if len(pts) < 2:
             continue
         col = "#16a34a" if topo == "pgedge" else COL.get(topo, "#334155")
-        ls = "--" if topo.startswith("pg18-") else ("-." if topo.startswith("yt-") else (":" if topo in ("cockroach-rc", "pgedge") else "-"))
+        ls = ":" if topo.startswith("pg19-") or topo in ("cockroach-rc", "pgedge") else ("--" if topo.startswith("pg18-") else ("-." if topo.startswith("yt-") else "-"))
         ax.plot([x for x, _ in pts], [y for _, y in pts], marker="o", ls=ls, lw=1.8, ms=4.2, color=col, label=OPT_LBL[topo])
         vals_all.extend(y for _, y in pts)
         endpoints.append((pts[-1][1], f"{SHORT_LBL[topo]}: {fval(pts[-1][1])}", col))
@@ -194,10 +169,10 @@ def draw_c13_sweep(ax: plt.Axes, opt: dict, title: str, xlab: str, steps: list[t
         lo = max(10 ** math.floor(math.log10(min(vals_all)) - 0.2), lo_floor)
         hi = max(vals_all) * 2.2
         ax.set_ylim(lo, hi)
-        for y_orig, y_lbl, txt, col in spread_bidir(endpoints, lo * 1.15, hi * 0.86, 0.082):
+        for y_orig, y_lbl, txt, col in spread_bidir(endpoints, lo * 1.15, hi * 0.88, 0.068):
             ax.annotate(
                 txt, xy=(xr, y_orig), xytext=(xr + 0.22, y_lbl),
-                fontsize=6.6, color=col, weight="bold", va="center",
+                fontsize=6.2, color=col, weight="bold", va="center",
                 arrowprops={"arrowstyle": "-", "color": col, "lw": 0.65, "alpha": 0.65, "shrinkA": 2, "shrinkB": 2},
             )
     ax.set_xticks(range(len(steps)))
@@ -206,21 +181,21 @@ def draw_c13_sweep(ax: plt.Axes, opt: dict, title: str, xlab: str, steps: list[t
 
 
 def chart_13(opt: dict, e1: str = "E_sysbench_oltp_rw") -> None:
-    """Render chart_13_optimized_all_topologies_log.png across all 18 topologies."""
-    fig = plt.figure(figsize=(21.5, 14.5))
+    """Render chart_13_optimized_all_topologies_log.png across all 23 topologies."""
+    fig = plt.figure(figsize=(22.8, 15.2))
     gs = fig.add_gridspec(2, 2, height_ratios=[0.95, 1.12], hspace=0.40, wspace=0.18)
     ax_top = fig.add_subplot(gs[0, :])
     ax_conc = fig.add_subplot(gs[1, 0])
     ax_wan = fig.add_subplot(gs[1, 1])
 
     core_suites = ["A_single_rw", "B1_disjoint_rw", "C_multinode_ro", e1, "H_append_only_insert"]
-    draw_base_bars(ax_top, OPT_ORD, core_suites, opt, "tps", "TPS (Log10)", "A. Core Workloads Across All 18 Production-Tuned Topologies (Log10 TPS)")
-    ax_top.set_xticklabels([SHORT_LBL[t] for t in OPT_ORD], rotation=22, ha="right", fontsize=8.2, weight="semibold")
+    draw_base_bars(ax_top, OPT_ORD, core_suites, opt, "tps", "TPS (Log10)", "A. Core Workloads Across All 23 Production-Tuned Topologies (Log10 TPS)")
+    ax_top.set_xticklabels([SHORT_LBL[t] for t in OPT_ORD], rotation=24, ha="right", fontsize=7.8, weight="semibold")
 
     conc_steps = [(f"G_conc_c{c}", f"c={c}") for c in (1, 4, 8, 16, 32)]
     wan_steps = [("A_single_rw", "0 ms"), ("F_wan_netem_10ms", "10 ms"), ("F_wan_netem_25ms", "25 ms"), ("F_wan_netem_50ms", "50 ms")]
-    draw_c13_sweep(ax_conc, opt, "B. Concurrency Scaling Sweep (c=1..32, 18 Topologies)", "Concurrent Clients", conc_steps, 1.55, 10.0)
-    draw_c13_sweep(ax_wan, opt, "C. WAN Netem Latency Sweep (0-50 ms, 16 Multi-Node Topologies)", "WAN RTT Delay (tc netem)", wan_steps, 1.25, 0.8)
+    draw_c13_sweep(ax_conc, opt, "B. Concurrency Scaling Sweep (c=1..32, 23 Topologies)", "Concurrent Clients", conc_steps, 1.65, 10.0)
+    draw_c13_sweep(ax_wan, opt, "C. WAN Netem Latency Sweep (0-50 ms, 20 Multi-Node Topologies)", "WAN RTT Delay (tc netem)", wan_steps, 1.35, 0.8)
 
     handles, labels = ax_conc.get_legend_handles_labels()
     if handles:
@@ -229,8 +204,8 @@ def chart_13(opt: dict, e1: str = "E_sysbench_oltp_rw") -> None:
     save_fig(
         fig,
         "chart_13_optimized_all_topologies_log.png",
-        "Production-Tuned 18-Topology Panorama: Core Suites, Concurrency & WAN Sweep (PG_SCALE=20, Log10)",
-        "All 18 topologies tuned under durable fsync=on | PG18 + pgEdge CRDT + CRDB (Serializable & RC) + YT Cluster (cc=half & async)",
+        "Production-Tuned 23-Topology Panorama: Core Suites, Concurrency & WAN Sweep (PG_SCALE=20, Log10)",
+        "All 23 topologies tuned under durable fsync=on | PG 17/18/19 + pgEdge CRDT + CRDB v26.4 + YB 2026.1.3.3 + Citus 15.0 + YT 1.21.23",
         FOOT_13, sub_y=0.942, foot_y=0.008,
     )
     print("Rendered chart_13_optimized_all_topologies_log.png")
