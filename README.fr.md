@@ -99,7 +99,7 @@ Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tuto
 
 | # | Document Français (`docs/fr/`) | Document Anglais (`docs/en/`) | Thème couvert |
 |:-:|:---|:---|:---|
-| **00** | [Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) | [Study Syllabus & Glossary](docs/en/00_study_syllabus_and_glossary.md) | Programme en 4 modules (01–15), labos Docker et glossaire de 35 termes |
+| **00** | [Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) | [Study Syllabus & Glossary](docs/en/00_study_syllabus_and_glossary.md) | Programme en 4 modules (01–15), labos Docker et glossaire de 47 termes |
 | **01** | [Synthèse exécutive et taxonomie](docs/fr/01_synthese_et_taxonomie.md) | [Executive Summary & Taxonomy](docs/en/01_executive_summary_and_taxonomy.md) | Problématique WAL unique, taxonomie 7 familles / 15 solutions, Mermaid |
 | **02** | [Fondements théoriques (CAP, PACELC, conflits)](docs/fr/02_fondements_theoriques_cap_pacelc_conflits.md) | [Theoretical Foundations](docs/en/02_theoretical_foundations_cap_pacelc_conflicts.md) | CAP/PACELC, 4 classes de conflits, équations RPO/RTO, RTT WAN, HLC |
 | **03a** | [Catalogue : natif PG, extensions et baselines](docs/fr/03a_catalogue_natif_et_extensions.md) | [Native & Extension Solutions](docs/en/03a_solutions_native_and_extensions.md) | `#1` PG natif, `#2` pgEdge/Spock 5, `#3` pglogical 2, `#4` EDB PGD (Com.), `#15` Baselines |
@@ -170,7 +170,7 @@ make pages-build && make pages-check  # Génère et vérifie le bundle statique 
 
 - `pg17-baseline` / `pg-streaming` / `pg-logical` (Standalone, Streaming Async/Sync, Logique Uni PG 17)
 - `pg-birep` (`#1` PG 17 natif `origin = none`), `pgedge` (`#2` Spock 5.0.15 / PG 19 + Snowflake), `bucardo` (`#9` Bucardo 5.6.0 / PG 18)
-- `citus` (`#7` Citus 15.0 / PG 19), `yugabytedb` (`#5` YugabyteDB `2026.1.3.3-b3` RF=3 + HAProxy `:15470`), `cockroachdb` (`#6` CockroachDB `v26.4.3` RF=3 + HAProxy `:15480` + `cockroach-rc`)
+- `citus` (`#7` Citus 15.0 / PG 19), `yugabyte` (`#5` YugabyteDB `2026.1.3.3-b3` RF=3 + HAProxy `:15470`), `cockroach` (`#6` CockroachDB `v26.4.3` RF=3 + HAProxy `:15480` + `cockroach-rc`)
 - `patroni` (`#15b` Patroni PG 19 + `etcd v3.5.17` + HAProxy), `pgpool` (`#11` PgPool-II `4.7.4` PG 19 + Watchdog/HAProxy)
 - `pg18-streaming` / `pg18-logical` / `pg18-birep` (PostgreSQL 18.6 : Standalone, Async/Sync, Logique Uni, BiRep `uuidv7()`)
 - `pg19-streaming` / `pg19-logical` / `pg19-birep` (PostgreSQL 19.0 : Standalone, Async/Sync, Logique Uni `FOR ALL SEQUENCES`, BiRep `uuidv7()`)
