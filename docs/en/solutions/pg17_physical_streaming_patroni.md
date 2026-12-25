@@ -74,7 +74,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `60.05 TPS` (`-87.6%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
+| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `60.05 TPS` (`-87.6%` vs LAN), `50ms` -> `17.69`; sole sync loss stalls (`L7`/`L8`). |
 | **Zero Drift (`0`):** No `A`–`D` conflicts; zero `40001`; `RPO = 0` on `SIGKILL` (`T16`: `20/20`). | **Single-Writer:** Standby writes fail (`25006`, `T12`, `T13`); write scale needs sharding (`#7`) or MM. |
 | **High Read Scale:** `38179.27` (async) / `34744.97 TPS` (sync) on `C`; `117421.55` / `124105.25 TPS` on `E4`. | **Binary Lockstep:** Requires identical major PG version, CPU arch, and `glibc` (cannot cross PG 15 -> 17). |
 | **Fenced HA (Patroni):** `etcd` Raft election + HAProxy drop without app logic. | **Slot WAL Bloat (`L7`):** Offline slots keep WAL (`3088B` in test) without `max_slot_wal_keep_size`. |
@@ -110,9 +110,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 | `G_conc_c8` (8s) | 8 cl | 525.32 | 15.204 / 15.372 / 38.671 | 4195 | 410.8 | 19.428/15.823/51.894 | 3290 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 622.56 | 25.637 / 28.548 / 73.661 | 4971 | 424.67 | 37.536/35.542/106.896 | 3387 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 539.28 | 58.608 / 70.977 / 196.517 | 4443 | 424.98 | 74.902/89.331/227.512 | 3390 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 541.19 | 14.761 / 16.926 / 37.204 | 6487 | 121.75 | 65.492/47.958/162.898 | 1466 | `PASS_NETEM_10MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 541.19 | 14.761 / 16.926 / 37.204 | 6487 | 122.18 | 65.286 / 50.246 / 160.508 | 1470 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 567.81 | 14.069 / 16.434 / 35.27 | 8510 | 60.05 | 132.38 / 93.374 / 330.722 | 910 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 462.79 | 17.265 / 23.968 / 49.879 | 5549 | 25.79 | 302.966/255.796/779.848 | 323 | `PASS_NETEM_50MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 462.79 | 17.265 / 23.968 / 49.879 | 5549 | 17.69 | 443.824 / 438.157 / 1466.805 | 220 | `PASS_NETEM_50MS` |
 
 ### Table C — Limits (`F1`, `L1–L8`) & Probes (`T11–T18`)
 
