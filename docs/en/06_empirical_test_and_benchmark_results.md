@@ -73,7 +73,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | Topology | Suite E `sysbench` TPS | Suite E QPS (`p95 ms`) | Suite E `tx_failed` | Suite A Local TPS | Suite F `netem 25ms` TPS (`p95 ms`) | WAN Drop |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`pg17-standalone`** | `1,064.38` | `21,380.22` (`8.90`) | `103` | `788.23` | N/A | N/A |
-| **`pg17-async-streaming`** | `849.55` | `17,060.14` (`11.87`) | `77` | `542.93` | **`599.61`** (`34.38`) | `+10.4%` |
+| **`pg17-async-streaming`** | `849.55` | `17,060.14` (`11.87`) | `77` | `542.93` | **`567.81`** (`35.27`) | `+4.6%` |
 | **`pg17-sync-streaming`** | `819.36` | `16,493.23` (`11.65`) | `118` | `409.48` | **`57.00`** (`353.49`) | **`-86.1%`** |
 | **`pg17-logical`** | `595.81` | `11,974.58` (`23.95`) | `65` | `532.38` | **`654.11`** (`30.58`) | `0%` (+23% var) |
 | **`pg-birep`** | `1,105.32` | `22,192.83` (`10.84`) | `96` | `875.91` | **`824.04`** (`24.95`) | `-5.9%` |
@@ -99,7 +99,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 Expanded 10-topology sweeps (`187` rows total) confirm those trends. See [Chapter 09](09_benchmarks_methodology_and_charts.md) for methodology, [Chapter 10](10_streaming_vs_logical_vs_multimaster.md) for tiers, and [**`dashboard/index.html`**](../../dashboard/index.html) to explore:
 
 - **`sysbench` `E2–E4` & `H`:** Native PG reached `1,515–1,806` (`E2`), `801–2,167` (`E3`, `pg17-sync` `370.71`), and `119k–148k TPS` (`E4`) vs distributed `180–522` (`E2`), `119–563` (`E3`), `11.6k–19.8k` (`E4`). Append-only `H` hit `3,345` (`standalone`), `2,987` (`yugabyte`), and `2,207` (`pgedge`).
-- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `587->600->619`, `pgedge` `645->647->687`, `bucardo` `593->763->613`) while `PC/EC` fell steeply (`pg17-sync` `121.8->57.0->25.8`, `citus` `44.4->21.7->8.8`, `cockroach` `19.4->10.1->4.5`, `yugabyte` `15.4->5.8->3.1 TPS`, `p95=5,475 ms`).
+- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `645->647->687`, `bucardo` `593->763->613`) while `PC/EC` fell steeply (`pg17-sync` `121.8->57.0->25.8`, `citus` `44.4->21.7->8.8`, `cockroach` `19.4->10.1->4.5`, `yugabyte` `15.4->5.8->3.1 TPS`, `p95=5,475 ms`).
 - **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` plateaued at `425`. `cockroach` peaked at `c=4` (`74.1`) then fell to `40.3` (`88` retries, `p95=3,400 ms`) at `c=32`.
 
 ![Log10 Throughput All Suites](../../assets/charts/chart_01_tps_log_all_suites.png)

@@ -62,7 +62,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | Topologie | E : `sysbench` TPS | E : `sysbench` QPS | E : Lat. avg / p95 | E : Erreurs ignorées | F : TPS sous `netem 25ms` | F : Lat. avg / p95 (`netem`) | Ratio F / A |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | **`pg17-standalone`** | 1 064,38 | 21 380,22 | 7,51 / 8,90 ms | 103 | N/A | N/A | N/A |
-| **`pg17-async-streaming`** | 849,55 | 17 060,14 | 9,41 / 11,87 ms | 77 | **599,61** | 13,32 / 34,38 ms | +10,4 % |
+| **`pg17-async-streaming`** | 849,55 | 17 060,14 | 9,41 / 11,87 ms | 77 | **567,81** | 14,07 / 35,27 ms | +4,6 % |
 | **`pg17-sync-streaming`** | 819,36 | 16 493,23 | 9,76 / 11,65 ms | 118 | **57,00** | 139,56 / 353,49 ms | **-86,1 %** |
 | **`pg17-logical`** | 595,81 | 11 974,58 | 13,42 / 23,95 ms | 65 | **654,11** | 12,21 / 30,58 ms | +22,9 % |
 | **`pg-birep` (`#1`)** | 1 105,32 | 22 192,83 | 7,23 / 10,84 ms | 96 | **824,04** | 9,69 / 24,95 ms | -5,9 % |
@@ -92,7 +92,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`) confirment ces tendances. Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Chapitre 10](10_comparatif_streaming_logique_multimaster.md) et [**`dashboard/index.html`**](../../dashboard/index.html) :
 
 - **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 515–1 806` (`E2`), `801–2 167` (`E3`, `pg17-sync` `370,71`) et `119 470–148 022 TPS` (`E4`). Les moteurs distribués atteignent `180–522` (`E2`), `119–563` (`E3`) et `11 557–19 831 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`2 987,24 TPS`) et `pgedge` (`2 206,60`) près de `standalone` (`3 344,79`).
-- **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `587->600->619`, `pgedge` `645->647->687`, `bucardo` `593->763->613 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `121,8->57,0->25,8`, `citus` `44,4->21,7->8,8`, `cockroach` `19,4->10,1->4,5`, `yugabyte` `15,4->5,8->3,1 TPS`, `p95 = 5 474,7 ms`).
+- **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `541,2->567,8->462,8`, `pgedge` `645->647->687`, `bucardo` `593->763->613 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `121,8->57,0->25,8`, `citus` `44,4->21,7->8,8`, `cockroach` `19,4->10,1->4,5`, `yugabyte` `15,4->5,8->3,1 TPS`, `p95 = 5 474,7 ms`).
 - **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` sature à `425 TPS`. `cockroach` culmine à `c = 4` (`74,11`) puis recule à `40,25 TPS` (`88` retries, `p95 = 3 400 ms`) à `c = 32`.
 
 ![Débit Log10 toutes suites](../../assets/charts/chart_01_tps_log_all_suites.png)
