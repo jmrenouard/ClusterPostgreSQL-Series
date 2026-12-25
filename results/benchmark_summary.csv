@@ -27,7 +27,7 @@ pgedge,D_hot_conflict,2,8,15,1989.65,N/A,4.001,4.295,6.045,29808,0,0,EXPECTED_LI
 pgedge-delta-apply,D_hot_conflict,2,8,15,2050.63,N/A,3.882,3.33,5.711,30728,0,0,PASS_CONVERGED,0,exp_delta=1557577 pgedge_node1:acc=1557577/br=0/hist=30728 pgedge_node2:acc=1557577/br=0/hist=30728 pgedge_node3:acc=1557577/br=0/hist=30728
 pgedge,E_sysbench_oltp_rw,2,8,20,961.57,19304.29,8.31,0,10.09,19240,81,0,PASS,0,oltp_read_write tables=4 size=10000
 pgedge,F_wan_netem_25ms,2,8,15,713.82,N/A,11.191,10.416,26.803,10694,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (pgedge_node2,pgedge_node3)"
-bucardo,A_single_rw,2,8,20,735.38,N/A,10.864,9.234,28.017,14705,0,0,PASS_CONVERGED,0,exp_delta=-101091 bucardo_node1:acc=-101091/br=-101091/hist=14705 bucardo_node2:acc=-101091/br=-101091/hist=14705
+bucardo,A_single_rw,2,8,20,642.69,N/A,12.429,12.51,30.853,12850,0,0,PASS_CONVERGED,0,exp_delta=-18030 bucardo_node1:acc=-18030/br=-18030/hist=12850 bucardo_node2:acc=-18030/br=-18030/hist=12850
 bucardo,B1_disjoint_rw,2,8,20,1078.9,N/A,7.402,3.739,14.458,21570,0,0,PASS_CONVERGED,0,exp_delta=267463 bucardo_node1:acc=267463/br=267463/hist=21570 bucardo_node2:acc=267463/br=267463/hist=21570
 bucardo,B2_overlap_rw,2,8,20,1267.77,N/A,6.297,2.914,11.503,25346,0,0,EXPECTED_LIMITATION_LOST_UPDATE,123679,exp_delta=662527 bucardo_node1:acc=786206/br=438325/hist=25346 bucardo_node2:acc=786206/br=438325/hist=25346
 bucardo,C_multinode_ro,2,16,20,53731.92,N/A,0.274,0.098,0.439,1073565,0,0,PASS,0,select_only 16 clients
