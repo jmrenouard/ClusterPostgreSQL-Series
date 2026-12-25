@@ -68,7 +68,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Zero-Extension Native Active-Active:** Uses core `postgres:17` `pgoutput` (`origin = none`), maintaining full extension and OS portability (`L6`). | **Guaranteed Divergence on Shared Keys (`L3`, `B2`, `D`):** `+100/-30` diverged (`n1=970.00` vs `n2=1100.00`, exp `1070.00`); `D_hot_conflict` drifted `-71,063` (`851810` vs `851747`); `B2` drifted `-4,567`. |
+| **Zero-Extension Native Active-Active:** Uses core `postgres:17` `pgoutput` (`origin = none`), maintaining full extension and OS portability (`L6`). | **Guaranteed Divergence on Shared Keys (`L3`, `B2`, `D`):** `+100/-30` diverged (`n1=970.00` vs `n2=1100.00`, exp `1070.00`); `D_hot_conflict` drifted `-71,063` (`851810` vs `851747`); `B2` drifted `+44,992`. |
 | **WAN-Resilient Local Throughput:** `695.30 TPS` (`A`), `824.04 TPS` at `25ms` WAN (`+18.5%`), `53,072.52 TPS` (`C`), `61,788 rows/s` (`T11`), `0.81 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
 | **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`903.34 TPS`), `E` (`1,105.32 TPS`), and `H_append_only_insert` (`627.13 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
 | **Clean Peer Outage Catchup (`L7`/`T16`):** `node1` remained writable during `node2` outage (`54,432 B` WAL retained; `5/5` catchup; `20/20` SIGKILL RPO=0). | **No Quorum / Slot Bloat (`L7`/`L8`):** Long outages risk unbounded WAL retention without `max_slot_wal_keep_size` and `idle_in_transaction` timeouts. |
@@ -85,7 +85,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 695.3 | N/A | 11.488 / 13.046 / 28.325 | 13896 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 903.34 | N/A | 8.838 / 7.981 / 17.22 | 18056 (0) | 0 | `PASS_CONVERGED` |
-| `B2_overlap_rw` | 8 / 20s | 1228.6 | N/A | 6.499 / 5.993 / 12.532 | 24563 (0) | -4567 | `EXPECTED_LIMITATION_DIVERGED` |
+| `B2_overlap_rw` | 8 / 20s | 1004.79 | N/A | 7.946 / 10.501 / 15.399 | 20079 (0) | 44992 | `EXPECTED_LIMITATION_DIVERGED` |
 | `C_multinode_ro` | 16 / 20s | 53072.52 | N/A | 0.279 / 0.11 / 0.441 | 1060571 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 1231.15 | N/A | 6.476 / 5.517 / 13.007 | 18469 (0) | -71063 | `EXPECTED_LIMITATION_DIVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1105.32 | 22192.83 | 7.23 / 0 / 10.84 | 22115 (96) | 0 | `PASS` |
@@ -95,7 +95,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `H_append_only_insert` | 8 / 12s | 627.13 | N/A | 12.717 / 11.294 / 32.793 | 7522 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 824.04 | N/A | 9.694 / 10.444 / 24.949 | 12354 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Divergence details: `B2` `exp=-189377`, `n1=-193944` vs `n2=-208996`. `D` `exp=922873`, `n1=851810` vs `n2=851747`.)*
+*(Divergence details: `B2` `exp=633991`, `n1=678983` vs `n2=593871`. `D` `exp=922873`, `n1=851810` vs `n2=851747`.)*
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
