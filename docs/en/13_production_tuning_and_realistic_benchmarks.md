@@ -45,44 +45,49 @@ $$
 
 ---
 
-## 3. Before (`PG_SCALE=2`) vs. After (`PG_SCALE=20`) Across All `18` Topologies
+## 3. Before (`PG_SCALE=2`) vs. After (`PG_SCALE=20`) Across All `23` Topologies
 
 ![Log10 Baseline vs Production-Tuned Throughput](../../assets/charts/chart_12_baseline_vs_optimized_log.png)
-![Log10 Production-Tuned Panorama Across All 18 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
+![Log10 Production-Tuned Panorama Across All 23 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
 
-Verbatim `results/benchmark_optimized.csv` (`318` rows, `PG_SCALE=20`, exact `p95` tail latencies only) vs `PG_SCALE=2` baselines (`cockroach-rc` vs `cockroach` `v24.3.0` Serializable):
+Verbatim `results/benchmark_optimized.csv` (`405` rows, `PG_SCALE=20`, exact `p95` tail latencies only) vs `PG_SCALE=2` baselines (`cockroach-rc` vs `cockroach` Serializable):
 
 |Topology (`Scale=20`)|`A` RW (`Base->Opt`)|`B2` (`Drift`)|`D` Hot 50 (`Drift`)|`E` SB (`Fl/Rt`)|`H` Append|`F` `25ms`|`G` `c=32`|
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-|`pg17-standalone`|866.82->1833.98 (2.12x)|879.01->1574.23 (0)|3128.63->2999.19 (0)|1129.51(112)->975.67(0/32)|3108.22->2430.82|N/A|801.27->3026.06 (3.78x)|
-|`pg17-async-streaming`|610.15->1276.91 (2.09x)|584.80->1230.92 (0)|2081.26->2045.29 (0)|962.84(107)->878.29(0/25)|2511.15->2425.19|599.61->1163.62|571.58->2891.42 (5.06x)|
-|`pg17-sync-streaming`|409.48->947.80 (2.31x)|465.22->985.62 (0)|1370.10->1103.53 (0)|819.36(118)->721.28(0/25)|1301.45->1584.88|57.00->115.73 (2.03x)|424.98->1957.79 (4.61x)|
-|`pg17-logical`|532.38->1857.44 (3.49x)|355.57->1709.59 (0)|2386.93->2871.31 (0)|595.81(65)->1028.84(0/37)|1901.20->3258.16|654.11->1947.79|706.65->3432.39 (4.86x)|
-|`pg-birep`|875.91->1836.27 (2.10x)|1228.60(-4567)->1641.89(0)|1231.15(-71063)->2115.99(-94514)|1105.32(96)->1036.93(0/29)|627.13->2401.93 (3.83x)|824.04->1588.44|254.43->3890.14 (15.29x)|
-|`pg18-standalone`|784.43->1883.93 (2.40x)|506.21->1891.18 (0)|2117.66->3322.45 (0)|1046.67(74)->1078.99(0/33)|1956.76->2626.99|N/A|813.91->4160.50 (5.11x)|
-|`pg18-async-streaming`|558.34->1373.98 (2.46x)|353.30->1440.53 (0)|2277.43->2138.07 (0)|980.72(75)->995.00(0/27)|1423.07->2728.58|554.93->1144.28|624.85->3578.90 (5.73x)|
-|`pg18-sync-streaming`|497.94->1153.85 (2.32x)|472.20->938.53 (0)|1223.75->1133.32 (0)|767.63(76)->726.17(0/25)|1760.26->1753.60|41.56->178.00 (4.28x)|305.22->2313.61 (7.58x)|
-|`pg18-logical`|314.26->1846.00 (5.87x)|475.08->1687.34 (0)|2998.37->2890.98 (0)|1027.84(79)->1016.40(0/37)|3518.49->3012.75|844.10->1769.69|627.69->4146.78 (6.61x)|
-|`pg18-birep`|514.28->1758.84 (3.42x)|792.45(-338)->1358.03(0)|1774.11(-83252)->2087.99(-95989)|1055.55(76)->998.04(0/22)|2066.70->2176.42|747.42->1846.09|721.49->4163.31 (5.77x)|
-|`pgedge`|556.06->1948.84 (3.50x)|818.65(-66328)->1336.14(0)|2280.11(-278698)->2125.19(0)|888.56(114)->1018.74(0/28)|2206.60->2552.75|646.77->1606.27|575.54->3155.35 (5.48x)|
-|`bucardo`|735.38->641.72|1267.77(123679)->1125.12(15339)|1378.79(-531620)->1015.75(-303741)|1232.84(112)->1058.84(0/31)|1105.99->1043.14|763.23->712.79|582.00->567.95|
-|`citus`|309.04->493.76 (1.60x)|312.98->514.14 (0)|1691.45->1267.12 (0)|189.44(9)->76.76(0/1)|2040.36->2544.52|21.67->33.20|260.76->894.14 (3.43x)|
-|`yugabyte`|173.64->441.44 (2.54x)|170.19->379.44 (0)|832.65->703.15 (0)|128.24(0)->68.85(0/0)|2987.24->3161.72|5.78->20.80 (3.60x)|99.49->589.52 (5.93x)|
-|`cockroach`|42.08->307.95 (7.32x)|74.17->355.81 (0)|471.61->603.44 (0)|44.84(685)->85.38(0/650)|734.60->1305.70|10.06->27.10 (2.69x)|40.25->365.47 (9.08x)|
-|`cockroach-rc`|42.08->287.18 (6.82x)|74.17->276.54 (0)|471.61->502.00 (0)|44.84(685)->153.70(0/0)|734.60->1159.66|10.06->28.86 (2.87x)|40.25->337.03 (8.37x)|
-|`yt-cluster`|20.63->40.77 (1.98x)|10.69->61.03 (0)|67.76->106.65 (0)|28.48(12)->31.79(0/13)|110.53->104.99|2.25->3.44|4.60->37.34 (8.12x)|
-|`yt-cluster-async`|41.45->118.03 (2.85x)|55.03->117.93 (0)|163.01->202.01 (0)|124.05(34)->123.42(0/23)|224.93->440.62|4.78->8.84|44.20->113.98|
+|`pg17-standalone`|788.23->1632.12 (2.07x)|770.22->1734.04 (0)|2500.76->2457.21 (0)|1064.38(103)->900.80(0/22)|3344.79->3091.10|N/A|782.79->3643.91 (4.66x)|
+|`pg17-async-streaming`|542.93->1343.46 (2.47x)|546.39->1289.46 (0)|2122.43->1773.77 (0)|849.55(77)->858.81(0/19)|2273.61->2292.03|567.81->1433.68|539.28->3046.39 (5.65x)|
+|`pg17-sync-streaming`|482.52->848.42 (1.76x)|489.56->1018.37 (0)|1274.59->1169.26 (0)|663.82(81)->611.73(0/39)|1207.38->1245.28|60.05->201.61 (3.36x)|295.52->1981.60 (6.71x)|
+|`pg17-logical`|687.72->1629.17 (2.37x)|546.61->1809.58 (0)|2339.61->2419.68 (0)|858.97(67)->931.98(0/17)|2971.58->3346.53|755.98->1832.87|776.57->3683.64 (4.74x)|
+|`pg-birep`|695.30->1631.86 (2.35x)|1004.79(44992)->1447.06(1496)|1942.68(-107336)->2379.88(-108117)|882.73(78)->890.32(0/22)|2257.24->2184.56|765.87->1474.16|809.27->1680.20 (2.08x)|
+|`pg18-standalone`|766.25->1912.36 (2.50x)|844.49->1829.28 (0)|2526.00->2762.24 (0)|1047.13(63)->889.74(0/20)|3495.86->2933.91|N/A|823.41->3666.21 (4.45x)|
+|`pg18-async-streaming`|600.34->1454.33 (2.42x)|559.02->1331.96 (0)|2219.53->1976.68 (0)|943.75(63)->837.79(0/22)|2577.13->2136.76|556.82->1322.58|526.14->2779.00 (5.28x)|
+|`pg18-sync-streaming`|508.40->915.03 (1.80x)|483.81->920.57 (0)|1176.21->1235.80 (0)|704.41(57)->618.47(0/27)|1499.93->1559.40|51.72->184.56 (3.57x)|401.99->1767.30 (4.40x)|
+|`pg18-logical`|749.63->1826.53 (2.44x)|725.16->1726.03 (0)|2747.94->2561.94 (0)|853.18(56)->869.20(0/31)|3635.17->3488.41|735.02->1826.23|806.31->3424.88 (4.25x)|
+|`pg18-birep`|841.13->1631.12 (1.94x)|1244.22(25929)->1561.23(0)|2002.11(-94889)->2571.56(-123160)|1076.80(74)->877.40(0/26)|1988.61->1991.44|814.63->1564.16|785.37->3953.26 (5.03x)|
+|`pg19-standalone`|807.12->1797.43 (2.23x)|758.79->1944.11 (0)|2945.63->2531.91 (0)|1029.77(61)->997.93(0/20)|3143.38->3741.93|N/A|797.11->2714.70 (3.41x)|
+|`pg19-async-streaming`|654.64->1471.32 (2.25x)|546.99->1288.29 (0)|2494.81->2321.86 (0)|975.45(65)->854.21(0/18)|2223.59->2648.89|581.27->1423.95|537.31->3085.44 (5.74x)|
+|`pg19-sync-streaming`|522.88->905.56 (1.73x)|514.18->996.09 (0)|862.82->1251.17 (0)|677.83(77)->679.20(0/30)|1695.89->1575.84|37.12->199.90 (5.39x)|445.20->2010.22 (4.52x)|
+|`pg19-logical`|776.64->1607.88 (2.07x)|766.29->1970.31 (0)|2282.21->2387.98 (0)|936.42(61)->953.10(0/23)|2774.20->3412.19|713.81->1646.73|697.64->3855.53 (5.53x)|
+|`pg19-birep`|752.48->1699.28 (2.26x)|1020.99(27870)->1451.84(0)|2063.24(-95197)->2233.27(-103725)|899.40(48)->917.60(0/28)|2335.14->1945.96|783.78->1907.18|717.72->3345.89 (4.66x)|
+|`pgedge`|665.73->1784.63 (2.68x)|1017.54(-41154)->1432.11(0)|1989.65(-247809)->2293.45(0)|961.57(81)->796.91(0/25)|2084.29->2353.89|713.82->1627.94|827.24->3596.47 (4.35x)|
+|`bucardo`|642.69->623.82|991.07(-308387)->1053.55(-2424)|982.18(-366798)->1162.01(-345485)|874.65(62)->926.32(0/19)|1037.30->1050.66|514.83->764.29|599.07->692.37|
+|`citus`|292.14->449.05 (1.54x)|285.81->555.19 (0)|1381.76->1610.00 (0)|72.58(6)->69.67(0/2)|2160.83->2327.88|18.84->29.17|313.46->1059.54 (3.38x)|
+|`yugabyte`|172.04->296.80 (1.73x)|154.98->240.70 (0)|741.05->693.33 (0)|115.72(1)->71.80(0/1)|3098.21->3117.98|6.85->19.70 (2.88x)|102.56->566.21 (5.52x)|
+|`cockroach`|145.25->352.47 (2.43x)|139.50->381.74 (0)|371.27->673.24 (0)|102.99(1715)->115.25(0/834)|654.63->1407.46|21.24->104.67 (4.93x)|127.66->459.20 (3.60x)|
+|`cockroach-rc`|145.25->266.45 (1.83x)|139.50->345.18 (0)|371.27->609.12 (0)|102.99(1715)->153.76(0/0)|654.63->1142.40|21.24->60.30 (2.84x)|127.66->349.16 (2.74x)|
+|`yt-cluster`|24.65->27.74 (1.13x)|32.36->50.72 (0)|50.69->50.35 (0)|0(0)->23.98(0/10)|58.07->58.13|2.02->3.50|23.32->27.99|
+|`yt-cluster-async`|25.67->27.65 (1.08x)|39.19->51.08 (0)|50.90->50.68 (0)|0(0)->27.89(0/5)|58.16->58.17|5.08->8.83|17.37->28.93|
 
 ---
 
 ## 4. Five Architectural Insights Under Tuned `PG_SCALE=20` Load
 
-1. **Prepared + LZ4 + `fillfactor=90` Boost Native Scaling (`2.1x-15.3x`):** Cutting parse CPU with 10% HOT headroom lifted `pg17-logical` `A` **`3.49x`** (`1857.44`) and `pg18-logical` `A` **`5.87x`** (`1846.00`). Concurrency `G_conc_c32` hit **`15.29x`** on `pg-birep` (`3890.14`) and **`5.77x`** on `pg18-birep` (`4163.31`), while `pg18-sync` `25ms` WAN jumped **`4.28x`** (`178.00 TPS`, `p95` `529.136->92.707ms`).
-2. **pgEdge Spock 5 `delta_apply` Holds `0` Drift at `2125.19 TPS`:** `spock.delta_apply` reached **`1336.14 TPS`** (`B2`) and **`2125.19 TPS`** (`D`) with **`0` drift** across 3 nodes. By contrast, `pg-birep` (`-94514`), `pg18-birep` (`-95989`), and `bucardo` (`15339` `B2`, `-303741` `D`) drifted. Though `PG_SCALE=20` diluted `B2` collisions on `birep`, `D` proves async LWW still corrupts hot rows.
-3. **Distributed SQL Resurgence (HAProxy, `v25.4`, RC, 1-Shard Citus):** CockroachDB `v25.4` + HAProxy `:15480` surged **`7.32x`** on `A` (`307.95 TPS`, `0` retries, `p95` `625.042->51.183ms`) and **`9.08x`** on `G_conc_c32` (`365.47`). `cockroach-rc` (`bench`) cleared all `650` `sysbench` `40001` retries (`85.38->153.70 TPS`, `rt=0`, `p95` `253.35->80.03ms`). YugabyteDB (`:15470`, `CACHE 1000`) hit `441.44` (`A`), `589.52` (`G_conc_c32`), `20.80` (`F_25ms`), and **`3161.72`** (`H`), while Citus 1-shard hit `493.76` (`A`) and `894.14` (`G_conc_c32`).
-4. **Honest `10x`/`2.5x` Scale & Scan Regressions:** `sysbench` `4x25k` cut scan TPS on 32-shard `citus` (`189.44->76.76`, `E2` `180.33->83.16`) and `yugabyte` (`128.24->68.85`, `1.5GiB` tserver + HAProxy). `B1_disjoint_rw` (`bid=1..2` in `s_d1`/`s_d2`) dipped on `pg17-standalone` (`920.07->620.74`) and `pg17-async` (`627.39->359.45`) under 10x heap/index size and denser prepared branch locks.
-5. **YT Cluster Gains Within XA Bounds:** `YT_MAX_PREPARED=300`, parallel `ytctl` tokens, Leader routing, and `/tmp/sb_wrap.lua` boosted both YT stacks. `yt-cluster` reached `1.98x` (`A`), `5.71x` (`B2`), and `8.12x` (`G_conc_c32`). Meanwhile, `yt-cluster-async` reached `2.85x` (`A`), `1.96x` (`H`), `E4` **`189286.48 TPS`** (`0.08ms` avg / `0.21ms` `p95`), and **`0` drift** across `36` rows (`1` `tx_failed` in `async D`). Still, XA triggers trail CockroachDB `7.5x` on `A` (`40.77` vs `307.95`) and drop to `1.82 TPS` (`p95=6095.341ms`) at `50ms` WAN.
+1. **Prepared + LZ4 + `fillfactor=90` Boost Native Scaling (`1.7x-6.7x`):** Cutting parse CPU with 10% HOT headroom lifted `pg17-logical` `A` **`2.37x`** (`1629.17`) and `pg18-logical` `A` **`2.44x`** (`1826.53`). Concurrency `G_conc_c32` hit **`5.03x`** on `pg18-birep` (`3953.26`) and **`5.53x`** on `pg19-logical` (`3855.53`), while `pg19-sync` `25ms` WAN jumped **`5.39x`** (`199.90 TPS`). `pg18-sync` `25ms` WAN gained **`3.57x`** (`184.56 TPS`, `p95` `400.468->71.588ms`).
+2. **pgEdge Spock 5 `delta_apply` Holds `0` Drift at `2293.45 TPS`:** `spock.delta_apply` reached **`1432.11 TPS`** (`B2`) and **`2293.45 TPS`** (`D`) with **`0` drift** across 3 nodes. By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-2424` `B2`, `-345485` `D`) drifted. Though `PG_SCALE=20` eliminated `B2` drift on `pg18/19-birep`, `D` proves async LWW still corrupts hot rows.
+3. **Distributed SQL Resurgence (`v26.4.3`, `RC`, `2026.1.3.3`, Citus `15.0`):** CockroachDB `v26.4.3` + HAProxy `:15480` surged **`2.43x`** on `A` (`352.47 TPS`, `0` retries, `p95` `203.447->50.211ms`) and **`4.93x`** on `F_25ms` (`104.67 TPS`, `p95` `2078.042->193.156ms`). `cockroach-rc` (`bench`) cleared all `834` `sysbench` `40001` retries (`115.25->153.76 TPS`, `rt=0`, `p95` `179.94->82.96ms`). YugabyteDB (`:15470`, `CACHE 1000`) hit `296.80` (`A`), `566.21` (`G_conc_c32`), `19.70` (`F_25ms`), and **`3117.98`** (`H`), while Citus 15.0 1-shard hit `449.05` (`A`) and `1059.54` (`G_conc_c32`).
+4. **Honest `10x`/`2.5x` Scale & Scan Regressions:** `sysbench` `4x25k` cut scan TPS on 32-shard `citus` (`72.58->69.67`) and `yugabyte` (`115.72->71.80`, `E2` `221.97->120.00`, `1.5GiB` tserver + HAProxy). `B1_disjoint_rw` dipped slightly on `pg17-standalone` (`877.26->833.58`) and `pg17-async` (`546.05->521.33`) under 10x heap/index size.
+5. **YT Cluster Gains Within XA Bounds:** `YT_MAX_PREPARED=300`, parallel `ytctl` tokens, Leader routing, and `/tmp/sb_wrap.lua` resolved the baseline `0A000` `sysbench` error. All `36` optimized rows kept **`0` drift** and `0` failed transactions (`23.98`/`27.89 TPS` on `E`). `yt-cluster-async` hit `116207.43 TPS` on `E4` (`0.14ms` avg / `0.32ms` `p95`), and `F_25ms` rose `1.73x-1.74x`. Still, XA triggers trail CockroachDB `12.7x` on `A` (`27.74` vs `352.47`) and drop to `1.87 TPS` (`p95=6020.883ms`) at `50ms` WAN.
 
 ---
 
-**Navigation:** [Index](../../README.md) | [Ch. 06](06_empirical_test_and_benchmark_results.md) | [Ch. 09](09_benchmarks_methodology_and_charts.md) | [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md) | [Dashboard](../../dashboard/index.html) | [Version francaise](../fr/13_optimisation_production_et_benchmarks_realistes.md)
+**Navigation:** [Index](../../README.md) | [Ch. 06](06_empirical_test_and_benchmark_results.md) | [Ch. 09](09_benchmarks_methodology_and_charts.md) | [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md) | [Dashboard](../../dashboard/index.html) | [Version francaise](../fr/13_optimisation_production_et_benchmarks_realistes.md)
