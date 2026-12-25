@@ -24,11 +24,11 @@ pg-birep,G_conc_c4,2,4,8,795.28,N/A,5.011,1.911,8.562,6353,0,0,PASS,0,pgbench_rw
 pg-birep,G_conc_c8,2,8,8,694.84,N/A,11.492,10.944,28.625,5554,0,0,PASS,0,pgbench_rw c=8 j=4
 pg-birep,G_conc_c16,2,16,8,788.78,N/A,20.241,17.872,57.272,6297,0,0,PASS,0,pgbench_rw c=16 j=4
 pg-birep,G_conc_c32,2,32,8,809.27,N/A,39.375,39.414,117.265,6456,0,0,PASS,0,pgbench_rw c=32 j=4
-pgedge,G_conc_c1,2,1,8,312.94,N/A,3.183,1.137,4.969,2501,0,0,PASS,0,pgbench_rw c=1 j=1
-pgedge,G_conc_c4,2,4,8,616.09,N/A,6.467,3.116,11.799,4914,0,0,PASS,0,pgbench_rw c=4 j=2
-pgedge,G_conc_c8,2,8,8,672.46,N/A,11.869,8.935,29.606,5363,0,0,PASS,0,pgbench_rw c=8 j=4
-pgedge,G_conc_c16,2,16,8,676.05,N/A,23.6,22.774,70.967,5403,0,0,PASS,0,pgbench_rw c=16 j=4
-pgedge,G_conc_c32,2,32,8,575.54,N/A,55.336,66.012,183.941,4612,0,0,PASS,0,pgbench_rw c=32 j=4
+pgedge,G_conc_c1,2,1,8,368.05,N/A,2.709,1.53,3.781,2942,0,0,PASS,0,pgbench_rw c=1 j=1
+pgedge,G_conc_c4,2,4,8,762.83,N/A,5.227,2.013,8.874,6093,0,0,PASS,0,pgbench_rw c=4 j=2
+pgedge,G_conc_c8,2,8,8,684.78,N/A,11.659,13.45,26.176,5474,0,0,PASS,0,pgbench_rw c=8 j=4
+pgedge,G_conc_c16,2,16,8,616.44,N/A,25.824,31.314,80.574,4939,0,0,PASS,0,pgbench_rw c=16 j=4
+pgedge,G_conc_c32,2,32,8,827.24,N/A,38.543,40.186,117.735,6585,0,0,PASS,0,pgbench_rw c=32 j=4
 bucardo,G_conc_c1,2,1,8,306.29,N/A,3.253,0.958,5.143,2448,0,0,PASS,0,pgbench_rw c=1 j=1
 bucardo,G_conc_c4,2,4,8,594.05,N/A,6.713,3.394,12.678,4750,0,0,PASS,0,pgbench_rw c=4 j=2
 bucardo,G_conc_c8,2,8,8,649.72,N/A,12.288,9.173,30.693,5187,0,0,PASS,0,pgbench_rw c=8 j=4
