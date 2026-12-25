@@ -14,6 +14,7 @@ from generate_charts import spread
 MM = [
     ("yt-cluster", "YT Cluster (cc=half)", "#4f46e5", "-"),
     ("yt-cluster-async", "YT Cluster (async)", "#8b5cf6", "-."),
+    ("pg19-birep", "PG19 BiRep (uuidv7)", "#10b981", ":"),
     ("pg18-birep", "PG18 BiRep (uuidv7)", "#059669", "--"),
     ("pgedge", "pgEdge Spock (LWW)", "#f59e0b", ":"),
     ("yugabyte", "YugabyteDB Raft", "#db2777", "-"),
@@ -59,7 +60,7 @@ def draw_bars(ax: plt.Axes, idx: dict, ti: str, suites: list[tuple[str, str]]) -
         for b, v in zip(bars, vals):
             if v > 0:
                 av.append(v)
-                ax.text(b.get_x() + b.get_width() / 2.0, v * 1.13, fval(v), ha="center", va="bottom", fontsize=5.8, rotation=82, weight="semibold", color="#1e293b")
+                ax.text(b.get_x() + b.get_width() / 2.0, v * 1.13, fval(v), ha="center", va="bottom", fontsize=5.3, rotation=84, weight="semibold", color="#1e293b")
     log_axis(ax, "y")
     ax.set_ylabel("TPS (Log10)", fontsize=8.8)
     ax.set_title(ti, fontsize=9.8, pad=10)
@@ -75,17 +76,17 @@ def draw_curve(ax: plt.Axes, idx: dict, ti: str, xlab: str, steps: list[tuple[st
     for tp, lb, col, ls in MM:
         pts = [(i, v) for i, (s, _) in enumerate(steps) if (v := fnum(idx[tp].get(s, {}).get("tps"))) > 0]
         if len(pts) >= 2:
-            ax.plot([x for x, _ in pts], [y for _, y in pts], marker="o", ls=ls, lw=2.0, ms=5.0, color=col, label=lb)
+            ax.plot([x for x, _ in pts], [y for _, y in pts], marker="o", ls=ls, lw=1.9, ms=4.8, color=col, label=lb)
             pts_end.append((pts[-1][1], fval(pts[-1][1]), col))
     log_axis(ax, "y")
     ax.set_ylabel("TPS (Log10)", fontsize=8.8)
     ax.set_xlabel(xlab, fontsize=8.6, color="#334155")
     ax.set_title(ti, fontsize=9.8, pad=10)
     if pts_end:
-        sp = spread(pts_end, 0.10)
+        sp = spread(pts_end, 0.09)
         ax.set_ylim(max(ax.get_ylim()[0], 0.5), max(ax.get_ylim()[1], max(y for y, _, _ in sp) * 1.45))
         for y, txt, c in sp:
-            ax.annotate(txt, (xr, y), (5, 0), textcoords="offset points", fontsize=7.2, color=c, weight="bold", va="center")
+            ax.annotate(txt, (xr, y), (5, 0), textcoords="offset points", fontsize=7.0, color=c, weight="bold", va="center")
     ax.set_xticks(range(len(steps)))
     ax.set_xticklabels([lb for _, lb in steps], fontsize=8.2)
     ax.set_xlim(-0.15, xr + 0.52)
@@ -95,18 +96,18 @@ def main() -> None:
     """Build chart_11_yt_cluster_vs_multimaster_log.png."""
     idx, su = load_csv_idx()
     e1 = resolve_e1(su, "E_sysbench_oltp_rw")
-    fig, ((a1, a2), (a3, a4)) = plt.subplots(2, 2, figsize=(16.0, 10.6))
+    fig, ((a1, a2), (a3, a4)) = plt.subplots(2, 2, figsize=(16.4, 10.6))
     for ax, (ti, suites) in zip((a1, a2), build_panels(e1)):
         draw_bars(ax, idx, ti, suites)
     for ax, (ti, xlab, steps) in zip((a3, a4), SWEEPS):
         draw_curve(ax, idx, ti, xlab, steps)
-    fig.legend(*a1.get_legend_handles_labels(), loc="lower center", ncol=6, fontsize=8.2, bbox_to_anchor=(0.5, 0.032))
-    fig.subplots_adjust(top=0.89, bottom=0.11, hspace=0.30, wspace=0.18)
+    fig.legend(*a1.get_legend_handles_labels(), loc="lower center", ncol=4, fontsize=8.0, bbox_to_anchor=(0.5, 0.025))
+    fig.subplots_adjust(top=0.89, bottom=0.125, hspace=0.30, wspace=0.18)
     save_fig(
         fig,
         "chart_11_yt_cluster_vs_multimaster_log.png",
-        "YT Cluster 1.21.3 (Sync-2PC & Async) vs Active-Active Multi-Master & Raft (Log10)",
-        "3-node PG 18.7 (cc=half sync-2PC vs nodes>=0 async, 0 drift) vs PG 18 BiRep, pgEdge LWW & Raft DistSQL",
+        "YT Cluster 1.21.23 (Sync-2PC & Async) vs Active-Active Multi-Master & Raft (Log10)",
+        "3-node PG 18.7 (cc=half sync-2PC vs nodes>=0 async, 0 drift) vs PG 18/19 BiRep, pgEdge LWW & Raft DistSQL",
         FOOT, sub_y=0.942, foot_y=0.008,
     )
     print("Rendered chart_11_yt_cluster_vs_multimaster_log.png")
