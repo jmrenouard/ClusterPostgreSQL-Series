@@ -105,9 +105,9 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `G_conc_c8` (8s) | 8 cl | 736.27 | 10.843 / 8.357 / 27.946 | 5877 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 596.09 | 26.779 / 31.243 / 82.425 | 4760 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 706.65 | 45.111 / 53.971 / 145.974 | 5637 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 636.58 | 12.542 / 10.198 / 32.043 | 7634 | `PASS_NETEM_10MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 796.54 | 10.025 / 6.921 / 23.587 | 9544 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 755.98 | 10.565 / 10.08 / 26.204 | 11335 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 395.49 | 20.183 / 19.449 / 58.448 | 4749 | `PASS_NETEM_50MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 773.25 | 10.329 / 9.951 / 24.755 | 9271 | `PASS_NETEM_50MS` |
 
 ### Tableau C — Limites fonctionnelles (`F1`, `L1–L8`) et sondes étendues (`T11–T18`)
 
