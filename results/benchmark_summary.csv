@@ -35,8 +35,8 @@ bucardo,D_hot_conflict,2,8,15,982.18,N/A,8.135,8.113,17.521,14728,0,0,EXPECTED_L
 bucardo,E_sysbench_oltp_rw,2,8,20,874.65,17548.76,9.14,0,11.45,17501,62,0,PASS,0,oltp_read_write tables=4 size=10000
 bucardo,F_wan_netem_25ms,2,8,15,514.83,N/A,15.522,20.87,43.33,7715,0,0,PASS_NETEM_25MS,0,tc netem 25ms (bucardo_node2)
 citus,A_single_rw,2,8,20,292.14,N/A,27.345,26.087,62.475,5847,0,0,PASS_CONVERGED,0,exp_delta=-342257 citus_coord:acc=-342257/br=-342257/hist=5847
-citus,B1_disjoint_rw,2,8,20,265.29,N/A,30.123,23.832,68.37,5308,0,0,PASS_CONVERGED,0,exp_delta=-264358 citus_coord:acc=-264358/br=-264358/hist=5308
-citus,B2_overlap_rw,2,8,20,312.98,N/A,25.533,23.759,59.067,6263,0,0,PASS_CONVERGED,0,exp_delta=235069 citus_coord:acc=235069/br=235069/hist=6263
+citus,B1_disjoint_rw,2,8,20,279.05,N/A,28.628,25.621,52.893,5602,0,0,PASS_CONVERGED,0,exp_delta=-64148 citus_coord:acc=-64148/br=-64148/hist=5602
+citus,B2_overlap_rw,2,8,20,285.81,N/A,27.959,30.461,66.962,5719,0,0,PASS_CONVERGED,0,exp_delta=94785 citus_coord:acc=94785/br=94785/hist=5719
 citus,C_multinode_ro,2,16,20,21324.7,N/A,0.724,0.242,1.04,425845,0,0,PASS,0,select_only 16 clients
 citus,D_hot_conflict,2,8,15,1691.45,N/A,4.716,1.265,6.722,25354,0,0,PASS_CONVERGED,0,exp_delta=1283370 citus_coord:acc=1283370/br=0/hist=25354
 citus,E_sysbench_oltp_rw,2,8,20,189.44,3796.81,42.17,0,50.11,3797,9,0,PASS,0,oltp_read_write tables=4 size=10000
