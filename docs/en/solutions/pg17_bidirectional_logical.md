@@ -69,8 +69,8 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Zero-Extension Native Active-Active:** Uses core `postgres:17` `pgoutput` (`origin = none`), maintaining full extension and OS portability (`L6`). | **Guaranteed Divergence on Shared Keys (`L3`, `B2`, `D`):** `+100/-30` diverged (`n1=970.00` vs `n2=1100.00`, exp `1070.00`); `D_hot_conflict` drifted `-71,063` (`851810` vs `851747`); `B2` drifted `-4,567`. |
-| **WAN-Resilient Local Throughput:** `875.91 TPS` (`A`), `824.04 TPS` at `25ms` WAN (`-5.9%`), `53,072.52 TPS` (`C`), `61,788 rows/s` (`T11`), `0.81 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
-| **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`820.09 TPS`), `E` (`1,105.32 TPS`), and `H_append_only_insert` (`627.13 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
+| **WAN-Resilient Local Throughput:** `695.30 TPS` (`A`), `824.04 TPS` at `25ms` WAN (`+18.5%`), `53,072.52 TPS` (`C`), `61,788 rows/s` (`T11`), `0.81 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
+| **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`903.34 TPS`), `E` (`1,105.32 TPS`), and `H_append_only_insert` (`627.13 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
 | **Clean Peer Outage Catchup (`L7`/`T16`):** `node1` remained writable during `node2` outage (`54,432 B` WAL retained; `5/5` catchup; `20/20` SIGKILL RPO=0). | **No Quorum / Slot Bloat (`L7`/`L8`):** Long outages risk unbounded WAL retention without `max_slot_wal_keep_size` and `idle_in_transaction` timeouts. |
 
 ---
@@ -84,7 +84,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 695.3 | N/A | 11.488 / 13.046 / 28.325 | 13896 (0) | 0 | `PASS_CONVERGED` |
-| `B1_disjoint_rw` | 8 / 20s | 820.09 | N/A | 9.738 / 7.935 / 24.124 | 16395 (0) | 0 | `PASS_CONVERGED` |
+| `B1_disjoint_rw` | 8 / 20s | 903.34 | N/A | 8.838 / 7.981 / 17.22 | 18056 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 1228.6 | N/A | 6.499 / 5.993 / 12.532 | 24563 (0) | -4567 | `EXPECTED_LIMITATION_DIVERGED` |
 | `C_multinode_ro` | 16 / 20s | 53072.52 | N/A | 0.279 / 0.11 / 0.441 | 1060571 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 1231.15 | N/A | 6.476 / 5.517 / 13.007 | 18469 (0) | -71063 | `EXPECTED_LIMITATION_DIVERGED` |
