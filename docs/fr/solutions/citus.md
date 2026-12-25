@@ -82,7 +82,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Validées (Échecs) | Dérive | Statut |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 309.04 | N/A | 25.853 / 21.845 / 62.289 | 6183 (0) | 0 | `PASS_CONVERGED` |
+| `A_single_rw` | 8 / 20s | 292.14 | N/A | 27.345 / 26.087 / 62.475 | 5847 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 265.29 | N/A | 30.123 / 23.832 / 68.37 | 5308 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 312.98 | N/A | 25.533 / 23.759 / 59.067 | 6263 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 21324.7 | N/A | 0.724 / 0.242 / 1.04 | 425845 (0) | 0 | `PASS` |
