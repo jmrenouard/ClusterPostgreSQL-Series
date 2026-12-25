@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **Strict `SERIALIZABLE` & `0` Drift:** Guarantees full serializability (`0` drift across `A`/`B1`/`B2`/`D`/`H`) and `371.27 TPS` in `D_hot_conflict` (`0` retries). | **Mandatory `40001` Retries & `E` Aborts:** `pgbench` needed `167`/`240`/`148` retries (`A`/`B1`/`B2`) and `0..88` (`G`, peaking `c=4` `74.11` -> `40.25 TPS` `c=32`); `E` failed `1715` (`2067` committed / `3,782` attempted). |
 | **`RPO = 0` Multi-Raft & Read Speed:** Survives `1/3` stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), `9,187.31 TPS` (`C`), `13,245.96 TPS` (`E4`), `30,511 rows/s` (`T11`, `536.1 ms`). | **Zero PG C Extensions & `XCEXF`/`42601` (`L6`):** No `pgBackRest` or C extensions (`pg_trgm`/`uuid-ossp`/`vector` are Go emulations); `TEMP TABLE` fails `XCEXF` unless experimental flag set; `LISTEN` fails `42601`. |
-| **Graceful WAN Curve vs. YugabyteDB:** Parallel commits retain `10.06 TPS` (`25 ms`) and `4.53 TPS` (`50 ms`), beating YugabyteDB (`5.78` / `3.06 TPS`) on WAN despite slower LAN. | **Slow Single-Row Latency & `CACHE 1` Cost:** LAN `A` hits `145.25 TPS` (`54.91 ms` avg); `SEQUENCE CACHE 1` takes `46.07 ms` (`L1`), while `unique_rowid()` is unordered. |
+| **Graceful WAN Curve vs. YugabyteDB:** Parallel commits retain `21.24 TPS` (`25 ms`) and `7.36 TPS` (`50 ms`), beating YugabyteDB (`6.85` / `3.36 TPS`) on WAN despite slower LAN. | **Slow Single-Row Latency & `CACHE 1` Cost:** LAN `A` hits `145.25 TPS` (`54.91 ms` avg); `SEQUENCE CACHE 1` takes `46.07 ms` (`L1`), while `unique_rowid()` is unordered. |
 | **Auto Keyless `rowid` & `T18` Safety:** `L2` injects hidden `rowid`; `L4` enforces global `23505`; `L5` DDL + `SAVEPOINT` and `T13` FK `10/10` pass; `T18` yields `next_id=51`. | **Majority Quorum Halt (`L8`) & BSL Licensing:** Losing `2/3` nodes halts SQL (`57014` timeout); `cockroach.log` emits BSL enterprise throttling `NOTICE` past grace window. |
 
 ---
@@ -94,9 +94,9 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 | `E3_sysbench_oltp_wo` | 8 / 12s | 118.69 | 715.64 | 67.29 / 0 / 161.51 | 1430 (13) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 13245.96 | 13245.96 | 1.21 / 0 / 2.48 | 159016 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 734.6 | N/A | 10.861 / 4.993 / 17.335 | 8813 (0) | 0 | `PASS_CONVERGED` |
-| `F_wan_netem_25ms` | 8 / 15s | 10.06 | N/A | 715.768 / 1072.655 / 2930.542 | 167 (0) | 0 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` | 8 / 15s | 21.24 | N/A | 372.832 / 731.929 / 2078.042 | 325 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Recorded `retries_40001`: `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=14`, `0` elsewhere. `E` logged `1715` failed tx without client retry.)*
+*(Recorded `retries_40001`: `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` elsewhere. `E` logged `1715` failed tx without client retry.)*
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -107,11 +107,11 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 | `G_conc_c8` (8s) | 8 cl | 64.46 | 121.346 / 168.766 / 440.652 | 525 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 51.64 | 290.743 / 584.597 / 1289.289 | 436 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 40.25 | 683.976 / 1173.039 / 3400.035 | 341 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 19.38 | 401.196 / 544.766 / 1489.622 | 240 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 10.06 | 715.768 / 1072.655 / 2930.542 | 167 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 4.53 | 1430.517 / 1325.619 / 4453.735 | 65 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 40.76 | 192.537 / 360.817 / 570.44 | 507 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 21.24 | 372.832 / 731.929 / 2078.042 | 325 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 7.36 | 1021.872 / 1873.0 / 4647.314 | 98 | `PASS_NETEM_50MS` |
 
-*(Recorded `retries_40001`: `G_conc_c1..c32 = 0/5/26/64/88` and `F_wan_netem_10ms/25ms/50ms = 16/14/5`.)*
+*(Recorded `retries_40001`: `G_conc_c1..c32 = 0/5/26/64/88` and `F_wan_netem_10ms/25ms/50ms = 28/25/11`.)*
 
 ### Table C — Functional Limits (`F1`, `L1–L8`) & Extended Probes (`T11–T18`)
 
