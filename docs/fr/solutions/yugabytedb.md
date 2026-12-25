@@ -71,7 +71,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`172.04` vs `42.08 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
-| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
+| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
 
@@ -101,11 +101,11 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 
 | Suite | Param | TPS | Avg / Stddev / p95 (ms) | Validées | Statut |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `G_conc_c1` (8s) | 1 cl | 68.14 | 14.654 / 6.22 / 19.205 | 544 | `PASS` |
-| `G_conc_c4` (8s) | 4 cl | 111.55 | 35.792 / 28.844 / 95.447 | 889 | `PASS` |
-| `G_conc_c8` (8s) | 8 cl | 122.98 | 64.764 / 59.333 / 182.469 | 985 | `PASS` |
-| `G_conc_c16` (8s) | 16 cl | 105.22 | 150.573 / 131.232 / 400.039 | 843 | `PASS` |
-| `G_conc_c32` (8s) | 32 cl | 99.49 | 316.73 / 258.259 / 797.971 | 805 | `PASS` |
+| `G_conc_c1` (8s) | 1 cl | 83.08 | 12.019 / 4.376 / 14.904 | 663 | `PASS` |
+| `G_conc_c4` (8s) | 4 cl | 174.11 | 22.898 / 14.9 / 47.316 | 1394 | `PASS` |
+| `G_conc_c8` (8s) | 8 cl | 126.2 | 63.069 / 60.229 / 182.931 | 1010 | `PASS` |
+| `G_conc_c16` (8s) | 16 cl | 130.47 | 121.604 / 106.68 / 328.136 | 1045 | `PASS` |
+| `G_conc_c32` (8s) | 32 cl | 102.56 | 306.29 / 225.238 / 707.159 | 831 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 16.05 | 487.863 / 460.993 / 1454.247 | 200 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 6.85 | 1131.759 / 1057.631 / 2984.066 | 110 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 3.36 | 2150.232 / 1472.219 / 4962.905 | 48 | `PASS_NETEM_50MS` |
