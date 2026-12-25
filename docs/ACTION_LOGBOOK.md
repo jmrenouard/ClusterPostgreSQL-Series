@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-295 - Refresh GitHub Ecosystem Popularity CSV and 38 Solution Sheets (`#782`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#782` (`data/issue-782-pop-b10`)
+- **Request / Changes / Result**: Refreshed all `22` rows of `results/project_popularity.csv` to the `2026-12-24T19:44:06Z` live GitHub telemetry snapshot and synchronized Section 6 telemetry tables plus maintenance, freshness, and manageability bullets across all `38` EN/FR solution sheets (`docs/{en,fr}/solutions/*.md`) across PRs `#936`-`#945`, restoring strict `2026-12-24T19:44:06Z` matching in `tests/test_solution_sheets_tier5.py` with zero remaining `2026-11-20` entries; `45/45` unit tests pass (`< 14,500`-byte diff per PR).
+
 ### ACT-294 - Refresh 4-CSV V2 Benchmark Suite and Lockstep Solution Sheets (`#781`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#781` (`data/issue-781-v2-p10j`)
 - **Request / Changes / Result**: Refreshed all 10 V2 benchmark topologies (plus `pgedge-delta-apply` across `pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming`, `pg17-logical`, `pg-birep`, `pgedge`, `bucardo`, `citus`, `yugabyte`, `cockroach`) across `results/benchmark_summary.csv` (`70` rows), `results/benchmark_wan_sweep.csv` (`27` rows), `results/benchmark_extended_workloads.csv` (`40` rows), and `results/benchmark_concurrency_sweep.csv` (`50` rows), and synchronized all corresponding EN/FR solution sheets, `README.md`, `README.fr.md`, EN/FR Chapter 06 tables/takeaways, and `tests/test_solution_sheets_tier5.py` across PRs `#809`-`#935` (deferred PG 19 solution-sheet metadata and `results/benchmark_summary_part{1,2}.json` split updates to follow-up); `45/45` unit tests pass (`< 14,500`-byte diff per PR).

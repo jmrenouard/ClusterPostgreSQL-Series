@@ -108,15 +108,15 @@ Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **PostgreSQL Core (`#1/#15/#16/#17`)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`postgres/postgres`](https://github.com/postgres/postgres) (`Org / 6`) | 22894 / 6123 / 589 | 66091 / 3446 | 58* / 0 | C / `NOASSERTION` | `REL_19_0` / `2026-11-20T16:52:40Z` |
-| **Patroni HA (`#15b` compagnon)** | `Yes` -- `Primary` | [`patroni/patroni`](https://github.com/patroni/patroni) (`Org / 1`) | 8847 / 1049 / 124 | 2713 / 142 | 246 / 68 | Python / `MIT` | `v4.1.5` / `2026-11-20T17:03:56Z` |
+| **PostgreSQL Core (`#1/#15/#16/#17`)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`postgres/postgres`](https://github.com/postgres/postgres) (`Org / 6`) | 23329 / 6121 / 635 | 66389 / 3442 | 58* / 0 | C / `NOASSERTION` | `REL_19_0` / `2026-12-24T16:16:28Z` |
+| **Patroni HA (`#15b` compagnon)** | `Yes` -- `Primary` | [`patroni/patroni`](https://github.com/patroni/patroni) (`Org / 2`) | 8910 / 1063 / 121 | 2751 / 173 | 250 / 60 | Python / `MIT` | `v5.0.0` / `2026-12-24T19:32:20Z` |
 
-- **Niveau de maintenance :** **Niveau S (Cœur)** + **Niveau A (OSS Actif)** -- `postgres/postgres` (`3446`/12m, `58*` committeurs miroir selon `APP-007`) et `patroni/patroni` (`142`/12m, `246` contributeurs, `68` issues).
-- **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-11-20T16:52:40Z` / `2026-11-20T17:03:56Z`, `3446` / `142` commits/12m, dernières versions `REL_19_0` / `v4.1.5`.
+- **Niveau de maintenance :** **Niveau S (Cœur)** + **Niveau A (OSS Actif)** -- `postgres/postgres` (`3442`/12m, `58*` committeurs miroir selon `APP-007`) et `patroni/patroni` (`173`/12m, `250` contributeurs, `60` issues).
+- **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-12-24T16:16:28Z` / `2026-12-24T19:32:20Z`, `3442` / `173` commits/12m, dernières versions `REL_19_0` / `v5.0.0`.
 - **Maintenabilité opérationnelle :** **Risque faible** -- Cœur multi-éditeurs et HA MIT. Adapter `PGDATA=/var/lib/postgresql/18/docker`, seccomp (`io_uring`) et `setval()` jusqu'à PG 19.
 
 ---

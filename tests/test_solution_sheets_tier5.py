@@ -247,12 +247,6 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
         with (RESULTS / "project_popularity.csv").open(encoding="utf-8", newline="") as fh:
             pop = {r["solution_id"].strip(): r for r in csv.DictReader(fh)}
         self.assertEqual((len(pop), set(pop_map), {s for ss in pop_map.values() for s in ss}), (22, set(SLUGS), set(pop)))
-        # Batch 9 transition override for the 1 native+patroni sheet deferred to Batch 10 (removed in Batch 10).
-        TRANSITION_2026_11_20 = {
-            "postgres-core": {**pop["postgres-core"], "stars": "22894", "forks": "6123", "watchers": "589", "total_commits": "66091", "commits_12m": "3446", "pushed_at": "2026-11-20T16:52:40Z", "snapshot_utc": "2026-11-20T17:26:02Z"},
-            "patroni": {**pop["patroni"], "account_public_repos": "1", "stars": "8847", "forks": "1049", "watchers": "124", "open_issues": "68", "total_commits": "2713", "commits_12m": "142", "contributors": "246", "pushed_at": "2026-11-20T17:03:56Z", "latest_release": "v4.1.5", "snapshot_utc": "2026-11-20T17:26:02Z"},
-        }
-        transition_slugs = {"pg18_native_clustering"}
 
         sec_re = rc(r"(?:popularit.*vitalit|vitalit.*popularit)", re.I)
         sec_hdr = {
@@ -264,8 +258,8 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
             "fr": ["Projet", "Pr\u00e9sence / R\u00f4le Git", "D\u00e9p\u00f4t (`Compte / D\u00e9p\u00f4ts`)", "Stars / Forks / Watch", "Commits (`Tot / 12m`)", "Contrib / Issues", "Lang / SPDX", "Tag / Dernier Push"],
         }
         intro_re = {
-            "en": rc(r"^Live\s+GitHub\s+telemetry\s+\(`(?:2026-11-20T17:26:02Z|2026-12-24T[0-9:]+Z)`,\s+`archived\s+=\s+false`\s+unless\s+`N/A`\):$", re.M),
-            "fr": rc(r"^T\u00e9l\u00e9m\u00e9trie\s+GitHub\s+en\s+direct\s+\(`(?:2026-11-20T17:26:02Z|2026-12-24T[0-9:]+Z)`,\s+`archived\s+=\s+false`\s+sauf\s+`N/A`\)\s+:$", re.M),
+            "en": rc(r"^Live\s+GitHub\s+telemetry\s+\(`2026-12-24T19:44:06Z`,\s+`archived\s+=\s+false`\s+unless\s+`N/A`\):$", re.M),
+            "fr": rc(r"^T\u00e9l\u00e9m\u00e9trie\s+GitHub\s+en\s+direct\s+\(`2026-12-24T19:44:06Z`,\s+`archived\s+=\s+false`\s+sauf\s+`N/A`\)\s+:$", re.M),
         }
         synth_re = {
             "en": (
@@ -295,9 +289,8 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
                     e.append(f"{rel}: expected 1 Sec 6 table, got {len(sec_tabs)}")
                     continue
                 sec_h, hd, pop_rows = sec_tabs[0]
-                slug_pop = TRANSITION_2026_11_20 if slug in transition_slugs else pop
                 prose, sids = pr.get(sec_h, ""), pop_map[slug]
-                snap = slug_pop[sids[0]]["snapshot_utc"].strip()
+                snap = pop[sids[0]]["snapshot_utc"].strip()
                 if not sec_hdr[lang].match(sec_h):
                     e.append(f"{rel}: bad Sec 6 heading {sec_h!r}")
                 if hd != table_hdr[lang] or len(pop_rows) != len(sids):
@@ -313,7 +306,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
                     e.append(f"{rel}: missing tier/status label")
 
                 for sid in sids:
-                    r = slug_pop[sid]
+                    r = pop[sid]
                     repo = r["github_repo"].strip()
                     if repo == "N/A":
                         matched = [rw for rw in pop_rows if rw and prop_re[sid].search(rw[0]) and "N/A" in " | ".join(rw[2:])]
@@ -351,7 +344,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
                         e.append(f"{rel}: {sid} lang/spdx got {p6!r}")
                     if len(p7) != 2 or p7[0].strip("` ") != r["latest_release"].strip() or p7[1].strip("` ") != r["pushed_at"].strip():
                         e.append(f"{rel}: {sid} release/pushed got {p7!r}")
-                if any(slug_pop[s]["commits_12m"].strip() == "0" for s in sids) and (not dormant_re.search(prose) or active_tier_re.search(prose)):
+                if any(pop[s]["commits_12m"].strip() == "0" for s in sids) and (not dormant_re.search(prose) or active_tier_re.search(prose)):
                     e.append(f"{rel}: dormant slug must state dormant/EOL and not Tier S/A")
         self.assertEqual(e, [], "\n".join(e))
 
