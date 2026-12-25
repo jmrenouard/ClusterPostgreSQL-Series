@@ -68,14 +68,14 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | **`pg-birep` (`#1`)** | 882,73 | 17 724,83 | 9,05 / 12,08 ms | 78 | **617,50** | 12,94 / 32,14 ms | -11,2 % |
 | **`pgedge` (`#2`)** | 961,57 | 19 304,29 | 8,31 / 10,09 ms | 81 | **713,82** | 11,19 / 26,80 ms | +7,2 % |
 | **`bucardo` (`#9`)** | 874,65 | 17 548,76 | 9,14 / 11,45 ms | 62 | **514,83** | 15,52 / 43,33 ms | -19,9 % |
-| **`citus` (`#7`)** | 189,44 | 3 796,81 | 42,17 / 50,11 ms | 9 (sur 3 806 ; 3 797 val.) | **21,67** | 364,81 / 633,96 ms | **-93,0 %** |
+| **`citus` (`#7`)** | 189,44 | 3 796,81 | 42,17 / 50,11 ms | 9 (sur 3 806 ; 3 797 val.) | **21,67** | 364,81 / 633,96 ms | **-92,6 %** |
 | **`yugabyte` (`#5`)** | 128,24 | 2 564,80 | 62,25 / 81,48 ms | 0 (sur 2 574) | **5,78** | 1 327,30 / 3 401,33 ms | **-96,7 %** |
 | **`cockroach` (`#6`)** | 44,84 | 1 531,47 | 177,91 / 502,20 ms | **685** (sur 1 587 ; 902 val.) | **10,06** | 715,77 / 2 930,54 ms | **-76,1 %** (14 retries) |
 
 ### Analyse de l'effondrement WAN et du comportement `sysbench`
 1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 173,64 -> **5,78 TPS**, `-96,7 %`, `p95` `3,40 s`). `cockroach` tombe à **10,06 TPS** (`p95` `2,93 s`), `citus` à **21,67 TPS** (`p95` `633,96 ms`) et `pg17-sync-streaming` à **60,05 TPS**. À l'opposé, les architectures **PA/EL** (`pg17-logical` 755,98 TPS, `pgedge` 713,82 TPS, `pg-birep` 617,50 TPS, `bucardo` 514,83 TPS) conservent une latence locale sous 16 ms.
 2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB. À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **685 erreurs** (`tx_failed`), limitant le débit à 44,84 TPS (`p95` `502,20 ms`). Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **0 erreur**, au prix d'une latence moyenne de 62,25 ms.
-3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers. Ce coût d'orchestration limite le débit local à 309,04 TPS (`A`) et 189,44 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
+3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers. Ce coût d'orchestration limite le débit local à 292,14 TPS (`A`) et 189,44 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
 
 ---
 
@@ -144,7 +144,7 @@ Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner
 | **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1948.84`** / **`2125.19`** (**`0` dérive**) | **`2.93x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-95989`) |
 | **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
-| **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `309.04` / `260.76` / `189.44` | **`493.76`** / **`894.14`** / `76.76` | **`1.60x`** / **`3.43x`** (colocalisation 1-shard ; scan `4x25k` `-59.5%`) |
+| **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `260.76` / `189.44` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`3.43x`** (colocalisation 1-shard ; scan `4x25k` `-59.5%`) |
 | **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `173.64` / `99.49` / `2987.24` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.54x`** (`A`), **`5.93x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
 | **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `42.08` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`7.32x`** (`p95 625.042->51.183ms`), **`9.08x`** avec HAProxy `:15480` |
 | **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `44.84` (`fl=685`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`3.43x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` retry `40001`) |
