@@ -93,8 +93,8 @@ Instead, Limitless maps directly onto our live-benchmarked `T5` (`PC/EC` sharded
 | **Consensus / Storage** | 4/6 AZ Storage + Time Sync 2PC | Coord 2PC (no worker Raft) | Per-tablet Raft (`RF=3`) + HLC | Per-range Raft (`RF=3`) + HLC | Single primary (`CA`) |
 | **PG Parity / Extensions** | Aurora PG 16+ (allowlist subset) | **Core `PG 17`** (high parity) | Fork `PG 15` C (`YSQL`, `vector`) | Go `pgwire` (zero C ext.) | **Core `PG 17.11` (`100%`)** |
 | **Sharding & Key Rule** | `sharded` / `reference` / `standard` | **`0A000` w/o dist key (`L2`/`L4`)** | Auto hash/range (`23505` global) | Auto range (`23505` global) | None (local `23505`) |
-| **Reference Anchor (`A_single_rw`)** | Not benchmarked (`APP-005`) | `309.04 TPS` (`0` drift) | `173.64 TPS` (`0` retries) | `42.08 TPS` (`44` retries) | `866.82 TPS` (`23.958 ms` `p95`) |
-| **Reference Anchor (`F_wan_netem_25ms`)** | Not benchmarked (regional AZ) | `21.67 TPS` (`-93.0%` WAN 2PC) | `5.78 TPS` (`-96.7%` WAN Raft) | `10.06 TPS` (`-76.1%` WAN Raft) | N/A |
+| **Reference Anchor (`A_single_rw`)** | Not benchmarked (`APP-005`) | `292.14 TPS` (`0` drift) | `172.04 TPS` (`0` retries) | `145.25 TPS` (`167` retries) | `788.23 TPS` (`24.454 ms` `p95`) |
+| **Reference Anchor (`F_wan_netem_25ms`)** | Not benchmarked (regional AZ) | `18.84 TPS` (`-93.6%` WAN 2PC) | `6.85 TPS` (`-96.0%` WAN Raft) | `21.24 TPS` (`-85.4%` WAN Raft) | N/A |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 

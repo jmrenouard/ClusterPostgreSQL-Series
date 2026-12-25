@@ -84,17 +84,17 @@ $$
 **Why EDB PGD Was Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), EDB Postgres Distributed requires a commercial EnterpriseDB subscription and gated package/container registries. Adding trial-gated proprietary binaries in `env/multi-db-docker-env/` breaks the open, MIT-reproducible `make bench-all` contract.
 
 Instead, each PGD mode maps apples-to-apples onto live-benchmarked baselines in `results/*.csv` (no synthetic TPS or latency values are invented for EDB PGD):
-- **PGD Async + CRDT** shares the `wal_level = logical` local-commit physics of **`#2 pgedge` / `pgedge-delta-apply`** (`1,837.64 TPS`, `0` drift in `D_hot_conflict`, and `646.77 TPS` at `25 ms` WAN).
-- **PGD Eager / CAMO** enters the `PC/EC` Raft-consensus regime bounded by WAN `2 * RTT` physics (`#5 YugabyteDB`: `5.78 TPS` at `25 ms` WAN. `#6 CockroachDB`: `10.06 TPS` at `25 ms` WAN).
+- **PGD Async + CRDT** shares the `wal_level = logical` local-commit physics of **`#2 pgedge` / `pgedge-delta-apply`** (`2,050.63 TPS`, `0` drift in `D_hot_conflict`, and `pgedge` `713.82 TPS` at `25 ms` WAN).
+- **PGD Eager / CAMO** enters the `PC/EC` Raft-consensus regime bounded by WAN `2 * RTT` physics (`#5 YugabyteDB`: `6.85 TPS` at `25 ms` WAN. `#6 CockroachDB`: `21.24 TPS` at `25 ms` WAN).
 - **PGD Write-Lead** behaves operationally like **`#15b Patroni HA`** in single-region OLTP while preserving hot cross-region peers.
 
 | Capability / Baseline | `#4 EDB PGD` *(Arch. Ref., `APP-005`)* | `#2 pgEdge / Spock 5` *(PoC)* | `#1 pg-birep` *(PoC)* | `#5 YugabyteDB` / `#6 CockroachDB` *(PoC)* |
 | :--- | :--- | :--- | :--- | :--- |
 | **Consensus / Quorum** | Embedded Raft (`>=3` nodes/witness) | None (`PA/EL` async) | None (`PA/EL` async) | Per-tablet / Per-range Raft (`RF=3`) |
-| **CRDT / Conflict Fix** | `bdr.crdt_*` + `bdr.conflict_history` + Eager | `spock.delta_apply` (`0` drift `D`) | Halt (`23505`, `-71,063` drift `D`) | Native ACID Raft (`0` drift `D`) |
+| **CRDT / Conflict Fix** | `bdr.crdt_*` + `bdr.conflict_history` + Eager | `spock.delta_apply` (`0` drift `D`) | Halt (`23505`, `-107,336` drift `D`) | Native ACID Raft (`0` drift `D`) |
 | **DDL Serialization** | **Raft Global DDL Lock** | Event trigger (no global lock) | Manual per node (`L5` fails) | Distributed transactional DDL |
 | **Horizontal Sharding** | No (full copy per node) | No (full copy per node) | No (full copy per node) | **Yes (automatic tablet/range sharding)** |
-| **Reference Empirical Anchor** | Not benchmarked (`APP-005`) | `1,837.64 TPS` CRDT (`D`), `646.77 TPS` (`25 ms`) | `875.91 TPS` (`A`), `824.04 TPS` (`25 ms`) | `5.78` / `10.06 TPS` at `25 ms` WAN (`PC/EC`) |
+| **Reference Empirical Anchor** | Not benchmarked (`APP-005`) | `2,050.63 TPS` CRDT (`D`), `713.82 TPS` (`25 ms`) | `695.30 TPS` (`A`), `617.50 TPS` (`25 ms`) | `6.85` / `21.24 TPS` at `25 ms` WAN (`PC/EC`) |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
