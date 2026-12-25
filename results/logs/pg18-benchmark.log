@@ -1,66 +1,62 @@
-=== PostgreSQL 18.6 Empirical Benchmark & Capability Summary ===
-engine: PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) | PGDATA=/var/lib/postgresql/18/docker (VOL=/var/lib/postgresql)
-defaults: io_method=worker (io_workers=3) | data_checksums=on | substream=p (parallel) | io_uring=EPERM in container
-aio_ab: cold_seq_scan worker=829.4ms vs sync=1018.3ms (-18.5%) | warm_avg 385.0 vs 352.5ms | pgbench_rw 290.75 vs 323.98 TPS
-uuidv7: 50/50 concurrent dual-node pg18-birep inserts converged (0x 23505, 0 B-tree inversions); H_append_only=2066.70 TPS
-conflicts: confl_insert_exists=2 confl_update_origin_differs=1/2 confl_update_missing=1 confl_delete_origin_differs=1 confl_multiple_unique_conflicts=1
-logical_limits: publish_generated_columns=stored (pubgencols=s); FOR ALL SEQUENCES & REFRESH SEQUENCES -> SQLSTATE 42601 (seq stuck 1|false -> 23505)
-=== [pg18-standalone] Start (15 suites, PG_SCALE=2) ===
-  A_single_rw: tps=784.43 avg=10.181ms p95=25.372ms PASS_SINGLE_PRIMARY drift=0
-  B1_disjoint_rw: tps=712.7 avg=11.204ms p95=22.979ms PASS_SINGLE_PRIMARY drift=0
-  B2_overlap_rw: tps=506.21 avg=15.783ms p95=41.373ms PASS_SINGLE_PRIMARY drift=0
-  C_multinode_ro: tps=42373.67 avg=0.335ms p95=0.605ms
-  D_hot_conflict: tps=2117.66 avg=3.757ms p95=7.677ms PASS_SINGLE_PRIMARY drift=0
-  E_sysbench_oltp_rw: tps=1046.67 qps=21022.08 avg=7.64ms p95=10.46ms
-  E2_sysbench_oltp_ro: tps=2000.88 qps=32014.06 avg=3.99ms p95=4.82ms
-  E3_sysbench_oltp_wo: tps=1382.15 qps=8345.42 avg=5.78ms p95=10.27ms
-  E4_sysbench_point_select: tps=130850.73 qps=130850.73 avg=0.12ms p95=0.32ms
-  H_append_only_insert: tps=1956.76 avg=4.068ms p95=7.841ms PASS_SINGLE_PRIMARY drift=0
-  G_conc_c1: tps=308.55 avg=3.231ms p95=4.772ms
-  G_conc_c4: tps=753.53 avg=5.292ms p95=9.585ms
-  G_conc_c8: tps=832.54 avg=9.592ms p95=23.844ms
-  G_conc_c16: tps=692.76 avg=23.039ms p95=68.345ms
-  G_conc_c32: tps=813.91 avg=39.185ms p95=126.022ms
+=== [pg18-standalone] Start ===
+  env: PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) | io_method=worker | checksums=on
+  [pg18-standalone] A_single_rw: tps=766.25 avg=10.425ms p95=27.14ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-standalone] B1_disjoint_rw: tps=858.63 avg=9.3ms p95=17.628ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-standalone] B2_overlap_rw: tps=844.49 avg=9.46ms p95=22.984ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-standalone] C_multinode_ro: tps=49599.55 avg=0.291ms p95=0.402ms PASS drift=0
+  [pg18-standalone] D_hot_conflict: tps=2526.0 avg=3.149ms p95=4.431ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-standalone] E_sysbench_oltp_rw: tps=1047.13 qps=21018.07 p95=8.74ms err=63
+  [pg18-standalone] E2_sysbench_oltp_ro: tps=2007.44 qps=32119.11 p95=4.41ms err=0
+  [pg18-standalone] E3_sysbench_oltp_wo: tps=1890.07 qps=11407.85 p95=5.57ms err=211
+  [pg18-standalone] E4_sysbench_point_select: tps=131618.05 qps=131618.05 p95=0.27ms err=0
+  [pg18-standalone] H_append_only_insert: tps=3495.86 p95=2.654ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-standalone] G_conc_c1: tps=416.01 avg=2.399ms p95=2.882ms
+  [pg18-standalone] G_conc_c4: tps=811.8 avg=4.912ms p95=8.155ms
+  [pg18-standalone] G_conc_c8: tps=918.44 avg=8.692ms p95=21.139ms
+  [pg18-standalone] G_conc_c16: tps=781.51 avg=20.434ms p95=61.392ms
+  [pg18-standalone] G_conc_c32: tps=823.41 avg=38.74ms p95=119.879ms
 === [pg18-standalone] Down ===
-=== [pg18-async-streaming] Start (18 suites, PG_SCALE=2) ===
-  A_single_rw: tps=558.34 avg=14.298ms p95=36.662ms PASS_SINGLE_PRIMARY drift=0
-  B1_disjoint_rw: tps=349.25 avg=22.865ms p95=52.793ms PASS_SINGLE_PRIMARY drift=0
-  B2_overlap_rw: tps=353.3 avg=22.623ms p95=65.751ms PASS_SINGLE_PRIMARY drift=0
-  C_multinode_ro: tps=47548.05 avg=0.31ms p95=0.558ms
-  D_hot_conflict: tps=2277.43 avg=3.47ms p95=5.498ms PASS_SINGLE_PRIMARY drift=0
-  E_sysbench_oltp_rw: tps=980.72 qps=19704.25 avg=8.15ms p95=9.91ms
-  E2_sysbench_oltp_ro: tps=1706.9 qps=27310.33 avg=4.68ms p95=6.43ms
-  E3_sysbench_oltp_wo: tps=1809.82 qps=10921.73 avg=4.42ms p95=6.32ms
-  E4_sysbench_point_select: tps=126416.9 qps=126416.9 avg=0.13ms p95=0.32ms
-  H_append_only_insert: tps=1423.07 avg=5.603ms p95=12.339ms PASS_SINGLE_PRIMARY drift=0
-  F_wan_netem_10ms: tps=616.99 avg=12.944ms p95=31.593ms
-  F_wan_netem_25ms: tps=554.93 avg=14.395ms p95=36.938ms
-  F_wan_netem_50ms: tps=407.97 avg=19.576ms p95=57.339ms
-  G_conc_c1: tps=399.68 avg=2.492ms p95=3.233ms
-  G_conc_c4: tps=586.07 avg=6.806ms p95=11.553ms
-  G_conc_c8: tps=651.46 avg=12.256ms p95=29.941ms
-  G_conc_c16: tps=634.12 avg=25.183ms p95=72.015ms
-  G_conc_c32: tps=624.85 avg=51.046ms p95=163.092ms
+=== [pg18-async-streaming] Start ===
+  env: PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) | io_method=worker | checksums=on
+  [pg18-async-streaming] A_single_rw: tps=600.34 avg=13.309ms p95=34.281ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-async-streaming] B1_disjoint_rw: tps=638.7 avg=12.509ms p95=22.827ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-async-streaming] B2_overlap_rw: tps=559.02 avg=14.296ms p95=37.006ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-async-streaming] C_multinode_ro: tps=46875.78 avg=0.323ms p95=0.509ms PASS drift=0
+  [pg18-async-streaming] D_hot_conflict: tps=2219.53 avg=3.585ms p95=5.548ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-async-streaming] E_sysbench_oltp_rw: tps=943.75 qps=18950.51 p95=10.27ms err=63
+  [pg18-async-streaming] E2_sysbench_oltp_ro: tps=1997.26 qps=31956.21 p95=4.49ms err=0
+  [pg18-async-streaming] E3_sysbench_oltp_wo: tps=1547.64 qps=9352.61 p95=7.04ms err=201
+  [pg18-async-streaming] E4_sysbench_point_select: tps=132902.93 qps=132902.93 p95=0.27ms err=0
+  [pg18-async-streaming] H_append_only_insert: tps=2577.13 p95=3.696ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-async-streaming] G_conc_c1: tps=373.6 avg=2.671ms p95=3.066ms
+  [pg18-async-streaming] G_conc_c4: tps=563.48 avg=7.085ms p95=12.925ms
+  [pg18-async-streaming] G_conc_c8: tps=629.4 avg=12.69ms p95=32.416ms
+  [pg18-async-streaming] G_conc_c16: tps=665.97 avg=23.971ms p95=70.658ms
+  [pg18-async-streaming] G_conc_c32: tps=526.14 avg=59.656ms p95=199.001ms
+  [pg18-async-streaming] F_wan_netem_10ms: tps=681.62 avg=11.71ms p95=29.553ms
+  [pg18-async-streaming] F_wan_netem_25ms: tps=556.82 avg=14.349ms p95=38.575ms
+  [pg18-async-streaming] F_wan_netem_50ms: tps=664.41 avg=12.024ms p95=29.688ms
 === [pg18-async-streaming] Down ===
-=== [pg18-sync-streaming] Start (18 suites, PG_SCALE=2) ===
-  A_single_rw: tps=497.94 avg=16.044ms p95=40.98ms PASS_SINGLE_PRIMARY drift=0
-  B1_disjoint_rw: tps=523.12 avg=15.268ms p95=28.758ms PASS_SINGLE_PRIMARY drift=0
-  B2_overlap_rw: tps=472.2 avg=16.918ms p95=41.126ms PASS_SINGLE_PRIMARY drift=0
-  C_multinode_ro: tps=32258.16 avg=0.46ms p95=1.011ms
-  D_hot_conflict: tps=1223.75 avg=6.521ms p95=10.034ms PASS_SINGLE_PRIMARY drift=0
-  E_sysbench_oltp_rw: tps=767.63 qps=15443.77 avg=10.41ms p95=13.22ms
-  E2_sysbench_oltp_ro: tps=1869.54 qps=29912.69 avg=4.27ms p95=5.47ms
-  E3_sysbench_oltp_wo: tps=1184.57 qps=7155.74 avg=6.75ms p95=10.09ms
-  E4_sysbench_point_select: tps=122246.91 qps=122246.91 avg=0.13ms p95=0.34ms
-  H_append_only_insert: tps=1760.26 avg=4.532ms p95=5.852ms PASS_SINGLE_PRIMARY drift=0
-  F_wan_netem_10ms: tps=113.71 avg=70.139ms p95=184.95ms
-  F_wan_netem_25ms: tps=41.56 avg=190.244ms p95=529.136ms
-  F_wan_netem_50ms: tps=25.6 avg=309.71ms p95=766.214ms
-  G_conc_c1: tps=286.77 avg=3.48ms p95=4.251ms
-  G_conc_c4: tps=315.12 avg=12.668ms p95=30.628ms
-  G_conc_c8: tps=306.99 avg=26.008ms p95=69.284ms
-  G_conc_c16: tps=425.21 avg=37.483ms p95=109.726ms
-  G_conc_c32: tps=305.22 avg=104.347ms p95=352.464ms
+=== [pg18-sync-streaming] Start ===
+  env: PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) | io_method=worker | checksums=on
+  [pg18-sync-streaming] A_single_rw: tps=508.4 avg=15.715ms p95=39.19ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-sync-streaming] B1_disjoint_rw: tps=485.15 avg=16.465ms p95=30.663ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-sync-streaming] B2_overlap_rw: tps=483.81 avg=16.515ms p95=40.488ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-sync-streaming] C_multinode_ro: tps=46561.24 avg=0.326ms p95=0.512ms PASS drift=0
+  [pg18-sync-streaming] D_hot_conflict: tps=1176.21 avg=6.789ms p95=10.635ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-sync-streaming] E_sysbench_oltp_rw: tps=704.41 qps=14156.18 p95=15.83ms err=57
+  [pg18-sync-streaming] E2_sysbench_oltp_ro: tps=2000.64 qps=32010.23 p95=4.41ms err=0
+  [pg18-sync-streaming] E3_sysbench_oltp_wo: tps=1163.78 qps=7026.98 p95=10.27ms err=133
+  [pg18-sync-streaming] E4_sysbench_point_select: tps=136051.28 qps=136051.28 p95=0.26ms err=0
+  [pg18-sync-streaming] H_append_only_insert: tps=1499.93 p95=6.437ms PASS_SINGLE_PRIMARY drift=0
+  [pg18-sync-streaming] G_conc_c1: tps=258.96 avg=3.856ms p95=4.62ms
+  [pg18-sync-streaming] G_conc_c4: tps=487.76 avg=8.183ms p95=14.916ms
+  [pg18-sync-streaming] G_conc_c8: tps=463.82 avg=17.144ms p95=44.24ms
+  [pg18-sync-streaming] G_conc_c16: tps=387.29 avg=41.213ms p95=129.504ms
+  [pg18-sync-streaming] G_conc_c32: tps=401.99 avg=79.197ms p95=262.012ms
+  [pg18-sync-streaming] F_wan_netem_10ms: tps=132.0 avg=60.429ms p95=148.526ms
+  [pg18-sync-streaming] F_wan_netem_25ms: tps=51.72 avg=153.476ms p95=400.468ms
+  [pg18-sync-streaming] F_wan_netem_50ms: tps=29.23 avg=271.137ms p95=727.615ms
 === [pg18-sync-streaming] Down ===
 === [pg18-logical] Start (18 suites, PG_SCALE=2) ===
   A_single_rw: tps=314.26 avg=25.392ms p95=79.055ms PASS_SINGLE_PRIMARY drift=0
