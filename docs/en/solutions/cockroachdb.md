@@ -8,39 +8,40 @@
 
 | Attribute | Value |
 | :--- | :--- |
-| **Catalog ID** | `#6` (`CockroachDB v24.3.0 Pebble Raft (#6)` in `results/functional_limits_matrix.csv`) |
-| **Benchmark Topology ID** | `cockroach` (`results/*.csv`) |
+| **Catalog ID** | `#6` (`CockroachDB v26.4 Pebble Raft (RF=3)` / `V1`: `v24.3.0`) |
+| **Benchmark Topology ID** | `cockroach` (`cockroach-rc` for `READ COMMITTED` in V5 `results/*.csv`) |
 | **Family / Tier** | `T5` — Distributed Consensus SQL (`Niveau 5`) |
-| **Versions** | `CockroachDB v24.3.0` (V1/V2) / `v25.4.21` (V5 `latest-v25.4`), PG-wire `13.0.0` (Clean-room Go SQL engine + Pebble LSM) |
+| **Versions** | `CockroachDB v26.4.3` (`latest-v26.4`, PG-wire `18.0.0` / `V1`: `v24.3.0`), `HAProxy` (`lts-alpine`) |
 | **CAP / PACELC Profile** | `CP / PC-EC` (`3 (RF=3 SQL)` — Multi-Raft per `64 MiB` Range `RF=3`, HLC bounded) |
-| **License / Deployment** | BSL 1.1 / Enterprise (licensed features) / 3 containers (`docker-compose-cockroach.yml`) |
+| **License / Deployment** | BSL 1.1 / Enterprise / 4 containers (`docker-compose-cockroach.yml`) |
 | **TDE / Encryption at Rest** | **Enterprise / Cloud only**: Store Keys + KMS (`KMIP`/cloud) over Pebble/Raft ([Ch. 14](../14_transparent_data_encryption_tde.md)) |
 
 ---
 
 ## 1. Technology Description & What It Does
 
-**CockroachDB** is a Go distributed SQL engine (`pgwire` `13.0.0`) over **Pebble** LSM and **Multi-Raft** `64 MiB` Ranges (`RF = 3`). Range **Leaseholders** serve local reads while Raft replicates writes.
+**CockroachDB** is a Go SQL engine (`pgwire` `18.0.0`) over **Pebble** LSM and **Multi-Raft** `64 MiB` Ranges (`RF = 3`). `V2`/`T11–T18`/`V5` ran on `v26.4.3` (`V1 L1–L8` on `v24.3.0`), using `_sql_seed` (`generate_series` + `ANALYZE`) because `v26.4.3` rejects `pgbench` `COPY FREEZE`.
 
-Unlike `#5 YugabyteDB` (PG 15 C fork), CockroachDB defaults to strict **`SERIALIZABLE`** optimistic MVCC, lacks PG C extensions, and needs `40001` client retries.
+Unlike `#5 YugabyteDB` (PG 15 C fork), CockroachDB defaults to **`SERIALIZABLE`** MVCC, lacks C extensions, and needs `40001` retries.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-In `env/multi-db-docker-env/docker-compose-cockroach.yml`, three `--insecure` nodes (`crdb_node1..3`) form a symmetric `RF=3` Multi-Raft mesh on `crdb_net` (`--cache=256MiB`, `--max-sql-memory=256MiB`):
+In `docker-compose-cockroach.yml`, `haproxy_cockroach` (`:15480:26257`, `httpchk :8080/health?ready=1`, stats `:15489:8404`) fronts three TLS `RF=3` nodes (`crdb_node1..3`, `--cache=1GiB`, `--max-sql-memory=1GiB`, `3072m`):
 
 ```mermaid
 flowchart TB
-    C["Active-Active Clients"] -->|"pgwire 127.0.0.1:15481->26257<br/>UI :18081->8080"| N1["crdb_node1 (v24.3.0 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
-    C -->|"pgwire 127.0.0.1:15482->26257"| N2["crdb_node2 (v24.3.0 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
-    N3["crdb_node3 (v24.3.0 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
+    C["Active-Active Clients"] -->|"pgwire 127.0.0.1:15480->26257"| HAP["haproxy_cockroach (lts-alpine)<br/>httpchk :8080/health | Stats :15489->8404"]
+    HAP -->|"TLS :15481->26257 | UI :18081"| N1["crdb_node1 (v26.4.3 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
+    HAP -->|"TLS :15482->26257"| N2["crdb_node2 (v26.4.3 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
+    HAP -->|"TLS :15483->26257"| N3["crdb_node3 (v26.4.3 | Pebble)<br/>Go SQL + Leaseholder | RF=3"]
     N1 <-->|"Multi-Raft 64 MiB Ranges + HLC + Parallel 2PC"| N2
     N2 <-->|"Multi-Raft 64 MiB Ranges + HLC + Parallel 2PC"| N3
     N1 <-->|"Multi-Raft 64 MiB Ranges + HLC + Parallel 2PC"| N3
 ```
 
-Multi-writer runs (`B1`–`D`, `H`) drive `crdb_node1` and `crdb_node2` (`user=root`) while `crdb_node3` joins Raft quorum (`conv_chk` verifies all 3 nodes. `tc netem` delays `crdb_node2` and `crdb_node3`).
+In `V5`, `haproxy_cockroach` (`:15480`) fronts `A`/`E*`/`F*`/`G*`, while `B1`–`D` and `H` hit `crdb_node1`/`crdb_node2` directly (`V2` omits HAProxy, `node3` stays in Raft quorum, `conv_chk` checks all 3).
 
 ---
 
@@ -58,7 +59,7 @@ $$
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
 | **`SERIALIZABLE` + `40001` Retry** *(PoC Default)* | Global MVCC + intents | Optimistic concurrency (`T17` `2.3 s` intent wait); client retries `40001` | `167`/`240`/`148` retries (`A`/`B1`/`B2`); `1715` failed in retry-less `E` | Zero anomalies; collapses if client omits retry |
-| **Opt-in `READ COMMITTED`** *(Arch. v24.x — Not in PoC)* | `sql.defaults.default_transaction_isolation` | Pessimistic lock waiting in v23.2+/v24.x (disabled in PoC) | Sharply cuts `40001` aborts under hot-row contention | Relaxes serializability to read committed |
+| **`READ COMMITTED` (`cockroach-rc` V5)** | `sql.txn.read_committed_isolation.enabled` + `root` | `PGOPTIONS=-c default_transaction_isolation=read\ committed` (V5) | Zero `40001` retries (`834->0` in `E`, `153.76 TPS`) | Relaxes serializability to read committed |
 | **Follower Reads** *(Arch. — Not in PoC)* | `AS OF SYSTEM TIME follower_read_timestamp()` | Serves historical reads from closest non-leaseholder Raft replica | Offloads cross-region read RTT to local DC | Bounded staleness (~`4.8 s` behind current HLC) |
 | **Multi-Region Survival & Localities** *(Arch.)* | `SURVIVE ZONE \| REGION`, `REGIONAL BY ROW`, `GLOBAL` | Pins range leaseholders/voters or replicates read-mostly `GLOBAL` tables | Automates geo-placement and regional failover | Higher write RTT for `SURVIVE REGION` quorum |
 | **`unique_rowid()` vs. `SEQUENCE CACHE 1`** *(PoC `L1`/`T18`)* | `INT8 DEFAULT unique_rowid()` (`17.72 ms`) | 64-bit timestamp+node ID avoids hot index tail (`L2` hidden `rowid`) | Zero `23505`; `SEQUENCE CACHE 1` takes `46.07 ms` (`T18` `next=51`) | `unique_rowid()` is non-monotonic; `CACHE 1` slow |
@@ -78,7 +79,7 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (99th-percentile latency is not recorded in `results/`).
+`V1/V2` ran at `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20`: `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1,407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`). Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -117,7 +118,7 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 
 | Probe | Observed Empirical Result |
 | :--- | :--- |
-| `F1` Health | `PASS: CockroachDB v24.3.0 live=3 rf3=True ui=200` |
+| `F1` Health | `PASS: CockroachDB v26.4.3 live=3 rf3=True ui=200` *(V1 `L1–L8` on `v24.3.0`)* |
 | `L1` Serial PK | `PASS: unique_rowid 17.72ms; seq cache=1 46.07ms` |
 | `L2` Keyless Table | `PASS: auto-injected hidden rowid PK; upfront unique_rowid() PK works` |
 | `L3` Lost Update | `PASS with retry: Serializable raw hit 9x 40001 (WriteTooOldError); retry bal=1100 (27 retries)` |
@@ -136,16 +137,16 @@ Ran at `pg_scale = 2`. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are 
 | `T18` Seq Sync (50) | `PASS: global sequence safe on node2 (next_id=51; zero 23505)` |
 | **Verified SQLSTATEs** | `L1–L8: 40001;23505;XCEXF;42601;57014` \| `T11–T18: NONE` |
 
-### Table D — PoC Docker Specification (`env/multi-db-docker-env/`)
+### Table D — PoC Docker & HAProxy Specification (`env/multi-db-docker-env/`)
 
 | Parameter | PoC Setting / Observation |
 | :--- | :--- |
-| **Compose & Scripts** | `docker-compose-cockroach.yml` + `scripts/cockroach/setup_cockroach.sh` + `tests/test_cockroach.sh` |
-| **Nodes & Ports** | `crdb_node1` (`127.0.0.1:15481:26257`, UI `18081:8080`), `crdb_node2` (`15482:26257`), `crdb_node3` (`15483:26257`) |
-| **Image & Resources** | `cockroachdb/cockroach:v24.3.0`, `mem_limit: 1280m`, `--cache=256MiB`, `--max-sql-memory=256MiB`, bridge `crdb_net` |
-| **Key Flags & Setup** | `start --insecure --join=crdb_node1..3:26257`, `cockroach init`, `SHOW ZONE CONFIGURATION` (`num_replicas=3`), `hid INT8 DEFAULT unique_rowid() PRIMARY KEY` on `pgbench_history`. |
+| **Compose & Scripts** | `docker-compose-cockroach.yml` + `scripts/cockroach/setup_cockroach.sh` + `conf/haproxy/cockroach.cfg` + `tests/test_cockroach.sh` |
+| **Nodes & HAProxy** | `crdb_node1..3` (`:15481..15483:26257`, UI `18081:8080`), `haproxy_cockroach` (`:15480:26257` `httpchk :8080`, stats `:15489:8404`) |
+| **Image & Resources** | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`, `3072m`), `--cache=1GiB --max-sql-memory=1GiB`, `haproxy:lts-alpine`, `crdb_net` |
+| **Key Flags & Setup** | `--certs-dir=/cockroach/certs --join=crdb_node1..3:26257`, `cockroach init`, `_sql_seed` (`COPY FREEZE`), `root` + `PGOPTIONS` RC (`V5`). |
 
-> **V5 Stack Upgrade (`v25.4.21` / `cockroach-rc`):** Active `docker-compose-cockroach.yml` upgrades to `cockroachdb/cockroach:latest-v25.4` (`v25.4.21`), `mem_limit: 3072m`, and HAProxy `:15480` (`cockroach-rc` role `bench`, see [Chapter 13](../13_production_tuning_and_realistic_benchmarks.md)).
+> **V5 (`v26.4.3` / `cockroach-rc`):** `v26.4.3` + HAProxy `:15480` + `root` `PGOPTIONS` (`read committed`, Ch. 13, `RCA-036`).
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
@@ -157,7 +158,7 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier A (Active OSS)** -- `cockroachdb/cockroach` logs `6,437` commits/12m (`119,001` total, `1,124` contributors, `32,747` stars, `7,697` open issues).
 - **Currency / Freshness:** **Current -- High Velocity** -- Last push `2026-12-17T19:10:53Z`, `6,437` commits/12m, latest release `v25.4.24`.
-- **Operational Manageability:** **Moderate** -- High Go engineering velocity (`BSL 1.1`, `NOASSERTION` SPDX) requires `40001` retry logic and lacks PG C extensions.
+- **Operational Manageability:** **Moderate** -- High Go velocity (`BSL 1.1`, `NOASSERTION` SPDX) needs `40001` retries and lacks PG C extensions.
 
 ---
 
