@@ -23,10 +23,10 @@ pgedge,E2_sysbench_oltp_ro,2,8,12,1473.77,23580.34,5.42,0,6.43,17697,0,0,PASS,0,
 pgedge,E3_sysbench_oltp_wo,2,8,12,1626.68,9832.29,4.91,0,6.55,19528,217,0,PASS,0,oltp_write_only tables=4 size=10000
 pgedge,E4_sysbench_point_select,2,16,12,120460.48,120460.48,0.13,0,0.3,1446677,0,0,PASS,0,oltp_point_select tables=4 size=10000
 pgedge,H_append_only_insert,2,8,12,2084.29,N/A,3.828,5.254,4.752,24980,0,0,PASS_CONVERGED,0,append_only 2n rows=24980/24980/24980
-bucardo,E2_sysbench_oltp_ro,2,8,12,1757.72,28123.53,4.55,0,5.99,21108,0,0,PASS,0,oltp_read_only tables=4 size=10000
-bucardo,E3_sysbench_oltp_wo,2,8,12,1607.89,9707.55,4.97,0,6.43,20529,193,0,PASS,0,oltp_write_only tables=4 size=10000
-bucardo,E4_sysbench_point_select,2,16,12,143920.93,143920.93,0.11,0,0.28,1728510,0,0,PASS,0,oltp_point_select tables=4 size=10000
-bucardo,H_append_only_insert,2,8,12,1105.99,N/A,7.222,1.98,10.472,13255,0,0,PASS_CONVERGED,0,append_only 2n rows=13255/13255
+bucardo,E2_sysbench_oltp_ro,2,8,12,1442.37,23077.89,5.54,0,6.43,17324,0,0,PASS,0,oltp_read_only tables=4 size=10000
+bucardo,E3_sysbench_oltp_wo,2,8,12,1993.18,12034.87,4.01,0,5.28,23936,228,0,PASS,0,oltp_write_only tables=4 size=10000
+bucardo,E4_sysbench_point_select,2,16,12,104773.04,104773.04,0.15,0,0.36,1258459,0,0,PASS,0,oltp_point_select tables=4 size=10000
+bucardo,H_append_only_insert,2,8,12,1037.3,N/A,7.703,9.929,16.985,12434,0,0,PASS_CONVERGED,0,append_only 2n rows=12434/12434
 citus,E2_sysbench_oltp_ro,2,8,12,180.33,2885.34,44.26,0,58.92,2173,0,0,PASS,0,oltp_read_only tables=4 size=10000
 citus,E3_sysbench_oltp_wo,2,8,12,563.34,3402.62,14.17,0,21.89,6777,68,0,PASS,0,oltp_write_only tables=4 size=10000
 citus,E4_sysbench_point_select,2,16,12,19831.34,19831.34,0.8,0,1.42,238537,0,0,PASS,0,oltp_point_select tables=4 size=10000
