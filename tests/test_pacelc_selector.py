@@ -117,19 +117,22 @@ const eng = ctx.LPPacelcEngine;
 // S1-S4 canonical decision rankings
 for (const ds of ["baseline", "optimized"]) {
   const s1 = eng.rank({ rpo: "zero", wanRttMs: 0, conflictRate: "none", tco: "low", dataset: ds }, ctx);
-  a.strictEqual(s1.top.topology, "pg18-sync-streaming"); a.strictEqual(s1.results[1].topology, "pg17-sync-streaming");
+  a.strictEqual(s1.top.topology, "pg19-sync-streaming"); a.strictEqual(s1.results[1].topology, "pg18-sync-streaming");
   a.strictEqual(s1.top.status, "recommended"); a.strictEqual(s1.top.balance_drift, 0);
   const s3 = eng.rank({ rpo: "async", wanRttMs: 25, conflictRate: "disjoint", tco: "medium", dataset: ds }, ctx);
-  a.strictEqual(s3.top.topology, "pg18-birep"); a.strictEqual(s3.top.status, "recommended");
+  a.strictEqual(s3.top.topology, "pg19-birep"); a.strictEqual(s3.top.status, "recommended");
 }
 const s2b = eng.rank({ rpo: "async", wanRttMs: 25, conflictRate: "counter_crdt", tco: "medium", dataset: "baseline" }, ctx);
 a.strictEqual(s2b.top.topology, "pgedge-delta-apply"); a.strictEqual(s2b.top.balance_drift, 0);
+const by2b = Object.fromEntries(s2b.results.map((r) => [r.topology, r]));
+a.strictEqual(by2b["pg19-birep"].hard_fail, true);
+a(by2b["yt-cluster"].reasons.some((r) => r.text.includes("XA 0 drift, low TPS")));
 const s2o = eng.rank({ rpo: "async", wanRttMs: 25, conflictRate: "counter_crdt", tco: "medium", dataset: "optimized" }, ctx);
 a.strictEqual(s2o.top.topology, "pgedge"); a.strictEqual(s2o.top.balance_drift, 0);
 const s4 = eng.rank({ rpo: "zero", wanRttMs: 0, conflictRate: "high_contention", tco: "high", dataset: "baseline" }, ctx);
 a.strictEqual(s4.top.topology, "yugabyte"); a.strictEqual(s4.top.balance_drift, 0);
 const byT = Object.fromEntries(s4.results.map((r) => [r.topology, r]));
-for (const [tp, dr] of [["pg-birep", -107336], ["pgedge", -247809], ["bucardo", -366798], ["pg18-birep", -94889]]) {
+for (const [tp, dr] of [["pg-birep", -107336], ["pgedge", -247809], ["bucardo", -366798], ["pg18-birep", -94889], ["pg19-birep", -95197]]) {
   a.strictEqual(byT[tp].status, "incompatible"); a.strictEqual(byT[tp].balance_drift, dr);
 }
 const s4wb = eng.rank({ rpo: "zero", wanRttMs: 25, conflictRate: "high_contention", tco: "high", dataset: "baseline" }, ctx);
