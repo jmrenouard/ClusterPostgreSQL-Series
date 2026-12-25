@@ -74,7 +74,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `57.0 TPS` (`-86.1%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
+| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `57.0 TPS` (`-88.2%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
 | **Zero Drift (`0`):** No `A`–`D` conflicts; zero `40001`; `RPO = 0` on `SIGKILL` (`T16`: `20/20`). | **Single-Writer:** Standby writes fail (`25006`, `T12`, `T13`); write scale needs sharding (`#7`) or MM. |
 | **High Read Scale:** `38179.27` (async) / `54483.07 TPS` (sync) on `C`; `117421.55` / `124105.25 TPS` on `E4`. | **Binary Lockstep:** Requires identical major PG version, CPU arch, and `glibc` (cannot cross PG 15 -> 17). |
 | **Fenced HA (Patroni):** `etcd` Raft election + HAProxy drop without app logic. | **Slot WAL Bloat (`L7`):** Offline slots keep WAL (`3088B` in test) without `max_slot_wal_keep_size`. |

@@ -22,7 +22,7 @@
 
 **PostgreSQL 17 Standalone** (`pg17-standalone`) is a single-instance relational server with no physical standbys, logical subscribers, coordinators, or quorum consensus. In this study, it acts as the **zero-replication control baseline** for all multi-node benchmarks.
 
-By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput. Suite A replication overhead percentages (e.g., `-48.1%` for sync streaming on LAN at `409.48 TPS`, or `-92.8%` for sync `25 ms` WAN at `57.0 TPS` vs standalone `788.23 TPS` — i.e., `-86.1%` relative to sync LAN `409.48 TPS`) are measured from this baseline.
+By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput. Suite A replication overhead percentages (e.g., `-38.8%` for sync streaming on LAN at `482.52 TPS`, or `-92.8%` for sync `25 ms` WAN at `57.0 TPS` vs standalone `788.23 TPS` — i.e., `-88.2%` relative to sync LAN `482.52 TPS`) are measured from this baseline.
 
 ---
 
