@@ -94,13 +94,13 @@ $$
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **OpenTenBase (#8)** | `Yes` -- `Primary (PG-XL/XC Successor)` | [`OpenTenBase/OpenTenBase`](https://github.com/OpenTenBase/OpenTenBase) (`Org / 14`) | 816 / 636 / 112 | 817 / 14 | 64 / 421 | C / `NOASSERTION` | `v5.0` / `2026-11-09T13:23:30Z` |
+| **OpenTenBase (#8)** | `Yes` -- `Primary (PG-XL/XC Successor)` | [`OpenTenBase/OpenTenBase`](https://github.com/OpenTenBase/OpenTenBase) (`Org / 14`) | 1304 / 749 / 112 | 817 / 14 | 64 / 428 | C / `NOASSERTION` | `v5.0` / `2026-11-09T13:23:30Z` |
 
-- **Niveau de maintenance :** **Niveau C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` compte `14` commits/12m (`817` total, `64` contributeurs, `816` stars, `421` issues). Postgres-XC est retiré et Postgres-XL figé sur PG 10.
+- **Niveau de maintenance :** **Niveau C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` compte `14` commits/12m (`817` total, `64` contributeurs, `1 304` stars, `428` issues). Postgres-XC est retiré et Postgres-XL figé sur PG 10.
 - **Fraîcheur / Actualité :** **Cadence faible** -- Dernier push `2026-11-09T13:23:30Z`, `14` commits/12m, dernière version `v5.0`.
 - **Maintenabilité opérationnelle :** **Risque élevé** -- Noyau forké `PG 10–11` (`MulanPSL-2.0` / SPDX `NOASSERTION`) et pile 4 rôles GTM/CN/DN très lourds face à `#7 Citus`.
 
