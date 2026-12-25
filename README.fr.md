@@ -99,6 +99,7 @@ Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tuto
 
 | # | Document Français (`docs/fr/`) | Document Anglais (`docs/en/`) | Thème couvert |
 |:-:|:---|:---|:---|
+| **00** | [Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) | [Study Syllabus & Glossary](docs/en/00_study_syllabus_and_glossary.md) | Programme en 4 modules (01–15), labos Docker et glossaire de 35 termes |
 | **01** | [Synthèse exécutive et taxonomie](docs/fr/01_synthese_et_taxonomie.md) | [Executive Summary & Taxonomy](docs/en/01_executive_summary_and_taxonomy.md) | Problématique WAL unique, taxonomie 7 familles / 15 solutions, Mermaid |
 | **02** | [Fondements théoriques (CAP, PACELC, conflits)](docs/fr/02_fondements_theoriques_cap_pacelc_conflits.md) | [Theoretical Foundations](docs/en/02_theoretical_foundations_cap_pacelc_conflicts.md) | CAP/PACELC, 4 classes de conflits, équations RPO/RTO, RTT WAN, HLC |
 | **03a** | [Catalogue : natif PG, extensions et baselines](docs/fr/03a_catalogue_natif_et_extensions.md) | [Native & Extension Solutions](docs/en/03a_solutions_native_and_extensions.md) | `#1` PG natif, `#2` pgEdge/Spock 5, `#3` pglogical 2, `#4` EDB PGD (Com.), `#15` Baselines |
@@ -110,10 +111,11 @@ Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tuto
 | **08** | [Limites empiriques et modes de défaillance](docs/fr/08_limites_et_modes_de_defaillance.md) | [Limits & Failure Modes](docs/en/08_limits_and_failure_modes.md) | Catalogue `L1`–`L8` + `T11`–`T18`, `SQLSTATE` vérifiés (`23505`, `55000`, `40001`, `25006`) |
 | **09** | [Méthodologie benchmarks et graphiques Log10](docs/fr/09_methodologie_benchmarks_et_graphiques.md) | [Benchmarks Methodology & Charts](docs/en/09_benchmarks_methodology_and_charts.md) | Protocole `pgbench`/`sysbench`/`netem`, échelles `log10`, 7 PNG et `dashboard/` |
 | **10** | [Streaming Physique vs Logique vs Multi-Maîtres](docs/fr/10_comparatif_streaming_logique_multimaster.md) | [Streaming vs Logical vs Multi-Master](docs/en/10_streaming_vs_logical_vs_multimaster.md) | 5 niveaux, matrice 25 critères, piège séquences `23505`, upgrades PG 15->17->18 |
-| **11** | [Popularité, Présence Git et Vitalité de l'Écosystème](docs/fr/11_popularite_et_vitalite_ecosysteme.md) | [Ecosystem Popularity & Vitality](docs/en/11_ecosystem_popularity_and_vitality.md) | Télémétrie GitHub API (21 entrées, 18 dépôts publics), étoiles, commits 12m, `chart_08`–`09` |
+| **11** | [Popularité, Présence Git et Vitalité de l'Écosystème](docs/fr/11_popularite_et_vitalite_ecosysteme.md) | [Ecosystem Popularity & Vitality](docs/en/11_ecosystem_popularity_and_vitality.md) | Télémétrie GitHub API (22 entrées, 19 dépôts publics), étoiles, commits 12m, `chart_08`–`09` |
 | **12** | [Évolution du Clustering PostgreSQL 18.6 et Benchmarks](docs/fr/12_clustering_postgresql_18_et_benchmarks.md) | [PostgreSQL 18.6 Clustering & Benchmarks](docs/en/12_postgresql_18_clustering_and_benchmarks.md) | PG 16->17->18, AIO `worker`/`io_uring`, `uuidv7()`, 7 `confl_*`, 87 mesures PG 18.6, `chart_10` |
-| **13** | [Optimisation de Production et Benchmarks Réalistes (`PG_SCALE=20`)](docs/fr/13_optimisation_production_et_benchmarks_realistes.md) | [Production Tuning & Realistic Scale Benchmarks](docs/en/13_production_tuning_and_realistic_benchmarks.md) | `fillfactor=90`, `lz4`, `-M prepared`, `delta_apply`, Citus 1-shard, CRDB `v25.4`/RC, YT `v2.6.1`, `chart_12`–`13` |
+| **13** | [Optimisation de Production et Benchmarks Réalistes (`PG_SCALE=20`)](docs/fr/13_optimisation_production_et_benchmarks_realistes.md) | [Production Tuning & Realistic Scale Benchmarks](docs/en/13_production_tuning_and_realistic_benchmarks.md) | `fillfactor=90`, `lz4`, `-M prepared`, `delta_apply`, Citus `15.0` 1-shard, CRDB `v26.4.3`/RC, PG 19.0, YT `1.21.23` (`v2.8.0`), `chart_12`–`13` |
 | **14** | [Chiffrement Transparent (TDE) et Données au Repos](docs/fr/14_chiffrement_transparent_tde.md) | [Transparent Data Encryption (TDE)](docs/en/14_transparent_data_encryption_tde.md) | Hiérarchie `KEK`/`DEK`, `pg_tde` 2.1, KMS (`KMIP`/`OpenBao`/cloud) et matrice TDE sur 18 architectures |
+| **15** | [Clustering PostgreSQL 19.0 et Benchmarks](docs/fr/15_clustering_postgresql_19_et_benchmarks.md) | [PostgreSQL 19.0 Clustering & Benchmarks](docs/en/15_postgresql_19_clustering_and_benchmarks.md) | `wal_level` dynamique, `FOR ALL SEQUENCES`, `REPACK`, `WAIT FOR LSN`, AIO, `87` mesures, `chart_14` |
 
 ---
 
@@ -155,24 +157,26 @@ Les piles opérationnelles, la suite étendue (`T11–T18`) et les benchmarks V2
 ### Commandes `Makefile` essentielles
 
 ```bash
-make init-env        # Initialise le sous-module Git env/multi-db-docker-env (13 piles; harnais v2.6.4)
-make test && make lint  # Valide gouvernance, sécurité, LaTeX, 13 graphiques, Bash et 13 Compose
+make init-env        # Initialise le sous-module Git env/multi-db-docker-env (16 piles; harnais v2.8.0)
+make test && make lint  # Valide gouvernance, sécurité, LaTeX, 14 graphiques, Bash et 16 Compose
 cp .env.example .env
 make build-bench-image  # Construit multi-db-pgbench-sysbench:latest (scripts/Dockerfile.bench)
-make up-pgedge && make test-pgedge && make down-pgedge
-make bench-all && make bench-pg18 && make bench-yt-cluster && make bench-optimized && make popularity && make charts && make dashboard
+make up-pgedge && make setup-pgedge && make test-pgedge && make down-pgedge
+make bench-all && make bench-pg18 && make bench-pg19 && make bench-yt-cluster && make bench-optimized && make popularity && make charts && make dashboard
 make pages-build && make pages-check  # Génère et vérifie le bundle statique hors-ligne GitHub Pages (_site/)
 ```
 
-### Piles Docker disponibles (`env/multi-db-docker-env` `v2.6.4` — voir [`stacks/README.md`](stacks/README.md))
+### Piles Docker disponibles (`env/multi-db-docker-env` `v2.8.0` — voir [`stacks/README.md`](stacks/README.md))
 
 - `pg17-baseline` / `pg-streaming` / `pg-logical` (Standalone, Streaming Async/Sync, Logique Uni PG 17)
-- `pg-birep` (`#1` PG 17 natif `origin = none`), `pgedge-spock` (`#2` Spock 5 + Snowflake), `bucardo` (`#9` Bucardo 5.6)
-- `citus` (`#7` Citus 14.2), `yugabytedb` (`#5` YugabyteDB 2026.1.3 RF=3 + HAProxy `:15470`), `cockroachdb` (`#6` CockroachDB `v25.4.21` RF=3 + HAProxy `:15480` + `cockroach-rc`)
+- `pg-birep` (`#1` PG 17 natif `origin = none`), `pgedge` (`#2` Spock 5.0.15 / PG 19 + Snowflake), `bucardo` (`#9` Bucardo 5.6.0 / PG 18)
+- `citus` (`#7` Citus 15.0 / PG 19), `yugabytedb` (`#5` YugabyteDB `2026.1.3.3-b3` RF=3 + HAProxy `:15470`), `cockroachdb` (`#6` CockroachDB `v26.4.3` RF=3 + HAProxy `:15480` + `cockroach-rc`)
+- `patroni` (`#15b` Patroni PG 19 + `etcd v3.5.17` + HAProxy), `pgpool` (`#11` PgPool-II `4.7.4` PG 19 + Watchdog/HAProxy)
 - `pg18-streaming` / `pg18-logical` / `pg18-birep` (PostgreSQL 18.6 : Standalone, Async/Sync, Logique Uni, BiRep `uuidv7()`)
-- `yt-cluster` (`#18` YT Cluster 1.21.3 sur PG 18.7 : 3 nœuds `dbinvent/yt:1.21.3` XA 2PC `cc=half` / `nodes>=0`)
+- `pg19-streaming` / `pg19-logical` / `pg19-birep` (PostgreSQL 19.0 : Standalone, Async/Sync, Logique Uni `FOR ALL SEQUENCES`, BiRep `uuidv7()`)
+- `yt-cluster` (`#18` YT Cluster `1.21.23` sur PG 18.7 : 3 nœuds `dbinvent/yt:1.21.23` XA 2PC `cc=half` / `nodes>=0`)
 
-Les sorties brutes sont publiées dans `results/` (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`, `benchmark_pg18.csv`, `benchmark_yt_cluster.csv`, `benchmark_optimized.csv`, `functional_limits_matrix.csv`, `extended_functional_matrix.csv`, `functional_limits_pg18.csv`, `functional_limits_yt_cluster.csv`, `project_popularity.csv`).
+Les sorties brutes sont publiées dans `results/` (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`, `benchmark_pg18.csv`, `benchmark_pg19.csv`, `benchmark_yt_cluster.csv`, `benchmark_optimized.csv`, `functional_limits_matrix.csv`, `extended_functional_matrix.csv`, `functional_limits_pg18.csv`, `functional_limits_pg19.csv`, `functional_limits_yt_cluster.csv`, `project_popularity.csv`).
 
 ---
 
