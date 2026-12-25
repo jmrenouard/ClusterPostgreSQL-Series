@@ -17,20 +17,21 @@ Les PoCs reproductibles s'exécutent sous **Docker Engine dans WSL2 (Ubuntu 24.0
 
 ## 2. Topologies PoC et neutralisation du biais réseau NAT
 
-Le harnais exécute **13 piles Docker Compose** couvrant **18 topologies actives** (plus la variante V1/V2 `pgedge-delta-apply`) :
+Le harnais exécute **16 piles Docker Compose** couvrant **23 topologies actives** (plus la variante V1/V2 `pgedge-delta-apply`) dans `v2.8.0` :
 
-| Pile Compose | Topologies actives (18 au total) | Image / Base technique | Nœuds & Routage |
+| Pile Compose | Topologies actives (23 au total) | Image / Base technique | Nœuds & Routage |
 | :--- | :--- | :--- | :--- |
-| `pg17-baseline`, `pg-streaming` (plus `patroni` HA) | `pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming`, Patroni HA (`#15`) | `postgres:17`, Patroni + `etcd` | 1 PG / 2 PG / 3 PG + 3 etcd |
+| `pg17-baseline`, `pg-streaming` (plus `patroni` HA) | `pg17-standalone`, `pg17-async-streaming`, `pg17-sync-streaming`, Patroni HA (`#15`) | `postgres:17`, Patroni `5.0.0` + `etcd` | 1 PG / 2 PG / 3 PG + 3 etcd |
 | `pg-logical` | `pg17-logical` (`#16`) | `postgres:17` | 2 PG, réplication logique uni |
 | `pg-birep` | `pg-birep` (`#1`) | `postgres:17` + HAProxy | 2 PG + 1 HAProxy (`15440`) |
-| `pgedge` | `pgedge` (`#2`, plus V1/V2 `pgedge-delta-apply`) | PG 17 + Spock `5.0.14` + Snowflake | 3 PG + 1 HAProxy (`15450`) |
-| `bucardo` | `bucardo` (`#9`) | PG 17 (`plperl`) + Bucardo `5.6.0` | 2 PG + daemon Perl (`15461`–`15462`) |
-| `citus` | `citus` (`#7`) | `citusdata/citus` (`14.2.0` sur PG 17) | 1 coord (`15490`) + 2 workers |
-| `yugabyte` | `yugabyte` (`#5`) | `yugabytedb/yugabyte:2026.1.3.0` (RF=3) | 3 YSQL (`5433`) + HAProxy `:15470` |
-| `cockroach` | `cockroach`, `cockroach-rc` (`#6`) | `cockroachdb/cockroach:latest-v25.4` (V1/V2 : `v24.3.0`) | 3 CRDB + HAProxy `:15480` |
-| `pg18-streaming`, `pg18-logical`, `pg18-birep` | `pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep` (`#17`) | `postgres:18.6` (`io_method=worker`, `uuidv7()`) | 1 à 3 PG 18.6 + HAProxy |
-| `yt-cluster` | `yt-cluster` (`cc=half`), `yt-cluster-async` (`nodes>=0`, `#18`) | `dbinvent/yt:1.21.3` (PG 18.7) | 3 nœuds `yt_cluster` / `ytserv` |
+| `pgedge` | `pgedge` (`#2`, plus V1/V2 `pgedge-delta-apply`) | PG 19 + Spock `5.0.15` + Snowflake | 3 PG + 1 HAProxy (`15450`) |
+| `bucardo` | `bucardo` (`#9`) | PG 17/18 (`plperl`) + Bucardo `5.6.0` | 2 PG + daemon Perl (incompatible PG 19) |
+| `citus` | `citus` (`#7`) | `citusdata/citus:15.0.0-pg19` | 1 coord (`15490`) + 2 workers |
+| `yugabyte` | `yugabyte` (`#5`) | `yugabytedb/yugabyte:2026.1.3.3-b3` (RF=3) | 3 YSQL (`5433`) + HAProxy `:15470` |
+| `cockroach` | `cockroach`, `cockroach-rc` (`#6`) | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`) | 3 CRDB + HAProxy `:15480` |
+| `pg18-streaming`, `pg18-logical`, `pg18-birep` | `pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep` (`#17`) | `postgres:18` (`18.6`, `io_method=worker`, `uuidv7()`) | 1 à 3 PG 18.6 + HAProxy |
+| `yt-cluster` | `yt-cluster` (`cc=half`), `yt-cluster-async` (`nodes>=0`, `#18`) | `dbinvent/yt:1.21.23` (PG 18.7) | 3 nœuds `yt_cluster` / `ytserv` |
+| `pg19-streaming`, `pg19-logical`, `pg19-birep` | `pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep` (`#19`) | `postgres:19` (`19.0-2.pgdg13+1`) | `wal_level` dyn., `REPACK`, `WAIT FOR LSN`, seqs |
 
 > [!IMPORTANT]
 > **Élimination du biais de port-forwarding WSL2** : Les ports publiés sur `127.0.0.1:154xx` servent uniquement aux scripts de contrôle et d'administration. Tous les tirs de charge (`pgbench` et `sysbench`) sont injectés depuis le **réseau Docker interne (`bridge`)** directement sur les noms DNS de conteneurs afin d'éviter la surcharge du proxy TCP Windows/WSL2 sur les paquets courts.
@@ -92,7 +93,7 @@ Les vagues baseline (`V1-V2`) utilisent `PG_SCALE = 2` (ou `PG_BENCH_SCALE = 10`
 - **Suite E (`sysbench oltp_read_write`)** : Charge analytique/OLTP alternative indépendante de `pgbench` validant le comportement sur transactions multi-requêtes préparées.
 - **Suites `H`, `F_wan` et `G_conc` (`V2-V5`)** : Mesurent les insertions séquentielles (`H`), la latence WAN `tc netem 10/25/50 ms` (`F_wan`) et la montée en charge `V5` (`G_conc`).
 
-Consultez les résultats complets aux chapitres [06](06_resultats_tests_et_benchmarks.md), [12](12_clustering_postgresql_18_et_benchmarks.md) et [13](13_optimisation_production_et_benchmarks_realistes.md).
+Consultez les résultats complets aux chapitres [06](06_resultats_tests_et_benchmarks.md), [12](12_clustering_postgresql_18_et_benchmarks.md), [13](13_optimisation_production_et_benchmarks_realistes.md) et [15](15_clustering_postgresql_19_et_benchmarks.md).
 
 ---
 
@@ -105,3 +106,7 @@ Toute extrapolation des mesures de ce laboratoire vers une production industriel
 3. **Absence de dérive NTP réelle** : Tous les conteneurs partagent le noyau Linux WSL2 et donc exactement la même horloge système ($\epsilon_{\text{clock}} \approx 0$). Les anomalies LWW liées à la dérive horloge réelle ($\Delta t_{\text{skew}} = 5\text{--}100\text{ ms}$) n'apparaissent qu'en multi-machines physique/VM.
 4. **Échelle de données en mémoire** : À `scale = 10` (quelques centaines de mégaoctets), le jeu actif tient en RAM (`shared_buffers` / cache OS). Les coûts de compaction LSM (DocDB/Pebble) et de *VACUUM* (table `bucardo_delta` / heap PG) s'amplifient fortement sur des bases multi-téraoctets.
 5. **Boucle de ré-essai applicative** : Les tests Raft mesurent le taux brut de `40001` et la convergence après ré-essai client. Un logiciel métier sans boucle de retry échoue directement là où le harnais de test converge.
+
+---
+
+**Navigation :** [Index](../../README.fr.md) · [Ch. 04 — Étude comparative](04_etude_comparative_fonctionnalites.md) · [Ch. 06 — Benchmarks](06_resultats_tests_et_benchmarks.md) · [Ch. 15 — Clustering PG 19.0](15_clustering_postgresql_19_et_benchmarks.md) · [English version](../en/05_poc_architectures_and_test_protocol.md)
