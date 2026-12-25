@@ -43,6 +43,14 @@ PG18_TOPOLOGIES = {
     "pg18-birep",
 }
 
+PG19_TOPOLOGIES = {
+    "pg19-standalone",
+    "pg19-async-streaming",
+    "pg19-sync-streaming",
+    "pg19-logical",
+    "pg19-birep",
+}
+
 YT_TOPOLOGIES = {
     "yt-cluster",
     "yt-cluster-async",
@@ -317,6 +325,16 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertEqual(len(m18_rows), 5)
         self.assertEqual({r["topology"].strip() for r in m18_rows}, PG18_TOPOLOGIES)
 
+        pg19_b = RESULTS / "benchmark_pg19.csv"
+        self.assertTrue(pg19_b.is_file(), "Missing benchmark_pg19.csv")
+        with pg19_b.open(encoding="utf-8", newline="") as fh:
+            b19_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(b19_rows), 87)
+        self.assertTrue(required.issubset(b19_rows[0].keys()))
+        self.assertEqual({r["topology"].strip() for r in b19_rows}, PG19_TOPOLOGIES)
+        for r in b19_rows:
+            self.assertGreater(float(r["tps"]), 0.0)
+
         yt_b = RESULTS / "benchmark_yt_cluster.csv"
         self.assertTrue(yt_b.is_file(), "Missing benchmark_yt_cluster.csv")
         with yt_b.open(encoding="utf-8", newline="") as fh:
@@ -387,7 +405,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertIn("jmrenouard/multi-db-docker-env", gm_txt)
 
         mk_txt = (ROOT / "Makefile").read_text(encoding="utf-8")
-        for tok in ("MDB_DIR", "init-env:", "build-bench-image:", "charts:", "dashboard:", "bench-optimized:", "BENCH_OUT_CSV=", "BENCH_LOG_DIR=", "reports/*.md"):
+        for tok in ("MDB_DIR", "init-env:", "build-bench-image:", "charts:", "dashboard:", "bench-pg19:", "bench-optimized:", "BENCH_OUT_CSV=", "BENCH_LOG_DIR=", "reports/*.md"):
             self.assertIn(tok, mk_txt, f"Missing Makefile token: {tok}")
 
         self.assertTrue((SCRIPTS / "setup_pg17_baseline.sh").is_file(), "setup_pg17_baseline.sh must be preserved")

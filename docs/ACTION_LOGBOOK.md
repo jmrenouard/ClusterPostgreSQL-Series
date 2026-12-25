@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-284 - Add PostgreSQL 19 Baseline Benchmark CSV and Artifact Test (`#741`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#741` (`feat/issue-741-pg19-benchmark-csv`)
+- **Request / Changes / Result**: Added `results/benchmark_pg19.csv` (`87` rows across 5 PG 19 topologies), added `PG19_TOPOLOGIES`, `benchmark_pg19.csv`, and `bench-pg19:` checks in `tests/test_benchmark_artifacts.py`; `45/45` unit tests pass (`< 15,000`-char diff).
+
 ### ACT-283 - Add French Study Syllabus and Technical Glossary (`#739`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#739` (`docs/issue-739-study-syllabus-glossary-fr`)
 - **Request / Changes / Result**: Added `docs/fr/00_programme_etude_et_glossaire.md` (4-module curriculum `Ch. 01-15`/`#1-#19`, unified 13-stack lab loop, outcomes, distributed/PG 18/19 glossary, 16 `SQLSTATE` codes) and wired `mkdocs.fr.yml` nav; `45/45` tests pass (`< 15,000`-char diff).
