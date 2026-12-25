@@ -8,7 +8,7 @@ pg17-standalone,E_sysbench_oltp_rw,2,8,20,1064.38,21380.22,7.51,0,8.9,21299,103,
 pg17-sync-streaming,A_single_rw,2,8,20,482.52,N/A,16.559,14.427,42.646,9650,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-187984 pg17_sync_primary:acc=-187984/br=-187984/hist=9650 pg17_sync_standby:acc=-187984/br=-187984/hist=9650
 pg17-sync-streaming,B1_disjoint_rw,2,8,20,515.6,N/A,15.494,11.132,29.992,10308,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=160717 pg17_sync_primary:acc=160717/br=160717/hist=10308 pg17_sync_standby:acc=160717/br=160717/hist=10308
 pg17-sync-streaming,B2_overlap_rw,2,8,20,489.56,N/A,16.32,15.714,41.752,9791,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=247117 pg17_sync_primary:acc=247117/br=247117/hist=9791 pg17_sync_standby:acc=247117/br=247117/hist=9791
-pg17-sync-streaming,C_multinode_ro,2,16,20,54483.07,N/A,0.271,0.091,0.427,1088619,0,0,PASS,0,select_only 16 clients
+pg17-sync-streaming,C_multinode_ro,2,16,20,34744.97,N/A,0.436,0.153,0.705,694048,0,0,PASS,0,select_only 16 clients
 pg17-sync-streaming,D_hot_conflict,2,8,15,1274.59,N/A,6.263,3.676,9.656,19103,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=960772 pg17_sync_primary:acc=960772/br=0/hist=19103 pg17_sync_standby:acc=960772/br=0/hist=19103
 pg17-sync-streaming,E_sysbench_oltp_rw,2,8,20,819.36,16493.23,9.76,0,11.65,16397,118,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-sync-streaming,F_wan_netem_25ms,2,8,15,57.0,N/A,139.564,98.831,353.493,866,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)

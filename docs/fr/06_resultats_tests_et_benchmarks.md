@@ -14,7 +14,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 |:---|---:|---:|---:|---:|---:|
 | **`pg17-standalone`** | 788,23 / 10,13 ms | 877,26 / 9,10 ms | 770,22 / 10,37 ms | **0** (Mono) | 40 865,51 / 0,36 ms |
 | **`pg17-async-streaming`** | 542,93 / 14,72 ms | 546,05 / 14,62 ms | 546,39 / 14,62 ms | **0** (Async) | 38 179,27 / 0,40 ms |
-| **`pg17-sync-streaming`** | 482,52 / 16,56 ms | 515,60 / 15,49 ms | 489,56 / 16,32 ms | **0** (Sync) | 54 483,07 / 0,27 ms |
+| **`pg17-sync-streaming`** | 482,52 / 16,56 ms | 515,60 / 15,49 ms | 489,56 / 16,32 ms | **0** (Sync) | 34 744,97 / 0,44 ms |
 | **`pg17-logical` (`#16`)** | 532,38 / 14,99 ms | 251,63 / 31,75 ms | 355,57 / 22,48 ms | **0** (Logique) | 42 302,43 / 0,35 ms |
 | **`pg-birep` (`#1`)** | 875,91 / 9,12 ms | 820,09 / 9,74 ms | 1 228,60 / 6,50 ms | **-4 567 (Diverge)** | 53 072,52 / 0,28 ms |
 | **`pgedge` LWW (`#2`)** | 556,06 / 14,37 ms | 346,95 / 23,03 ms | 818,65 / 9,76 ms | **-66 328 (Lost Upd.)** | 54 124,99 / 0,27 ms |
@@ -28,7 +28,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 ### Enseignements majeurs des suites A à C
 1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `bucardo` (1 267,77 TPS) et `pg-birep` (1 228,60 TPS) affichent les débits bruts les plus élevés sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `+123 679` (`acc=786206` vs `exp_delta=662527`), `pgedge` LWW de `-66 328` (`-144853` vs `-78525`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=-193944` vs `node2=-208996`, `branches=-27614` vs `-19115`).
 2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 44 (`A`), 87 (`B1`) et 96 (`B2`) ré-essais `SQLSTATE 40001`.
-3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 54 483 TPS en lecture seule (`C`).
+3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 34 745 TPS en lecture seule (`C`).
 
 ---
 
