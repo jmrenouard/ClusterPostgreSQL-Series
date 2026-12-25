@@ -144,14 +144,14 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **YugabyteDB (#5)** | `Yes` -- `Primary` | [`yugabyte/yugabyte-db`](https://github.com/yugabyte/yugabyte-db) (`Org / 314`) | 10670 / 1483 / 222 | 41479 / 5350 | 1217 / 9765 | C / `NOASSERTION` | `v2026.1.3.0` / `2026-11-20T17:22:06Z` |
+| **YugabyteDB (#5)** | `Yes` -- `Primary` | [`yugabyte/yugabyte-db`](https://github.com/yugabyte/yugabyte-db) (`Org / 317`) | 10709 / 1426 / 222 | 42939 / 6191 | 1243 / 10476 | C / `NOASSERTION` | `v2026.1.3.3` / `2026-12-24T19:35:51Z` |
 
-- **Maintenance Level:** **Tier A (Active OSS)** -- `yugabyte/yugabyte-db` logs `5,350` commits/12m (`41,479` total, `1,217` contributors, `10,670` stars, `9,765` open issues).
-- **Currency / Freshness:** **Current -- Daily Active** -- Last push `2026-11-20T17:22:06Z`, `5,350` commits/12m, latest release `v2026.1.3.0`.
+- **Maintenance Level:** **Tier A (Active OSS)** -- `yugabyte/yugabyte-db` logs `6,191` commits/12m (`42,939` total, `1,243` contributors, `10,709` stars, `10,476` open issues).
+- **Currency / Freshness:** **Current -- Daily Active** -- Last push `2026-12-24T19:35:51Z`, `6,191` commits/12m, latest release `v2026.1.3.3`.
 - **Operational Manageability:** **Moderate** -- High engineering velocity (Apache 2.0 core, SPDX `NOASSERTION`). A `2 GiB`/node RAM floor and WAN sensitivity remain key ops constraints.
 
 ---

@@ -144,14 +144,14 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **YugabyteDB (#5)** | `Yes` -- `Primary` | [`yugabyte/yugabyte-db`](https://github.com/yugabyte/yugabyte-db) (`Org / 314`) | 10670 / 1483 / 222 | 41479 / 5350 | 1217 / 9765 | C / `NOASSERTION` | `v2026.1.3.0` / `2026-11-20T17:22:06Z` |
+| **YugabyteDB (#5)** | `Yes` -- `Primary` | [`yugabyte/yugabyte-db`](https://github.com/yugabyte/yugabyte-db) (`Org / 317`) | 10709 / 1426 / 222 | 42939 / 6191 | 1243 / 10476 | C / `NOASSERTION` | `v2026.1.3.3` / `2026-12-24T19:35:51Z` |
 
-- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `yugabyte/yugabyte-db` totalise `5 350` commits/12m (`41 479` total, `1 217` contributeurs, `10 670` stars, `9 765` issues).
-- **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-11-20T17:22:06Z`, `5 350` commits/12m, dernière version `v2026.1.3.0`.
+- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `yugabyte/yugabyte-db` totalise `6 191` commits/12m (`42 939` total, `1 243` contributeurs, `10 709` stars, `10 476` issues).
+- **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-12-24T19:35:51Z`, `6 191` commits/12m, dernière version `v2026.1.3.3`.
 - **Maintenabilité opérationnelle :** **Modéré** -- Vélocité élevée (Apache 2.0, SPDX `NOASSERTION`). Le plancher `2 GiB`/nœud et la sensibilité WAN restent exigeants.
 
 ---
