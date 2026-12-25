@@ -12,7 +12,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 
 | Topologie | A : Single RW (TPS / lat) | B1 : Disjoint RW (TPS / lat) | B2 : Overlap RW (TPS / lat) | Dérive B2 (`balance_drift`) | C : Read-Only 16c (TPS / lat) |
 |:---|---:|---:|---:|---:|---:|
-| **`pg17-standalone`** | 866,82 / 9,22 ms | 920,07 / 8,68 ms | 879,01 / 9,09 ms | **0** (Mono) | 55 614,16 / 0,26 ms |
+| **`pg17-standalone`** | 788,23 / 10,13 ms | 877,26 / 9,10 ms | 770,22 / 10,37 ms | **0** (Mono) | 40 865,51 / 0,36 ms |
 | **`pg17-async-streaming`** | 610,15 / 13,09 ms | 627,39 / 12,73 ms | 584,80 / 13,66 ms | **0** (Async) | 45 358,52 / 0,33 ms |
 | **`pg17-sync-streaming`** | 409,48 / 19,52 ms | 407,41 / 19,61 ms | 465,22 / 17,17 ms | **0** (Sync) | 54 483,07 / 0,27 ms |
 | **`pg17-logical` (`#16`)** | 532,38 / 14,99 ms | 251,63 / 31,75 ms | 355,57 / 22,48 ms | **0** (Logique) | 42 302,43 / 0,35 ms |

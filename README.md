@@ -26,7 +26,7 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 
 | Topology (Solution #) | Suite A Single RW (TPS) | Suite B2 Overlap RW (TPS) | Suite D Hot Conflict TPS (`Drift`) | Suite E `sysbench` TPS (`Failed`) | Suite F WAN `25ms` TPS | Verified SQLSTATE Limits |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`pg17-standalone` (#15)** | `866.82` | `879.01` | `3,128.63` (`0`) | `1,129.51` (`112`) | N/A | `23505` (Single writer) |
+| **`pg17-standalone` (#15)** | `788.23` | `770.22` | `3,128.63` (`0`) | `1,129.51` (`112`) | N/A | `23505` (Single writer) |
 | **`pg17-async-streaming` (#15)** | `610.15` | `584.80` | `2,081.26` (`0`) | `962.84` (`107`) | **`599.61`** (`-2%`) | `25006` RO; WAL seq `66\|true` |
 | **`pg17-sync-streaming` (#15)** | `409.48` | `465.22` | `1,370.10` (`0`) | `819.36` (`118`) | **`57.00`** (`-86%`) | `23505; 25006`; `25.8` @ `50ms` |
 | **`pg17-logical` (#16 Uni)** | `532.38` | `355.57` | `2,386.93` (`0`) | `595.81` (`65`) | **`654.11`** (`0%`) | `55000`; seq trap `23505`; `T12` diverge |
