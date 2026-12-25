@@ -2,7 +2,8 @@
 
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**License:** MIT License
+**License:** MIT License  
+**Language:** [Version française](../fr/10_comparatif_streaming_logique_multimaster.md)
 
 ---
 
@@ -39,12 +40,12 @@ $$
 
 - **Mechanism:** Physical WAL streaming plus `synchronous_standby_names` and `synchronous_commit = on` (standby disk flush) or `remote_apply` (visible on standby before primary `COMMIT` returns).
 - **Strengths:** Strict **`RPO = 0`**, 100% PostgreSQL parity, zero conflicts. Paired with **Patroni + etcd** (`#15`), it delivers fenced automated failover (`RTO ~ 10–30 s`).
-- **Hard Limits:** Commit latency tracks standby RTT: locally (`results/benchmark_summary.csv`), Suite A drops **`52.8%`** (`866.82 -> 409.48 TPS`). At `25 ms` WAN delay (`Suite F`), throughput collapses **`-86.1%`** (`57.00 TPS`, `p95 = 353.49 ms`). Without a `FIRST 1 (s1, s2)` quorum standby list, losing the sole sync standby **stalls all primary writes**.
+- **Hard Limits:** Commit latency tracks standby RTT: locally (`results/benchmark_summary.csv`), Suite A drops **`38.8%`** (`788.23 -> 482.52 TPS`). At `25 ms` WAN delay (`Suite F`), throughput collapses **`-87.6%`** (`60.05 TPS`, `p95 = 330.72 ms`). Without a `FIRST 1 (s1, s2)` quorum standby list, losing the sole sync standby **stalls all primary writes**.
 
 ### Tier 3 — Native Uni-Directional Logical Replication (`pg17-logical`)
 
 - **Mechanism:** `wal_level = logical` decodes WAL with `pgoutput` into row-level `INSERT`/`UPDATE`/`DELETE` streams filtered by `CREATE PUBLICATION` and applied by `CREATE SUBSCRIPTION`.
-- **Strengths:** Table-level granularity, `WHERE` row filters, column lists, writable subscriber for local reporting tables, cross-OS portability, and **zero-downtime cross-major-version upgrades** (PG 15 -> 17 -> 18).
+- **Strengths:** Table-level granularity, `WHERE` row filters, column lists, writable subscriber for local reporting tables, cross-OS portability, and **zero-downtime cross-major-version upgrades** (PG 15 -> 19).
 - **Three Operational Traps:**
   1. **Keyless Tables (`SQLSTATE 55000`):** `UPDATE`/`DELETE` fails on publisher tables without a `PRIMARY KEY` or `REPLICA IDENTITY FULL`.
   2. **No Auto-DDL:** `ALTER TABLE ADD COLUMN` does not propagate. Apply DDL subscriber-first or apply workers halt.
@@ -52,13 +53,13 @@ $$
 
 ### Tier 4 — Native Bidirectional (`pg-birep`) vs Multi-Master Extensions (`pgEdge`, `Bucardo`, `EDB PGD`)
 
-- **Native Bidirectional (`#1 pg-birep`, `origin = none`):** Breaks `A -> B -> A` loops natively in PG 16–18 (`875.91 TPS` Suite A, `824.04` `25 ms` WAN). Without conflict resolution, PK/`UNIQUE` halts (`23505`) and increments diverge (`-71,063` in D), so restrict to disjoint keyspaces.
-- **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`):** Add LWW, global IDs (`snowflake`/`timeshard`), and auto-DDL (`Spock`, `PGD`). Only **CRDT Delta-Apply** (`spock.delta_apply`: `1,837.64 TPS`, **`0` drift** in Suite D) or **EDB PGD CAMO/Eager Raft** avoid Lost Updates (`-278,698` Spock LWW, `-531,620` Bucardo).
+- **Native Bidirectional (`#1 pg-birep`, `origin = none`):** Breaks `A -> B -> A` loops natively in PG 16–19 (`695.30 TPS` Suite A, `617.50` `25 ms` WAN). Without conflict resolution, PK/`UNIQUE` halts (`23505`) and increments diverge (`-107,336` in D), so restrict to disjoint keyspaces.
+- **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`):** Add LWW, global IDs (`snowflake`/`timeshard`), and auto-DDL (`Spock`, `PGD`). Only **CRDT Delta-Apply** (`spock.delta_apply`: `2,050.63 TPS`, **`0` drift** in Suite D) or **EDB PGD CAMO/Eager Raft** avoid Lost Updates (`-247,809` Spock LWW, `-366,798` Bucardo).
 
 ### Tier 5 — Distributed SQL Consensus (`YugabyteDB`, `CockroachDB`) & Sharding (`Citus`)
 
-- **Consensus (`#5 YugabyteDB`, `#6 CockroachDB`):** Per-tablet/range Raft (`RF = 3`) guarantees global `UNIQUE`, `RPO = 0`, and 1-of-3 survival. Costs include `40001` retries (`685` failed `sysbench` tx on CockroachDB), 2-of-3 halt (`57014`), and WAN drop (`5.78` / `10.06 TPS` at `25 ms`).
-- **Sharding (`#7 Citus`):** Scales tenant-keyed PG 17 writes (`0` drift), but blocks non-shard `UNIQUE` (`0A000`), requires Coordinator HA, and drops `-93.0%` (`21.67 TPS`) under `25 ms` WAN 2PC.
+- **Consensus (`#5 YugabyteDB`, `#6 CockroachDB`):** Per-tablet/range Raft (`RF = 3`) guarantees global `UNIQUE`, `RPO = 0`, and 1-of-3 survival. Costs include `40001` retries (`1,715` failed `sysbench` tx on CockroachDB), 2-of-3 halt (`57014`), and WAN drop (`6.85` / `21.24 TPS` at `25 ms`).
+- **Sharding (`#7 Citus`):** Scales tenant-keyed PG 17–19 writes (`0` drift), but blocks non-shard `UNIQUE` (`0A000`), requires Coordinator HA, and drops `-93.6%` (`18.84 TPS`) under `25 ms` WAN 2PC.
 
 ---
 
@@ -72,7 +73,7 @@ $$
 | 4 | **`RPO` (1-Loss)** | `> 0` | **`0`** | `> 0` | `> 0` (CAMO: `0`) | **`0`** (`RF>=3`) |
 | 5 | **Commit Latency** | Local `fsync` | `+ 1*RTT` | Local `fsync` | Local (Eager: Raft) | `2*RTT` Raft / 2PC |
 | 6 | **Standby Writes** | No (`25006`) | No (`25006`) | Yes (drift risk) | Active-Active | Active-Active |
-| 7 | **Major Upgrade** | **No** | **No** | **Yes** (15->17->18) | Yes (`Spock`) | Rolling upgrade |
+| 7 | **Major Upgrade** | **No** | **No** | **Yes** (15->19) | Yes (`Spock`) | Rolling upgrade |
 | 8 | **Cross-OS/ABI** | **No** | **No** | **Yes** | **Yes** | **Yes** |
 | 9 | **Row/Col Filter** | No | No | **Yes** (`WHERE`) | Partial (`repset`) | Placement zones |
 | 10 | **Auto-DDL** | **100%** WAL | **100%** WAL | **No** (manual) | No `#1/#9`; Yes `#2/#4` | **Yes** (global) |
@@ -89,7 +90,7 @@ $$
 | 21 | **Peer Outage** | Primary OK | **Primary stalls** | Primary OK | Peers OK | 1/3 OK; **2/3 halt** |
 | 22 | **Promotion** | `pg_promote` | `pg_promote` | Manual cutover | LB reroute | Auto Raft election |
 | 23 | **Post-Fail Seq** | Auto-safe | Auto-safe | **Manual `setval`** | Step / `snowflake` | Auto-safe |
-| 24 | **WAN `25ms`** | Low (async) | **-86.1%** | Low (async) | Low (`0..-6%`) | **-76% to -97%** |
+| 24 | **WAN `25ms`** | Low (async) | **-87.6%** | Low (async) | Low (`+7% to -20%`) | **-85% to -96%** |
 | 25 | **Ops / TCO** | **Lowest** | **Low** (Patroni) | Low-Med | Med-High | High (Raft/retries) |
 
 ---
@@ -100,14 +101,14 @@ Verified cross-tier results from `results/benchmark_summary.csv`, `results/bench
 
 | Topology | Tier | Suite A TPS | WAN `10 / 25 / 50 ms` TPS | Suite D Drift | `T15` RAW `p50 / p95` | `T18` Peer Sequence State |
 | :--- | :-: | :-: | :-: | :-: | :-: | :--- |
-| **`pg17-async-streaming`** | T1 | `610.15` | `587.2 / 599.6 / 619.4` | `0` | `9.65 / 25.13 ms` | Safe: WAL `66\|true` (`next=67`) |
-| **`pg17-sync-streaming`** | T2 | `409.48` | `121.8 / 57.0 / 25.8` | `0` | `1.88 / 2.74 ms` | Safe: WAL `66\|true` (`next=67`) |
-| **`pg17-logical`** | T3 | `532.38` | `636.6 / 654.1 / 395.5` | `0` | `1.68 / 2.14 ms` | **TRAP:** `1\|false` -> **`23505`** |
-| **`pg-birep`** | T4 | `875.91` | `274.5 / 824.0 / 223.3` | `-71,063` | `1.47 / 2.28 ms` | Std seq `1\|false` -> `23505` (step `+2`) |
-| **`pgedge` (Spock 5)** | T4 | `556.06` | `644.6 / 646.8 / 687.0` | `-278,698` (`0` CRDT) | `1.16 / 1.63 ms` | Std seq `1\|false` -> `23505` (`snowflake`) |
-| **`bucardo`** | T4 | `735.38` | `593.0 / 763.2 / 612.6` | `-531,620` | `548.7 / 1,275 ms` | Std seq `1\|false` -> `23505` |
-| **`citus`** | T5 | `309.04` | `44.4 / 21.7 / 8.8` | `0` | `1.71 / 13.89 ms` | Safe: single coord (`next=51`) |
-| **`yugabyte` / `cockroach`** | T5 | `173.6 / 42.1` | `15.4/5.8/3.1` vs `19.4/10.1/4.5` | `0` / `0` | `2.0/2.8` vs `4.1/5.0 ms` | Safe: Raft (`next=101` / `51`) |
+| **`pg17-async-streaming`** | T1 | `542.93` | `541.2 / 567.8 / 462.8` | `0` | `3.77 / 4.46 ms` | Safe: WAL `66\|true` (`next=67`) |
+| **`pg17-sync-streaming`** | T2 | `482.52` | `122.2 / 60.1 / 17.7` | `0` | `0.98 / 1.43 ms` | Safe: WAL `66\|true` (`next=67`) |
+| **`pg17-logical`** | T3 | `687.72` | `796.5 / 756.0 / 773.3` | `0` | `0.91 / 1.36 ms` | **TRAP:** `1\|false` -> **`23505`** |
+| **`pg-birep`** | T4 | `695.30` | `710.6 / 765.9 / 717.1` | `-107,336` | `0.81 / 1.08 ms` | Std seq `1\|false` -> `23505` (step `+2`) |
+| **`pgedge` (Spock 5)** | T4 | `665.73` | `765.7 / 713.8 / 641.9` | `-247,809` (`0` CRDT) | `0.85 / 1.06 ms` | Std seq `1\|false` -> `23505` (`snowflake`) |
+| **`bucardo`** | T4 | `642.69` | `656.6 / 514.8 / 684.1` | `-366,798` | `544.6 / 1,268 ms` | Std seq `1\|false` -> `23505` |
+| **`citus`** | T5 | `292.14` | `43.9 / 18.8 / 10.3` | `0` | `1.21 / 10.87 ms` | Safe: single coord (`next=51`) |
+| **`yugabyte` / `cockroach`** | T5 | `172.0 / 145.3` | `16.1/6.9/3.4` vs `40.8/21.2/7.4` | `0` / `0` | `1.8/2.1` vs `2.4/7.3 ms` | Safe: Raft (`next=101` / `51`) |
 
 Empirical proof (`T12`, `T18`, `L7`): physical streaming retained `3,088 B` WAL offline, replicated keyless DML + DDL, blocked standby writes (`25006`), and preserved `66|true` across `pg_promote()`. Conversely, `pg17-logical` **diverged** on `T12` (`pub=upd_n1` vs `sub=DELETED`), rejected keyless updates (`55000`), retained `27,320 B` WAL, and hit **`23505`** on failover until `setval()` restored `id=51`.
 
@@ -121,18 +122,18 @@ Empirical proof (`T12`, `T18`, `L7`): physical streaming retained `3,088 B` WAL 
 2. Promote standby (`SELECT pg_promote(wait => true);` or Patroni DCS election) and confirm `pg_is_in_recovery() = f`.
 3. Zero sequence resync or DDL replay is needed. Switch HAProxy or PgBouncer immediately.
 
-### 5.2 Logical Cutover & Zero-Downtime Major Upgrade (`PG 15 -> 17 -> 18`)
+### 5.2 Logical Cutover & Zero-Downtime Major Upgrade (`PG 15 -> 19`)
 
-1. **Pre-flight:** Verify PKs on 100% of tables, load `pg_dump --schema-only` on PG 18, create `PUBLICATION` + `SUBSCRIPTION` (`copy_data = true`).
+1. **Pre-flight:** Verify PKs on 100% of tables, load `pg_dump --schema-only` on the target PG 18/19 node, and create `PUBLICATION` + `SUBSCRIPTION` (`copy_data = true`).
 2. **Freeze & Drain:** Set source read-only (`SET default_transaction_read_only = on`) and wait until `replay_lsn = sent_lsn`.
-3. **Mandatory Sequence Sync (Prevents `23505`):** Advance every sequence on target before opening writes:
+3. **Mandatory Sequence Sync (Prevents `23505`):** On PG 19, run `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`. On PG <= 18, advance every sequence manually before opening writes:
 
 ```sql
 SELECT format('SELECT setval(%L, %s, true);', schemaname || '.' || sequencename, COALESCE(last_value, start_value) + 1000)
 FROM pg_sequences WHERE schemaname = 'public';
 ```
 
-4. **Cutover:** `DROP SUBSCRIPTION`, repoint pooler to PG 18, and retain old primary read-only for fallback.
+4. **Cutover:** `DROP SUBSCRIPTION`, repoint pooler to the target node, and retain old primary read-only for fallback.
 
 ### 5.3 Migration & Selection Guidance
 
@@ -143,8 +144,8 @@ FROM pg_sequences WHERE schemaname = 'public';
 
 ---
 
-## 6. PostgreSQL 18.6 Impact Across Tiers & Ecosystem Vitality
+## 6. PostgreSQL 18.6 & 19.0 Impact Across Tiers & Ecosystem Vitality
 
-- **Tiers 1-4 Under PG 18.6 ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)):** Tested live across `87` benchmark rows ([`results/benchmark_pg18.csv`](../../results/benchmark_pg18.csv)) and `5 x 26` probes ([`results/functional_limits_pg18.csv`](../../results/functional_limits_pg18.csv)), PG 18.6 adds `data_checksums=on` and `io_method=worker`. It adds `substream=p`, `pubgencols=s`, 7 `confl_*` counters, and `uuidv7()` (`pg18-birep` `H` **`2,066.70 TPS`**, `3.30x`, `pg18-logical` **`3,518.49`**, `+85.1%`).
-- **Unchanged Tier Boundaries:** `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` still raise **`SQLSTATE 42601`** in PG 18.6 (PG 19 target). Tier 3 cutovers still require `setval()`, Tier 4 overlapping writes require Spock/PGD CRDTs, and global `RPO=0` ACID stays Tier 5.
-- **Vitality & Charts:** Cross-reference ecosystem bus-factor and 12m commit velocity in [Ch. 11](11_ecosystem_popularity_and_vitality.md) and [`chart_08`](../../assets/charts/chart_08_popularity_stars_forks_log.png) / [`chart_09`](../../assets/charts/chart_09_popularity_commits_activity_log.png) / [`chart_10`](../../assets/charts/chart_10_pg18_vs_pg17_log.png).
+- **Tiers 1-4 Under PG 18.6 ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)) & PG 19.0 ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)):** Tested live across `87` PG 18.6 rows (`pg18-logical` `H` **`3,635.17 TPS`**, `pg18-birep` `H` **`1,988.61 TPS`**) and `87` PG 19.0 rows (`pg19-birep` `H` **`2,335.14 TPS`**, `pg19-logical` `T15` `0.82 ms` p50). PG 18.6 adds `data_checksums=on`, `io_method=worker`, `substream=p`, 7 `confl_*` counters, and `uuidv7()`.
+- **PG 19.0 Resolves Tier 3 Sequence Trap:** `FOR ALL SEQUENCES` and `REFRESH SEQUENCES` pass natively (`75|true` in `T18`), eliminating PG 18's `SQLSTATE 42601`. Dynamic `effective_wal_level`, online `REPACK (CONCURRENTLY)`, and standby `WAIT FOR LSN` streamline Tier 1–3 cutovers. Tier 4 shared writes still require Spock/PGD CRDTs, and global `RPO=0` ACID stays Tier 5.
+- **Vitality & Charts:** Cross-reference ecosystem bus-factor and 12m commit velocity in [Ch. 11](11_ecosystem_popularity_and_vitality.md) and [`chart_08`](../../assets/charts/chart_08_popularity_stars_forks_log.png) / [`chart_09`](../../assets/charts/chart_09_popularity_commits_activity_log.png) / [`chart_10`](../../assets/charts/chart_10_pg18_vs_pg17_log.png) / [`chart_14`](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png).
