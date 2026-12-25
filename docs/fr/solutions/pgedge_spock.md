@@ -72,7 +72,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **CRDT à dérive nulle (`pgedge-delta-apply`) :** Supprime `-278698` (`16,0 %`) de perte sur `D_hot_conflict` (`1837.64 TPS`, dérive `0` x3) et converge `L3` (`1070.00` x3). | **Pertes LWW & `transdiscard` (`B2`/`D`/`L4`) :** LWW perd `-66328` (`B2`) et `-278698` (`D`) ; `L4` écrit `23505` dans `spock.exception_log=1` et diverge (`n1=u1` vs `n2=u2`). |
+| **CRDT à dérive nulle (`pgedge-delta-apply`) :** Supprime `-278698` (`16,0 %`) de perte sur `D_hot_conflict` (`1837.64 TPS`, dérive `0` x3) et converge `L3` (`1070.00` x3). | **Pertes LWW & `transdiscard` (`B2`/`D`/`L4`) :** LWW perd `-41154` (`B2`) et `-278698` (`D`) ; `L4` écrit `23505` dans `spock.exception_log=1` et diverge (`n1=u1` vs `n2=u2`). |
 | **Maillage résilient WAN & Auto-DDL :** Stable à `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=0.85 ms`, `T13` FK `10/10`, `L5` auto-DDL + `TRUNCATE`. | **DML sans PK (`L2`) & `SQL_ASCII` (`T14`) :** Tables sans PK en `default_insert_only` (`UPDATE`/`DELETE` non répliqués) ; `SQL_ASCII` UBI lève `54000` sur `chr(20013)`. |
 | **IDs globaux & reprise panne :** `snowflake.nextval` évite `T18` `23505` ; `L7` retient `309560 B` WAL (`5/5`) ; `T16` SIGKILL garde `20/20` RPO=0 (`21/21` post-redémarrage). | **`output_plugin_libraries` & `lolor` absent :** UBI omet `spock_output` (`42501`) ; `lolor` absent du PoC ; `ignored errors` `sysbench` (`114` `E`/`160` `E3`) = bruit Lua standalone (`112` `E`/`192` `E3`). |
 | **Débit lecture/insertion :** `54124.99 TPS` (`C`), `140124.63 TPS` (`E4`), `2206.6 TPS` (`H` x3) et `81118 rows/s` (`T11`, `519.3 ms` rattrapage). | **Verrous locaux & zéro quorum (`L6`/`L8`) :** `advisory_lock`/`LISTEN` locaux, `TEMP` local ; `transdiscard` masque la divergence sans suivi de `spock.exception_log`. |
@@ -89,7 +89,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 665.73 | N/A | 12.0 / 13.348 / 29.101 | 13310 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 907.42 | N/A | 8.8 / 6.821 / 16.469 | 18131 (0) | 0 | `PASS_CONVERGED` |
-| `B2_overlap_rw` | 8 / 20s | 818.65 | N/A | 9.759 / 11.037 / 28.907 | 16366 (0) | -66328 | `EXPECTED_LIMITATION_LOST_UPDATE` |
+| `B2_overlap_rw` | 8 / 20s | 1017.54 | N/A | 7.847 / 7.115 / 14.608 | 20332 (0) | -41154 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 54124.99 | N/A | 0.273 / 0.089 / 0.431 | 1081446 (0) | 0 | `PASS` |
 | `D_hot_conflict` *(LWW)* | 8 / 15s | 2280.11 | N/A | 3.492 / 3.187 / 5.311 | 34175 (0) | -278698 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `D_hot_conflict` *(`pgedge-delta-apply`)* | 8 / 15s | 1837.64 | N/A | 4.336 / 4.186 / 9.347 | 27545 (0) | 0 | `PASS_CONVERGED` |
@@ -100,7 +100,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `H_append_only_insert` | 8 / 12s | 2206.6 | N/A | 3.607 / 1.848 / 5.074 | 26449 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 646.77 | N/A | 12.324 / 11.513 / 32.402 | 9737 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Détails dérive : `B2` `exp=-78525`, `n1/n2/n3=-144853`. `D` LWW `exp=1737102`, `n1/n2/n3=1458404`. `D` CRDT `exp=1391780`, `n1/n2/n3=1391780`.)*
+*(Détails dérive : `B2` `exp=1102657`, `n1/n2/n3=1061503`. `D` LWW `exp=1737102`, `n1/n2/n3=1458404`. `D` CRDT `exp=1391780`, `n1/n2/n3=1391780`.)*
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
