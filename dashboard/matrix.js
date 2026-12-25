@@ -1,4 +1,4 @@
-/* Functional & Limits Matrix tab controller + shared UI/CSV/sort utilities (L1-L8, T11-T18, PG 18.6, PG 19.0, YT Cluster). */
+/* Functional & Limits Matrix tab controller + shared UI/CSV/sort utilities (L1-L8, T11-T18, PG 18.6, YT Cluster). */
 (function () {
   "use strict";
 
@@ -59,7 +59,7 @@
   W.LPUtil = { TL, TC, TO, upk, dot, bdg, kc, rw, csvCell, buildCSV, exportCSV, toFin, sortRows };
 
   const pMat = (p) => (p && p.cols ? { cols: p.cols, rows: upk(p.cols, p.rows) } : { cols: [], rows: [] });
-  const MAT = { core: pMat(W.LP_MATRIX_CORE), ext: pMat(W.LP_MATRIX_EXT), pg18: pMat(W.LP_MATRIX_PG18), pg19: pMat(W.LP_MATRIX_PG19), yt: pMat(W.LP_MATRIX_YT) };
+  const MAT = { core: pMat(W.LP_MATRIX_CORE), ext: pMat(W.LP_MATRIX_EXT), pg18: pMat(W.LP_MATRIX_PG18), yt: pMat(W.LP_MATRIX_YT) };
   const RXS = [
     [/^EXPECTED_LIMITATION:?\s*/i, "badge-warn", "LIMIT"],
     [/^PASS:?\s*/i, "badge-ok", "PASS"],
