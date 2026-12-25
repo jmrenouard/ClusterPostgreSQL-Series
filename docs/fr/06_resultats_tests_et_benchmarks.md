@@ -20,7 +20,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 | **`pgedge` LWW (`#2`)** | 665,73 / 12,00 ms | 907,42 / 8,80 ms | 1 017,54 / 7,85 ms | **-41 154 (Lost Upd.)** | 40 672,59 / 0,37 ms |
 | **`bucardo` (`#9`)** | 642,69 / 12,43 ms | 816,62 / 9,78 ms | 991,07 / 8,06 ms | **-308 387 (Lost Upd.)** | 39 647,01 / 0,38 ms |
 | **`citus` (`#7`)** | 292,14 / 27,35 ms | 279,05 / 28,63 ms | 285,81 / 27,96 ms | **0** (Converge) | 15 924,95 / 0,98 ms |
-| **`yugabyte` (`#5`)** | 173,64 / 45,88 ms | 194,75 / 41,04 ms | 170,19 / 46,96 ms | **0** (Converge) | 17 150,58 / 0,92 ms |
+| **`yugabyte` (`#5`)** | 172,04 / 46,42 ms | 194,75 / 41,04 ms | 170,19 / 46,96 ms | **0** (Converge) | 17 150,58 / 0,92 ms |
 | **`cockroach` (`#6`)** | 42,08 / 187,60 ms | 60,35 / 132,32 ms | 74,17 / 106,44 ms | **0** (96 retries `40001`) | 13 185,54 / 1,20 ms |
 
 *Désambiguïsation des ID : `#16` (`N3`) désigne `pg17-logical` (le fichier historique `results/functional_limits_matrix.csv` mentionne `#14 Baseline`), tandis que `#14` est réservé aux systèmes historiques à triggers (`Slony-I / Londiste / RubyRep`).*
