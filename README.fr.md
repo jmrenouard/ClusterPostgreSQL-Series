@@ -25,7 +25,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **2 050,63** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
 | **`bucardo`** | Triggers Perl (`#9`) | 642,69 | 991,07 | 982,18 | **-366 798** (Lost Upd.) | 874,65 | **514,83** | `23505`, rejet sans PK |
 | **`citus`** | Sharding MPP (`#7`) | 292,14 | 285,81 | 1 381,76 | **0** | 72,58 | **18,84** (-94 %) | `0A000`, `40001` |
-| **`yugabyte`** | Raft DocDB (`#5`) | 172,04 | 154,98 | 741,05 | **0** | 115,72 | **5,78** (-97 %) | `40001`, `23505`, `0A000` |
+| **`yugabyte`** | Raft DocDB (`#5`) | 172,04 | 154,98 | 741,05 | **0** | 115,72 | **6,85** (-96 %) | `40001`, `23505`, `0A000` |
 | **`cockroach`** | Raft Pebble (`#6`) | 42,08 | 74,17 | 471,61 | **0** | 44,84 | **10,06** (-76 %) | `40001`, `XCEXF`, `42601`, `57014` |
 
 ### Topologies cibles PostgreSQL 18.6 (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)
@@ -74,7 +74,7 @@ Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule 
 
 ### Trois conclusions clés
 1. **L'illusion de la performance asynchrone** : En écriture concurrente (`B2` et `D`), les solutions LWW sans CRDT perdent jusqu'à **49,0 %** des mises à jour (`bucardo`: `-366 798`). Le mode natif `pg-birep` diverge aussi (`-107 336`). Seul **`spock.delta_apply`** (`#2`) préserve une dérive `0` à 2 050,63 TPS sur compteurs numériques.
-2. **Le mur physique de la latence WAN** : L'injection de 25 ms de latence (`Suite F`) effondre les moteurs **PC/EC** (`yugabyte` à 5,78 TPS, `cockroach` à 10,06 TPS). `citus` chute à 18,84 TPS et `pg17-sync-streaming` à 60,05 TPS. À l'inverse, les piles asynchrones **PA/EL** restent entre 515 et 756 TPS localement.
+2. **Le mur physique de la latence WAN** : L'injection de 25 ms de latence (`Suite F`) effondre les moteurs **PC/EC** (`yugabyte` à 6,85 TPS, `cockroach` à 10,06 TPS). `citus` chute à 18,84 TPS et `pg17-sync-streaming` à 60,05 TPS. À l'inverse, les piles asynchrones **PA/EL** restent entre 515 et 756 TPS localement.
 3. **La robustesse du mono-primaire** : Hors besoin impératif d'écriture multi-régions ou de sharding massif, **Patroni + etcd + HAProxy (`#15`)** reste optimal. Il garantit 100 % de compatibilité PostgreSQL (`PostGIS`, `pgvector`, `SERIAL`, `LISTEN/NOTIFY`, `pg_advisory_lock`, PITR `pgBackRest`) sans conflit Write-Write.
 
 ---
