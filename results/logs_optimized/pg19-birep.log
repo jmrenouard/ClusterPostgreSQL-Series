@@ -1,0 +1,227 @@
+=== [pg19-birep] Start (PG_SCALE=20, SB=25000, WARM=5s) ===
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 25459
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.708 ms
+initial connection time = 22.582 ms
+tps = 1699.277478 (without initial connection time)
+  [pg19-birep] A_single_rw: tps=1699.28 qps=N/A avg=4.687ms p95=6.787ms err=0 rt=0 PASS_CONVERGED drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d1.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 7400
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 8.102 ms
+initial connection time = 18.350 ms
+tps = 493.694915 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d2.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 7392
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 8.111 ms
+initial connection time = 19.669 ms
+tps = 493.148097 (without initial connection time)
+  [pg19-birep] B1_disjoint_rw: tps=986.84 qps=N/A avg=8.089ms p95=14.573ms err=0 rt=0 PASS_CONVERGED drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 10866
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 5.516 ms
+initial connection time = 19.533 ms
+tps = 725.130255 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 10892
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 5.504 ms
+initial connection time = 17.884 ms
+tps = 726.712814 (without initial connection time)
+  [pg19-birep] B2_overlap_rw: tps=1451.84 qps=N/A avg=5.49ms p95=7.302ms err=0 rt=0 PASS_CONVERGED drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 350908
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.341 ms
+initial connection time = 27.457 ms
+tps = 23434.472358 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 351185
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.341 ms
+initial connection time = 26.885 ms
+tps = 23447.883451 (without initial connection time)
+  [pg19-birep] C_multinode_ro: tps=46882.36 qps=N/A avg=0.32ms p95=0.509ms err=0 rt=0 PASS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_hot.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 13408
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 3.574 ms
+initial connection time = 23.872 ms
+tps = 1119.112256 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_hot.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 13347
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 3.590 ms
+initial connection time = 24.881 ms
+tps = 1114.160972 (without initial connection time)
+  [pg19-birep] D_hot_conflict: tps=2233.27 qps=N/A avg=3.562ms p95=5.087ms err=0 rt=0 EXPECTED_LIMITATION_DIVERGED drift=-103725
+sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
+
+Running the test with following options:
+Number of threads: 8
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+SQL statistics:
+    queries performed:
+        read:                            193214
+        write:                           55099
+        other:                           27651
+        total:                           275964
+    transactions:                        13773  (917.60 per sec.)
+    queries:                             275964 (18385.67 per sec.)
+    ignored errors:                      28     (1.87 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          15.0085s
+    total number of events:              13773
+
+Latency (ms):
+         min:                                    6.16
+         avg:                                    8.71
+         max:                                   99.26
+         95th percentile:                       10.27
+         sum:                               119976.15
+
+Threads fairness:
+    events (avg/stddev):           1721.6250/3.50
+    execution time (avg/stddev):   14.9970/0.00
+
+  [pg19-birep] E_sysbench_oltp_rw: tps=917.6 qps=18385.67 avg=8.71ms p95=10.27ms err=0 rt=28 PASS drift=0
+  [pg19-birep] E2_sysbench_oltp_ro: tps=1726.86 qps=27629.75 avg=4.63ms p95=5.28ms err=0 rt=0 PASS drift=0
+  [pg19-birep] E3_sysbench_oltp_wo: tps=2098.03 qps=12619.47 avg=3.81ms p95=4.91ms err=0 rt=94 PASS drift=0
+  [pg19-birep] E4_sysbench_point_select: tps=111953.62 qps=111953.62 avg=0.14ms p95=0.32ms err=0 rt=0 PASS drift=0
+  [pg19-birep] H_append_only_insert: tps=1945.96 qps=N/A avg=4.092ms p95=6.014ms err=0 rt=0 PASS_CONVERGED drift=0
+  [pg19-birep] G_conc_c1: tps=368.44 qps=N/A avg=2.705ms p95=4.105ms err=0 rt=0 PASS drift=0
+  [pg19-birep] G_conc_c4: tps=1073.46 qps=N/A avg=3.704ms p95=5.196ms err=0 rt=0 PASS drift=0
+  [pg19-birep] G_conc_c8: tps=1583.56 qps=N/A avg=5.027ms p95=7.586ms err=0 rt=0 PASS drift=0
+  [pg19-birep] G_conc_c16: tps=3027.98 qps=N/A avg=5.241ms p95=9.312ms err=0 rt=0 PASS drift=0
+  [pg19-birep] G_conc_c32: tps=3345.89 qps=N/A avg=9.475ms p95=23.257ms err=0 rt=0 PASS drift=0
+  [pg19-birep] F_wan_netem_10ms: tps=1628.33 qps=N/A avg=4.892ms p95=7.672ms err=0 rt=0 PASS_NETEM_10MS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 22873
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 4.195 ms
+initial connection time = 21.260 ms
+tps = 1907.184733 (without initial connection time)
+  [pg19-birep] F_wan_netem_25ms: tps=1907.18 qps=N/A avg=4.174ms p95=6.448ms err=0 rt=0 PASS_NETEM_25MS drift=0
+  [pg19-birep] F_wan_netem_50ms: tps=1744.72 qps=N/A avg=4.563ms p95=6.917ms err=0 rt=0 PASS_NETEM_50MS drift=0
+=== [pg19-birep] Down ===
