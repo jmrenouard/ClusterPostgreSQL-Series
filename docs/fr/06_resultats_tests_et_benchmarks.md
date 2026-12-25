@@ -41,7 +41,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`pg17-standalone`** | 2 500,76 | 3,180 | 4,647 | 37 473 | 1 880 824 | 1 880 824 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg17-logical`** | 2 339,61 | 3,392 | 5,109 | 35 150 | 1 772 514 | 1 772 514 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg17-async-streaming`** | 2 122,43 | 3,749 | 5,813 | 31 786 | 1 607 298 | 1 607 298 | **0** | `PASS_SINGLE_PRIMARY` |
-| **`pgedge` (LWW défaut)** | 2 280,11 | 3,492 | 5,311 | 34 175 | 1 737 102 | 1 458 404 | **-278 698** | `LOST_UPDATE` (-16,0 %) |
+| **`pgedge` (LWW défaut)** | 1 989,65 | 4,001 | 6,045 | 29 808 | 1 507 909 | 1 260 100 | **-247 809** | `LOST_UPDATE` (-16,4 %) |
 | **`pgedge-delta-apply`** | **1 837,64** | 4,336 | 9,347 | 27 545 | **1 391 780** | **1 391 780 (x3)** | **0** | **`PASS_CONVERGED`** |
 | **`citus`** | 1 691,45 | 4,716 | 6,722 | 25 354 | 1 283 370 | 1 283 370 | **0** | `PASS_CONVERGED` |
 | **`bucardo`** | 1 378,79 | 5,794 | 8,033 | 20 671 | 1 046 798 | 515 178 | **-531 620** | `LOST_UPDATE` (-50,8 %) |
@@ -51,7 +51,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`cockroach`** | 471,61 | 16,913 | 34,165 | 7 091 | 359 402 | 359 402 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
-Sous LWW standard, `bucardo_latest` perd **50,8 %** des incréments (`-531 620` sur `1 046 798`), `pgedge` LWW perd **16,0 %** (`-278 698`), et `pg-birep` laisse les deux nœuds dans des états incohérents (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 1 837,64 TPS (-19,4 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 391 780` partout).
+Sous LWW, `bucardo_latest` perd **50,8 %** (`-531 620` sur `1 046 798`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 1 837,64 TPS (-7,6 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 391 780` partout).
 
 ---
 
@@ -118,7 +118,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`yt-cluster`** (`cc=half`) | `20,63` | `36,14` | `10,69` (`0`) | `67,76` (`0`) | `48 787,74` | `28,48` | `26,43` | `165 472,75` | `110,53` | `4,81->2,25->1,41` | `28,07->27,47->4,60` |
 | **`yt-cluster-async`** (`nodes>=0`) | **`41,45`** | **`88,19`** | **`55,03`** (`0`) | **`163,01`** (`0`) | `40 774,49` | **`124,05`** | **`133,55`** | **`177 442,88`** | **`224,93`** | `8,47->4,78->2,90` | `53,94->91,68->44,20` |
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
-| **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `2 280,11` (**`-278 698`**) | `40 672,59` | `888,56` | `1 279,51` | `140 124,63` | `2 206,60` | `644,63->646,77->687,00` | `312,94->616,09->575,54` |
+| **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `888,56` | `1 279,51` | `140 124,63` | `2 206,60` | `644,63->646,77->687,00` | `312,94->616,09->575,54` |
 | **`yugabyte`** (`DocDB Raft`) | `173,64` | `194,75` | `170,19` (`0`) | `832,65` (`0`) | `17 150,58` | `128,24` | `360,02` | `11 557,45` | **`2 987,24`** | `15,38->5,78->3,06` | `68,14->111,55->99,49` |
 | **`cockroach`** (`Pebble Raft`) | `42,08` | `60,35` | `74,17` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
@@ -126,7 +126,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 
 ### Quatre enseignements empiriques sur YT Cluster
 1. **Sync vs Async dans YT Cluster :** Passer de `cc=half` à `cc=nodes>=0` accélère les écritures **`2,0x` à `5,1x`** (`A` `20,63->41,45`, `B2` `10,69->55,03`, `D` `67,76->163,01`, `E1` `28,48->124,05`, `E3` `26,43->133,55 TPS`) avec **`0` dérive**. Le coût reste plus de retries (`2 173` en `B2`) et `RPO > 0`.
-2. **Lectures au niveau de PG natif (`177k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`177 442,88 TPS`** (`E4`) et `48 787,74 TPS` (`C`, `13,4x` CockroachDB en `E4`). Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`20,63` vs `42,08 TPS`) et `11x–12x` sous YugabyteDB en `D` (`67,76` vs `832,65`). Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-278 698`).
+2. **Lectures au niveau de PG natif (`177k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`177 442,88 TPS`** (`E4`) et `48 787,74 TPS` (`C`, `13,4x` CockroachDB en `E4`). Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`20,63` vs `42,08 TPS`) et `11x–12x` sous YugabyteDB en `D` (`67,76` vs `832,65`). Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-247 809`).
 3. **Affinité Leader WAN et quarantaine `SQLSTATE 55000` `recon` :** Sur WAN (`10/25/50 ms`), `yt-cluster` (`cc=half`) chute à `2,25 -> 1,41 TPS` et `yt-cluster-async` paie le checkin Leader (`8,47 -> 4,78 -> 2,90 TPS`). Sous `cc=nodes>=0`, lancer `E3` sur des tables `sbtest` réutilisées après `E1` a levé `SQLSTATE 55000` (`recon` bloqué). Une préparation isolée atteint **`133,55 TPS`** (`0` dérive).
 4. **Traçabilité visuelle sur 17 topologies :** Les 17 topologies figurent dans [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17` + `PG18` + `YT`), avec filtrage **`YT vs Multi-Master`** dans [`dashboard/index.html`](../../dashboard/index.html) et matrice complète au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md).
 
@@ -141,7 +141,7 @@ Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner
 
 | Mesure représentative (`PG_SCALE=2 -> 20`) | Baseline (`Scale=2`) | Optimisé (`Scale=20`) | Gain et levier technique |
 | :--- | :---: | :---: | :--- |
-| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `2280.11` (`-278698`) | **`1948.84`** / **`2125.19`** (**`0` dérive**) | **`2.93x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-95989`) |
+| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1948.84`** / **`2125.19`** (**`0` dérive**) | **`2.93x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-95989`) |
 | **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `309.04` / `260.76` / `189.44` | **`493.76`** / **`894.14`** / `76.76` | **`1.60x`** / **`3.43x`** (colocalisation 1-shard ; scan `4x25k` `-59.5%`) |
