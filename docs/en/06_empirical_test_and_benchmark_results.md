@@ -81,7 +81,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | **`bucardo`** | `874.65` | `17,548.76` (`11.45`) | `62` | `642.69` | **`514.83`** (`43.33`) | `-19.9%` |
 | **`citus`** | `72.58` | `1,456.92` (`132.49`) | `6` (of `1,466`; `1,460` comm.) | `292.14` | **`18.84`** (`863.51`) | **`-93.6%`** |
 | **`yugabyte`** | `115.72` | `2,315.19` (`90.78`) | **`1`** (of `2,326`; `2,325` comm.) | `172.04` | **`6.85`** (`2,984.07`) | **`-96.0%`** |
-| **`cockroach`** | `102.99` | `3,677.03` (`204.11`) | **`1,715`** (of `3,782`; `2,067` comm.) | `145.25` | **`10.06`** (`2,930.54`) | **`-93.1%`** |
+| **`cockroach`** | `102.99` | `3,677.03` (`204.11`) | **`1,715`** (of `3,782`; `2,067` comm.) | `145.25` | **`21.24`** (`2,078.04`) | **`-85.4%`** |
 
 ### Two Critical Production Realities Exposed by Suites E & F
 
@@ -89,7 +89,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.6%` (`18.84 TPS`, `avg = 420.52 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
-   - `yugabyte` (`6.85 TPS`, `avg = 1,131.76 ms`, `p95 = 2,984.07 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.0%` and `-93.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
+   - `yugabyte` (`6.85 TPS`, `avg = 1,131.76 ms`, `p95 = 2,984.07 ms`) and `cockroach` (`21.24 TPS`, `avg = 372.83 ms`, `25` retries) dropped `-96.0%` and `-85.4%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
    - Asynchronous `PA/EL` systems (`pg17-logical` `755.98 TPS`, `pgedge` `713.82 TPS`, `pg-birep` `617.50 TPS`, `bucardo` `514.83 TPS`) committed locally without waiting for WAN round-trips.
 
 ---
@@ -99,7 +99,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 Expanded 10-topology sweeps (`187` rows total) confirm those trends. See [Chapter 09](09_benchmarks_methodology_and_charts.md) for methodology, [Chapter 10](10_streaming_vs_logical_vs_multimaster.md) for tiers, and [**`dashboard/index.html`**](../../dashboard/index.html) to explore:
 
 - **`sysbench` `E2–E4` & `H`:** Native PG reached `1,235–1,723` (`E2`), `927–2,167` (`E3`, `pg17-sync` `926.85`), and `91.7k–120.5k TPS` (`E4`) vs distributed `66–522` (`E2`), `119–612` (`E3`), `12.1k–15.5k` (`E4`). Append-only `H` hit `3,345` (`standalone`), `3,098` (`yugabyte`), and `2,257` (`pg-birep`).
-- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `657->515->684`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `43.9->18.8->10.3`, `cockroach` `19.4->10.1->4.5`, `yugabyte` `16.1->6.9->3.4 TPS`, `p95=4,963 ms`).
+- **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `657->515->684`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `43.9->18.8->10.3`, `cockroach` `40.8->21.2->7.4`, `yugabyte` `16.1->6.9->3.4 TPS`, `p95=4,963 ms`).
 - **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`). `cockroach` peaked at `c=4` (`74.1`) then fell to `40.3` (`88` retries, `p95=3,400 ms`) at `c=32`.
 
 ![Log10 Throughput All Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
@@ -127,7 +127,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
 | **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `115.72` | `381.18` | `12,080.84` | **`3,098.21`** | `16.05->6.85->3.36` | `83.08->174.11->102.56` |
-| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `102.99` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
+| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `102.99` | `118.69` | `13,245.96` | `734.60` | `40.76->21.24->7.36` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 

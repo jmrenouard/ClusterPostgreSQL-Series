@@ -15,7 +15,7 @@ This repository provides a comparative PostgreSQL study, a 40-criterion matrix, 
 PostgreSQL is built on a **single-writer WAL engine** (`LSN`, `XID`, `ProcArray`, local heap pages). Turning PostgreSQL into an "active-active multi-master" system forces an unavoidable trade-off along the **PACELC** spectrum:
 
 - **Asynchronous Logical & Trigger Meshes (`PA/EL`):** Nodes commit locally under `16 ms` even with `50 ms` WAN RTT (`515–756 TPS`). Contended workloads lose updates (`-107K` to `-367K` drift) or stall on `23505`. **CRDT Delta-Apply** avoids this (`spock.delta_apply` reached `2,050.63 TPS` with **`0` drift**).
-- **Distributed Consensus Raft/Paxos (`PC/EC`):** Raft guarantees `RPO = 0` and `0` drift. Cross-node RTT cuts throughput (`-88%` to `-96%` under `25 ms` WAN delay). Clients need `SQLSTATE 40001` retries (`sysbench` failed `1,715` of `3,782` attempts on CockroachDB).
+- **Distributed Consensus Raft/Paxos (`PC/EC`):** Raft guarantees `RPO = 0` and `0` drift. Cross-node RTT cuts throughput (`-85%` to `-96%` under `25 ms` WAN delay). Clients need `SQLSTATE 40001` retries (`sysbench` failed `1,715` of `3,782` attempts on CockroachDB).
 - **Single-Primary HA Control (`#15 Patroni + etcd`):** Remains the lowest-TCO, zero-conflict optimal choice for 80%+ of OLTP workloads.
 
 ---
@@ -36,7 +36,7 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 | **`bucardo` (#9 Trigger)** | `642.69` | `991.07` | `982.18` (**`-366,798`**) | `874.65` (`62`) | **`514.83`** (`-20%`) | PK req; `23505` sync stall |
 | **`citus` (#7 Sharded 2PC)** | `292.14` | `285.81` | `1,381.76` (`0`) | `72.58` (`6`) | **`18.84`** (`-94%`) | `0A000` non-dist `UNIQUE`; `40001` |
 | **`yugabyte` (#5 DocDB Raft)** | `172.04` | `154.98` | `741.05` (`0`) | `115.72` (`1`) | **`6.85`** (`-96%`) | `40001` (`RR`); `0A000` `LISTEN`; `2/3` halt |
-| **`cockroach` (#6 Pebble Raft)** | `145.25` | `139.50` | `371.27` (`0`) | `102.99` (**`1,715`**) | **`10.06`** (`-93%`) | `40001`; `XCEXF`; `42601`; `57014` (`2/3`) |
+| **`cockroach` (#6 Pebble Raft)** | `145.25` | `139.50` | `371.27` (`0`) | `102.99` (**`1,715`**) | **`21.24`** (`-85%`) | `40001`; `XCEXF`; `42601`; `57014` (`2/3`) |
 
 ### PostgreSQL 18.6 Target Topologies (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)
 
