@@ -127,35 +127,38 @@ Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SC
 
 ### Chart 01 — Multi-Suite Throughput (`log10` TPS)
 ![Log10 Throughput Across Core Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
-*Compares `A_single_rw`, `B1_disjoint_rw`, `C_multinode_ro`, `E_sysbench_oltp_rw`, and `H_append_only_insert` across all 17 topologies (`20.63` on `yt-cluster` to `55,614.16 TPS` on `pg17-standalone`).*
+*Compares `A_single_rw`, `B1_disjoint_rw`, `C_multinode_ro`, `E_sysbench_oltp_rw`, and `H_append_only_insert` across all 22 baseline topologies (`24.65` on `yt-cluster` to `49,675.45 TPS` on `pg19-standalone`).*
 
 ### Chart 02 — Average & Tail `p95` Latency (`log10` ms)
 ![Log10 Average and p95 Latency](../../assets/charts/chart_02_latency_log_all_suites.png)
-*Reveals the `4+`-decade latency spread from `0.257 ms` (`pg17-standalone` `-S`) and `0.305 ms` (`yt-cluster` `C`) up to `5,557.31 ms` (`yt-cluster` `25 ms` WAN `p95`) and `4,136.14 ms` (`yt-cluster-async`).*
+*Reveals the `4+`-decade latency spread from `0.290 ms` (`pg19-standalone` `C`) and `0.388 ms` (`yt-cluster*` `C`) up to `6,551.65 ms` (`yt-cluster` `25 ms` WAN `p95`) and `2,984.07 ms` (`yugabyte`).*
 
 ### Chart 03 — Concurrency Scalability Sweep (`G_conc_c1..c32`, `log10`)
 ![Log10 Concurrency Scalability Sweep](../../assets/charts/chart_03_concurrency_sweep_log.png)
-*Real 5-point curves (`c = 1..32`) across 17 topologies: `pg17-standalone` (`801.27`) and `pg18-standalone` (`814.33`) scale up. `cockroach` peaks at `c = 4` (`74.11`), and `yt-cluster-async` peaks at `c = 4` (`91.68 -> 44.20`), outpacing `yt-cluster` (`28.07 -> 4.60 TPS`).*
+*Real 5-point curves (`c = 1..32`) across 22 topologies: `pgedge` (`827.24`) and `pg18-standalone` (`823.41`) lead at `c = 32`. `cockroach` peaks at `c = 16` (`165.03`), while `yt-cluster` (`23.32`) and `yt-cluster-async` (`17.37 TPS`) remain bounded.*
 
 ### Chart 04 — WAN RTT Sensitivity Sweep (`tc netem 0/10/25/50 ms`, `log10`)
 ![Log10 WAN Latency Sensitivity Sweep](../../assets/charts/chart_04_wan_netem_sweep_log.png)
-*Captures the PACELC split across `0/10/25/50 ms`: async PG stacks (`587–783 TPS`) stay flat while `pg17-sync` (`25.79`), `pg18-sync` (`25.60`), `citus` (`8.84`), `cockroach` (`4.53`), `yugabyte` (`3.06`), `yt-cluster-async` (`2.90`), and `yt-cluster` (`1.41 TPS`) decay cleanly.*
+
+*Captures the PACELC split across `0/10/25/50 ms`. Async PG stacks (`462.79–837.92 TPS`) stay flat, while sync PG (`17.69–29.23`), Citus (`10.28`), Raft (`3.36–7.36`), and YT (`1.31–2.63 TPS`) decay.*
 
 ### Chart 05 — `sysbench` Workload Profile (`E1–E4`, `log10`)
 ![Log10 Sysbench Workload Profile](../../assets/charts/chart_05_sysbench_profile_log.png)
-*Contrasts all 17 topologies on `E1–E4`: native PG (`1,659–2,053` `E2`, `122k–148k` `E4`) vs distributed SQL vs `yt-cluster*` (`26.43`/`133.55` `E3` and `165.5k`/`177.4k TPS` `E4`).*
+*Contrasts all 22 topologies on `E1–E4`: native PG (`1,235–2,007` `E2`, `91.7k–138.0k` `E4`) vs distributed SQL (`9.7k–15.5k` `E4`) vs `yt-cluster*` (`28.45` `E3` async and `107.9k`/`125.3k TPS` `E4`).*
 
 ### Chart 06 — Streaming vs Native Logical vs Multi-Master (`log10`)
+
 ![Log10 Streaming vs Logical vs Multi-Master](../../assets/charts/chart_06_streaming_vs_logical_vs_mm.png)
-*Contrasts 17 topologies across Chapter 10 tiers from PG 17 and PG 18.6 (`pg18-logical` `844.10`, `pg18-birep` `747.42`) to YT 1.21.3 and Raft.*
+
+*Contrasts 22 topologies across Chapter 10 tiers from PG 17, PG 18.6 (`814.63` `birep`), and PG 19.0 (`783.78`) to YT 1.21.23 and Raft.*
 
 ### Chart 07 — Data Integrity vs Throughput (Suite D Hot-Row Contention)
 ![Suite D Integrity vs Throughput](../../assets/charts/chart_07_integrity_vs_throughput.png)
-*Exposes Lost Update drift (`-531,620` `bucardo`, `-278,698` `pgedge` LWW, `-71,063` `pg-birep`, `-83,252` `pg18-birep`). Shows **`0` drift** on `pgedge-delta-apply` (`1,837.64`), YT (`67.76`/`163.01`), streaming, logical, Citus, YugabyteDB, and CockroachDB.*
+*Exposes Lost Update drift (`-366,798` `bucardo`, `-247,809` `pgedge` LWW, `-107,336` `pg-birep`, `-95,197` `pg19-birep`, `-94,889` `pg18-birep`). Shows **`0` drift** on `pgedge-delta-apply` (`2,050.63`), YT (`50.69`/`50.90`), streaming, logical, Citus, YugabyteDB, and CockroachDB.*
 
 ---
 
-## 6. V3, V4 & V5 Extensions: Ecosystem (`chart_08`–`09`), PG 18.6 (`chart_10`), YT (`chart_11`) & Production Tuning (`chart_12`–`13`)
+## 6. V3, V4, V5 & V6 Extensions: Ecosystem (`chart_08`–`09`), PG 18.6 (`chart_10`), YT (`chart_11`), Production Tuning (`chart_12`–`13`) & PG 19 (`chart_14`)
 
 ![Ecosystem Popularity Stars and Forks Log10](../../assets/charts/chart_08_popularity_stars_forks_log.png)
 
@@ -167,9 +170,11 @@ Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SC
 
 ![Log10 Baseline vs Production-Tuned Throughput](../../assets/charts/chart_12_baseline_vs_optimized_log.png)
 
-![Log10 Production-Tuned Panorama Across All 18 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
+![Log10 Production-Tuned Panorama Across All 23 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
 
-- **Ecosystem Vitality (`chart_08`–`09`, [Ch. 11](11_ecosystem_popularity_and_vitality.md)):** Live GitHub telemetry (`21` entries / `19` public repos spanning `3+` decades) separates core `Tier A` platforms (`postgres`, `cockroachdb`, `yugabytedb`, `citus`, `patroni`) from young `Tier C` extensions like `DBinvent/yt-cluster-lite` (`15` stars, `0` forks, `21` commits, `2` contributors).
-- **PG 18.6 Generational Shift (`chart_10`, [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)):** `87` sequential PG 18.6 rows quantify AIO `worker`, `data_checksums=on`, `substream=p`, and `uuidv7()` (`pg18-birep` `H=2,066.70`, `pg18-logical` `H=3,518.49`, `pg18-sync` `E3=1,184.57 TPS`).
-- **YT Cluster Sync/Async vs Multi-Master (`chart_11`, [Ch. 06 §7](06_empirical_test_and_benchmark_results.md)):** `36` sequential rows (`18` `cc=half` + `18` `nodes>=0`) show YT's `2.0x–5.1x` async speedup (`A` `20.63->41.45`, `B2` `10.69->55.03`, `D` `67.76->163.01`, `E3` `26.43->133.55`, `H` `110.53->224.93 TPS`) with `0` drift. Native `E4` hits `177,442.88 TPS` while `ytserv` WAN RTT drops to `1.41–8.47 TPS`.
-- **V5 Production-Tuned Realistic Scale (`chart_12`–`13`, [Ch. 13](13_production_tuning_and_realistic_benchmarks.md)):** `318` sequential rows (`v2.6.1`, `PG_SCALE=20`, `sysbench 4x25k`, `-M prepared`, `5s` warm-up, `fsync=on`) compare all `18` topologies. `pg18-birep` hits `4,163.31 TPS` (`G_c32`), `pgedge` `2,125.19` (`D`, `0` drift), `cockroach` `307.95` (`A`), `cockroach-rc` `153.70` (`E`), and `yt-cluster-async` `189,286.48 TPS` (`E4`).
+![PostgreSQL 19.0 vs PG 18.6 vs PG 17.11 Log10](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
+
+- **Ecosystem Vitality (`chart_08`–`09`, [Ch. 11](11_ecosystem_popularity_and_vitality.md)):** Live GitHub telemetry (`22` entries / `19` public repos spanning `3+` decades) separates core `Tier A/S` platforms (`postgres`, `cockroachdb`, `yugabytedb`, `citus`, `patroni`) from young `Tier C` tools like `DBinvent/yt-cluster-lite` (`15` stars, `0` forks, `60` commits, `2` contributors).
+- **PG 18.6 & PG 19.0 Generational Shift (`chart_10`, `chart_14`, [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)):** `87` PG 18.6 rows plus `87` PG 19.0 rows quantify AIO `worker`, `uuidv7()`, native sequence sync, `REPACK (CONCURRENTLY)`, and `WAIT FOR LSN` (`pg18-logical` `H=3,635.17`, `pg19-standalone` `C=49,675.45 TPS`).
+- **YT Cluster Sync/Async vs Multi-Master (`chart_11`, [Ch. 06 §7](06_empirical_test_and_benchmark_results.md)):** `36` sequential rows (`18` `cc=half` + `18` `nodes>=0`) show YT's `2.0x–2.5x` WAN async speedup (`F_25ms` `2.02->5.08`, `F_50ms` `1.31->2.63 TPS`) with `0` drift. Native `E4` hits `125,262.95 TPS` while `ytserv` WAN RTT drops to `1.31–10.18 TPS`.
+- **V5 Production-Tuned Realistic Scale (`chart_12`–`13`, [Ch. 13](13_production_tuning_and_realistic_benchmarks.md)):** `405` sequential rows (`v2.8.0`, `PG_SCALE=20`, `sysbench 4x25k`, `-M prepared`, `5s` warm-up, `fsync=on`) compare all `23` topologies. `pg18-birep` hits `3,953.26 TPS` (`G_c32`), `pg19-logical` `3,855.53` (`G_c32`), `pgedge` `2,293.45` (`D`, `0` drift), `cockroach` `352.47` (`A`), `cockroach-rc` `153.76` (`E`, `0` retries), and `yt-cluster-async` `116,207.43 TPS` (`E4`).
