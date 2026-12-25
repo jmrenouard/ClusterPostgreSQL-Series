@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **`SERIALIZABLE` strict & dérive `0` :** Garantit l'absence d'anomalies (`0` dérive en `A`/`B1`/`B2`/`D`/`H`) et `471.61 TPS` sur `D_hot_conflict` (`0` reprise). | **Reprises `40001` & échecs `E` :** `pgbench` a subi `44`/`87`/`96` reprises (`A`/`B1`/`B2`) et `0..88` (`G`, pic `c=4` `74.11` -> `40.25 TPS` `c=32`) ; `E` échoue `685` fois (`902` validées / `1 587` tentées). |
 | **Multi-Raft `RPO = 0` & lectures rapides :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `13185.54 TPS` (`C`), `13245.96 TPS` (`E4`), `30511 rows/s` (`T11`). | **Zéro extension C PG & `XCEXF`/`42601` (`L6`) :** Pas de `pgBackRest` ni d'extensions C (`pg_trgm`/`uuid-ossp`/`vector` émulés en Go) ; `TEMP TABLE` lève `XCEXF` sans flag ; `LISTEN` échoue `42601`. |
-| **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `10.06 TPS` (`25 ms`) et `4.53 TPS` (`50 ms`), devançant YugabyteDB (`5.78` / `3.06 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `42.08 TPS` (`187.6 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
+| **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `10.06 TPS` (`25 ms`) et `4.53 TPS` (`50 ms`), devançant YugabyteDB (`5.78` / `3.06 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `145.25 TPS` (`54.91 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
 | **`rowid` auto & sûreté `T18` :** `L2` injecte un `rowid` caché ; `L4` applique `23505` global ; `L5` DDL + `SAVEPOINT` et `T13` FK `10/10` passent ; `T18` donne `next_id=51`. | **Arrêt sur perte de quorum (`L8`) & BSL :** Perdre `2/3` nœuds bloque le SQL (`57014` timeout) ; `cockroach.log` journalise un `NOTICE` de bridage licence BSL après grâce. |
 
 ---
@@ -84,7 +84,7 @@ Tests à `pg_scale = 2`. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` s
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Validées (Échecs) | Dérive | Statut |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 42.08 | N/A | 187.6 / 304.051 / 625.042 | 849 (0) | 0 | `PASS_CONVERGED` |
+| `A_single_rw` | 8 / 20s | 145.25 | N/A | 54.91 / 93.997 / 203.447 | 2908 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 60.35 | N/A | 132.318 / 209.453 / 431.931 | 1212 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 74.17 | N/A | 106.436 / 213.013 / 385.921 | 1490 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 13185.54 | N/A | 1.199 / 0.586 / 2.161 | 263668 (0) | 0 | `PASS` |

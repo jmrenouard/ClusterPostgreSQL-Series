@@ -48,7 +48,7 @@ yugabyte,C_multinode_ro,2,16,20,11582.07,N/A,1.373,0.385,2.012,230829,0,0,PASS,0
 yugabyte,D_hot_conflict,2,8,15,741.05,N/A,10.775,5.027,16.924,11084,0,0,PASS_CONVERGED,0,exp_delta=558845 yb-node1:acc=558845/br=0/hist=11084 yb-node2:acc=558845/br=0/hist=11084 yb-node3:acc=558845/br=0/hist=11084
 yugabyte,E_sysbench_oltp_rw,2,8,20,115.72,2315.19,68.96,0,90.78,2325,1,0,PASS,0,oltp_read_write tables=4 size=10000
 yugabyte,F_wan_netem_25ms,2,8,15,6.85,N/A,1131.759,1057.631,2984.066,110,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (yb_node2,yb_node3)"
-cockroach,A_single_rw,2,8,20,42.08,N/A,187.6,304.051,625.042,849,0,44,PASS_CONVERGED,0,exp_delta=20895 crdb_node1:acc=20895/br=20895/hist=849 crdb_node2:acc=20895/br=20895/hist=849 crdb_node3:acc=20895/br=20895/hist=849
+cockroach,A_single_rw,2,8,20,145.25,N/A,54.91,93.997,203.447,2908,0,167,PASS_CONVERGED,0,exp_delta=-97409 crdb_node1:acc=-97409/br=-97409/hist=2908 crdb_node2:acc=-97409/br=-97409/hist=2908 crdb_node3:acc=-97409/br=-97409/hist=2908
 cockroach,B1_disjoint_rw,2,8,20,60.35,N/A,132.318,209.453,431.931,1212,0,87,PASS_CONVERGED,0,exp_delta=-33916 crdb_node1:acc=-33916/br=-33916/hist=1212 crdb_node2:acc=-33916/br=-33916/hist=1212 crdb_node3:acc=-33916/br=-33916/hist=1212
 cockroach,B2_overlap_rw,2,8,20,74.17,N/A,106.436,213.013,385.921,1490,0,96,PASS_CONVERGED,0,exp_delta=-1851 crdb_node1:acc=-1851/br=-1851/hist=1490 crdb_node2:acc=-1851/br=-1851/hist=1490 crdb_node3:acc=-1851/br=-1851/hist=1490
 cockroach,C_multinode_ro,2,16,20,13185.54,N/A,1.199,0.586,2.161,263668,0,0,PASS,0,select_only 16 clients
