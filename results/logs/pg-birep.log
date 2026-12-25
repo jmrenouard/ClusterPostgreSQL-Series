@@ -13,15 +13,15 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 17512
+number of transactions actually processed: 13896
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.133 ms
-initial connection time = 15.046 ms
-tps = 875.907663 (without initial connection time)
+latency average = 11.506 ms
+initial connection time = 28.374 ms
+tps = 695.302808 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_d1.sql
 scaling factor: 1
@@ -30,15 +30,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 8199
+number of transactions actually processed: 9023
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.753 ms
-initial connection time = 14.723 ms
-tps = 410.125185 (without initial connection time)
+latency average = 8.861 ms
+initial connection time = 19.195 ms
+tps = 451.419430 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_d2.sql
 scaling factor: 1
@@ -47,15 +47,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 8196
+number of transactions actually processed: 9033
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.757 ms
-initial connection time = 13.663 ms
-tps = 409.969522 (without initial connection time)
+latency average = 8.851 ms
+initial connection time = 19.598 ms
+tps = 451.919615 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
@@ -64,15 +64,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 12306
+number of transactions actually processed: 10036
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 6.498 ms
-initial connection time = 14.129 ms
-tps = 615.541631 (without initial connection time)
+latency average = 7.965 ms
+initial connection time = 23.161 ms
+tps = 502.187789 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
@@ -81,15 +81,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 12257
+number of transactions actually processed: 10043
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 6.525 ms
-initial connection time = 14.404 ms
-tps = 613.062549 (without initial connection time)
+latency average = 7.959 ms
+initial connection time = 25.239 ms
+tps = 502.603700 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: <builtin: select only>
 scaling factor: 2
@@ -98,15 +98,15 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 529757
+number of transactions actually processed: 359852
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 0.302 ms
-initial connection time = 21.152 ms
-tps = 26511.213006 (without initial connection time)
+latency average = 0.444 ms
+initial connection time = 26.811 ms
+tps = 18014.788815 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: <builtin: select only>
 scaling factor: 2
@@ -115,15 +115,15 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 530814
+number of transactions actually processed: 359981
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 0.301 ms
-initial connection time = 19.285 ms
-tps = 26561.307590 (without initial connection time)
+latency average = 0.444 ms
+initial connection time = 28.437 ms
+tps = 18022.919555 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
@@ -132,15 +132,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 9237
+number of transactions actually processed: 14544
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 6.494 ms
-initial connection time = 14.128 ms
-tps = 615.915546 (without initial connection time)
+latency average = 4.120 ms
+initial connection time = 22.993 ms
+tps = 970.857843 (without initial connection time)
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
@@ -149,15 +149,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 9232
+number of transactions actually processed: 14557
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 6.502 ms
-initial connection time = 12.883 ms
-tps = 615.239110 (without initial connection time)
+latency average = 4.116 ms
+initial connection time = 22.957 ms
+tps = 971.820153 (without initial connection time)
 sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
 
 Running the test with following options:
@@ -171,29 +171,29 @@ Threads started!
 
 SQL statistics:
     queries performed:
-        read:                            310954
-        write:                           88457
-        other:                           44617
-        total:                           444028
-    transactions:                        22115  (1105.32 per sec.)
-    queries:                             444028 (22192.83 per sec.)
-    ignored errors:                      96     (4.80 per sec.)
+        read:                            248416
+        write:                           70662
+        other:                           35646
+        total:                           354724
+    transactions:                        17666  (882.73 per sec.)
+    queries:                             354724 (17724.83 per sec.)
+    ignored errors:                      78     (3.90 per sec.)
     reconnects:                          0      (0.00 per sec.)
 
 General statistics:
-    total time:                          20.0067s
-    total number of events:              22115
+    total time:                          20.0117s
+    total number of events:              17666
 
 Latency (ms):
-         min:                                    4.42
-         avg:                                    7.23
-         max:                                   64.48
-         95th percentile:                       10.84
-         sum:                               159962.21
+         min:                                    5.35
+         avg:                                    9.05
+         max:                                   73.84
+         95th percentile:                       12.08
+         sum:                               159960.88
 
 Threads fairness:
-    events (avg/stddev):           2764.3750/7.38
-    execution time (avg/stddev):   19.9953/0.00
+    events (avg/stddev):           2208.2500/6.10
+    execution time (avg/stddev):   19.9951/0.00
 
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: <builtin: TPC-B (sort of)>
@@ -203,13 +203,13 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 12354
+number of transactions actually processed: 9254
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.708 ms
-initial connection time = 17.506 ms
-tps = 824.041686 (without initial connection time)
+latency average = 12.955 ms
+initial connection time = 25.488 ms
+tps = 617.501723 (without initial connection time)
 === [pg-birep] Down ===
