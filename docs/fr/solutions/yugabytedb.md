@@ -71,7 +71,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`173.64` vs `42.08 TPS`), `0` échec en `E` (`128.24 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,7 %` à `25 ms` (`5.78 TPS`, `p95=3401.333 ms`) et `3.06 TPS` à `50 ms` (`p95=5474.705 ms`). |
-| **Débit ajout, lecture et rattrapage :** Atteint `2987.24 TPS` (`H`), `17150.58 TPS` (`C`), `11557.45 TPS` (`E4`), `23434 rows/s` (`T11`, `417.2 ms`), `T15` `p50=2.01 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
+| **Débit ajout, lecture et rattrapage :** Atteint `2987.24 TPS` (`H`), `17150.58 TPS` (`C`), `11557.45 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=8` (`122.98 TPS`) -> `99.49` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
 
@@ -123,13 +123,13 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | `L6` Fonctions PG | `PASS: temp adv_lock pg_trgm uuid-ossp vector OK; LISTEN/NOTIFY=ERR(0A000 disabled)` *(verrou consultatif testé sur node1 seul)* |
 | `L7` Panne nœud | `PASS: 1/3 node down survives (RPO=0 bal=500)` |
 | `L8` Quorum | `EXPECTED_LIMITATION: 2/3 down lost Raft quorum -> HALTED (connection timeout); recovers` |
-| `T11` Bulk 10k | `PASS: 23434 rows/s (427ms); peer_catchup=417.2ms` |
+| `T11` Bulk 10k | `PASS: 37327 rows/s (268ms); peer_catchup=694.3ms` |
 | `T12` Upd vs Del | `PASS: consensus (upd=OK del=OK) nodes=DELETED/DELETED/DELETED` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` MD5 riche | `PASS: 3/3 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité | `p50=2.01ms p95=2.83ms max=43.75ms (n=30)` |
+| `T15` Lag visibilité | `p50=1.83ms p95=2.10ms max=36.32ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(211ms); post_commit_vis=194ms (ok=True)` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(141ms); post_commit_vis=195ms (ok=True)` |
 | `T18` Seq (50) | `PASS: global sequence safe on node2 (next_id=101; zero 23505)` |
 | **SQLSTATEs** | `L1–L8: 40001;23505;0A000` \| `T11–T18: NONE` |
 
