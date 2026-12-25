@@ -67,7 +67,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Débit colocalisé et ajout élevé :** `1691.45 TPS` (`D`, dérive `0`), `2040.36 TPS` (`H`), `21324.7 TPS` (`C`), `19831.34 TPS` (`E4`) et `35308 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-64,3 %` (`309.04` vs `866.82 TPS`) ; `G_conc` sature à `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
+| **Débit colocalisé et ajout élevé :** `1691.45 TPS` (`D`, dérive `0`), `2040.36 TPS` (`H`), `21324.7 TPS` (`C`), `19831.34 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-64,3 %` (`309.04` vs `866.82 TPS`) ; `G_conc` sature à `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
 | **Sémantique cœur PG 17 & dérive `0` :** `0` reprise `40001` en `A`–`H`, `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-93,0 %` à `25 ms` WAN (`21.67 TPS`, `p95=633.963 ms`) et `8.84 TPS` à `50 ms` (`p95=1486.044 ms`). |
 | **Riche compatibilité PG & séquence unique :** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` et `pg_try_advisory_lock(42)` sur coord passent (`L6`) ; `L1` `1.62 ms`, `T18` `next_id=51`. | **Pièges de schéma `0A000` (`L2`/`L4`/`L6`) :** `ADD PRIMARY KEY`/`serial` post-sharding et `UNIQUE` sans clé bloqués (`0A000`) ; `vector` renvoie `ERR(0A000)` dans l'image `citus:14.2.0-pg17`. |
 | **2PC déterministe & lectures réf. (`L7`) :** Garantit `0` dérive (`A`/`B1`/`B2`/`D`) et maintient tables de référence + `worker1` lisibles si `worker2` tombe (`L7`). | **Zéro HA native (`L8`/`T16`) :** Arrêt du coordinateur bloque tout (`L8`) ; `SIGKILL` `worker2` lève `08006` (`T16`, `21/21` au redémarrage) ; `E`/`E3` `9`/`68` erreurs vs `112`/`192` seul. |
@@ -120,13 +120,13 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `L6` Fonctions PG | `PASS: adv_lock LISTEN/NOTIFY TEMP pg_trgm uuid-ossp OK; vector=ERR(0A000)` *(verrou consultatif testé sur coord seul)* |
 | `L7` Panne nœud | `PARTIAL: ref reads & worker1 OK; worker2 shards error until restart` |
 | `L8` Quorum | `EXPECTED_LIMITATION: single coordinator outage halts distributed queries` |
-| `T11` Bulk 10k | `PASS: 35308 rows/s (283ms); catchup=0ms (single-view)` |
+| `T11` Bulk 10k | `PASS: 22654 rows/s (441ms); catchup=0ms (single-view)` |
 | `T12` Upd vs Del | `PASS: consensus (upd=OK del=OK) nodes=DELETED` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` MD5 riche | `PASS: 1/1 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité | `p50=1.71ms p95=13.89ms max=19.29ms (n=30)` |
+| `T15` Lag visibilité | `p50=1.21ms p95=10.87ms max=16.06ms (n=30)` |
 | `T16` SIGKILL RPO | `EXPECTED_LIMITATION: worker2 SIGKILL failed query (rc=1 08006); recovered 21/21` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(138ms); post_commit_vis=315ms (ok=True)` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(106ms); post_commit_vis=108ms (ok=True)` |
 | `T18` Seq (50) | `PASS: single sequence safe (next_id=51)` |
 | **SQLSTATEs** | `L1–L8: 0A000;40001` \| `T11–T18: 08006` |
 
