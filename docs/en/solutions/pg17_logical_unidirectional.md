@@ -122,13 +122,13 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only
 | `L6` PG Features | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP TABLE session-local` |
 | `L7` Node Outage | `PASS: publisher writable; logical slot active=false WAL retained=27320B; caught up 5/5` |
 | `L8` Quorum Loss | `N/A: AP async publisher continues without subscriber (RPO > 0 risk)` |
-| `T11` Bulk 10k | `PASS: 52816 rows/s (189ms); peer_catchup=332.9ms` |
+| `T11` Bulk 10k | `PASS: 83460 rows/s (120ms); peer_catchup=295.1ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: DIVERGED pub=upd_n1 sub=DELETED (missing-row UPDATE ignored)` |
 | `T13` FK Race | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Rich MD5 | `PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Vis. Lag | `p50=1.68ms p95=2.14ms max=2.16ms (n=30)` |
+| `T15` Vis. Lag | `p50=0.91ms p95=1.36ms max=1.69ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 sub_writable_local; post_restart=21/21` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(107ms); post_commit_vis=120ms (ok=True)` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(93ms); post_commit_vis=95ms (ok=True)` |
 | `T18` Seq Sync (50) | `EXPECTED_LIMITATION: peer seq stuck at 1\|false -> insert hit SQLSTATE 23505` |
 | **Verified SQLSTATEs** | `L1–L8: 23505;55000` \| `T11–T18: 23505` |
 
