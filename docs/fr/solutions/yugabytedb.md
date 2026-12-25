@@ -70,7 +70,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `4,1x` en Suite A (`172.04` vs `42.08 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
+| **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `1,2x` en Suite A (`172.04` vs `145.25 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
 | **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
