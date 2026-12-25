@@ -21,13 +21,13 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 | **`bucardo` (`#9`)** | 642,69 / 12,43 ms | 816,62 / 9,78 ms | 991,07 / 8,06 ms | **-308 387 (Lost Upd.)** | 39 647,01 / 0,38 ms |
 | **`citus` (`#7`)** | 292,14 / 27,35 ms | 279,05 / 28,63 ms | 285,81 / 27,96 ms | **0** (Converge) | 15 924,95 / 0,98 ms |
 | **`yugabyte` (`#5`)** | 172,04 / 46,42 ms | 168,20 / 47,51 ms | 154,98 / 51,52 ms | **0** (Converge) | 11 582,07 / 1,37 ms |
-| **`cockroach` (`#6`)** | 145,25 / 54,91 ms | 143,35 / 55,72 ms | 74,17 / 106,44 ms | **0** (96 retries `40001`) | 13 185,54 / 1,20 ms |
+| **`cockroach` (`#6`)** | 145,25 / 54,91 ms | 143,35 / 55,72 ms | 139,50 / 56,81 ms | **0** (148 retries `40001`) | 13 185,54 / 1,20 ms |
 
 *Désambiguïsation des ID : `#16` (`N3`) désigne `pg17-logical` (le fichier historique `results/functional_limits_matrix.csv` mentionne `#14 Baseline`), tandis que `#14` est réservé aux systèmes historiques à triggers (`Slony-I / Londiste / RubyRep`).*
 
 ### Enseignements majeurs des suites A à C
 1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `pgedge` (1 017,54 TPS) et `pg-birep` (1 004,79 TPS) devancent `bucardo` (991,07 TPS) sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `-308 387` (`acc=256728` vs `exp_delta=565115`), `pgedge` LWW de `-41 154` (`1061503` vs `1102657`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
-2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 167 (`A`), 240 (`B1`) et 96 (`B2`) ré-essais `SQLSTATE 40001`.
+2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 167 (`A`), 240 (`B1`) et 148 (`B2`) ré-essais `SQLSTATE 40001`.
 3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 34 745 TPS en lecture seule (`C`).
 
 ---
@@ -120,7 +120,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
 | **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `381,18` | `12 080,84` | **`3 098,21`** | `16,05->6,85->3,36` | `83,08->174,11->102,56` |
-| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `74,17` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
+| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
