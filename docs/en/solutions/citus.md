@@ -20,15 +20,15 @@
 
 ## 1. Technology Description & What It Does
 
-**Citus** is a PostgreSQL C extension (AGPLv3) turning standard instances into a sharded **Coordinator + Workers** cluster (`citus_add_node`). Without altering heap storage or adding Raft, it intercepts planner/executor hooks to route queries to logical shards with `max_prepared_transactions > 0` (`v2.8.0`: `V2`/`T11–T18`/`V5` on `15.0.0-pg19`, `V1 L1–L8` on `14.2.0-pg17`).
+**Citus** is a PostgreSQL C extension (AGPLv3) turning instances into a sharded **Coordinator + Workers** cluster (`citus_add_node`). It intercepts planner/executor hooks to route queries to shards with `max_prepared_transactions > 0` (`15.0.0-pg19` for `V2`/`T11–T18`/`V5`, `14.2.0-pg17` for `V1 L1–L8`).
 
-Tables span three classes: **Hash-Distributed** (`create_distributed_table`) sharded by key, **Reference** (`create_reference_table`) 2PC-replicated to all workers, and **Coordinator-Local**. Unlike `#5 YugabyteDB` or `#6 CockroachDB`, Citus keeps 100% PG 19 shard semantics without default inter-worker Raft.
+Tables span three classes: **Hash-Distributed** (`create_distributed_table`), **Reference** (`create_reference_table`, 2PC-replicated), and **Coordinator-Local**. Unlike `#5 YugabyteDB` or `#6 CockroachDB`, Citus keeps 100% PG 19 shard semantics without default inter-worker Raft.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-In `env/multi-db-docker-env/docker-compose-citus.yml`, `haproxy_citus` (`127.0.0.1:15495->5432`) proxies to `citus_coord` (`127.0.0.1:15490->5432`, `groupid=0`, `shouldhaveshards=f`). It routes 1PC shard queries and 2PC transactions to `citus_worker1` (`groupid=1`) and `citus_worker2` (`groupid=2`) over `citus_net` (`citus.shard_count=32`, TLS `verify-ca`):
+In `docker-compose-citus.yml`, `haproxy_citus` (`127.0.0.1:15495->5432`) proxies to `citus_coord` (`127.0.0.1:15490->5432`, `groupid=0`, `shouldhaveshards=f`), routing 1PC/2PC queries to `citus_worker1` (`groupid=1`) and `citus_worker2` (`groupid=2`) over `citus_net` (`citus.shard_count=32`, TLS `verify-ca`):
 
 ```mermaid
 flowchart TB
@@ -55,7 +55,7 @@ $$
 
 | Mode / Table Type | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
-| **Hash-Distributed (1PC)** *(PoC `D`/`H`)* | `create_distributed_table(..., col)` | Single-shard pushdown (`citus.shard_count=32`); colocated FKs (`T13`) | Native PG row locks; `0` drift; zero 2PC lock overhead | Requires shard key in `WHERE`, `PK`, and `UNIQUE` |
+| **Hash-Distributed (1PC)** *(PoC `D`/`H`)* | `create_distributed_table(..., col)` | Single-shard pushdown (`citus.shard_count=32`), colocated FKs (`T13`) | Native PG row locks, `0` drift, zero 2PC lock overhead | Requires shard key in `WHERE`, `PK`, and `UNIQUE` |
 | **Hash-Distributed (2PC)** *(PoC `A`/`B1`/`B2`)* | Multi-shard DML | Coordinator runs `PREPARE TRANSACTION` / `COMMIT PREPARED` across workers | Atomic `0` drift (`PASS_CONVERGED`); `RR` raises `40001` (`L3`) | `-62.9%` LAN TPC-B (`292.14` vs `788.23` standalone) & `-93.6%` WAN |
 | **Reference Tables** *(PoC `L7`)* | `create_reference_table(...)` | Full table replicated synchronously to all workers using 2PC | Survives worker outage for reads (`L7`: `worker2` down, ref OK) | Writes stall if any worker is unreachable |
 | **Coordinator-Local Tables** *(PoC)* | Unsharded tables on `citus_coord` | Stored solely on coordinator (`groupid=0`, `shouldhaveshards=f`) | Coordinator sequence (`L1` `1.62 ms`, `T18` `next_id=51`) | Cannot shard horizontally; coordinator SPOF |
@@ -69,15 +69,15 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Fast Colocated & Append Scaling:** Reaches `1,381.76 TPS` (`D`, `0` drift), `2,160.83 TPS` (`H`), `15,924.95 TPS` (`C`), `15,495.87 TPS` (`E4`), and `22,654 rows/s` bulk (`T11`). | **Cross-Shard 2PC & Concurrency Ceiling:** Multi-key TPC-B drops `-62.9%` vs standalone (`292.14` vs `788.23 TPS`); `G_conc` plateaus at `316.45` (`c=8`) -> `313.46 TPS` (`c=32`, `p95=298.299 ms`). |
-| **100% Core PG 19 Isolation & `0` Drift:** `0` `40001` retries in `A`–`H`, `L3` `READ COMMITTED` serializes (`1100`), `L5` auto-propagates `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Severe 2PC WAN Collapse (`Suite F`):** Drops `-93.6%` at `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) and to `10.28 TPS` at `50 ms` (`p95=1,527.651 ms`). |
-| **Rich PG Compatibility & Single Sequence:** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` & `pg_try_advisory_lock(42)` on coord pass (`L6`); `L1` `1.62 ms`, `T18` `next_id=51`. | **Strict `0A000` Schema Traps (`L2`/`L4`/`L6`):** Post-distribution `ADD PRIMARY KEY`/`serial` and non-dist `UNIQUE` fail `0A000`; `vector` returns `ERR(0A000)` in stock `citus:15.0.0-pg19` (V1 `L6`). |
+| **100% Core PG 19 Isolation & `0` Drift:** `0` `40001` retries in `V1/V2` `A`–`H` (`V5` `E`/`E3`: `2`/`18`), `L3` `READ COMMITTED` serializes (`1100`), `L5` propagates `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Severe 2PC WAN Collapse (`Suite F`):** Drops `-93.6%` at `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) and to `10.28 TPS` at `50 ms` (`p95=1,527.651 ms`). |
+| **Rich PG Compatibility & Single Sequence:** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` & `pg_try_advisory_lock(42)` on coord pass (`L6`), `L1` `1.62 ms`, `T18` `next_id=51`. | **Strict `0A000` Schema Traps (`L2`/`L4`/`L6`):** Post-distribution `ADD PRIMARY KEY`/`serial` and non-dist `UNIQUE` fail `0A000`, `vector` returns `ERR(0A000)` in stock `citus:14.2.0-pg17` (`V1 L6`). |
 | **Deterministic 2PC & Reference Reads (`L7`):** Guarantees `0` balance drift (`A`/`B1`/`B2`/`D`) and keeps reference + `worker1` reads online when `worker2` stops (`L7`). | **No Built-In Worker/Coord HA (`L8`/`T16`):** Coordinator outage halts queries (`L8`); `SIGKILL` `worker2` raises `08006` (`T16`, `21/21` post-restart); `E`/`E3` `6`/`66` vs `112`/`192` noise. |
 
 ---
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (99th-percentile latency is not recorded in `results/`).
+`V1/V2` ran at `pg_scale = 2` (`retries_40001 = 0`). Tuned `V5` (`PG_SCALE=20`, Ch. 13, `benchmark_optimized.csv`) reaches `449.05` `A`, `1,059.54` `G_c32`, `2,327.88` `H`, `29.17` `F_25ms`, `69.67` `E` (`rt=2`), and `532.88` `E3` (`rt=18`). Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
