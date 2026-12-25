@@ -18,7 +18,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 |:---|:---|---:|---:|---:|---:|---:|---:|:---|
 | **`pg17-standalone`** | Baseline (`#15`) | 788,23 | 770,22 | 2 500,76 | **0** | 1 064,38 | N/A | `23505` |
 | **`pg17-async-streaming`** | Stream Async (`#15`) | 542,93 | 546,39 | 2 122,43 | **0** | 849,55 | **567,81** | `25006` RO ; seq `66\|true` |
-| **`pg17-sync-streaming`** | Stream Sync (`#15`) | 482,52 | 489,56 | 1 274,59 | **0** | 663,82 | **57,00** (-88 %) | `23505`, `25006` |
+| **`pg17-sync-streaming`** | Stream Sync (`#15`) | 482,52 | 489,56 | 1 274,59 | **0** | 663,82 | **60,05** (-88 %) | `23505`, `25006` |
 | **`pg17-logical`** | Logique Uni (`#16`) | 532,38 | 355,57 | 2 386,93 | **0** | 595,81 | **654,11** | `55000`, piège seq `23505` |
 | **`pg-birep`** | Logique natif (`#1`) | 875,91 | 1 228,60 | 1 231,15 | **-71 063** (Diverge) | 1 105,32 | **824,04** | `23505`, `55000` |
 | **`pgedge` (LWW)** | Extension (`#2`) | 556,06 | 818,65 | 2 280,11 | **-278 698** (Lost Upd.) | 888,56 | **646,77** | `23505` (`transdiscard`) |
@@ -74,7 +74,7 @@ Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule 
 
 ### Trois conclusions clés
 1. **L'illusion de la performance asynchrone** : En écriture concurrente (`B2` et `D`), les solutions LWW sans CRDT perdent jusqu'à **50,8 %** des mises à jour (`bucardo`: `-531 620`). Le mode natif `pg-birep` diverge aussi (`-71 063`). Seul **`spock.delta_apply`** (`#2`) préserve une dérive `0` à 1 837,64 TPS sur compteurs numériques.
-2. **Le mur physique de la latence WAN** : L'injection de 25 ms de latence (`Suite F`) effondre les moteurs **PC/EC** (`yugabyte` à 5,78 TPS, `cockroach` à 10,06 TPS). `citus` chute à 21,67 TPS et `pg17-sync-streaming` à 57,00 TPS. À l'inverse, les piles asynchrones **PA/EL** restent entre 646 et 824 TPS localement.
+2. **Le mur physique de la latence WAN** : L'injection de 25 ms de latence (`Suite F`) effondre les moteurs **PC/EC** (`yugabyte` à 5,78 TPS, `cockroach` à 10,06 TPS). `citus` chute à 21,67 TPS et `pg17-sync-streaming` à 60,05 TPS. À l'inverse, les piles asynchrones **PA/EL** restent entre 646 et 824 TPS localement.
 3. **La robustesse du mono-primaire** : Hors besoin impératif d'écriture multi-régions ou de sharding massif, **Patroni + etcd + HAProxy (`#15`)** reste optimal. Il garantit 100 % de compatibilité PostgreSQL (`PostGIS`, `pgvector`, `SERIAL`, `LISTEN/NOTIFY`, `pg_advisory_lock`, PITR `pgBackRest`) sans conflit Write-Write.
 
 ---
