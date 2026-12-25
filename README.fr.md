@@ -23,7 +23,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pg-birep`** | Logique natif (`#1`) | 695,30 | 1 004,79 | 1 942,68 | **-107 336** (Diverge) | 882,73 | **617,50** | `23505`, `55000` |
 | **`pgedge` (LWW)** | Extension (`#2`) | 665,73 | 1 017,54 | 1 989,65 | **-247 809** (Lost Upd.) | 961,57 | **713,82** | `23505` (`transdiscard`) |
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **2 050,63** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
-| **`bucardo`** | Triggers Perl (`#9`) | 642,69 | 1 267,77 | 1 378,79 | **-531 620** (Lost Upd.) | 1 232,84 | **763,23** | `23505`, rejet sans PK |
+| **`bucardo`** | Triggers Perl (`#9`) | 642,69 | 991,07 | 1 378,79 | **-531 620** (Lost Upd.) | 1 232,84 | **763,23** | `23505`, rejet sans PK |
 | **`citus`** | Sharding MPP (`#7`) | 309,04 | 312,98 | 1 691,45 | **0** | 189,44 | **21,67** (-93 %) | `0A000`, `40001` |
 | **`yugabyte`** | Raft DocDB (`#5`) | 173,64 | 170,19 | 832,65 | **0** | 128,24 | **5,78** (-97 %) | `40001`, `23505`, `0A000` |
 | **`cockroach`** | Raft Pebble (`#6`) | 42,08 | 74,17 | 471,61 | **0** | 44,84 | **10,06** (-76 %) | `40001`, `XCEXF`, `42601`, `57014` |
