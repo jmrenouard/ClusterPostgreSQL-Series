@@ -16,13 +16,14 @@ COLS = [
 CAVEATS: dict[str, list[str]] = {
     "sp": ["No HA; add Patroni+etcd.", "Sans HA ; Patroni+etcd."],
     "ar": ["Async PA/EL: RPO>0.", "Async PA/EL : RPO>0."],
-    "sw": ["Sync PC/EC: WAN -86..-97%.", "Sync PC/EC : WAN -86..-97%."],
+    "sw": ["Sync PC/EC: WAN -85..-96%.", "Sync PC/EC : WAN -85..-96%."],
     "r09": ["RCA-009: No SERIAL (23505).", "RCA-009 : sans SERIAL (23505)."],
     "r18": ["RCA-018: No FOR ALL SEQ (42601).", "RCA-018 : sans FOR ALL SEQ (42601)."],
+    "r19": ["PG 19: manual REFRESH SEQ, WAIT LSN.", "PG 19 : REFRESH SEQ manuel, WAIT LSN."],
     "r08": ["RCA-008: SQL_ASCII (54000).", "RCA-008 : SQL_ASCII (54000)."],
     "lw": ["LWW loses hot writes.", "LWW perd les conflits."],
     "cd": ["delta_apply: 0 drift (V5).", "delta_apply : 0 d\u00e9rive (V5)."],
-    "bk": ["Perl triggers: PK req, -531K.", "Triggers Perl : PK req, -531K."],
+    "bk": ["Perl triggers: PK req, -367K.", "Triggers Perl : PK req, -367K."],
     "ci": ["2PC: shard key in PK (0A000).", "2PC : cl\u00e9 shard en PK (0A000)."],
     "r41": ["Retry loop 40001 (+55409 YT).", "Retry 40001 (+55409 YT)."],
     "cr": ["V5 RC+HAProxy: 0 40001.", "V5 RC+HAProxy : 0 40001."],
@@ -47,6 +48,11 @@ pg18-async-streaming|#17|PA/EL|single|low|2|pg18-streaming|pg18_native_clusterin
 pg18-sync-streaming|#17|PC/EC|single|low|2|pg18-streaming|pg18_native_clustering|sw
 pg18-logical|#17|PA/EL|single|low|2|pg18-logical|pg18_native_clustering|ar,r18
 pg18-birep|#17|PA/EL|uuidv7|medium|2|pg18-birep|pg18_native_clustering|ar,lw,r18
+pg19-standalone|#19|CA|single|low|1|pg19-streaming|pg19_native_clustering|sp,r19
+pg19-async-streaming|#19|PA/EL|single|low|2|pg19-streaming|pg19_native_clustering|ar,r19
+pg19-sync-streaming|#19|PC/EC|single|low|2|pg19-streaming|pg19_native_clustering|sw,r19
+pg19-logical|#19|PA/EL|single|low|2|pg19-logical|pg19_native_clustering|ar,r19
+pg19-birep|#19|PA/EL|uuidv7|medium|2|pg19-birep|pg19_native_clustering|ar,lw,r19
 yt-cluster|#18|PC/EC|xa_sync|high|3|yt-cluster|yt_cluster_lite|sw,r41,r22,a08
 yt-cluster-async|#18|PA/EL|xa_async|high|3|yt-cluster|yt_cluster_lite|ar,r41,r22,a08
 pgedge-delta-apply|#2|PA/EL|crdt|medium|3|pgedge|pgedge_spock|ar,cd,r08
@@ -67,7 +73,7 @@ def _commands(topo: str, stack: str) -> tuple[str, str]:
 
 
 def build_pacelc_catalog() -> dict[str, object]:
-    """Build deterministic PACELC catalog for all 17 topologies + V5/CRDT variants."""
+    """Build deterministic PACELC catalog for all 22 topologies + V5/CRDT variants."""
     rows = []
     for line in _ROWS:
         t, sid, pcls, prof, tco, n_s, stack, slug, ck = line.split("|")
@@ -81,7 +87,7 @@ def build_pacelc_catalog() -> dict[str, object]:
         ])
     return {
         "version": 1,
-        "base_count": 17,
+        "base_count": 22,
         "sheet_prefix": {"en": "docs/en/solutions/", "fr": "docs/fr/solutions/"},
         "cols": COLS,
         "rows": rows,
