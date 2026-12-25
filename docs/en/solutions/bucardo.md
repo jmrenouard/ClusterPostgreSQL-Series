@@ -11,9 +11,9 @@
 | **Catalog ID** | `#9` (`Bucardo 5 (#9)` in `results/functional_limits_matrix.csv`) |
 | **Benchmark Topology ID** | `bucardo` (`results/*.csv`) |
 | **Family / Tier** | `T4` — Trigger-Based Multi-Master (`Niveau 4`) |
-| **Versions** | `PostgreSQL 17.12` (`postgres:17` + `postgresql-plperl-17`), `Bucardo 5.6.0` (`debian:trixie-slim`) |
+| **Versions** | `PostgreSQL 18.7` (`multi-db-bucardo-pg18:latest`, `postgres:18` + `postgresql-plperl-18`), `Bucardo 5.6.0` (**PG 19 incompatible**) |
 | **CAP / PACELC Profile** | `AP / PA-EL` — asynchronous trigger-captured multi-master |
-| **License / Deployment** | BSD License / PostgreSQL License / 3 containers (`docker-compose-bucardo.yml`) |
+| **License / Deployment** | BSD / PG License / 4 containers (`3` + `haproxy_bucardo`, `docker-compose-bucardo.yml`) |
 | **TDE / Encryption at Rest** | None in core PG; `bucardo.delta_*` plain on disk without OS/LUKS + TLS ([Ch. 14](../14_transparent_data_encryption_tde.md)) |
 
 ---
@@ -32,8 +32,8 @@ In `env/multi-db-docker-env/docker-compose-bucardo.yml`, `bucardo_daemon` connec
 
 ```mermaid
 flowchart TB
-    C["Active-Active Clients"] -->|"TCP 127.0.0.1:15461->5432"| N1["bucardo_node1 (PG 17.12 + plperlu)<br/>Data DB + bucardo metadata DB<br/>bucardo.delta_* | Seq +2 START 1"]
-    C -->|"TCP 127.0.0.1:15462->5432"| N2["bucardo_node2 (PG 17.12)<br/>Data DB only<br/>bucardo.delta_* | Seq +2 START 2"]
+    C["Active-Active Clients"] -->|"TCP 127.0.0.1:15461->5432"| N1["bucardo_node1 (PG 18.7 + plperlu)<br/>Data DB + bucardo metadata DB<br/>bucardo.delta_* | Seq +2 START 1"]
+    C -->|"TCP 127.0.0.1:15462->5432"| N2["bucardo_node2 (PG 18.7)<br/>Data DB only<br/>bucardo.delta_* | Seq +2 START 2"]
     N1 <-->|"LISTEN/NOTIFY + polling<br/>Pull & merge PK deltas (bucardo_latest)"| D["bucardo_daemon (Bucardo 5.6.0)<br/>Perl MCP / CTL / KID | grp_mm / sync_mm"]
     N2 <-->|"LISTEN/NOTIFY + polling<br/>Pull & merge PK deltas (bucardo_latest)"| D
 ```
@@ -51,7 +51,7 @@ $$
 L_{\text{T4-bucardo}} \approx L_{\text{disk}} + L_{\text{trigger}} \quad (\text{local trigger write; daemon poll and merge are async})
 $$
 
-3. **`dbgroup` Unified Multi-Source & `plperlu`:** Bucardo 5 replaces legacy Bucardo 4 `swap`/`pushdelta` sync types with unified `dbgroup` roles (`source:source` vs `source:target`), requiring `postgresql-plperl-17` (`plperlu`) for `db_getconn()`.
+3. **`dbgroup` Multi-Source, `plperlu` & PG 19 Block:** Bucardo 5 replaces legacy `swap`/`pushdelta` syncs with unified `dbgroup` roles (`source:source` vs `source:target`), requiring `postgresql-plperl-18` (`plperlu`). It stays **pinned to `postgres:18`** (`18.7`) because `bucardo install` fails on `postgres:19` at `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
 
 | Mode / Handler | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -68,7 +68,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Fast Disjoint & `sysbench` Local Writes:** `816.62 TPS` (`B1`), `874.65 TPS` (`E`), `1,993.18 TPS` (`E3`), `39,647.01 TPS` (`C`), and `0` drift on `B1`/`E`/`H`. | **Extreme Hot-Row Drift (`D`/`B2`/`L3`):** `D_hot_conflict` loses `-366,798` (`49.0%` of `747,939`); `B2` drifts `-308,387`; `L3` loses `+100` (`970.00`). |
-| **Trigger Portability Across PG Versions:** Works with `PL/pgSQL` + `plperlu` without WAL decoding slots or core `pgoutput` (`wal_level` independent). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=544.63 ms` / `p95=1,267.87 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
+| **Trigger Portability (Up to PG 18):** Works with `PL/pgSQL` + `plperlu` without WAL slots (`wal_level` independent), blocked on `postgres:19` (`bucardo.schema:41` `escape_string_warning` error). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=544.63 ms` / `p95=1,267.87 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
 | **WAN-Resilient Commits & Bulk Speed:** Holds `514.83 TPS` at `25 ms` WAN (`684.11` at `50 ms`), `50,404 rows/s` bulk (`T11`, `94.6 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
 | **Strict Pre-Sync PK Guard (`L2`):** `validate_sync` refuses keyless tables immediately instead of silently skipping `UPDATE`/`DELETE` like Spock. | **No Auto-DDL (`L5`), Write Amp & `E` Noise:** `ALTER TABLE` does not propagate; delta tables inflate `VACUUM`; `sysbench` `62` (`E`) / `228` (`E3`) = Lua collision noise. |
 
@@ -76,7 +76,7 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (p99 latency is unmeasured).
+V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) hits `623.82` (`A`), `1,162.01` (`D`, `-345,485` drift), `926.32` (`E`), `764.29` (`F_25ms`), `692.37` (`G_c32`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (`p99` latency is unmeasured).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -137,9 +137,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | Parameter | PoC Setting / Observation |
 | :--- | :--- |
 | **Compose & Scripts** | `docker-compose-bucardo.yml` + `scripts/bucardo/Dockerfile` + `scripts/bucardo/Dockerfile.pg` + `scripts/bucardo/setup_bucardo.sh` + `tests/test_bucardo.sh` |
-| **DB Nodes** | `bucardo_node1` (`127.0.0.1:15461:5432`, hosts data + `bucardo` DB), `bucardo_node2` (`127.0.0.1:15462:5432`), `postgres:17` (`17.12`) + `postgresql-plperl-17` |
-| **Daemon Container** | `bucardo_daemon` (`debian:trixie-slim` + `bucardo` `5.6.0`), MCP/CTL/KID processes, `/var/run/bucardo/`, `/var/log/bucardo/log.bucardo` |
-| **Key Setup & Sync** | `dbgroup grp_mm db1:source db2:source`, `sync_mm` (`conflict_strategy=bucardo_latest`, `Autokick=Yes`, `Stayalive=Yes`), `INCREMENT BY 2 START WITH 1/2`. |
+| **DB Nodes** | `bucardo_node1` (`127.0.0.1:15461:5432`, data + `bucardo` DB), `bucardo_node2` (`15462:5432`), `multi-db-bucardo-pg18:latest` (`postgres:18` `18.7` + `postgresql-plperl-18`) |
+| **Daemon & HAProxy** | `multi-db-bucardo-daemon:latest` (`debian:trixie-slim`, `Bucardo 5.6.0`), `haproxy_bucardo` (`15460:5432`, `conf/haproxy/bucardo.cfg`, `:15469:8404`), `/var/run/bucardo/` |
+| **Key Setup & Sync** | `dbgroup grp_mm db1:source db2:source`, `sync_mm` (`bucardo_latest`, `Autokick=Yes`), `INCREMENT BY 2`, pinned off `postgres:19` (`bucardo.schema:41` `escape_string_warning` error). |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
