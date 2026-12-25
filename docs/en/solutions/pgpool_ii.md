@@ -85,10 +85,10 @@ Instead, PgPool-II's streaming vs. multi-node write behavior anchors directly on
 | Capability / Baseline | `#11 PgPool-II` *(Arch. Ref. / Streaming PoC)* | `#15b pg17-async-streaming` *(PoC)* | `#15b pg17-sync-streaming` *(PoC)* | `#1 pg-birep` *(PoC Multi-Writer)* |
 | :--- | :--- | :--- | :--- | :--- |
 | **Write Authority** | Streaming: `1` Primary \| Broadcast: `N` nodes | `1` Primary (`RO` standby `25006`) | `1` Primary (`RO` standby `25006`) | `N` Active Writers (`origin=none`) |
-| **Conflict / Divergence Risk** | Streaming: `0` \| Broadcast: **High SQL drift** | `0` (single-primary) | `0` (single-primary) | `23505` halt; `-71,063` drift (`D`) |
+| **Conflict / Divergence Risk** | Streaming: `0` \| Broadcast: **High SQL drift** | `0` (single-primary) | `0` (single-primary) | `23505` halt, `-107,336` drift (`D`) |
 | **Pooling & R/W Split** | Native SQL parser (`32 x 4` pool, `:9999`) | External (`HAProxy` + `Patroni` `:5000/:5001`) | External (`HAProxy` + `Patroni`) | `HAProxy` round-robin (`:5000`) |
-| **Reference Anchor (`A_single_rw`)** | Not benchmarked (`25/25` runtime checks; `24` documented) | `610.15 TPS` (`p95=33.928 ms`) | `409.48 TPS` (`p95=50.307 ms`) | `875.91 TPS` (`0` drift on `A`) |
-| **Reference Anchor (`F_wan_netem_25ms`)** | Not benchmarked (sync bcast degrades on WAN) | `599.61 TPS` (`-1.7%` vs LAN) | `57.0 TPS` (`-86.1%`, `p95=353.493 ms`) | `824.04 TPS` (`-5.9%` vs LAN) |
+| **Reference Anchor (`A_single_rw`)** | Not benchmarked (`25/25` runtime checks; `24` documented) | `542.93 TPS` (`p95=37.536 ms`) | `482.52 TPS` (`p95=42.646 ms`) | `695.30 TPS` (`0` drift on `A`) |
+| **Reference Anchor (`F_wan_netem_25ms`)** | Not benchmarked (sync bcast degrades on WAN) | `567.81 TPS` (`+4.6%` vs LAN) | `60.05 TPS` (`-87.6%`, `p95=330.722 ms`) | `617.50 TPS` (`-11.2%` vs LAN) |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
