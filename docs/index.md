@@ -2,7 +2,7 @@
 
 This portal maps all English documents across the four Diataxis quadrants. Use the top `Francais` switcher for `/fr/`.
 
-- **Overviews:** [English README](../README.md) | [13 Compose Stacks](../stacks/README.md) | [Interactive Explorer](../dashboard/index.html)
+- **Overviews:** [English README](../README.md) | [16 Compose Stacks](../stacks/README.md) | [Interactive Explorer](../dashboard/index.html)
 
 ## 1. Tutorials
 
@@ -39,4 +39,4 @@ Browse [Reference Index](en/03-reference/index.md), [Action Logbook](ACTION_LOGB
 
 Browse [Explanation Index](en/04-explanation/index.md) for distributed systems theory and engine internals.
 
-- **Chapters:** [01 Taxonomy](en/01_executive_summary_and_taxonomy.md) | [02 CAP & PACELC](en/02_theoretical_foundations_cap_pacelc_conflicts.md) | [03a Extensions](en/03a_solutions_native_and_extensions.md) | [03b Distributed & Cloud](en/03b_solutions_distributed_triggers_cloud.md) | [10 Trade-Offs](en/10_streaming_vs_logical_vs_multimaster.md) | [12 PG 18.6](en/12_postgresql_18_clustering_and_benchmarks.md)
+- **Chapters:** [01 Taxonomy](en/01_executive_summary_and_taxonomy.md) | [02 CAP & PACELC](en/02_theoretical_foundations_cap_pacelc_conflicts.md) | [03a Extensions](en/03a_solutions_native_and_extensions.md) | [03b Distributed & Cloud](en/03b_solutions_distributed_triggers_cloud.md) | [10 Trade-Offs](en/10_streaming_vs_logical_vs_multimaster.md) | [12 PG 18.6](en/12_postgresql_18_clustering_and_benchmarks.md) | [15 PG 19.0](en/15_postgresql_19_clustering_and_benchmarks.md)

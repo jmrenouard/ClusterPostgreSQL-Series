@@ -23,7 +23,7 @@ cp .env.example .env
 make stacks
 ```
 
-**Expected Output:** `make stacks` prints the `13` available PostgreSQL Compose topologies.
+**Expected Output:** `make stacks` prints the `16` available PostgreSQL Compose topologies.
 
 ## Step 2: Start and Configure pgEdge
 
