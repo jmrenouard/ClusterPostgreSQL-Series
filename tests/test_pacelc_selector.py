@@ -129,7 +129,7 @@ a.strictEqual(s2o.top.topology, "pgedge"); a.strictEqual(s2o.top.balance_drift, 
 const s4 = eng.rank({ rpo: "zero", wanRttMs: 0, conflictRate: "high_contention", tco: "high", dataset: "baseline" }, ctx);
 a.strictEqual(s4.top.topology, "yugabyte"); a.strictEqual(s4.top.balance_drift, 0);
 const byT = Object.fromEntries(s4.results.map((r) => [r.topology, r]));
-for (const [tp, dr] of [["pg-birep", -107336], ["pgedge", -247809], ["bucardo", -366798], ["pg18-birep", -83252]]) {
+for (const [tp, dr] of [["pg-birep", -107336], ["pgedge", -247809], ["bucardo", -366798], ["pg18-birep", -94889]]) {
   a.strictEqual(byT[tp].status, "incompatible"); a.strictEqual(byT[tp].balance_drift, dr);
 }
 const s4wb = eng.rank({ rpo: "zero", wanRttMs: 25, conflictRate: "high_contention", tco: "high", dataset: "baseline" }, ctx);

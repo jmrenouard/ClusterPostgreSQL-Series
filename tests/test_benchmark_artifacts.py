@@ -213,6 +213,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "app.js",
         ):
             self.assertIn(token, html, f"Missing expected dashboard token: {token}")
+        self.assertLess(html.index("data_bench_pg18_2.js"), html.index("data_bench_pg18.js"))
 
         cdn_refs = re.findall(r"<(?:script|link)[^>]+(?:src|href)=[\"']https?://", html, re.I)
         self.assertEqual(cdn_refs, [], f"External CDN dependency detected: {cdn_refs}")
