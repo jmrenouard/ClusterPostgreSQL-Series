@@ -132,26 +132,35 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 
 ---
 
-## 8. Synthèse V5 des benchmarks optimisés de production (`PG_SCALE=20`, `v2.6.1`, `318` lignes)
+## 8. Synthèse V5 des benchmarks optimisés de production (`PG_SCALE=20`, `v2.8.0`, `405` lignes)
 
-Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) a réexécuté toutes les suites sous **réglages durables de production** (`fsync=on`, `PG_SCALE=20` = `2M` comptes, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/YT `io_method=worker`/`io_workers=4`, Spock `delta_apply`, Citus colocalisation 1-shard, Yugabyte `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v25.4` HAProxy `:15480` + `cockroach-rc` rôle non-root `bench`, YT `YT_MAX_PREPARED=300` + `ytctl` parallèle + affinité Leader + hook Lua `55409`), ajoutant **318 lignes** sur **18 topologies** dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)). Le cahier complet figure au [**Chapitre 13 — Optimisation de Production et Benchmarks Réalistes**](13_optimisation_production_et_benchmarks_realistes.md).
+Dans `env/multi-db-docker-env` **`v2.8.0`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) a réexécuté toutes les suites sous **réglages durables de production** (`fsync=on`, `PG_SCALE=20` = `2M` comptes, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/19/YT `io_method=worker`, Spock `delta_apply`, Citus `15.0` colocalisation 1-shard, Yugabyte `2026.1.3.3` `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v26.4.3` HAProxy `:15480` + `cockroach-rc` rôle non-root `bench`, YT `1.21.23` `YT_MAX_PREPARED=300` + affinité Leader + hook Lua `55409`), ajoutant **405 lignes** sur **23 topologies** dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)). Le cahier complet figure au [**Chapitre 13 — Optimisation de Production et Benchmarks Réalistes**](13_optimisation_production_et_benchmarks_realistes.md).
 
 ![Comparatif Log10 Baseline vs Optimisé](../../assets/charts/chart_12_baseline_vs_optimized_log.png)
-![Panorama Log10 Optimisé sur 18 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
+![Panorama Log10 Optimisé sur 23 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
 
 | Mesure représentative (`PG_SCALE=2 -> 20`) | Baseline (`Scale=2`) | Optimisé (`Scale=20`) | Gain et levier technique |
 | :--- | :---: | :---: | :--- |
-| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1948.84`** / **`2125.19`** (**`0` dérive**) | **`2.93x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-95989`) |
-| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
-| **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
-| **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (colocalisation 1-shard ; scan `4x25k` `+5.8%`) |
-| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.75x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
-| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`2.86x`** avec HAProxy `:15480` |
-| **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`1.49x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` retry `40001`) |
-| **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` moy. / `0.21ms` `p95` (`E4`) |
+| **`pgedge`** (`A_single_rw` / `D_hot_conflict`) | `665.73` / `1989.65` (`-247809`) | **`1784.63`** / **`2293.45`** (**`0` dérive**) | **`2.68x`** (`A`), **`0` dérive** avec `spock.delta_apply` face à `pg18-birep` (`-123160`) |
+| **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `785.37` / `809.27` | **`3953.26`** / **`1680.20`** | **`5.03x`** / **`2.08x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
+| **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `51.72` (`p95 400.47ms`) / `401.99` | **`184.56`** (`p95 71.59ms`) / **`1767.30`** | **`3.57x`** WAN (`p95` `5.6x` plus rapide), **`4.40x`** (`G_conc_c32`) |
+| **`pg19-logical`** / **`pg19-birep`** (`A` / `c=32`) | `776.64` / `752.48` | **`1607.88`** / **`1699.28`** (`3855.53` / `3345.89`) | **`2.07x`** / **`2.26x`** (`A`), PG 19 AIO + WAL `lz4` |
+| **`citus` `15.0`** (`A_single_rw` / `G_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`449.05`** / **`1059.54`** / `69.67` | **`1.54x`** / **`3.38x`** (colocalisation 1-shard, scan `4x25k` `sb`) |
+| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`296.80`** / **`566.21`** / **`3117.98`** | **`1.73x`** (`A`), **`5.52x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
+| **`cockroach` `v26.4.3`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`352.47`** (`rt=0`) / **`459.20`** | **`2.43x`** (`p95 203.45->50.21ms`), **`3.60x`** avec HAProxy `:15480` |
+| **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `115.25` (`rt=834`) | **`153.76`** (`fl=0, rt=0`, `p95 82.96ms`) | **`1.49x`** vs base, **`1.33x`** vs `v26.4.3` Serializable (`0` retry `40001`) |
+| **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `24.65` / `125262.95` / `58.16` | **`27.74`** / **`116207.43`** / **`58.17`** | **`1.13x`** (`yt` `A`), `0.14ms` moy. / `0.32ms` `p95` (`E4`) |
 
 ### Enseignements clés de la campagne `PG_SCALE=20`
-1. **Préparé + HOT + `lz4` dominent sur PG natif :** Sans re-parsing et avec HOT, PG 17/18 + Spock atteint `1276.91–1948.84 TPS` (`A`) et `2891.42–4163.31 TPS` (`G_conc_c32`). Ces gains tiennent malgré une base `10x` plus grande (`2M` comptes).
-2. **`delta_apply` préserve `0` dérive là où LWW échoue encore :** À `2125.19 TPS` sur `D_hot_conflict`, `pgedge` garde **`0` dérive** (`B2` et `D`). En face, `pg-birep` (`-94514`), `pg18-birep` (`-95989`) et `bucardo` (`-303741`) perdent des incréments.
-3. **HAProxy + RC propulsent le SQL distribué (`1,5x–5,8x`), hors scans `4x25k` :** CockroachDB `v25.4` + `cockroach-rc` suppriment les aborts `40001` (`rt=0`) sous `sysbench`. Des tables `sysbench` `2.5x` plus grandes (`100k` lignes) bornent les scans sur `citus` (`76.76 TPS`) et `yugabyte` (`68.85 TPS`).
-4. **Traçabilité duale complète (`628` mesures brutes) :** Comparez Baseline (`310` / `301` dédupliquées) et Optimisé (`318` lignes sur `18` topologies) dans [**`dashboard/index.html`**](../../dashboard/index.html) et retrouvez tous les paramètres au [**Chapitre 13**](13_optimisation_production_et_benchmarks_realistes.md) et au [**Chapitre 09**](09_methodologie_benchmarks_et_graphiques.md).
+1. **Préparé + HOT + `lz4` dominent sur PG natif :** Sans re-parsing et avec HOT, PG 17–19 async/logique/mono + Spock atteint `1343.46–1912.36 TPS` (`A`). En `G_conc_c32`, le débit grimpe à `1680.20–3953.26 TPS` malgré `2M` de comptes (`10x`).
+2. **`delta_apply` préserve `0` dérive là où LWW échoue encore :** À `2293.45 TPS` sur `D_hot_conflict`, `pgedge` garde **`0` dérive** (`B2` et `D`). En face, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`) et `bucardo` (`-345485`) perdent des incréments.
+3. **HAProxy + RC propulsent le SQL distribué (`1,5x–5,5x`), hors scans `4x25k` :** CockroachDB `v26.4.3` + `cockroach-rc` suppriment les aborts `40001` (`rt=0`) sous `sysbench`. Des tables `sysbench` `2.5x` plus grandes (`100k` lignes) bornent les scans sur `citus` (`69.67 TPS`) et `yugabyte` (`71.80 TPS`).
+4. **Traçabilité duale complète (`802` mesures brutes) :** Comparez Baseline (`397` / `388` dédupliquées sur `22` topologies) et Optimisé (`405` lignes sur `23` topologies) dans [**`dashboard/index.html`**](../../dashboard/index.html) et retrouvez les recettes au [**Chapitre 13**](13_optimisation_production_et_benchmarks_realistes.md) et au [**Chapitre 09**](09_methodologie_benchmarks_et_graphiques.md).
+
+---
+
+## 9. Extension V6 : Benchmarks PostgreSQL 19.0 ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md))
+
+[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` lignes) et [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` lignes, [Fiche #19](solutions/pg19_native_clustering.md)) ajoutent les mesures natives PostgreSQL 19.0 sur 5 modes (`87` baseline + `87` optimisées). On relève `pg19-standalone` (`807.12 A` / `49675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95197` dérive `D`, `3345.89` `c32`) et `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, `REPACK (CONCURRENTLY)`).
+
+![PostgreSQL 19.0 vs 18.6 vs 17 Log10](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
