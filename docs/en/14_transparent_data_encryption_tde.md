@@ -3,13 +3,13 @@
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
 **License:** MIT License  
-**Links:** [Version française](../fr/14_chiffrement_transparent_tde.md) | [Ch. 04 - Feature Matrix](04_comprehensive_feature_comparison.md) | [Ch. 07 - Decision Guide](07_decision_framework_and_production_guide.md) | [Ch. 10 - 5-Tier Spectrum](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 12 - PG 18.6 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Docs Portal](../index.md)
+**Links:** [Version française](../fr/14_chiffrement_transparent_tde.md) | [Ch. 04 - Feature Matrix](04_comprehensive_feature_comparison.md) | [Ch. 07 - Decision Guide](07_decision_framework_and_production_guide.md) | [Ch. 10 - 5-Tier Spectrum](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 12 - PG 18.6 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 15 - PG 19.0 Clustering](15_postgresql_19_clustering_and_benchmarks.md) | [Docs Portal](../index.md)
 
 ---
 
 ## 1. Encryption Layers and Threat Model
 
-Compliance frameworks (PCI-DSS, HIPAA, GDPR, DORA) require strong encryption for stored database files and backups. Community PostgreSQL (`15` through `18.6`) ships without native storage TDE. Teams therefore combine four security layers:
+Compliance frameworks (PCI-DSS, HIPAA, GDPR, DORA) require strong encryption for stored database files and backups. Community PostgreSQL (`15` through `19.0`) ships without native storage TDE. Teams therefore combine four security layers:
 
 1. **Transport Encryption (`TLS 1.3`):** `hostssl` and `sslmode=verify-full` protect SQL clients, physical WAL shipping, and logical `pgoutput` streams on the wire.
 2. **OS and Block Encryption:** `dm-crypt`/LUKS, ZFS dataset encryption, or cloud volume KMS (EBS/PD) encrypts raw disks at rest. Once mounted, the kernel serves plaintext blocks to any host root user.
@@ -51,11 +51,11 @@ With AES-NI or ARMv8 Crypto extensions enabled, $\delta_{\text{CPU}}$ stays near
 
 ---
 
-## 3. PostgreSQL 17/18 vs. Enterprise Forks vs. Distributed SQL
+## 3. PostgreSQL 17/18/19 vs. Enterprise Forks vs. Distributed SQL
 
-### 3.1 Community PostgreSQL (`15`, `16`, `17`, `18.6`)
+### 3.1 Community PostgreSQL (`15`, `16`, `17`, `18.6`, `19.0`)
 
-Upstream community PostgreSQL (`#1`, `#15`, `#16`, `#17`) does **not** include built-in TDE in core. PostgreSQL 18.6 adds default `data_checksums=on` and asynchronous I/O (`io_method=worker`). Those features detect media corruption and speed scans, yet stored heap and WAL files remain unencrypted on disk.
+Upstream community PostgreSQL (`#1`, `#15`, `#16`, `#17`, `#19`) does **not** include built-in TDE in core. PostgreSQL 18.6 and 19.0 ship default `data_checksums=on` and asynchronous I/O (`io_method=worker`). Those features detect media corruption and speed scans, yet stored heap and WAL files remain unencrypted on disk.
 
 ### 3.2 Open-Source `pg_tde` 2.1 (Percona Server for PostgreSQL)
 
@@ -78,9 +78,9 @@ Upstream community PostgreSQL (`#1`, `#15`, `#16`, `#17`) does **not** include b
 
 ---
 
-## 4. TDE Comparison Across All 18 Catalog Architectures
+## 4. TDE Comparison Across All 19 Catalog Architectures
 
-The matrix below summarizes encryption-at-rest support across `#1` through `#18` ([Ch. 04 Matrix F](04_comprehensive_feature_comparison.md)):
+The matrix below summarizes encryption-at-rest support across `#1` through `#19` ([Ch. 04 Matrix F](04_comprehensive_feature_comparison.md)):
 
 | # | Architecture | Engine TDE Support | Key Scope & KMS Options | Replication & Backup Impact | Recommended Production Baseline |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -102,6 +102,7 @@ The matrix below summarizes encryption-at-rest support across `#1` through `#18`
 | **#16** | PG 17 Uni-Logical | None in core (OSS `pg_tde`) | Independent KEK/KMS per Publisher and Subscriber | **Key separation:** logical migration bridges unencrypted->TDE | Enable `pg_tde` or LUKS on target + `hostssl` slot auth |
 | **#17** | PG 18.6 Native | None in core (`pg_tde` 2.1) | Percona PG 18 + `pg_tde` 2.1 (AIO + GA WAL) or LUKS | Physical needs shared KEK + `pg_tde_basebackup`; birep splits | Percona PG 18.1+ `pg_tde` 2.1 (KMIP/OpenBao) + AIO `worker` |
 | **#18** | YT Cluster 1.21 | None in PG 18.7 core | OS/LUKS on `PGDATA` + `ytserv` state directory | `yt_synchronize` streams row deltas over local Unix socket gRPC | LUKS on PG + `ytserv` disks + mTLS between `ytserv` peers |
+| **#19** | PG 19.0 Native | None in core PG 19.0 | OS/LUKS, Cloud KMS, or `pg_tde` when 19-ported | Physical shares KEK; logical sequence sync + `REPACK` need TLS | LUKS/KMS + `hostssl` + `pgBackRest` AES (`pg_tde` once released) |
 
 ---
 

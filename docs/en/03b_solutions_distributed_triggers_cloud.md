@@ -67,7 +67,7 @@ CockroachDB implements a **clean-room Go SQL engine** speaking PostgreSQL wire p
 
 ### Architecture & Internals
 
-Citus is a pure PostgreSQL extension transforming standard PostgreSQL 17 instances into a **Coordinator + Worker** horizontally sharded cluster (`citus_add_node`). Tables are classified as **Hash-Distributed** (partitioned across worker shards by a distribution column such as `account_id`), **Reference Tables** (replicated across all workers with 2PC), or Coordinator-local tables. **Citus MX** propagates shard metadata to workers so applications can issue queries against any node.
+Citus (`15.0.0-pg19`) is a pure PostgreSQL extension transforming PostgreSQL 17–19 instances into a **Coordinator + Worker** horizontally sharded cluster (`citus_add_node`). Tables are classified as **Hash-Distributed** (partitioned across worker shards by a distribution column such as `account_id`), **Reference Tables** (replicated across all workers with 2PC), or Coordinator-local tables. **Citus MX** propagates shard metadata to workers so applications can issue queries against any node.
 
 ### Concurrency, `0A000` Constraint & Limits
 
@@ -108,7 +108,7 @@ Derived from NTT's **Postgres-XC**, this lineage splits PostgreSQL into stateles
 
 - **Strict Primary Key Requirement:** Tables without a `PRIMARY KEY` or unique index cannot enter a multi-master sync (raw `pgbench_history` fails setup immediately).
 - **Conflict Resolution:** Configurable strategies (`bucardo_latest`, `bucardo_source`, `bucardo_target`, custom Perl hooks) inspect delta timestamps asynchronously.
-- **Limits:** High write amplification (every row mutation triggers delta inserts and index writes), no DDL auto-replication, single Perl daemon SPOF, and noticeable batch sync lag compared to WAL logical decoding.
+- **Limits:** High write amplification (every row mutation triggers delta inserts and index writes), no DDL auto-replication, single Perl daemon SPOF, and noticeable batch sync lag. Bucardo 5.6.0 runs on PG 17 and PG 18, but breaks on PG 19 (`escape_string_warning` GUC change).
 
 ---
 
@@ -183,3 +183,7 @@ AWS previously launched **Aurora Multi-Master (v1)** on MySQL (never GA on Auror
 - **RubyRep:** Ruby bidirectional table-diff and trigger sync. Unmaintained, CPU-bound, and unsafe for concurrent OLTP.
 - **Slony-I:** C/SQL trigger replication built before PG 9.0 streaming replication. Strictly single-origin per replication set, not multi-master.
 - **Londiste (Skytools):** Python daemon draining `PgQ` trigger queues. Superseded by core PG 10+ `pgoutput` logical replication, so avoid all three in production.
+
+---
+
+**Navigation:** [Index](../../README.md) | [Ch. 03a - Native & Extensions (20 Sheets)](03a_solutions_native_and_extensions.md) | [Ch. 04 - Feature Matrix](04_comprehensive_feature_comparison.md) | [Version française](../fr/03b_catalogue_distribue_triggers_cloud.md)
