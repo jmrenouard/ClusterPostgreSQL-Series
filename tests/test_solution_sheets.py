@@ -29,7 +29,7 @@ EXTRA_SPECS = (
     ("yt_cluster_lite", "benchmark_yt_cluster.csv", "functional_limits_yt_cluster.csv", 36, 1, "t11_bulk_10k", {"A_single_rw", "B2_overlap_rw", "C_multinode_ro", "D_hot_conflict", "E_sysbench_oltp_rw", "E4_sysbench_point_select", "H_append_only_insert", "F_wan_netem_25ms"}),
 )
 SLUGS = tuple(SPEC) + tuple(EXTRA_BENCH)
-PENDING_FR_SHEET = frozenset({"pg19_native_clustering"})
+PENDING_NAV_SHEET = frozenset({"pg19_native_clustering"})
 BENCH = {k: tuple(v.split(",")) for k, v in SPEC.items() if v}
 REF = tuple(k for k, v in SPEC.items() if not v)
 NAV_03A = frozenset(tuple(SPEC)[:5] + ("pglogical2", "edb_pgd", "pg18_native_clustering", "yt_cluster_lite"))
@@ -181,10 +181,10 @@ class TestTier1And2SolutionSheets(unittest.TestCase):
 
     def test_tier1_slug_parity_headers_and_density(self) -> None:
         self.assertEqual((len(SLUGS), set(BENCH) | set(EXTRA_BENCH) | set(REF), set(BENCH) & set(REF), set(EXTRA_BENCH) & (set(BENCH) | set(REF))), (19, set(SLUGS), set(), set()))
-        self.assertEqual({p.stem for p in SOL_EN.glob("*.md")} if SOL_EN.is_dir() else set(), set(SLUGS) | PENDING_FR_SHEET)
-        self.assertEqual({p.stem for p in SOL_FR.glob("*.md")} if SOL_FR.is_dir() else set(), set(SLUGS))
+        for d in (SOL_EN, SOL_FR):
+            self.assertEqual({p.stem for p in d.glob("*.md")} if d.is_dir() else set(), set(SLUGS) | PENDING_NAV_SHEET)
         sh = iter_sheets()
-        self.assertEqual(len(sh), 38 + len(PENDING_FR_SHEET))
+        self.assertEqual(len(sh), 38 + 2 * len(PENDING_NAV_SHEET))
         e = []
         for lg, _, p, txt in sh:
             rel, lns, sz = rel_path(p), txt.splitlines(), p.stat().st_size
@@ -223,7 +223,7 @@ class TestTier1And2SolutionSheets(unittest.TestCase):
 
     def test_tier2_structure_mermaid_and_compliance(self) -> None:
         sh = iter_sheets()
-        self.assertEqual(len(sh), 38 + len(PENDING_FR_SHEET))
+        self.assertEqual(len(sh), 38 + 2 * len(PENDING_NAV_SHEET))
         mm, sm = _load_sibling("test_docs_math_syntax"), _load_sibling("test_governance_and_security")
         lre = {
             "en": (r"description|overview|what\s+it|architecture", r"principle|internal|mechanism|operating|how\s+it", r"implementation\s+mode|variants?|topologies", r"strengths?|pros?", r"weaknesses?|cons?|limits?|traps?"),
