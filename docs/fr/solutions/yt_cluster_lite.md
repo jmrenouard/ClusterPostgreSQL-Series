@@ -10,12 +10,12 @@
 | Attribut | Valeur |
 | :--- | :--- |
 | **ID Catalogue** | `#18` (`YT Cluster & YT Cluster Lite` — DBinvent, ex-YaXAHA) |
-| **Topologies Benchmark** | `yt-cluster` (défaut `cc=half`, `sc=NO_SC`), `yt-cluster-async` (`cc=nodes>=0`, `sc=NO_SC`) (`results/benchmark_yt_cluster.csv`, 22 lignes) |
-| **Version Moteur** | `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) + yt_cluster 1.21` ([`dbinvent/yt:1.21.3`](https://hub.docker.com/r/dbinvent/yt)) |
+| **Topologies Benchmark** | `yt-cluster` (défaut `cc=half`, `sc=NO_SC`), `yt-cluster-async` (`cc=nodes>=0`, `sc=NO_SC`) (`results/benchmark_yt_cluster.csv`, 36 lignes) |
+| **Version Moteur** | `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) + yt_cluster 1.21` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt)) |
 | **Profil CAP / PACELC** | Écritures `PC/EC` (défaut `cc=half` 2PC XA 2/3, `RPO=0`) + lectures éventuelles `EL` (`NO_SC`) ; option async `PA/EL` (`cc=nodes>=0`) |
 | **Mécanisme** | Triggers par table `yt_synchronize` + hook `yt_cluster.c` `XACT_EVENT_PRE_COMMIT` -> gRPC Unix -> démon Rust `ytserv` Leader `checkin` + XA `PREPARE`/`COMMIT PREPARED` (`max_prepared_transactions >= 100`) |
 | **Séparation Licence** | Cœur embarqué **MIT** (`DBinvent/yt-cluster-lite` : extension `ytpgc` + Protobuf + feuille mono-BD `yt-lite`) vs `ytserv` + `ytctl` fermés (**PolyForm Noncommercial 1.0.0 / Commercial**, [`agent.md`](https://dbinvent.com/agent.md)) |
-| **Stack Docker PoC** | `docker-compose-yt-cluster.yml` (3 nœuds actif-actif [`dbinvent/yt:1.21.3`](https://hub.docker.com/r/dbinvent/yt) `yt1`/`yt2`/`yt3`, ports `5491-5493`, `min_cluster_size=2`) |
+| **Stack Docker PoC** | `docker-compose-yt-cluster.yml` (3 nœuds actif-actif [`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt) `yt1`/`yt2`/`yt3`, ports `5491-5493`, `min_cluster_size=2`) |
 | **TDE / Chiffrement au repos** | Absent cœur PG 18.7 ; LUKS OS sur PG + `ytserv`, mTLS pairs + sauvegardes AES ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
 
 ---
@@ -28,7 +28,7 @@ $$
 L_{\text{YT-half}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + 2 \cdot L_{\text{2PC-fsync}}, \qquad L_{\text{YT-async}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + L_{\text{disque}}
 $$
 
-- **Séparation CRITIQUE MIT vs double licence :** `DBinvent/yt-cluster-lite` (**MIT**) fournit `yt-core-proto`, `ytpgc` et `yt-lite` (nœud feuille pour `ytserv >= 1.21` rejetant le multi-BD en `0A000`). Il **ne peut pas former seul un cluster pair-à-pair**. Un vrai cluster exige l'image fermée `ytserv` + `ytctl` ([`dbinvent/yt:1.21.3`](https://hub.docker.com/r/dbinvent/yt), [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)) sous **PolyForm Noncommercial 1.0.0** et **licence commerciale DBinvent**.
+- **Séparation CRITIQUE MIT vs double licence :** `DBinvent/yt-cluster-lite` (**MIT**) fournit `yt-core-proto`, `ytpgc` et `yt-lite` (nœud feuille pour `ytserv >= 1.21` rejetant le multi-BD en `0A000`). Il **ne peut pas former seul un cluster pair-à-pair**. Un vrai cluster exige l'image fermée `ytserv` + `ytctl` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt), [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)) sous **PolyForm Noncommercial 1.0.0** et **licence commerciale DBinvent**.
 - **Nuance du test chaos Jepsen (`https://dbinvent.com/cluster/articles/jepsen`) :** **Auto-exécuté par DBinvent** (pas un audit indépendant Jepsen LLC / Kyle Kingsbury) sur 5 nœuds `1.20.1` (`Jepsen 0.3.14` + Elle), vérifié sur **Elle `cursor-stability` uniquement** (lectures à cohérence à terme tolérées, pas de sérialisabilité stricte). La build initiale `1.20.1` a échoué chaque run avec **51 anomalies**. Cela inclut **24 sévères** (double leader `#42`, insertion dupliquée `#1`, écriture échouée survivante `#40`, verrous 2PC), **21 alertes**, **6 faibles** et **0 critique**. Les 51 sont annoncées corrigées et retestées au vert (**49/49**).
 - **Preuve de réversibilité `T_REVERT` :** Le test en direct exécute `DROP EXTENSION yt_cluster CASCADE;` sur `yt3` (`ext=0`, `triggers=0`). Il conserve les `5/5` lignes validées et accepte les écritures PostgreSQL (`6/6`).
 
@@ -52,8 +52,8 @@ flowchart LR
 
 | Mode | CAP / PACELC | Commit / RPO / Conflits | Portée et compromis |
 | :--- | :--- | :--- | :--- |
-| **`yt-cluster` (`cc=half`, `NO_SC`)** *(Défaut PoC)* | Écritures `PC/EC` / lect. `EL` | XA 2PC synchrone 2-sur-3, **`RPO=0`**, dérive `0` (rejet `55409`/`40001`) | Sûreté par défaut élevée, mais `20.63 TPS` (`A`), `2.25 TPS` WAN `25ms` |
-| **`yt-cluster-async` (`cc=nodes>=0`, `NO_SC`)** | `PA/EL` asynchrone | `checkin` Leader + apply pair async (risque `RPO > 0`) ; dérive `0` | `2,0x` (`41.45` `A`) à `5,1x` (`55.03` `B2`) plus rapide ; `4.78 TPS` WAN |
+| **`yt-cluster` (`cc=half`, `NO_SC`)** *(Défaut PoC)* | Écritures `PC/EC` / lect. `EL` | XA 2PC synchrone 2-sur-3, **`RPO=0`**, dérive `0` (rejet `55409`/`40001`) | Sûreté par défaut élevée, mais `24.65 TPS` (`A`), `2.02 TPS` WAN `25ms` |
+| **`yt-cluster-async` (`cc=nodes>=0`, `NO_SC`)** | `PA/EL` asynchrone | `checkin` Leader + apply pair async (risque `RPO > 0`) ; dérive `0` | `25.67 TPS` (`A`), `1,21x` (`39.19` `B2`) plus rapide ; `5.08 TPS` WAN |
 | **`cc=all` + `SC` (`sequential_consistency`)** | `PC/EC` strict | 2PC synchrone sur tous les nœuds + barrière de lecture séquentielle | Latence maximale ; toute perte de nœud bloque les écritures |
 | **Feuille `yt-lite` (`DBinvent/yt-cluster-lite`)** | Feuille amont (MIT) | Feuille mono-BD TLS 1.3 sur `yt_outbox` vers `ytserv >= 1.21` | Cœur MIT, jamais Leader, zéro multi-maîtres P2P seul (`0A000` multi-BD) |
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ## 4. Résultats empiriques et limites vérifiées (`results/benchmark_yt_cluster.csv` & `results/functional_limits_yt_cluster.csv`)
 
-Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `pg_scale = 2` sur `dbinvent/yt:1.21.3` (`balance_drift = 0`). Voir [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) et [Ch. 09](../09_methodologie_benchmarks_et_graphiques.md). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
+Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `pg_scale = 2` sur `dbinvent/yt:1.21.23` (`balance_drift = 0`). Voir [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) et [Ch. 09](../09_methodologie_benchmarks_et_graphiques.md). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
 
 | Suite (`PG_SCALE=2`) | `yt-cluster` (`cc=half`) TPS | `cc=half` Avg / p95 (ms) | `cc=half` Retries / Échecs | `yt-cluster-async` (`cc=nodes>=0`) TPS | `async` Avg / p95 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -77,7 +77,7 @@ Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `
 | **`F_wan_netem_25ms`** (`10`/`25`/`50ms`) | **2.02** (`4.68`/`2.02`/`1.31`) | 2,650.217 / 6,551.654 | 16 / 0 | **5.08** (`10.18`/`5.08`/`2.63`) | 1,234.373 / 2,750.731 |
 | **`G_conc_c1..c32`** (1/4/8/16/32c) | **30.47 -> 23.32** | 32.806 -> 1,263.043 | 0..59 / 0 | **31.14 -> 17.37** | 32.097 -> 1,687.751 |
 
-| Sonde / Limite vérifiée | Résultat empirique YT Cluster 1.21.3 (`results/functional_limits_yt_cluster.csv`) |
+| Sonde / Limite vérifiée | Résultat empirique YT Cluster 1.21.23 (`results/functional_limits_yt_cluster.csv`) |
 | :--- | :--- |
 | **`AA`, `L1` & Séquences `T18`** | `AA` `30/30` (`sum=300`, dérive `0`) ; `SERIAL` concurrent collisionne (`yt2=55409`, `1:yt1`), `uuidv7()` converge `60/60/60` ; `T18` seq synchronisée (`50|true`, `next_id=51`) |
 | **`L2` Sans PK, `L3` Lost Upd & `L4` Unique** | DML sans PK synchronisé (`1/1/1`, `upd/upd/upd`, `0/0/0` ; copie de nœud requiert PK) ; `L3` bloque `+100/-30` (`55409`), retry converge **`1070.00`** (`0` dérive) ; `L4` rejette doublon en **`40001`** |
@@ -93,10 +93,10 @@ Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Actif-actif zéro dérive sur PG natif :** Dérive `0` sur `A`/`B1`/`B2`/`D`/`L3` (`1070.00`), `T13` `10/10` FK, `RPO=0` (`T16`), DML sans PK (`L2`) et séquences sync (`T18`). | **Plafond d'écriture 2PC sévère (`20,6–41,5 TPS`) :** Triggers par ligne + Leader + XA 2PC limitent `A` à `20.63 TPS` (`41.45` async), `T11` à **`86 rows/s`** et WAN `25ms` à `2.25–4.78 TPS`. |
-| **Réversibilité prouvée (`T_REVERT`) :** `DROP EXTENSION yt_cluster CASCADE;` retire extension et triggers en laissant les tables intactes (`5/5` -> `6/6` PG nu), limitant le verrouillage des données. | **Coordinateur fermé et bus factor = 1 :** `ytserv`/`ytctl` sont fermés (PolyForm Noncommercial / Commercial) ; `yt-cluster-lite` MIT n'a que `2` contributeurs (`vkrinitsyn` 18 commits + bot) et 7 jours d'âge. |
-| **Lectures locales natives & PG 18.7 :** Les lectures évitent le 2PC (`48,787.74 TPS` `C`, `165,472.75 TPS` `E4`), préservant `uuidv7()`, `ENUM` et `TEMP TABLE`. | **Pièges protocole et exploitation :** Rollback `SAVEPOINT` échoue (`0A000`), zéro DDL auto (`L5`), Jepsen auto-exécuté en `cursor-stability` seule, et risque pidfile `YT-E1104` après `SIGKILL`. |
-| **Signalement explicite (`55409`/`40001`) :** Rejette les écritures concurrentes en conflit au lieu d'écraser silencieusement ou de geler un worker logique. | **Hygiène retry et XA obligatoire :** Les clients doivent rejouer `55409`/`40001` (`284–2,173` retries en `B2`/`D`), régler `max_prepared_transactions >= 100` et vider `pg_prepared_xacts`. |
+| **Actif-actif zéro dérive sur PG natif :** Dérive `0` sur `A`/`B1`/`B2`/`D`/`L3` (`1070.00`), `T13` `10/10` FK, `RPO=0` (`T16`), DML sans PK (`L2`) et séquences sync (`T18`). | **Plafond d'écriture 2PC sévère (`24,7–25,7 TPS`) :** Triggers par ligne + Leader + XA 2PC limitent `A` à `24.65 TPS` (`25.67` async), `T11` à **`86 rows/s`** et WAN `25ms` à `2.02–5.08 TPS`. |
+| **Réversibilité prouvée (`T_REVERT`) :** `DROP EXTENSION yt_cluster CASCADE;` retire extension et triggers en laissant les tables intactes (`5/5` -> `6/6` PG nu), limitant le verrouillage des données. | **Coordinateur fermé et bus factor = 1 :** `ytserv`/`ytctl` sont fermés (PolyForm Noncommercial / Commercial) ; `yt-cluster-lite` MIT n'a que `2` contributeurs (`vkrinitsyn` + bot) et maturité récente. |
+| **Lectures locales natives & PG 18.7 :** Les lectures évitent le 2PC (`39,071.39 TPS` `C`, `107,903.42 TPS` `E4`), préservant `uuidv7()`, `ENUM` et `TEMP TABLE`. | **Pièges protocole et exploitation :** Rollback `SAVEPOINT` échoue (`0A000`, bloquant `sysbench` Lua), zéro DDL auto (`L5`), Jepsen auto-exécuté en `cursor-stability` seule, et risque pidfile `YT-E1104` après `SIGKILL`. |
+| **Signalement explicite (`55409`/`40001`) :** Rejette les écritures concurrentes en conflit au lieu d'écraser silencieusement ou de geler un worker logique. | **Hygiène retry et XA obligatoire :** Les clients doivent rejouer `55409`/`40001` (`341` retries en `B2`), régler `max_prepared_transactions >= 100` et vider `pg_prepared_xacts`. |
 
 ---
 
