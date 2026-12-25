@@ -73,8 +73,8 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
 ## 3. Incidents techniques identifiés durant le développement des PoCs
 
 Trois problèmes d'intégration reproductibles ont également été documentés lors du montage des piles :
-1. **pgEdge / Spock (`SQLSTATE 42501`)** : L'image minimale `17-spock5-minimal` restreint par défaut `output_plugin_libraries = 'pgoutput, test_decoding'`, bloquant `spock_output` (`42501`) jusqu'à surcharge explicite par `-c output_plugin_libraries=pgoutput,spock_output`.
-2. **Bucardo (`PL/PerlU`)** : Le schéma de contrôle Bucardo (`db_getconn`) exige `PL/PerlU` et `libdbd-pg-perl` dans le conteneur PostgreSQL lui-même (et non uniquement dans le conteneur daemon), imposant une image PostgreSQL 17 personnalisée (`Dockerfile.pg`).
+1. **pgEdge / Spock (`SQLSTATE 42501`)** : L'image minimale V2 `17-spock5-minimal` (passée à `19-spock5-minimal` en `v2.8.0`) restreint par défaut `output_plugin_libraries = 'pgoutput, test_decoding'`, bloquant `spock_output` (`42501`) jusqu'à surcharge explicite par `-c output_plugin_libraries=pgoutput,spock_output`.
+2. **Bucardo (`PL/PerlU`)** : Le schéma de contrôle Bucardo (`db_getconn`) exige `PL/PerlU` et `libdbd-pg-perl` dans le conteneur PostgreSQL lui-même (et non uniquement dans le conteneur daemon), imposant une image PostgreSQL 18 personnalisée (`Dockerfile.pg`, PG 19 bloqué sur `escape_string_warning`).
 3. **YugabyteDB `yugabyted` RF=3** : Le facteur `RF = 3` devient effectif après jonction des 3 TServers et mise à jour du placement. Attendre explicitement `yb_servers()` avant tout test de panne.
 
 ---

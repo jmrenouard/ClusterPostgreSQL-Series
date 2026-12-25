@@ -77,7 +77,7 @@ This chapter documents every **hard failure mode, `SQLSTATE` exception, and sile
 | **`pg_trgm` / `uuid-ossp`** | `OK` | `OK` | `OK` | `OK` (built-in emulation) |
 | **`pgvector` (`vector`)** | Native PG extension | **`ERR (0A000)`** (on dist probe) | `OK` (native YSQL) | `CREATE EXTENSION vector` OK; native `VECTOR(3)` column OK |
 
-*Container Image Quirk (`pgedge`):** Rocky UBI image `17-spock5-minimal` defaulted to `output_plugin_libraries='pgoutput, test_decoding'`, throwing `SQLSTATE 42501` until explicitly overridden with `output_plugin_libraries=pgoutput,spock_output` and `host replication` `scram-sha-256` entries.
+*Container Image Quirk (`pgedge`):** V2 Rocky UBI image `17-spock5-minimal` (upgraded to `19-spock5-minimal` in `v2.8.0`) defaulted to `output_plugin_libraries='pgoutput, test_decoding'`, throwing `SQLSTATE 42501` until explicitly overridden with `-c output_plugin_libraries=pgoutput,spock_output` and `host replication` `scram-sha-256` entries.
 
 ### L7 — Offline Node WAL Slot Bloat & Delta Queue Retention
 
