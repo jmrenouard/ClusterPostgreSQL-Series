@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **`SERIALIZABLE` strict & dérive `0` :** Garantit l'absence d'anomalies (`0` dérive en `A`/`B1`/`B2`/`D`/`H`) et `371.27 TPS` sur `D_hot_conflict` (`0` reprise). | **Reprises `40001` & échecs `E` :** `pgbench` a subi `167`/`240`/`148` reprises (`A`/`B1`/`B2`) et `0..88` (`G`, pic `c=4` `74.11` -> `40.25 TPS` `c=32`) ; `E` échoue `1715` fois (`2067` validées / `3 782` tentées). |
 | **Multi-Raft `RPO = 0` & lectures rapides :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `9187.31 TPS` (`C`), `13245.96 TPS` (`E4`), `30511 rows/s` (`T11`). | **Zéro extension C PG & `XCEXF`/`42601` (`L6`) :** Pas de `pgBackRest` ni d'extensions C (`pg_trgm`/`uuid-ossp`/`vector` émulés en Go) ; `TEMP TABLE` lève `XCEXF` sans flag ; `LISTEN` échoue `42601`. |
-| **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `10.06 TPS` (`25 ms`) et `4.53 TPS` (`50 ms`), devançant YugabyteDB (`5.78` / `3.06 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `145.25 TPS` (`54.91 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
+| **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `21.24 TPS` (`25 ms`) et `7.36 TPS` (`50 ms`), devançant YugabyteDB (`6.85` / `3.36 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `145.25 TPS` (`54.91 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
 | **`rowid` auto & sûreté `T18` :** `L2` injecte un `rowid` caché ; `L4` applique `23505` global ; `L5` DDL + `SAVEPOINT` et `T13` FK `10/10` passent ; `T18` donne `next_id=51`. | **Arrêt sur perte de quorum (`L8`) & BSL :** Perdre `2/3` nœuds bloque le SQL (`57014` timeout) ; `cockroach.log` journalise un `NOTICE` de bridage licence BSL après grâce. |
 
 ---
@@ -94,9 +94,9 @@ Tests à `pg_scale = 2`. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` s
 | `E3_sysbench_oltp_wo` | 8 / 12s | 118.69 | 715.64 | 67.29 / 0 / 161.51 | 1430 (13) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 13245.96 | 13245.96 | 1.21 / 0 / 2.48 | 159016 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 734.6 | N/A | 10.861 / 4.993 / 17.335 | 8813 (0) | 0 | `PASS_CONVERGED` |
-| `F_wan_netem_25ms` | 8 / 15s | 10.06 | N/A | 715.768 / 1072.655 / 2930.542 | 167 (0) | 0 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` | 8 / 15s | 21.24 | N/A | 372.832 / 731.929 / 2078.042 | 325 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Reprises `retries_40001` mesurées : `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=14`, `0` ailleurs. `E` note `1715` échecs sans reprise client.)*
+*(Reprises `retries_40001` mesurées : `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` ailleurs. `E` note `1715` échecs sans reprise client.)*
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -107,11 +107,11 @@ Tests à `pg_scale = 2`. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` s
 | `G_conc_c8` (8s) | 8 cl | 64.46 | 121.346 / 168.766 / 440.652 | 525 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 51.64 | 290.743 / 584.597 / 1289.289 | 436 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 40.25 | 683.976 / 1173.039 / 3400.035 | 341 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 19.38 | 401.196 / 544.766 / 1489.622 | 240 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 10.06 | 715.768 / 1072.655 / 2930.542 | 167 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 4.53 | 1430.517 / 1325.619 / 4453.735 | 65 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 40.76 | 192.537 / 360.817 / 570.44 | 507 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 21.24 | 372.832 / 731.929 / 2078.042 | 325 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 7.36 | 1021.872 / 1873.0 / 4647.314 | 98 | `PASS_NETEM_50MS` |
 
-*(Reprises `retries_40001` mesurées : `G_conc_c1..c32 = 0/5/26/64/88` et `F_wan_netem_10ms/25ms/50ms = 16/14/5`.)*
+*(Reprises `retries_40001` mesurées : `G_conc_c1..c32 = 0/5/26/64/88` et `F_wan_netem_10ms/25ms/50ms = 28/25/11`.)*
 
 ### Tableau C — Limites fonctionnelles (`F1`, `L1–L8`) et sondes étendues (`T11–T18`)
 

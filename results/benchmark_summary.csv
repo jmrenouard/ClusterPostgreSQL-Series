@@ -54,7 +54,7 @@ cockroach,B2_overlap_rw,2,8,20,139.5,N/A,56.814,98.625,206.04,2807,0,148,PASS_CO
 cockroach,C_multinode_ro,2,16,20,9187.31,N/A,1.715,1.138,3.557,183571,0,0,PASS,0,select_only 16 clients
 cockroach,D_hot_conflict,2,8,15,371.27,N/A,21.499,11.499,44.712,5574,0,0,PASS_CONVERGED,0,exp_delta=279485 crdb_node1:acc=279485/br=0/hist=5574 crdb_node2:acc=279485/br=0/hist=5574 crdb_node3:acc=279485/br=0/hist=5574
 cockroach,E_sysbench_oltp_rw,2,8,20,102.99,3677.03,77.53,0,204.11,2067,1715,0,PASS,0,oltp_read_write tables=4 size=10000
-cockroach,F_wan_netem_25ms,2,8,15,10.06,N/A,715.768,1072.655,2930.542,167,0,14,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
+cockroach,F_wan_netem_25ms,2,8,15,21.24,N/A,372.832,731.929,2078.042,325,0,25,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
 pg17-async-streaming,A_single_rw,2,8,20,542.93,N/A,14.719,18.755,37.536,10853,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-372977 pg_stream_primary:acc=-372977/br=-372977/hist=10853 pg_stream_standby:acc=-372977/br=-372977/hist=10853
 pg17-async-streaming,B1_disjoint_rw,2,8,20,546.05,N/A,14.621,17.232,27.852,10950,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=416488 pg_stream_primary:acc=416488/br=416488/hist=10950 pg_stream_standby:acc=416488/br=416488/hist=10950
 pg17-async-streaming,B2_overlap_rw,2,8,20,546.39,N/A,14.623,18.217,35.791,10926,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-130216 pg_stream_primary:acc=-130216/br=-130216/hist=10926 pg_stream_standby:acc=-130216/br=-130216/hist=10926
