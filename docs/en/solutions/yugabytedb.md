@@ -71,7 +71,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`173.64` vs `42.08`), `0` failed in `E` (`128.24 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.7%` at `25 ms` (`5.78 TPS`, `p95=3,401.333 ms`) and `3.06 TPS` at `50 ms` (`p95=5,474.705 ms`). |
-| **Strong Append, Read & Catch-Up Speed:** Hits `2,987.24 TPS` (`H`), `17,150.58 TPS` (`C`), `11,557.45 TPS` (`E4`), `23,434 rows/s` (`T11`, `417.2 ms`), `T15` `p50=2.01 ms` / `p95=2.83 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=8` (`122.98 TPS`) -> `99.49` (`c=32`, `p95=797.971 ms`). |
+| **Strong Append, Read & Catch-Up Speed:** Hits `2,987.24 TPS` (`H`), `17,150.58 TPS` (`C`), `11,557.45 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=8` (`122.98 TPS`) -> `99.49` (`c=32`, `p95=797.971 ms`). |
 | **Broad YSQL Extension Parity (`L6`):** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (single-node probed), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` keyless OK. | **`LISTEN/NOTIFY` Disabled & `E3`/`RR` Limits:** `LISTEN` fails `0A000`; `REPEATABLE READ` hits `8x` `40001` (`L3`, `33` retries); `E3` recorded `tx_failed=1`. |
 | **Zero-RPO Raft Resilience (`L7`/`T16`):** Survives `1/3` node stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), plus global `23505` (`L4`). | **Majority Quorum Halt (`L8`) & `T18` Cache Gaps:** Losing `2/3` nodes halts YSQL (`connection timeout`); default `CACHE 100` skips to `next_id=101` on `node2` (`T18`). |
 
@@ -123,13 +123,13 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 | `L6` PG Features | `PASS: temp adv_lock pg_trgm uuid-ossp vector OK; LISTEN/NOTIFY=ERR(0A000 disabled)` *(advisory lock probed on node1 only)* |
 | `L7` Node Outage | `PASS: 1/3 node down survives (RPO=0 bal=500)` |
 | `L8` Quorum Loss | `EXPECTED_LIMITATION: 2/3 down lost Raft quorum -> HALTED (connection timeout); recovers` |
-| `T11` Bulk 10k | `PASS: 23434 rows/s (427ms); peer_catchup=417.2ms` |
+| `T11` Bulk 10k | `PASS: 37327 rows/s (268ms); peer_catchup=694.3ms` |
 | `T12` Upd vs Del | `PASS: consensus (upd=OK del=OK) nodes=DELETED/DELETED/DELETED` |
 | `T13` FK Race | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Rich MD5 | `PASS: 3/3 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Vis. Lag | `p50=2.01ms p95=2.83ms max=43.75ms (n=30)` |
+| `T15` Vis. Lag | `p50=1.83ms p95=2.10ms max=36.32ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(211ms); post_commit_vis=194ms (ok=True)` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(141ms); post_commit_vis=195ms (ok=True)` |
 | `T18` Seq Sync (50) | `PASS: global sequence safe on node2 (next_id=101; zero 23505)` |
 | **Verified SQLSTATEs** | `L1–L8: 40001;23505;0A000` \| `T11–T18: NONE` |
 
