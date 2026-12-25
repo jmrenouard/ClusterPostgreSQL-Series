@@ -1,6 +1,6 @@
 # Synthèse exécutive et taxonomie des architectures PostgreSQL Multi-Maîtres
 
-> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
+> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/01_executive_summary_and_taxonomy.md)
 
 ## 1. Synthèse exécutive
 
@@ -8,9 +8,9 @@ PostgreSQL s'impose comme le SGBD relationnel open-source de référence grâce 
 
 À l'inverse, l'**écriture multi-nœuds** (*Active-Active* ou *Multi-Master*) heurte directement les invariants internes du noyau PostgreSQL. La géo-distribution, l'isolation multi-régions et le sharding butent sur quatre verrous : `XID` 32 bits locaux, `LWLock`, `LSN` unique et séquences locales.
 
-Cette étude évalue **PostgreSQL 16, 17 (`17.11`) et 18.6** aux côtés de **16+ solutions** réparties en **7 familles**. Elle réunit **19 fiches bilingues** et **296 mesures empiriques** (`187` V2, `87` PG 18.6, `22` YT Cluster 1.21.3). Elle compare disponibilité, cohérence, parité PostgreSQL et TCO.
+Cette étude évalue **PostgreSQL 16, 17 (`17.11`), 18.6 et 19.0** aux côtés de **16+ solutions** en **7 familles**. Elle réunit **20 fiches bilingues**, **16 piles Compose** et **802 mesures brutes** (`397` baseline `PG_SCALE=2` + `405` optimisées `PG_SCALE=20` sur **23 topologies**).
 
-**Saut générationnel PostgreSQL 18.6 (`#17`) :** Mesuré sur `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` ([Fiche #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), PG 18.6 ajoute **`uuidv7()`** RFC 9562 (`50/50` convergence, `0` `23505`, **`2 066,70 TPS`** = `3,30x` PG 17 `627,13 TPS`). Il inclut **`io_method=worker`** (`-18,5 %` scan froid), **`data_checksums=on`**, **7 compteurs `confl_*`** et `substream=p`. En revanche, `FOR ALL SEQUENCES` lève `SQLSTATE 42601` (PG 19) et le noyau reste sans LWW/CRDT ni Auto-DDL.
+**Sauts générationnels PG 18.6 & 19.0 (`#17` & `#19`) :** Mesurés sur `PostgreSQL 18.6` ([Fiche #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et `PostgreSQL 19.0` ([Fiche #19](solutions/pg19_native_clustering.md) | [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)), PG 18.6 ajoute **`uuidv7()`** (`50/50` convergence, `0` `23505`, **`1 988,61 TPS`** `H`), **`io_method=worker`**, **`data_checksums=on`**, **7 compteurs `confl_*`** et `substream=p`. **PostgreSQL 19.0** ajoute **`wal_level` dynamique**, **`REPACK (CONCURRENTLY)`**, **`WAIT FOR LSN`**, AIO adaptatif (`io_min_workers=2`, `io_max_workers=4`), **`FOR ALL SEQUENCES`** / **`REFRESH SEQUENCES`** (`75|true`, synchronisation par instantané) et une latence logique `T15` p50 de `0,82 ms`, sans LWW/CRDT ni Auto-DDL.
 
 > [!IMPORTANT]
 > **Thèse centrale de l'étude** : Il n'existe pas de réplication multi-maîtres magique sur PostgreSQL. Toute architecture multi-écrivains choisit explicitement entre **cohérence forte coordonnée par consensus** (soumise à la latence réseau WAN et aux annulations par sérialisation) et **réplication asynchrone optimiste** (exposée aux conflits Write-Write, à la dérive d'horloge et à la perte de mises à jour sans logique CRDT).
@@ -44,7 +44,7 @@ flowchart TD
     Root --> F6["6. Proxy SQL broadcast"]
     Root --> F7["7. Cloud manage et baselines"]
 
-    F1 --> S1["#1 PG 16-18 Bidirectionnel (origin=none)"]
+    F1 --> S1["#1 PG 16-19 Bidirectionnel (origin=none)"]
     F2 --> S2["#2 pgEdge / Spock 5 (Open-Source)"]
     F2 --> S3["#3 pglogical 2 (Open-Source)"]
     F2 --> S4["#4 EDB PGD / BDR (Commercial)"]
@@ -81,7 +81,8 @@ flowchart TD
 | **#14** | **RubyRep / Slony-I / Londiste** | Triggers historiques | Asynchrone triggers | Éventuelle / Mono-maître historique | Open-Source (historique) |
 | **#15** | **PG 17 Standalone & Patroni HA** | Baseline contrôle | Mono-primaire WAL physique | Forte ACID (1 écrivain) | Open-Source |
 | **#17** | **[Clustering Natif PostgreSQL 18.6](solutions/pg18_native_clustering.md)** | Logique native & HA | AIO `worker`, `uuidv7()`, 7 `confl_*`, `substream=p` | `PA/EL` (Log/Async) ou `PC/EC` (Sync) | Open-Source (PG License) |
-| **#18** | **[YT Cluster / YT Cluster Lite](solutions/yt_cluster_lite.md)** | Extension / 2PC | Triggers PG 18 + daemon Rust `ytserv` XA 2PC (`cc=half`) | `CP`-écritures / `EL`-lectures (dérive `0`) | Cœur MIT + `ytserv` PolyForm/Commercial |
+| **#19** | **[Clustering Natif PostgreSQL 19.0](solutions/pg19_native_clustering.md)** | Logique native & HA | `wal_level` dynamique, `REPACK`, `WAIT FOR LSN`, `FOR ALL SEQUENCES` | `PA/EL` (Log/Async) ou `PC/EC` (Sync) | Open-Source (PG License) |
+| **#18** | **[YT Cluster / YT Cluster Lite](solutions/yt_cluster_lite.md)** | Extension / 2PC | Triggers PG 18.7 + daemon Rust `ytserv` XA 2PC (`cc=half`) | `CP`-écritures / `EL`-lectures (dérive `0`) | Cœur MIT + `ytserv` PolyForm/Commercial |
 
 ---
 
@@ -89,6 +90,7 @@ flowchart TD
 
 Pour exploiter cette étude selon votre rôle (architecte, DBA, SRE ou décideur technique), les chapitres s'enchaînent de la théorie vers la validation reproductible :
 
+0. **[Programme d'étude et glossaire (Ch. 00)](00_programme_etude_et_glossaire.md)** : Public cible, 4 modules (`01`–`15`), labos Docker et glossaire.
 1. **[Chapitre 01 — Synthèse exécutive et taxonomie](01_synthese_et_taxonomie.md)** *(ce document)* : Problématique du WAL unique et carte des 7 familles.
 2. **[Chapitre 02 — Fondements théoriques (CAP, PACELC, conflits)](02_fondements_theoriques_cap_pacelc_conflits.md)** : Modèles CAP/PACELC, anatomie des 4 classes de conflits et équations de latence WAN, dérive d'horloge et collisions.
 3. **[Chapitre 03a — Catalogue natif et extensions](03a_catalogue_natif_et_extensions.md)** : Monographies détaillées des solutions proches du noyau PostgreSQL (`#1` à `#4`, `#15` et `#16`).
@@ -98,7 +100,8 @@ Pour exploiter cette étude selon votre rôle (architecte, DBA, SRE ou décideur
 7. **[Chapitre 06 — Résultats empiriques](06_resultats_tests_et_benchmarks.md)** et **[Chapitre 08 — Limites et modes de défaillance](08_limites_et_modes_de_defaillance.md)** : Résultats mesurés des PoCs reproductibles (`Suites A–F`), sondes `L1–L8` / `T11–T18` et codes `SQLSTATE` capturés.
 8. **[Chapitre 07 — Guide de choix et architecture cible](07_guide_de_choix_et_architecture_cible.md)** : Arbre de décision, matrice cas d'usage, anti-patterns critiques, dimensionnement, PITR et migration.
 9. **[Chapitre 09 — Méthodologie benchmarks et graphiques](09_methodologie_benchmarks_et_graphiques.md)** et **[Chapitre 10 — Streaming vs Logique vs Multi-Maîtres](10_comparatif_streaming_logique_multimaster.md)** : Balayages V2 (`187` lignes `results/*.csv`), graphiques `log10`, spectre `N1–N5` (`#16` `pg17-logical`) et fiches dédiées `solutions/`.
-10. **[Chapitre 11 — Popularité et vitalité](11_popularite_et_vitalite_ecosysteme.md)** et **[Chapitre 12 — Clustering PostgreSQL 18.6](12_clustering_postgresql_18_et_benchmarks.md)** : Télémétrie GitHub API (`21` entrées), évolution PG 16->17->18.6, AIO `worker`, `uuidv7()`, 7 `confl_*`, `87` mesures PG 18.6 et [Fiche #17](solutions/pg18_native_clustering.md).
+10. **[Chapitre 11 — Popularité et vitalité](11_popularite_et_vitalite_ecosysteme.md)** (`22` entrées GitHub) et **[Chapitre 12 — Clustering PostgreSQL 18.6](12_clustering_postgresql_18_et_benchmarks.md)** ([Fiche #17](solutions/pg18_native_clustering.md)).
+11. **[Chapitre 13 — Optimisation `PG_SCALE=20`](13_optimisation_production_et_benchmarks_realistes.md)** (`405` lignes / `23` topologies), **[Chapitre 14 — TDE](14_chiffrement_transparent_tde.md)** et **[Chapitre 15 — Clustering PostgreSQL 19.0](15_clustering_postgresql_19_et_benchmarks.md)** ([Fiche #19](solutions/pg19_native_clustering.md)).
 
 ---
 
