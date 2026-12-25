@@ -112,6 +112,7 @@ EXPECTED_DASH_FILES = (
     "data_bench_opt_4.js",
     "data_matrix.js",
     "data_matrix_ext.js",
+    "data_matrix_pg18_2.js",
     "data_matrix_pg18.js",
     "data_popularity.js",
 )
@@ -200,6 +201,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "data_bench_opt_4.js",
             "data_matrix.js",
             "data_matrix_ext.js",
+            "data_matrix_pg18_2.js",
             "data_matrix_pg18.js",
             "data_popularity.js",
             "pacelc.css",
@@ -214,6 +216,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         ):
             self.assertIn(token, html, f"Missing expected dashboard token: {token}")
         self.assertLess(html.index("data_bench_pg18_2.js"), html.index("data_bench_pg18.js"))
+        self.assertLess(html.index("data_matrix_pg18_2.js"), html.index("data_matrix_pg18.js"))
 
         cdn_refs = re.findall(r"<(?:script|link)[^>]+(?:src|href)=[\"']https?://", html, re.I)
         self.assertEqual(cdn_refs, [], f"External CDN dependency detected: {cdn_refs}")
@@ -283,7 +286,6 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         for fname, var, exp_len in (
             ("data_matrix.js", "LP_MATRIX_CORE", 10),
             ("data_matrix_ext.js", "LP_MATRIX_EXT", 10),
-            ("data_matrix_pg18.js", "LP_MATRIX_PG18", 5),
             ("data_popularity.js", "LP_POPULARITY", 22),
         ):
             txt = (DASH / fname).read_text(encoding="utf-8")
@@ -291,6 +293,17 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             self.assertIsNotNone(m, f"Missing {var} in {fname}")
             pack = json.loads(m.group(1))
             self.assertEqual(len(pack["rows"]), exp_len, f"Expected {exp_len} rows in {fname}")
+
+        mp18_txt = (DASH / "data_matrix_pg18.js").read_text(encoding="utf-8")
+        m_mp18 = re.search(r"window\.LP_MATRIX_PG18=(?:\(function\(m\)\{m\.rows=m\.rows\.concat\(\(window\.LP_MATRIX_PG18_P2&&window\.LP_MATRIX_PG18_P2\.rows\)\|\|\[\]\);return m;\}\)\()?(\{.*\})\)?;", mp18_txt)
+        self.assertIsNotNone(m_mp18, "Missing LP_MATRIX_PG18 in data_matrix_pg18.js")
+        mp18_rows = json.loads(m_mp18.group(1))["rows"]
+        if "LP_MATRIX_PG18_P2" in mp18_txt:
+            mp18_2 = (DASH / "data_matrix_pg18_2.js").read_text(encoding="utf-8")
+            m_mp18_2 = re.search(r"window\.LP_MATRIX_PG18_P2=(\{.*\});", mp18_2)
+            self.assertIsNotNone(m_mp18_2, "Missing LP_MATRIX_PG18_P2 in data_matrix_pg18_2.js")
+            mp18_rows.extend(json.loads(m_mp18_2.group(1))["rows"])
+        self.assertEqual(len(mp18_rows), 5, "Expected 5 rows in data_matrix_pg18")
 
     def test_all_benchmark_and_matrix_csvs_integrity(self) -> None:
         """Confirm V2, PG 18.6, and ecosystem popularity CSVs pass schema and row integrity."""
