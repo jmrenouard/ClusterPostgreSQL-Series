@@ -62,7 +62,7 @@ pg17-async-streaming,C_multinode_ro,2,16,20,38179.27,N/A,0.398,0.169,0.663,76250
 pg17-async-streaming,D_hot_conflict,2,8,15,2122.43,N/A,3.749,3.932,5.813,31786,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1607298 pg_stream_primary:acc=1607298/br=0/hist=31786 pg_stream_standby:acc=1607298/br=0/hist=31786
 pg17-async-streaming,E_sysbench_oltp_rw,2,8,20,849.55,17060.14,9.41,0,11.87,17014,77,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-async-streaming,F_wan_netem_25ms,2,8,15,567.81,N/A,14.069,16.434,35.27,8510,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
-pg17-logical,A_single_rw,2,8,20,532.38,N/A,14.994,14.472,39.319,10658,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=135941 pg_logical_pub:acc=135941/br=135941/hist=10658 pg_logical_sub:acc=135941/br=135941/hist=10658
+pg17-logical,A_single_rw,2,8,20,687.72,N/A,11.617,11.921,30.107,13750,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-233292 pg_logical_pub:acc=-233292/br=-233292/hist=13750 pg_logical_sub:acc=-233292/br=-233292/hist=13750
 pg17-logical,B1_disjoint_rw,2,8,20,251.63,N/A,31.747,28.543,78.407,5038,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-8919 pg_logical_pub:acc=-8919/br=-8919/hist=5038 pg_logical_sub:acc=-8919/br=-8919/hist=5038
 pg17-logical,B2_overlap_rw,2,8,20,355.57,N/A,22.475,29.148,77.992,7109,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=246607 pg_logical_pub:acc=246607/br=246607/hist=7109 pg_logical_sub:acc=246607/br=246607/hist=7109
 pg17-logical,C_multinode_ro,2,16,20,42302.43,N/A,0.348,0.213,0.637,845078,0,0,PASS,0,select_only 16 clients
