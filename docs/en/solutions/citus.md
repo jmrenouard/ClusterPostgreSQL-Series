@@ -67,7 +67,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Fast Colocated & Append Scaling:** Reaches `1,381.76 TPS` (`D`, `0` drift), `2,160.83 TPS` (`H`), `15,924.95 TPS` (`C`), `15,495.87 TPS` (`E4`), and `22,654 rows/s` bulk (`T11`). | **Cross-Shard 2PC & Concurrency Ceiling:** Multi-key TPC-B drops `-62.9%` vs standalone (`292.14` vs `788.23 TPS`); `G_conc` plateaus at `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
+| **Fast Colocated & Append Scaling:** Reaches `1,381.76 TPS` (`D`, `0` drift), `2,160.83 TPS` (`H`), `15,924.95 TPS` (`C`), `15,495.87 TPS` (`E4`), and `22,654 rows/s` bulk (`T11`). | **Cross-Shard 2PC & Concurrency Ceiling:** Multi-key TPC-B drops `-62.9%` vs standalone (`292.14` vs `788.23 TPS`); `G_conc` plateaus at `316.45` (`c=8`) -> `313.46 TPS` (`c=32`, `p95=298.299 ms`). |
 | **100% Core PG 17 Isolation & `0` Drift:** `0` `40001` retries in `A`–`H`, `L3` `READ COMMITTED` serializes (`1100`), `L5` auto-propagates `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Severe 2PC WAN Collapse (`Suite F`):** Drops `-93.6%` at `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) and to `10.28 TPS` at `50 ms` (`p95=1,527.651 ms`). |
 | **Rich PG Compatibility & Single Sequence:** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` & `pg_try_advisory_lock(42)` on coord pass (`L6`); `L1` `1.62 ms`, `T18` `next_id=51`. | **Strict `0A000` Schema Traps (`L2`/`L4`/`L6`):** Post-distribution `ADD PRIMARY KEY`/`serial` and non-dist `UNIQUE` fail `0A000`; `vector` returns `ERR(0A000)` in stock `citus:14.2.0-pg17`. |
 | **Deterministic 2PC & Reference Reads (`L7`):** Guarantees `0` balance drift (`A`/`B1`/`B2`/`D`) and keeps reference + `worker1` reads online when `worker2` stops (`L7`). | **No Built-In Worker/Coord HA (`L8`/`T16`):** Coordinator outage halts queries (`L8`); `SIGKILL` `worker2` raises `08006` (`T16`, `21/21` post-restart); `E`/`E3` `6`/`66` vs `112`/`192` noise. |
@@ -98,11 +98,11 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 
 | Sweep Suite | Param | TPS | Avg / Stddev / p95 (ms) | Committed | Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `G_conc_c1` (8s) | 1 cl | 102.5 | 9.74 / 6.602 / 14.998 | 820 | `PASS` |
-| `G_conc_c4` (8s) | 4 cl | 250.29 | 15.939 / 7.291 / 28.207 | 2000 | `PASS` |
-| `G_conc_c8` (8s) | 8 cl | 268.71 | 29.66 / 20.253 / 71.539 | 2154 | `PASS` |
-| `G_conc_c16` (8s) | 16 cl | 264.65 | 60.028 / 54.883 / 170.4 | 2131 | `PASS` |
-| `G_conc_c32` (8s) | 32 cl | 260.76 | 121.122 / 117.985 / 343.094 | 2104 | `PASS` |
+| `G_conc_c1` (8s) | 1 cl | 134.52 | 7.425 / 3.651 / 11.708 | 1079 | `PASS` |
+| `G_conc_c4` (8s) | 4 cl | 302.1 | 13.211 / 6.098 / 21.954 | 2420 | `PASS` |
+| `G_conc_c8` (8s) | 8 cl | 316.45 | 25.22 / 16.85 / 60.227 | 2533 | `PASS` |
+| `G_conc_c16` (8s) | 16 cl | 247.01 | 64.447 / 77.764 / 186.278 | 1981 | `PASS` |
+| `G_conc_c32` (8s) | 32 cl | 313.46 | 101.229 / 104.365 / 298.299 | 2522 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 43.93 | 180.805 / 96.104 / 382.264 | 533 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 18.84 | 420.524 / 214.947 / 863.507 | 288 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 10.28 | 760.148 / 344.968 / 1527.651 | 130 | `PASS_NETEM_50MS` |
