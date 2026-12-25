@@ -69,7 +69,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **Actif-Actif natif sans extension :** S'appuie sur `postgres:17` `pgoutput` (`origin = none`), préservant toutes les extensions (`L6`). | **Divergence garantie sur clés partagées (`L3`, `B2`, `D`) :** `+100/-30` diverge (`n1=970.00` vs `n2=1100.00`, att. `1070.00`) ; `D` dérive de `-71063` (`851810`/`851747`) ; `B2` de `-4567`. |
-| **Débit local insensible au WAN :** `875.91 TPS` (`A`), `824.04 TPS` sous `25ms` WAN (`-5,9 %`), `53072.52 TPS` (`C`), `65881 rows/s` (`T11`), `1.47 ms` p50 (`T15`). | **Gel silencieux de l'apply (`23505`) :** Toute collision `UNIQUE(email)` ou `SERIAL` incrémente `apply_error_count` (`0->1->2`) et bloque la réplication jusqu'à `SKIP (lsn=...)` (`L1`, `L4`). |
+| **Débit local insensible au WAN :** `875.91 TPS` (`A`), `824.04 TPS` sous `25ms` WAN (`-5,9 %`), `53072.52 TPS` (`C`), `61788 rows/s` (`T11`), `0.81 ms` p50 (`T15`). | **Gel silencieux de l'apply (`23505`) :** Toute collision `UNIQUE(email)` ou `SERIAL` incrémente `apply_error_count` (`0->1->2`) et bloque la réplication jusqu'à `SKIP (lsn=...)` (`L1`, `L4`). |
 | **Convergence sur clés disjointes :** Dérive `0` sur `B1_disjoint_rw` (`820.09 TPS`), `E` (`1105.32 TPS`) et `H_append_only_insert` (`627.13 TPS`). | **DML sans PK (`55000`), zéro Auto-DDL (`L2`/`L5`) & piège Seq (`T18`) :** `ALTER TABLE` non répliqué ; `T12` `DELETE` gagne (`DELETED/DELETED`) ; `T18` `1\|false` -> `23505`. |
 | **Reprise après panne pair (`L7`/`T16`) :** `node1` reste inscriptible (`54432B` WAL retenu ; rattrapage `5/5` ; `20/20` SIGKILL RPO=0). | **Pas de quorum / inflation WAL (`L7`/`L8`) :** Coupure prolongée gonfle le WAL sans `max_slot_wal_keep_size` ni timeouts de transaction. |
 
@@ -123,13 +123,13 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `L6` Fonctions PG | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Panne nœud | `PASS: node1 writable; slot active=false WAL retained=54432B; caught up 5/5` |
 | `L8` Quorum | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 65881 rows/s (152ms); peer_catchup=336.3ms` |
+| `T11` Bulk 10k | `PASS: 61788 rows/s (162ms); peer_catchup=281.3ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: DELETE won silently n1=DELETED n2=DELETED` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` MD5 riche | `PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité | `p50=1.47ms p95=2.28ms max=2.31ms (n=30)` |
+| `T15` Lag visibilité | `p50=0.81ms p95=1.08ms max=1.31ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(122ms); post_commit_vis=201ms (ok=True)` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(95ms); post_commit_vis=93ms (ok=True)` |
 | `T18` Seq (50) | `EXPECTED_LIMITATION: peer seq stuck at 1\|false -> insert hit SQLSTATE 23505` |
 | **SQLSTATEs** | `L1–L8: 23505;55000` \| `T11–T18: 23505` |
 
