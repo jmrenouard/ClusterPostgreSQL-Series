@@ -1,0 +1,210 @@
+=== [pg19-async-streaming] Start (PG_SCALE=20, SB=25000, WARM=5s) ===
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 22050
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 5.437 ms
+initial connection time = 21.208 ms
+tps = 1471.320854 (without initial connection time)
+  [pg19-async-streaming] A_single_rw: tps=1471.32 qps=N/A avg=5.414ms p95=8.119ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d1.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 4127
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 14.530 ms
+initial connection time = 18.353 ms
+tps = 275.295482 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_d2.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 4127
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 14.531 ms
+initial connection time = 18.392 ms
+tps = 275.266140 (without initial connection time)
+  [pg19-async-streaming] B1_disjoint_rw: tps=550.56 qps=N/A avg=14.511ms p95=27.683ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 9626
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 6.235 ms
+initial connection time = 19.831 ms
+tps = 641.531123 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_ov.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 4
+number of threads: 2
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 9705
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 6.185 ms
+initial connection time = 17.940 ms
+tps = 646.763198 (without initial connection time)
+  [pg19-async-streaming] B2_overlap_rw: tps=1288.29 qps=N/A avg=6.187ms p95=9.699ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 349632
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.343 ms
+initial connection time = 27.577 ms
+tps = 23350.050199 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: select only>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 15 s
+number of transactions actually processed: 350716
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 0.342 ms
+initial connection time = 26.971 ms
+tps = 23420.500544 (without initial connection time)
+  [pg19-async-streaming] C_multinode_ro: tps=46770.55 qps=N/A avg=0.322ms p95=0.511ms err=0 rt=0 PASS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: /tmp/s_hot.sql
+scaling factor: 1
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 27824
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 3.446 ms
+initial connection time = 20.992 ms
+tps = 2321.863292 (without initial connection time)
+  [pg19-async-streaming] D_hot_conflict: tps=2321.86 qps=N/A avg=3.425ms p95=5.433ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
+
+Running the test with following options:
+Number of threads: 8
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+SQL statistics:
+    queries performed:
+        read:                            179774
+        write:                           51284
+        other:                           25726
+        total:                           256784
+    transactions:                        12823  (854.21 per sec.)
+    queries:                             256784 (17105.78 per sec.)
+    ignored errors:                      18     (1.20 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          15.0102s
+    total number of events:              12823
+
+Latency (ms):
+         min:                                    5.85
+         avg:                                    9.36
+         max:                                  109.60
+         95th percentile:                       11.04
+         sum:                               120001.41
+
+Threads fairness:
+    events (avg/stddev):           1602.8750/3.62
+    execution time (avg/stddev):   15.0002/0.00
+
+  [pg19-async-streaming] E_sysbench_oltp_rw: tps=854.21 qps=17105.78 avg=9.36ms p95=11.04ms err=0 rt=18 PASS drift=0
+  [pg19-async-streaming] E2_sysbench_oltp_ro: tps=1706.42 qps=27302.71 avg=4.68ms p95=5.37ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] E3_sysbench_oltp_wo: tps=1379.85 qps=8297.76 avg=5.79ms p95=12.52ms err=0 rt=56 PASS drift=0
+  [pg19-async-streaming] E4_sysbench_point_select: tps=111220.54 qps=111220.54 avg=0.14ms p95=0.32ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] H_append_only_insert: tps=2648.89 qps=N/A avg=2.995ms p95=3.17ms err=0 rt=0 PASS_SINGLE_PRIMARY drift=0
+  [pg19-async-streaming] G_conc_c1: tps=335.89 qps=N/A avg=2.97ms p95=3.61ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] G_conc_c4: tps=902.06 qps=N/A avg=4.414ms p95=5.841ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] G_conc_c8: tps=1233.8 qps=N/A avg=6.461ms p95=10.63ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] G_conc_c16: tps=1929.61 qps=N/A avg=8.2ms p95=19.212ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] G_conc_c32: tps=3085.44 qps=N/A avg=10.276ms p95=25.694ms err=0 rt=0 PASS drift=0
+  [pg19-async-streaming] F_wan_netem_10ms: tps=1427.15 qps=N/A avg=5.586ms p95=8.395ms err=0 rt=0 PASS_NETEM_10MS drift=0
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0 (Debian 19.0-2.pgdg13+1))
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 20
+query mode: prepared
+number of clients: 8
+number of threads: 4
+maximum number of tries: 200
+duration: 12 s
+number of transactions actually processed: 17064
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 5.618 ms
+initial connection time = 21.272 ms
+tps = 1423.953546 (without initial connection time)
+  [pg19-async-streaming] F_wan_netem_25ms: tps=1423.95 qps=N/A avg=5.598ms p95=8.238ms err=0 rt=0 PASS_NETEM_25MS drift=0
+  [pg19-async-streaming] F_wan_netem_50ms: tps=1306.22 qps=N/A avg=6.101ms p95=9.31ms err=0 rt=0 PASS_NETEM_50MS drift=0
+=== [pg19-async-streaming] Down ===
