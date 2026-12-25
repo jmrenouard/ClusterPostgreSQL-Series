@@ -31,7 +31,7 @@ bucardo,A_single_rw,2,8,20,642.69,N/A,12.429,12.51,30.853,12850,0,0,PASS_CONVERG
 bucardo,B1_disjoint_rw,2,8,20,816.62,N/A,9.781,6.435,19.126,16325,0,0,PASS_CONVERGED,0,exp_delta=-531839 bucardo_node1:acc=-531839/br=-531839/hist=16325 bucardo_node2:acc=-531839/br=-531839/hist=16325
 bucardo,B2_overlap_rw,2,8,20,991.07,N/A,8.057,7.286,14.943,19812,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-308387,exp_delta=565115 bucardo_node1:acc=256728/br=301399/hist=19812 bucardo_node2:acc=256728/br=301399/hist=19812
 bucardo,C_multinode_ro,2,16,20,39647.01,N/A,0.383,0.12,0.605,792122,0,0,PASS,0,select_only 16 clients
-bucardo,D_hot_conflict,2,8,15,1378.79,N/A,5.794,1.232,8.033,20671,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-531620,exp_delta=1046798 bucardo_node1:acc=515178/br=0/hist=20671 bucardo_node2:acc=515178/br=0/hist=20671
+bucardo,D_hot_conflict,2,8,15,982.18,N/A,8.135,8.113,17.521,14728,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-366798,exp_delta=747939 bucardo_node1:acc=381141/br=0/hist=14728 bucardo_node2:acc=381141/br=0/hist=14728
 bucardo,E_sysbench_oltp_rw,2,8,20,1232.84,24757.64,6.48,0,7.7,24667,112,0,PASS,0,oltp_read_write tables=4 size=10000
 bucardo,F_wan_netem_25ms,2,8,15,763.23,N/A,10.466,8.486,27.255,11444,0,0,PASS_NETEM_25MS,0,tc netem 25ms (bucardo_node2)
 citus,A_single_rw,2,8,20,309.04,N/A,25.853,21.845,62.289,6183,0,0,PASS_CONVERGED,0,exp_delta=97887 citus_coord:acc=97887/br=97887/hist=6183

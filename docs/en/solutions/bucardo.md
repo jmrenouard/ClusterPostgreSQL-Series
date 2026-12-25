@@ -67,7 +67,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Fast Disjoint & `sysbench` Local Writes:** `816.62 TPS` (`B1`), `1,232.84 TPS` (`E`), `1,607.89 TPS` (`E3`), `39,647.01 TPS` (`C`), and `0` drift on `B1`/`E`/`H`. | **Extreme Hot-Row Drift (`D`/`B2`/`L3`):** `D_hot_conflict` loses `-531,620` (`50.8%` of `1,046,798`); `B2` drifts `-308,387`; `L3` loses `+100` (`970.00`). |
+| **Fast Disjoint & `sysbench` Local Writes:** `816.62 TPS` (`B1`), `1,232.84 TPS` (`E`), `1,607.89 TPS` (`E3`), `39,647.01 TPS` (`C`), and `0` drift on `B1`/`E`/`H`. | **Extreme Hot-Row Drift (`D`/`B2`/`L3`):** `D_hot_conflict` loses `-366,798` (`49.0%` of `747,939`); `B2` drifts `-308,387`; `L3` loses `+100` (`970.00`). |
 | **Trigger Portability Across PG Versions:** Works with `PL/pgSQL` + `plperlu` without WAL decoding slots or core `pgoutput` (`wal_level` independent). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=544.63 ms` / `p95=1,267.87 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
 | **WAN-Resilient Commits & Bulk Speed:** Holds `763.23 TPS` at `25 ms` WAN (`612.56` at `50 ms`), `50,404 rows/s` bulk (`T11`, `94.6 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
 | **Strict Pre-Sync PK Guard (`L2`):** `validate_sync` refuses keyless tables immediately instead of silently skipping `UPDATE`/`DELETE` like Spock. | **No Auto-DDL (`L5`), Write Amp & `E` Noise:** `ALTER TABLE` does not propagate; delta tables inflate `VACUUM`; `sysbench` `112` (`E`) / `193` (`E3`) = Lua collision noise. |
@@ -86,7 +86,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `B1_disjoint_rw` | 8 / 20s | 816.62 | N/A | 9.781 / 6.435 / 19.126 | 16325 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 991.07 | N/A | 8.057 / 7.286 / 14.943 | 19812 (0) | -308387 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 39647.01 | N/A | 0.383 / 0.12 / 0.605 | 792122 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 1378.79 | N/A | 5.794 / 1.232 / 8.033 | 20671 (0) | -531620 | `EXPECTED_LIMITATION_LOST_UPDATE` |
+| `D_hot_conflict` | 8 / 15s | 982.18 | N/A | 8.135 / 8.113 / 17.521 | 14728 (0) | -366798 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1232.84 | 24757.64 | 6.48 / 0 / 7.7 | 24667 (112) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1757.72 | 28123.53 | 4.55 / 0 / 5.99 | 21108 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1607.89 | 9707.55 | 4.97 / 0 / 6.43 | 20529 (193) | 0 | `PASS` |
@@ -94,7 +94,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `H_append_only_insert` | 8 / 12s | 1105.99 | N/A | 7.222 / 1.98 / 10.472 | 13255 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 763.23 | N/A | 10.466 / 8.486 / 27.255 | 11444 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Divergence details: `B2` `exp=565115`, `n1/n2=256728`. `D` `exp=1046798`, `n1/n2=515178`.)*
+*(Divergence details: `B2` `exp=565115`, `n1/n2=256728`. `D` `exp=747939`, `n1/n2=381141`.)*
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
