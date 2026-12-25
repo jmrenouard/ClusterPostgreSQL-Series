@@ -2,7 +2,8 @@
 
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**License:** MIT License
+**License:** MIT License  
+**Language:** [Version française](../fr/01_synthese_et_taxonomie.md)
 
 ---
 
@@ -17,9 +18,9 @@ The market offers more than a dozen technologies claiming "PostgreSQL Multi-Mast
 3. **Sharded Shared-Nothing with 2PC (`CP/EC` / `PC/EC`)**: Tables are horizontally partitioned across independent PostgreSQL nodes. Single-shard writes scale linearly, while cross-shard queries and reference tables incur Two-Phase Commit (2PC) overhead.
 4. **Statement-Broadcast Middleware**: A proxy intercepts SQL text and replays each statement on every backend node, breaking silently whenever queries invoke non-deterministic functions or concurrent execution orders diverge.
 
-This study evaluates **PostgreSQL 16, 17 (`17.11`), and 18.6** as native clustering targets alongside **16+ architectures across 7 engineering families** (**19 bilingual solution sheets**). It pairs distributed-systems theory (CAP, PACELC, conflict calculus) with Docker Compose labs, breaking-point limits, and **296 `pgbench`/`sysbench`/`tc netem` rows** (`187` V2 + `87` PG 18.6 + `22` YT Cluster 1.21.3).
+This study evaluates **PostgreSQL 16, 17 (`17.11`), 18.6, and 19.0** as native clustering targets alongside **16+ architectures across 7 engineering families** (**20 bilingual solution sheets**). It pairs distributed-systems theory (CAP, PACELC, conflict calculus) with **16 Docker Compose labs**, breaking-point limits, and **802 raw benchmark rows** (`397` baseline `PG_SCALE=2` + `405` tuned `PG_SCALE=20` across **23 topologies**).
 
-**PostgreSQL 18.6 Native Leap (`#17`):** Measured on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` ([Solution #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)), PG 18.6 adds RFC 9562 **`uuidv7()`** active-active primary keys (`50/50` convergence, `0` `23505` collisions, **`2,066.70 TPS`** = `3.30x` vs PG 17 `627.13 TPS`). It also provides **`io_method=worker`** (`-18.5%` cold scan latency vs `sync`), default **`data_checksums=on`**, **7 `confl_*` counters**, and parallel apply (`substream=p`). `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` still returns `SQLSTATE 42601` (PG 19 target), and core lacks automated LWW, CRDT, and DDL replication.
+**PostgreSQL 18.6 & 19.0 Native Leaps (`#17` & `#19`):** Measured on `PostgreSQL 18.6` ([Solution #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)) and `PostgreSQL 19.0` ([Solution #19](solutions/pg19_native_clustering.md) | [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)), PG 18.6 adds RFC 9562 **`uuidv7()`** active-active PKs (`50/50` convergence, `0` `23505`, **`1,988.61 TPS`** `H`), default **`data_checksums=on`**, **`io_method=worker`**, **7 `confl_*` counters**, and `substream=p`. **PostgreSQL 19.0** adds dynamic `wal_level` without restart, **`REPACK (CONCURRENTLY)`**, **`WAIT FOR LSN`**, adaptive AIO (`io_min_workers=2`, `io_max_workers=4`), and **`FOR ALL SEQUENCES`** / **`REFRESH SEQUENCES`** (`0.82 ms` p50 lag). Core still lacks automated LWW, CRDT, and DDL replication.
 
 ---
 
@@ -61,7 +62,8 @@ Every serious PostgreSQL multi-master, sharded, or multi-region contender falls 
 | **7. Cloud & Baselines** | #13 | **GCP Spanner (PG) & AlloyDB** | TrueTime Multi-Paxos (Spanner); Single-Primary (AlloyDB) | `PC/EC` (Spanner) / `PA/EL` (AlloyDB) | Managed Cloud (Proprietary) |
 | **7. Cloud & Baselines** | #15 | **Control Baselines (PG 17 & Patroni)** | Standalone PG 17; Patroni + etcd + HAProxy HA | Single-writer (`PC/EC` or `PA/EL`) | Open Source |
 | **1. Native Logical & HA** | #17 | **[PostgreSQL 18.6 Native Clustering](solutions/pg18_native_clustering.md)** | AIO `worker`, `data_checksums=on`, `uuidv7()`, 7 `confl_*`, `substream=p` | `PA/EL` (Log/Async) or `PC/EC` (Sync) | Open Source (PostgreSQL) |
-| **2. Extensions / 2PC** | #18 | **[YT Cluster / YT Cluster Lite](solutions/yt_cluster_lite.md)** | Unmodified PG 18 + row triggers + Rust `ytserv` Leader XA 2PC (`cc=half`) | `CP`-writes / `EL`-reads (`0` drift) | MIT Core + PolyForm/Commercial `ytserv` |
+| **1. Native Logical & HA** | #19 | **[PostgreSQL 19.0 Native Clustering](solutions/pg19_native_clustering.md)** | Dynamic `wal_level`, `REPACK`, `WAIT FOR LSN`, `FOR ALL SEQUENCES` | `PA/EL` (Log/Async) or `PC/EC` (Sync) | Open Source (PostgreSQL) |
+| **2. Extensions / 2PC** | #18 | **[YT Cluster / YT Cluster Lite](solutions/yt_cluster_lite.md)** | Unmodified PG 18.7 + row triggers + Rust `ytserv` Leader XA 2PC (`cc=half`) | `CP`-writes / `EL`-reads (`0` drift) | MIT Core + PolyForm/Commercial `ytserv` |
 
 ---
 
@@ -74,7 +76,7 @@ flowchart TD
     Q1 -- "No (Active Writers Required)" --> Q2{"How Are Writes Coordinated?"}
 
     Q2 -- "Async Logical WAL Decoding" --> Q3{"Conflict & DDL Automation?"}
-    Q3 -- "None (Core PG 16-18)" --> F1["Family 1: #1 Native Bidirectional (origin=none)"]
+    Q3 -- "None (Core PG 16-19)" --> F1["Family 1: #1 Native Bidirectional (origin=none)"]
     Q3 -- "Extensions / CRDT / Raft Hybrid" --> F2["Family 2: #2 pgEdge Spock 5 | #3 pglogical 2 | #4 EDB PGD (Commercial)"]
 
     Q2 -- "Distributed Consensus (Raft/Paxos)" --> Q4{"Deployment Target?"}
@@ -96,6 +98,7 @@ This repository separates **verifiable architectural mechanics** from **live emp
 
 | Chapter | Focus | Status & Scope |
 | :--- | :--- | :--- |
+| **[00 — Study Syllabus & Glossary](00_study_syllabus_and_glossary.md)** | Target audience, 4-module curriculum (`01`–`15`), Docker labs, and full glossary | Complete |
 | **[01 — Executive Summary & Taxonomy](01_executive_summary_and_taxonomy.md)** | Problem statement, 7 families, 15 solutions, reading map | Complete |
 | **[02 — Theoretical Foundations](02_theoretical_foundations_cap_pacelc_conflicts.md)** | CAP/PACELC proofs, conflict anatomy, LaTeX latency & collision models | Complete |
 | **[03a — Native & Extension Solutions](03a_solutions_native_and_extensions.md)** | Deep dives on #1 Native, #2 pgEdge/Spock 5, #3 pglogical 2, #4 EDB PGD, #15 Baselines | Complete |
@@ -107,7 +110,10 @@ This repository separates **verifiable architectural mechanics** from **live emp
 | **[08 — Limits & Failure Modes](08_limits_and_failure_modes.md)** | Catalog of `L1–L8` & `T11–T18` failures, verified `SQLSTATE` exceptions | Complete |
 | **[09 — Benchmarks Methodology & Charts](09_benchmarks_methodology_and_charts.md)** | `PG_SCALE=2` harness, `E2–E4`/`H`/WAN sweeps, 7 `log10` charts | Complete |
 | **[10 — Streaming vs Logical vs Multi-Master](10_streaming_vs_logical_vs_multimaster.md)** | Five-tier replication spectrum (`T1–T5`), sequence trap `23505`, PG 15->18 | Complete |
-| **[11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md)** | Live GitHub API telemetry (`21` rows), Git Presence/Accounts, stars, 12m commits | Complete |
+| **[11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md)** | Live GitHub API telemetry (`22` rows), Git Presence/Accounts, stars, 12m commits | Complete |
 | **[12 - PostgreSQL 18.6 Clustering & Benchmarks](12_postgresql_18_clustering_and_benchmarks.md)** | PG 16->17->18.6 evolution, AIO, `uuidv7()`, 7 `confl_*`, 87 rows & [Sheet #17](solutions/pg18_native_clustering.md) | Complete |
+| **[13 - Production Tuning & Realistic Scale Benchmarks](13_production_tuning_and_realistic_benchmarks.md)** | `PG_SCALE=20` durable tunings across `23` topologies (`405` rows) | Complete |
+| **[14 - Transparent Data Encryption (TDE)](14_transparent_data_encryption_tde.md)** | `KEK`/`DEK`, `pg_tde` 2.1, KMS (`KMIP`/`OpenBao`), and TDE matrix | Complete |
+| **[15 - PostgreSQL 19.0 Clustering & Benchmarks](15_postgresql_19_clustering_and_benchmarks.md)** | Dynamic `wal_level`, `REPACK`, `WAIT FOR LSN`, `FOR ALL SEQUENCES`, 87 rows & [Sheet #19](solutions/pg19_native_clustering.md) | Complete |
 
-**Empirical Honesty Guarantee:** Theoretical chapters state only proven mechanics and explicit analytical formulas. Chapters 06, 08, 09, 10, 12, 13, and `solutions/` sheets report throughput, latency, and failure rates from isolated Docker runs (`results/*.csv`).
+**Empirical Honesty Guarantee:** Theoretical chapters state only proven mechanics and explicit analytical formulas. Chapters 06, 08, 09, 10, 12, 13, 15, and `solutions/` sheets report throughput, latency, and failure rates from isolated Docker runs (`results/*.csv`).

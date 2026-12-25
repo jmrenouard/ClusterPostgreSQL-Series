@@ -3,13 +3,13 @@
 **Série :** Architectures PostgreSQL Multi-Maîtres & Active-Active  
 **Auteur :** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
 **Licence :** MIT License  
-**Liens :** [English version](../en/14_transparent_data_encryption_tde.md) · [Ch. 04 — Étude comparative](04_etude_comparative_fonctionnalites.md) · [Ch. 07 — Guide de choix](07_guide_de_choix_et_architecture_cible.md) · [Ch. 10 — 5 niveaux](10_comparatif_streaming_logique_multimaster.md) · [Ch. 12 — PG 18.6](12_clustering_postgresql_18_et_benchmarks.md) · [Portail Docs](../index.md)
+**Liens :** [English version](../en/14_transparent_data_encryption_tde.md) · [Ch. 04 — Étude comparative](04_etude_comparative_fonctionnalites.md) · [Ch. 07 — Guide de choix](07_guide_de_choix_et_architecture_cible.md) · [Ch. 10 — 5 niveaux](10_comparatif_streaming_logique_multimaster.md) · [Ch. 12 — PG 18.6](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 15 — PG 19.0](15_clustering_postgresql_19_et_benchmarks.md) · [Portail Docs](../index.md)
 
 ---
 
 ## 1. Couches de chiffrement et modèle de menaces
 
-Les normes (PCI-DSS, HIPAA, GDPR, DORA) imposent le chiffrement fort des bases et sauvegardes. PostgreSQL communautaire (`15` à `18.6`) reste dépourvu de TDE natif dans le noyau. Les équipes combinent quatre couches :
+Les normes (PCI-DSS, HIPAA, GDPR, DORA) imposent le chiffrement fort des bases et sauvegardes. PostgreSQL communautaire (`15` à `19.0`) reste dépourvu de TDE natif dans le noyau. Les équipes combinent quatre couches :
 
 1. **Chiffrement de transport (`TLS 1.3`) :** `hostssl` et `sslmode=verify-full` protègent les clients SQL, le flux WAL physique et `pgoutput` sur le réseau.
 2. **Chiffrement OS et bloc :** `dm-crypt`/LUKS, ZFS ou un KMS cloud (EBS/PD) chiffrent les disques bruts. Une fois montés, le noyau livre les blocs en clair à l'utilisateur `root`.
@@ -51,11 +51,11 @@ Avec les extensions AES-NI ou ARMv8 Crypto actives, $\delta_{\text{CPU}}$ reste 
 
 ---
 
-## 3. PostgreSQL 17/18 face aux forks entreprise et au SQL distribué
+## 3. PostgreSQL 17/18/19 face aux forks entreprise et au SQL distribué
 
-### 3.1 PostgreSQL communautaire (`15`, `16`, `17`, `18.6`)
+### 3.1 PostgreSQL communautaire (`15`, `16`, `17`, `18.6`, `19.0`)
 
-Le cœur PostgreSQL (`#1`, `#15`, `#16`, `#17`) ne contient **aucun** TDE natif. PostgreSQL 18.6 active `data_checksums=on` par défaut et l'I/O asynchrone (`io_method=worker`). Ces fonctions détectent la corruption disque, mais heap et WAL restent en clair sur disque.
+Le cœur PostgreSQL (`#1`, `#15`, `#16`, `#17`, `#19`) ne contient **aucun** TDE natif. PostgreSQL 18.6 et 19.0 activent `data_checksums=on` par défaut et l'I/O asynchrone (`io_method=worker`). Ces fonctions détectent la corruption disque, mais heap et WAL restent en clair sur disque.
 
 ### 3.2 Extension open source `pg_tde` 2.1 (Percona Server for PostgreSQL)
 
@@ -78,9 +78,9 @@ Le cœur PostgreSQL (`#1`, `#15`, `#16`, `#17`) ne contient **aucun** TDE natif.
 
 ---
 
-## 4. Matrice TDE sur les 18 architectures du catalogue
+## 4. Matrice TDE sur les 19 architectures du catalogue
 
-Ce tableau synthétise le support du chiffrement au repos pour les solutions `#1` à `#18` ([Ch. 04 Matrice F](04_etude_comparative_fonctionnalites.md)) :
+Ce tableau synthétise le support du chiffrement au repos pour les solutions `#1` à `#19` ([Ch. 04 Matrice F](04_etude_comparative_fonctionnalites.md)) :
 
 | # | Architecture | TDE moteur | Portée des clés et KMS | Impact réplication et sauvegarde | Socle production recommandé |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -102,6 +102,7 @@ Ce tableau synthétise le support du chiffrement au repos pour les solutions `#1
 | **#16** | PG 17 Logique Uni | Absent cœur (`pg_tde` OSS) | KEK/KMS indépendantes Éditeur / Abonné | **Séparation des clés :** migration en clair -> cible TDE | Activer `pg_tde` ou LUKS sur cible + `hostssl` |
 | **#17** | PG 18.6 Natif | Absent cœur (`pg_tde` 2.1) | Percona PG 18 + `pg_tde` 2.1 (AIO + WAL GA) ou LUKS | Physique = KEK commune + `pg_tde_basebackup` ; birep séparé | Percona PG 18.1+ `pg_tde` 2.1 (`KMIP`/`OpenBao`) + AIO `worker` |
 | **#18** | YT Cluster 1.21 | Absent cœur PG 18.7 | OS/LUKS sur `PGDATA` + répertoire `ytserv` | `yt_synchronize` pousse les deltas en gRPC Unix local | LUKS sur disques PG + `ytserv` et mTLS entre pairs `ytserv` |
+| **#19** | PG 19.0 Natif | Absent cœur PG 19.0 | OS/LUKS, KMS cloud ou `pg_tde` dès portage 19 | Physique partage KEK ; sync séquences et `REPACK` sous TLS | LUKS/KMS + `hostssl` + `pgBackRest` AES (`pg_tde` dès sortie) |
 
 ---
 
