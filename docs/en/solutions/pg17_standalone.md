@@ -22,7 +22,7 @@
 
 **PostgreSQL 17 Standalone** (`pg17-standalone`) is a single-instance relational server with no physical standbys, logical subscribers, coordinators, or quorum consensus. In this study, it acts as the **zero-replication control baseline** for all multi-node benchmarks.
 
-By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput. Suite A replication overhead percentages (e.g., `-52.8%` for sync streaming on LAN at `409.48 TPS`, or `-93.4%` for sync `25 ms` WAN at `57.0 TPS` vs standalone `866.82 TPS` — i.e., `-86.1%` relative to sync LAN `409.48 TPS`) are measured from this baseline.
+By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput. Suite A replication overhead percentages (e.g., `-48.1%` for sync streaming on LAN at `409.48 TPS`, or `-92.8%` for sync `25 ms` WAN at `57.0 TPS` vs standalone `788.23 TPS` — i.e., `-86.1%` relative to sync LAN `409.48 TPS`) are measured from this baseline.
 
 ---
 
@@ -60,7 +60,7 @@ Durability depends on `synchronous_commit` and `wal_sync_method` (Linux PG 17 de
 
 | Mode / Parameter | Scope | Commit Durability Path | Data Loss (`RPO`) | Latency / Throughput Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
-| **`synchronous_commit = on`** *(PoC)* | Session / global | Flushes WAL using `wal_sync_method` before `COMMIT` | **`RPO = 0`** (`20/20` on `SIGKILL`, `T16`) | Baseline (`866.82 TPS` Suite A; `p95 = 23.958 ms`) |
+| **`synchronous_commit = on`** *(PoC)* | Session / global | Flushes WAL using `wal_sync_method` before `COMMIT` | **`RPO = 0`** (`20/20` on `SIGKILL`, `T16`) | Baseline (`788.23 TPS` Suite A; `p95 = 24.454 ms`) |
 | **`synchronous_commit = local`** | Session / global | Identical to `on` when no standby exists | **`RPO = 0`** | Same as `on` on standalone |
 | **`synchronous_commit = off`** | Session / global *(Arch.)* | Returns from WAL buffer; `walwriter` flushes every `wal_writer_delay` (`200 ms`) | **`RPO > 0`** (~`600 ms` max; zero corruption) | Higher fsync-bound TPS; drops flush stall |
 | **`wal_sync_method`** (`fdatasync`, `open_datasync`, `fsync`) | Server | Selects Linux WAL flush syscall (`fdatasync` skips inode metadata) | **`RPO = 0`** with `on` | `fdatasync` / `open_datasync` faster than `fsync` |
@@ -72,7 +72,7 @@ Durability depends on `synchronous_commit` and `wal_sync_method` (Linux PG 17 de
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Peak Single-Node Baseline:** `55,614.16 TPS` (`C_multinode_ro`), `143,147.96 TPS` (`E4`), `86,468 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
+| **Peak Single-Node Baseline:** `40,865.51 TPS` (`C_multinode_ro`), `143,147.96 TPS` (`E4`), `86,468 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
 | **100% PostgreSQL Parity:** Keyless DML (`L2`), transactional DDL/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, advisory locks, `TEMP TABLE`, extensions (`L6`). | **No Horizontal Read/Write Scale:** All clients contend on one node's CPU, RAM, and IOPS. |
 | **Zero Drift (`0`):** Row locks prevent Lost Updates (`B2`, `D`), dirty reads (`T17`), and FK races (`T13`: `10/10`). | **No HA or Cross-Region DR:** Enforces local `23505` (`L4`), but maintenance/upgrades require downtime. |
 | **Zero Replication Overhead:** No slot WAL bloat, no sequence drift (`T18` `next_id = 51`), clean crash recovery (`T16`). | **Vertical Ceiling:** Requires `#15b` (streaming) or `#16` (logical) for HA or zero-downtime upgrades. |

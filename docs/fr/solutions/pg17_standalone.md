@@ -22,7 +22,7 @@
 
 **PostgreSQL 17 Standalone** (`pg17-standalone`) est un serveur relationnel mono-instance dépourvu de standby physique, d'abonné logique, de coordinateur externe ou de consensus par quorum. Dans cette étude, il sert de **ligne de base empirique sans réplication** pour l'ensemble des comparatifs multi-nœuds.
 
-En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne. Les pénalités de réplication sur la Suite A partent de cette référence (`-52,8 %` en streaming synchrone LAN à `409.48 TPS`). En synchrone WAN `25 ms` (`57.0 TPS`), le débit chute de `-93,4 %` vs standalone (`866.82 TPS`, soit `-86,1 %` vs LAN).
+En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne. Les pénalités de réplication sur la Suite A partent de cette référence (`-48,1 %` en streaming synchrone LAN à `409.48 TPS`). En synchrone WAN `25 ms` (`57.0 TPS`), le débit chute de `-92,8 %` vs standalone (`788.23 TPS`, soit `-86,1 %` vs LAN).
 
 ---
 
@@ -60,7 +60,7 @@ La durabilité dépend de `synchronous_commit` et `wal_sync_method` (valeurs par
 
 | Mode / Paramètre | Portée | Chemin de durabilité | Fenêtre de perte (`RPO`) | Compromis latence / débit |
 | :--- | :--- | :--- | :--- | :--- |
-| **`synchronous_commit = on`** *(PoC)* | Session / global | Flush WAL par `wal_sync_method` avant `COMMIT` | **`RPO = 0`** (`20/20` sur `SIGKILL`, `T16`) | Référence (`866.82 TPS` Suite A ; `p95 = 23.958 ms`) |
+| **`synchronous_commit = on`** *(PoC)* | Session / global | Flush WAL par `wal_sync_method` avant `COMMIT` | **`RPO = 0`** (`20/20` sur `SIGKILL`, `T16`) | Référence (`788.23 TPS` Suite A ; `p95 = 24.454 ms`) |
 | **`synchronous_commit = local`** | Session / global | Identique à `on` sans standby déclaré | **`RPO = 0`** | Aucune différence en standalone |
 | **`synchronous_commit = off`** | Session / global *(Arch.)* | Retour dès le tampon WAL ; `walwriter` écrit selon `wal_writer_delay` (`200 ms`) | **`RPO > 0`** (~`600 ms` max ; zéro corruption) | Débit accru sur disques lents ; supprime l'attente `fsync` |
 | **`wal_sync_method`** (`fdatasync`, `open_datasync`, `fsync`) | Serveur | Appel système Linux de flush WAL (`fdatasync` évite les métadonnées inode) | **`RPO = 0`** avec `on` | `fdatasync` / `open_datasync` plus rapides que `fsync` |
@@ -72,7 +72,7 @@ La durabilité dépend de `synchronous_commit` et `wal_sync_method` (valeurs par
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Plafond mono-nœud maximal :** `55614.16 TPS` (`C_multinode_ro`), `143147.96 TPS` (`E4`), `86468 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
+| **Plafond mono-nœud maximal :** `40865.51 TPS` (`C_multinode_ro`), `143147.96 TPS` (`E4`), `86468 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
 | **Parité PostgreSQL à 100 % :** DML sans PK (`L2`), DDL transactionnel/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, verrous consultatifs, `TEMP TABLE`, extensions (`L6`). | **Zéro scalabilité horizontale :** Lectures et écritures partagent le CPU, la RAM et les IOPS d'un seul nœud. |
 | **Dérive nulle (`0`) :** Les verrous empêchent les *Lost Updates* (`B2`, `D`), lectures sales (`T17`) et courses FK (`T13` : `10/10`). | **Aucune HA ni PRA multi-sites :** Contrainte `23505` locale (`L4`), mais toute maintenance exige une coupure. |
 | **Zéro surcoût de réplication :** Aucun slot WAL bloquant, aucune dérive de séquence (`T18` `next_id = 51`), reprise nette (`T16`). | **Plafond vertical :** Requiert `#15b` (streaming) ou `#16` (logique) pour la HA ou l'upgrade sans coupure. |
