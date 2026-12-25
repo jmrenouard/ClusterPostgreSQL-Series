@@ -89,7 +89,7 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only
 | `B2_overlap_rw` | 8 / 20s | 546.61 | N/A | 14.618 / 17.043 / 41.08 | 10928 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` | 16 / 20s | 35414.57 | N/A | 0.425 / 0.225 / 0.738 | 707307 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 2339.61 | N/A | 3.392 / 2.206 / 5.109 | 35150 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `E_sysbench_oltp_rw` | 8 / 20s | 595.81 | 11974.58 | 13.42 / 0 / 23.95 | 11926 (65) | 0 | `PASS` |
+| `E_sysbench_oltp_rw` | 8 / 20s | 858.97 | 17239.6 | 9.31 / 0 / 10.65 | 17189 (67) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1806.08 | 28897.23 | 4.42 / 0 / 5.77 | 21690 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 801.11 | 4830.94 | 9.97 / 0 / 21.5 | 9627 (73) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 146564.77 | 146564.77 | 0.11 / 0 / 0.27 | 1760391 (0) | 0 | `PASS` |
