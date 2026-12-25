@@ -11,9 +11,9 @@
 | **ID Catalogue** | `#5` (`YugabyteDB 2026.1.3 DocDB Raft (#5)` dans `results/functional_limits_matrix.csv`) |
 | **Topologie Benchmark** | `yugabyte` (`results/*.csv`) |
 | **Famille / Niveau** | `T5` / `Niveau 5` — SQL distribué à consensus |
-| **Versions** | `YugabyteDB 2026.1.3.0-b100`, YSQL `15.12-YB-2026.1.3.0-b0` (fork C `PG 15` + C++ `DocDB`) |
+| **Versions** | `YugabyteDB 2026.1.3.3-b3`, YSQL `15.12-YB-2026.1.3.3-b0` (fork C `PG 15` + C++ `DocDB`) |
 | **Profil CAP / PACELC** | `CP / PC-EC` (`3 (RF=3 YSQL)` — Raft par tablet `RF=3`, HLC bornée) |
-| **Licence / Déploiement** | Apache 2.0 (Open Source) / 3 conteneurs (`docker-compose-yugabyte.yml`) |
+| **Licence / Déploiement** | Apache 2.0 / 3 YB + `haproxy_yugabyte` (`docker-compose-yugabyte.yml`) |
 | **TDE / Chiffrement au repos** | **Intégré OSS (`DocDB`)** : clé universelle + DEK tablet, WAL & `yb_backup` chiffrés ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
 
 ---
@@ -28,13 +28,14 @@
 
 ## 2. Architecture et flux de données
 
-Dans `env/multi-db-docker-env/docker-compose-yugabyte.yml`, trois conteneurs `yugabyted` (`yb_node1..3`) couvrent `zone1..zone3` sur `yb_net` avec `RF=3`, `yb_num_shards_per_tserver=1` et `ysql_num_shards_per_tserver=1` :
+Dans `env/multi-db-docker-env/docker-compose-yugabyte.yml`, trois conteneurs `yugabyted` (`yb_node1..3`) couvrent `zone1..zone3` sur `yb_net` (`RF=3`, `ysql_num_shards_per_tserver=1`), frontés par `haproxy_yugabyte` (`:15470`, HTTP `:9000 /api/v1/health-check`) :
 
 ```mermaid
 flowchart TB
-    C["Clients Actif-Actif"] -->|"YSQL 127.0.0.1:15471->5433<br/>UI :17001->7000"| N1["yb_node1 / yb-node1 (zone1)<br/>YSQL 15.12 + DocDB LSM | RF=3"]
-    C -->|"YSQL 127.0.0.1:15472->5433"| N2["yb_node2 / yb-node2 (zone2)<br/>YSQL 15.12 + DocDB LSM | RF=3"]
-    N3["yb_node3 / yb-node3 (zone3)<br/>YSQL 15.12 + DocDB LSM | RF=3"]
+    C["Clients Actif-Actif"] -->|"YSQL :15470->5433"| HAP["haproxy_yugabyte<br/>HTTP :9000 /api/v1/health-check"]
+    HAP --> N1["yb_node1 (zone1)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N2["yb_node2 (zone2)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N3["yb_node3 (zone3)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
     N1 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N2
     N2 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N3
     N1 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N3
@@ -71,7 +72,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `1,2x` en Suite A (`172.04` vs `145.25 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
-| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **Empreinte RAM & saturation (`G_conc`) :** Plafond `2048m` (`320 MiB` master + `1024 MiB` tserver) ; `G_conc` culmine à `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
+| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **RAM & saturation (`G_conc`) :** Plafond `3072m` (`512 MiB` master + `1536 MiB` tserver), `G_conc` culmine `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
 
@@ -79,7 +80,7 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence au 99e percentile n'est pas enregistrée dans `results/`).
+V1/V2 (`pg_scale = 2`, `retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) : `296.80` (`A`), `3117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`). `Avg`, `Stddev` (`0` sysbench) et `p95` seuls mesurés (`p99` non mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -114,7 +115,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 
 | Sonde | Résultat empirique observé |
 | :--- | :--- |
-| `F1` Santé | `PASS: PG 15.12-YB-2026.1.3.0 srv=3 rf=3 iso=read_committed` |
+| `F1` Santé | `PASS: PG 15.12-YB-2026.1.3.0` (`v2.8.0`: `15.12-YB-2026.1.3.3-b0`) `srv=3 rf=3 iso=read_committed` |
 | `L1` PK `SERIAL` | `PASS: seq cache=1 1.89ms cache=100 1.98ms` |
 | `L2` Sans PK | `PASS: keyless and upfront bigserial PK both work` |
 | `L3` *Lost Update* | `PASS with retry: RR raw hit 8x 40001; retry converged bal=1100 (33 retries)` |
@@ -138,9 +139,9 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | Paramètre | Configuration / Observation PoC |
 | :--- | :--- |
 | **Compose & Scripts** | `docker-compose-yugabyte.yml` + `scripts/yugabyte/setup_yugabyte.sh` + `tests/test_yugabyte.sh` |
-| **Nœuds & Ports** | `yb_node1` (`127.0.0.1:15471:5433`, UI `17001:7000`), `yb_node2` (`15472:5433`), `yb_node3` (`15473:5433`) |
-| **Image & Ressources** | `yugabytedb/yugabyte:2026.1.3.0-b100`, `mem_limit: 2048m`, master `320 MiB`, tserver `1024 MiB`, pont `yb_net` |
-| **Options & Setup** | `yugabyted start --insecure --fault_tolerance=zone`, `yb_num_shards_per_tserver=1`, `ysql_num_shards_per_tserver=1`, `yb_servers() == 3`, `hid BIGSERIAL PRIMARY KEY` sur `pgbench_history`. |
+| **Nœuds & Ports** | `haproxy_yugabyte` (`15470:5433`, `:15479:8404`, HTTP `:9000/api/v1/health-check`), `yb_node1..3` (`15471..15473:5433`, UI `17001:7000`) |
+| **Image & Ressources** | `yugabytedb/yugabyte:2026.1.3.3-b3`, `haproxy:lts-alpine`, `mem_limit: 3072m`, master `512 MiB`, tserver `1536 MiB`, pont `yb_net` |
+| **Options & Setup** | `yugabyted start --insecure --fault_tolerance=zone`, `yb_enable_read_committed_isolation=true`, `enable_wait_queues=true`, `ysql_num_shards_per_tserver=1`, `yb_servers() == 3`, `hid BIGSERIAL PK` |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
