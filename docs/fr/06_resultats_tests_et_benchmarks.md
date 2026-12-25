@@ -48,7 +48,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`pg17-sync-streaming`** | 1 274,59 | 6,263 | 9,656 | 19 103 | 960 772 | 960 772 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg-birep`** | 1 942,68 | 4,098 | 6,164 | 29 101 | 1 467 452 | n1=1360116 / n2=1360097 | **-107 336** | `DIVERGED` |
 | **`yugabyte`** | 741,05 | 10,775 | 16,924 | 11 084 | 558 845 | 558 845 | **0** | `PASS_CONVERGED` |
-| **`cockroach`** | 471,61 | 16,913 | 34,165 | 7 091 | 359 402 | 359 402 | **0** | `PASS_CONVERGED` |
+| **`cockroach`** | 371,27 | 21,499 | 44,712 | 5 574 | 279 485 | 279 485 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
 Sous LWW, `bucardo_latest` perd **49,0 %** (`-366 798` sur `747 939`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 2 050,63 TPS (+3,1 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 557 577` partout).
@@ -120,7 +120,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
 | **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `381,18` | `12 080,84` | **`3 098,21`** | `16,05->6,85->3,36` | `83,08->174,11->102,56` |
-| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `471,61` (`0`) | `9 187,31` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
+| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `371,27` (`0`) | `9 187,31` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
