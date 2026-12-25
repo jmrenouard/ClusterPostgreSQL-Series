@@ -237,6 +237,27 @@
 - **Applied Change / Fix**: Added `scripts/mkdocs_seo.py`, wired `rewrite_bilingual_hreflang()` / `verify_bilingual_hreflang()` in `scripts/build_mkdocs.py`, updated `overrides/main.html`, and added unit/strict-build assertions in `tests/test_mkdocs_publishing.py`.
 - **Result & Non-Regression Test**: Full `unittest` suite (`44/44`) and `build_mkdocs.py --strict --check` pass cleanly.
 
+### RCA-034 - PostgreSQL 19.0 Native Clustering Probes, Sequence Refresh & Bucardo GUC Removal
+- **Date / Action**: `2026-12-25` (`ACT-298` / `#948`, `#949`)
+- **Observed Symptom**: `pg19-birep` concurrent `SERIAL` inserts still raised `SQLSTATE 23505` even with `FOR ALL SEQUENCES` publications (`functional_limits_pg19.csv` `L1`), `pg_stat_subscription_stats` recorded non-zero apply conflicts on `pg19-logical` (`confl_update_missing=1`, `confl_delete_missing=1`) and `pg19-birep` (`confl_update_origin_differs=1`, `confl_update_missing=1`, `confl_delete_missing=1`), and `bucardo install` failed on `postgres:19` at `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
+- **Root Cause Analysis**: PG 19 `FOR ALL SEQUENCES` synchronizes sequence values only on initial snapshot or explicit `ALTER SUBSCRIPTION ... REFRESH SEQUENCES` rather than per-`nextval()` distributed coordination; PG 19 also removed the legacy `escape_string_warning` GUC referenced by Bucardo 5.6.0's schema installer. Meanwhile `REPACK (CONCURRENTLY)` (`PASS`), `WAIT FOR LSN` (`MODE 'standby_replay'`, `PASS`), dynamic `effective_wal_level` (`replica->logical`), and `io_min_workers=2` / `io_max_workers=4` (`io_method=worker`, while `io_uring` stays `EPERM` under Docker seccomp) operated cleanly across the 5 `pg19-*` topologies.
+- **Applied Change / Fix**: Documented PG 19 sequence refresh semantics, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, conflict telemetry, and `uuidv7()` active-active key generation in Chapter 15 and Solution Sheet `#19` (`pg19_native_clustering`), while keeping Bucardo 5.6.0 pinned to `postgres:18` (`multi-db-bucardo-pg18:latest` in `env/multi-db-docker-env` `v2.8.0`) and recording its PG 19 incompatibility across Chapters `03b`, `04`, `07`, `08`, `13`, `15`, and `#9 bucardo`.
+- **Result & Non-Regression Test**: All `87/87` PG 19 baseline rows, `5/5` PG 19 limit matrix rows, and `405/405` `PG_SCALE=20` tuned rows pass verification alongside `unittest` math, hygiene, and parity suites.
+
+### RCA-035 - YT Cluster 1.21.23 `0A000` `SAVEPOINT` & `55409` Retry Handling
+- **Date / Action**: `2026-12-25` (`ACT-298` / `#948`, `#949`)
+- **Observed Symptom**: Upgraded YT Cluster `1.21.23` (`PG 18.7`) continued rejecting write-transaction `SAVEPOINT` calls with `SQLSTATE 0A000` under `ytserv` distributed XA coordination and raised `SQLSTATE 55409` contention retries during `sysbench` and `pgbench` runs under `PG_SCALE=2` and `PG_SCALE=20`.
+- **Root Cause Analysis**: `ytserv` intercepts statement routing and 2PC/XA transaction state outside PostgreSQL's single-node subtransaction rollback mechanics, blocking write `SAVEPOINT` (`0A000`) and surfacing lock/serialization conflicts as `55409`.
+- **Applied Change / Fix**: Preserved `/tmp/sb_wrap.lua` (`55409`/`40001`/`40P01` ignore + `ROLLBACK`) and `YT_RETRY_PY` (`pgbench` `RC=2` retry) in `v2.8.0` runners, refreshed `results/benchmark_yt_cluster.csv` (`36` rows) and `results/benchmark_optimized.csv` (`yt-cluster*` rows), and updated Solution Sheet `#18` (`yt_cluster_lite`) and Chapter `13`.
+- **Result & Non-Regression Test**: `36/36` baseline rows (`0` drift) and tuned `yt-cluster*` runs (`sysbench E` unblocked from `0` to `23.98`/`27.89 TPS`, `0` drift in `B2`/`D`) pass cleanly.
+
+### RCA-036 - CockroachDB `v26.4.3` `FREEZE` Rejection & YugabyteDB `2026.1.3.3-b3` HAProxy TLS Health Check
+- **Date / Action**: `2026-12-25` (`ACT-298` / `#948`, `#949`)
+- **Observed Symptom**: `pgbench 17.11 -i -I g` emitted `COPY ... WITH (FREEZE ON)` which CockroachDB `v26.4.3` rejected during dataset initialization; in parallel, `yugabyte` (`2026.1.3.3-b3`) with `use_client_to_server_encryption=true` rejected HAProxy plaintext `option pgsql-check` (`FATAL 28000: no encryption`) and raw `check-ssl` (`UNEXPECTED_EOF_WHILE_READING`).
+- **Root Cause Analysis**: CockroachDB's PostgreSQL wire parser does not accept PostgreSQL heap-freeze options on `COPY`, and HAProxy `pgsql-check` lacks YugabyteDB client TLS handshake support for probe connections.
+- **Applied Change / Fix**: `env/multi-db-docker-env` (`v2.8.0`, `79489e9`) routed CockroachDB seeding in `init_ds` through batched SQL `generate_series` inserts + `ANALYZE` (`_sql_seed`) and switched `conf/haproxy/yugabyte.cfg` to HTTP health checks (`option httpchk`, `http-check connect port 9000`, `GET /api/v1/health-check`, `expect status 200`); updated Chapters `05`/`08`/`13` and Sheets `#5`/`#6`.
+- **Result & Non-Regression Test**: Full `23`-topology `PG_SCALE=2` and `PG_SCALE=20` suites plus `extended_functional_matrix.csv` probes pass cleanly for both engines.
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters
@@ -308,6 +329,9 @@
 
 ### IMP-016 - Bundling Ch. 04/Ch. 07 TDE Edits or Both Root README Syncs in One PR (`> 14,800` B)
 - **Date / Action**: `2026-11-23` (`ACT-261`..`ACT-269`, Issues `#695`..`#711`) | **Rejected**: Combining Ch. 04 Matrix F (`11.7 KB`) with Ch. 07 (`6.4 KB`) produced `16,963` B, and bundling `docs/index.md`, `mkdocs.yml`, `README.md`, `README.fr.md`, and `ACTION_LOGBOOK.md` produced `23,352` B (`15,251` B for `README*` + `ACTION_LOGBOOK.md`) due to `-U3` context around long single-line Markdown paragraphs (`IMP-015`). Split into atomic PRs (`<= 11.7 KB` each).
+
+### IMP-017 - Bundling Bilingual PG 19 Chapter Refreshes, `00_*` + Diataxis Indexes, or All `benchmark_summary_part*.json` Shards (`> 15,000` B)
+- **Date / Action**: `2026-12-25` (`#948`, `#949`) | **Rejected**: Updating EN+FR pairs of large chapters (`Ch. 09`, `Ch. 11`, `Ch. 12`, `Ch. 13`, `Ch. 15`, `Sheet #19`), bundling `docs/index.md` + Diataxis `01–04` + `00_*` (`~14.9 KB`), or updating all `dashboard/*.js` / JSON shards in a single PR exceeded `< 15,000` B. Split cleanly into 1–3 atomic, test-passing sub-PRs (`<= 13.7 KB` each) with temporary transition guards only where cross-file test assertions required lockstep rollout.
 
 ## 3. Current Approximations & Simplifying Assumptions (`APP-XXX`)
 
@@ -386,8 +410,13 @@
 ### APP-017 - MkDocs Cloudflare Beacon & Static Dashboard Exclusion (`#733`)
 - **Date / Action**: `2026-12-21` (`ACT-280`) | **Approximation**: Cloudflare beacon (`758fa4af4a654a5cb95379c949f0d689`, `CF_BEACON_TOKEN` override) injects via `overrides/main.html` on EN/FR MkDocs pages; offline `dashboard/index.html` omits external scripts (`tests/test_benchmark_artifacts.py`).
 
-### APP-018 - Submodule `43cf9d5` PG 19 & Upgraded Stacks Pending Live Benchmarks (`M6a`)
-- **Date / Action**: `2026-12-25` (`ACT-281`, `#735`) | **Approximation**: `env/multi-db-docker-env` (`43cf9d5`) adds `pg19-streaming`/`logical`/`birep` (`PG 19.0 GA`), `Spock 5.0.15`, `Citus 15.0.0-pg19`, `Bucardo` (`PG 18`), `Yugabyte 2026.1.3.3-b3`, `Cockroach v26.4.3`, and `YT 1.21.23`, while `results/*.csv`, charts, and sheets remain on baseline during M6a. Remove after Phase 16 benchmarks regenerate `results/` and docs.
+### APP-018 - Submodule `43cf9d5` PG 19 & Upgraded Stacks Pending Live Benchmarks (`M6a`, Superseded by `APP-019`)
+- **Date / Action**: `2026-12-25` (`ACT-281`, `#735`) | **Approximation**: `env/multi-db-docker-env` (`43cf9d5`) added `pg19-streaming`/`logical`/`birep` (`PG 19.0 GA`), `Spock 5.0.15`, `Citus 15.0.0-pg19`, `Bucardo` (`PG 18`), `Yugabyte 2026.1.3.3-b3`, `Cockroach v26.4.3`, and `YT 1.21.23`. Superseded once `v2.8.0` (`79489e9`) executed full benchmarks and `#775`/`#781`/`#782`/`#947`/`#948` refreshed all CSVs, charts, dashboard bundles, and bilingual docs (`APP-019`).
+
+### APP-019 - Benchmark `v2.8.0` Empirical Refresh & Single-Host Scale Caveat (`M5`–`M9`)
+- **Date / Action**: `2026-12-25` (`#775`–`#949`)
+- **Assumption**: All empirical CSVs (`results/benchmark_*.csv`: `397` raw / `388` deduplicated baseline rows across `22` base topologies + `405` `PG_SCALE=20` tuned rows across `23` topologies = `802` raw rows; `31` functional limit rows across `5` limit CSVs; `22` popularity rows at `2026-12-24T19:44:06Z`; `14` Log10 PNG charts; `20` EN/FR architecture sheets) were measured sequentially on the single WSL2 Docker host under `env/multi-db-docker-env` `v2.8.0` (`79489e9`: `postgres:18` `18.6`, `postgres:19` `19.0`, `pgedge-postgres:19-spock5-minimal` `5.0.15`, `multi-db-bucardo-pg18` `5.6.0`, `citusdata/citus:15.0.0-pg19`, `yugabytedb/yugabyte:2026.1.3.3-b3`, `cockroachdb/cockroach:latest-v26.4` `v26.4.3`, `dbinvent/yt:1.21.23` `PG 18.7`, `patroni-rhel8-etcd`, `multi-db-pgpool` on `postgres:19`), with `APP-003`/`APP-010` single-host I/O and Docker seccomp `io_uring` (`EPERM`) bounds active.
+- **Impact & Removal Condition**: Provides 100% consistent apples-to-apples comparisons across all 22/23 catalog topologies and 14 Log10 charts while bounding absolute throughput to one container host; removable via multi-host bare-metal/cloud benchmark execution (`IDEA-003`) and bare-metal `io_uring` runs (`IDEA-006`).
 
 ## 4. Unimplemented Ideas & Future Roadmap (`IDEA-XXX`)
 
@@ -426,3 +455,7 @@
 ### IDEA-009 - Empirical `pg_tde` 2.1 AIO vs Plaintext Heap/WAL Overhead Benchmark Suite
 - **Date / Action**: `2026-11-23` (`ACT-267`)
 - **Proposal**: Add a reproducible Docker and bare-metal benchmark suite comparing `PostgreSQL 18.6` `io_method=worker` plaintext against `pg_tde` 2.1 (`pg_tde.wal_encrypt = on`, AES-GCM/CBC) backed by containerized `KMIP` or `OpenBao` across Suites `A`, `E`, `H`, and `T11` to measure real CPU/latency overhead under `APP-016`.
+
+### IDEA-010 - PostgreSQL 19 `pg_tde` Packaging & 40-Sheet Popularity Drift Automation
+- **Date / Action**: `2026-12-25` (`#949`)
+- **Proposal**: Re-test Percona `pg_tde` once PostgreSQL 19 packages stabilize (closing `#19 PG 19.0 Native` TDE parity in Matrix F and Ch. 14) and extend `IDEA-008` automation to refresh all 40 EN/FR solution sheets plus `dashboard/data_*.js` and `results/benchmark_summary_part*.json` deterministically whenever upstream telemetry or CSVs change.
