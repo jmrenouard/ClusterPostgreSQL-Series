@@ -8,33 +8,34 @@
 
 | Attribut | Valeur |
 | :--- | :--- |
-| **ID Catalogue** | `#7` (`Citus 14.2.0 Distributed PG 17 (#7)` dans `results/functional_limits_matrix.csv`) |
+| **ID Catalogue** | `#7` (`Citus 15.0.0 Distributed PostgreSQL 19` / `V1` : `14.2.0 PG 17`) |
 | **Topologie Benchmark** | `citus` (`results/*.csv`) |
 | **Famille / Niveau** | `T5` / `Niveau 5` — Sharding MPP / 2PC distribué |
-| **Versions** | `PostgreSQL 17.10` (`citusdata/citus:14.2.0-pg17`), `Citus 14.2.0` (`citus_version()`) |
+| **Versions** | `PostgreSQL 19.0` (`citusdata/citus:15.0.0-pg19`), `Citus 15.0.0`, `HAProxy` (`haproxy:lts-alpine`) |
 | **Profil CAP / PACELC** | `CP / PC-EC` (`CP (Coord SPOF / 2PC)` — coordinateur unique + 2PC ; MX optionnel) |
-| **Licence / Déploiement** | AGPLv3 (Open Source) / 3 conteneurs (`docker-compose-citus.yml`) |
+| **Licence / Déploiement** | AGPLv3 / GPL-2.0 (HAProxy) / 4 conteneurs (`docker-compose-citus.yml`) |
 | **TDE / Chiffrement au repos** | Absent OSS (`pg_tde` opt.) ; LUKS OS ou Azure CMK + TLS 2PC + `pgBackRest` AES ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
 
 ---
 
 ## 1. Description de la technologie et rôle
 
-**Citus** est une extension C PostgreSQL (AGPLv3) créant un cluster **Coordinateur + Workers** (`citus_add_node`). Sans modifier le stockage heap ni ajouter Raft, elle intercepte les *hooks* SQL pour router vers des shards natifs avec `max_prepared_transactions > 0`.
+**Citus** est une extension C PostgreSQL (AGPLv3) créant un cluster **Coordinateur + Workers** (`citus_add_node`). Elle intercepte les *hooks* SQL pour router vers des shards natifs avec `max_prepared_transactions > 0` (`15.0.0-pg19` en `V2`/`T11–T18`/`V5`, `14.2.0-pg17` en `V1 L1–L8`).
 
-Trois classes existent : **distribuées par hachage** (`create_distributed_table`), **référence** (`create_reference_table`, répliquées en 2PC) et **locales** au coordinateur. Contrairement à `#5 YugabyteDB` ou `#6 CockroachDB`, Citus garde 100 % de PG 17 par shard, sans Raft natif.
+Trois classes existent : **distribuées par hachage** (`create_distributed_table`), **référence** (`create_reference_table`, répliquées en 2PC) et **locales** au coordinateur. Contrairement à `#5 YugabyteDB` ou `#6 CockroachDB`, Citus garde 100 % de PG 19 par shard, sans Raft natif.
 
 ---
 
 ## 2. Architecture et flux de données
 
-Dans `env/multi-db-docker-env/docker-compose-citus.yml`, les clients se connectent uniquement à `citus_coord` (`groupid=0`, `shouldhaveshards=f`), qui route en 1PC ou 2PC vers `citus_worker1` (`groupid=1`) et `citus_worker2` (`groupid=2`) sur `citus_net` (`citus.shard_count=8`) :
+Dans `docker-compose-citus.yml`, `haproxy_citus` (`127.0.0.1:15495->5432`) pointe vers `citus_coord` (`127.0.0.1:15490->5432`, `groupid=0`, `shouldhaveshards=f`), qui route vers `citus_worker1` (`groupid=1`) et `citus_worker2` (`groupid=2`) sur `citus_net` (`citus.shard_count=32`, TLS `verify-ca`) :
 
 ```mermaid
 flowchart TB
-    C["Clients Applicatifs (Entrée unique)"] -->|"TCP 127.0.0.1:15490->5432"| COORD["citus_coord (PG 17.10 + Citus 14.2.0)<br/>groupid=0 | shouldhaveshards=f | Tables locales"]
-    COORD -->|"1PC Shard / 2PC PREPARE + Réf.<br/>libpq via .pgpass"| W1["citus_worker1 (PG 17.10 + Citus 14.2.0)<br/>127.0.0.1:15491->5432 | groupid=1 | Shards + Réf."]
-    COORD -->|"1PC Shard / 2PC PREPARE + Réf.<br/>libpq via .pgpass"| W2["citus_worker2 (PG 17.10 + Citus 14.2.0)<br/>127.0.0.1:15492->5432 | groupid=2 | Shards + Réf."]
+    C["Clients Applicatifs (Entrée unique)"] -->|"TCP 127.0.0.1:15495->5432"| HAP["haproxy_citus (lts-alpine)<br/>pgsql-check | Stats :15499->8404"]
+    HAP -->|"TCP 15490->5432"| COORD["citus_coord (PG 19.0 + Citus 15.0.0)<br/>groupid=0 | shouldhaveshards=f | Tables locales"]
+    COORD -->|"1PC Shard / 2PC PREPARE + Réf.<br/>libpq + TLS"| W1["citus_worker1 (PG 19.0 + Citus 15.0.0)<br/>127.0.0.1:15491->5432 | groupid=1 | Shards + Réf."]
+    COORD -->|"1PC Shard / 2PC PREPARE + Réf.<br/>libpq + TLS"| W2["citus_worker2 (PG 19.0 + Citus 15.0.0)<br/>127.0.0.1:15492->5432 | groupid=2 | Shards + Réf."]
 ```
 
 Dans le PoC, **Citus MX** (`start_metadata_sync_to_node`) reste désactivé (`B1`–`D` et `H` passent par `citus_coord` seul). Ensuite, `tc netem` injecte le délai WAN vers `citus_worker1` et `citus_worker2`.
@@ -54,7 +55,7 @@ $$
 
 | Mode / Type de table | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
-| **Distribuée par hachage (1PC)** *(PoC `D`/`H`)* | `create_distributed_table(..., col)` | Routage mono-shard (`citus.shard_count=8`) ; FK colocalisées (`T13`) | Verrous PG natifs ; dérive `0` ; sans surcoût 2PC | Exige la clé de sharding en `WHERE`, `PK` et `UNIQUE` |
+| **Distribuée par hachage (1PC)** *(PoC `D`/`H`)* | `create_distributed_table(..., col)` | Routage mono-shard (`citus.shard_count=32`), FK colocalisées (`T13`) | Verrous PG natifs, dérive `0`, sans surcoût 2PC | Exige la clé de sharding en `WHERE`, `PK` et `UNIQUE` |
 | **Distribuée par hachage (2PC)** *(PoC `A`/`B1`/`B2`)* | DML multi-shards | Le coordinateur exécute `PREPARE` / `COMMIT PREPARED` sur les workers | Dérive `0` (`PASS_CONVERGED`) ; `RR` lève `40001` (`L3`) | `-62,9 %` TPC-B LAN (`292.14` vs `788.23` seul) et `-93,6 %` WAN |
 | **Tables de référence** *(PoC `L7`)* | `create_reference_table(...)` | Copie complète maintenue synchrone par 2PC sur tous les workers | Lecture résiliente (`L7` : `worker2` arrêté, réf. OK) | Bloque les écritures si un worker est injoignable |
 | **Tables locales coordinateur** *(PoC)* | Tables non shardées sur `citus_coord` | Stockage local au coordinateur (`groupid=0`, `shouldhaveshards=f`) | Séquence unique (`L1` `1.62 ms`, `T18` `next_id=51`) | Non distribué ; coordinateur SPOF |
@@ -68,15 +69,15 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **Débit colocalisé et ajout élevé :** `1381.76 TPS` (`D`, dérive `0`), `2160.83 TPS` (`H`), `15924.95 TPS` (`C`), `15495.87 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-62,9 %` (`292.14` vs `788.23 TPS`) ; `G_conc` sature à `316.45` (`c=8`) -> `313.46 TPS` (`c=32`, `p95=298.299 ms`). |
-| **Sémantique cœur PG 17 & dérive `0` :** `0` reprise `40001` en `A`–`H`, `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-93,6 %` à `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) et `10.28 TPS` à `50 ms` (`p95=1527.651 ms`). |
-| **Riche compatibilité PG & séquence unique :** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` et `pg_try_advisory_lock(42)` sur coord passent (`L6`) ; `L1` `1.62 ms`, `T18` `next_id=51`. | **Pièges de schéma `0A000` (`L2`/`L4`/`L6`) :** `ADD PRIMARY KEY`/`serial` post-sharding et `UNIQUE` sans clé bloqués (`0A000`) ; `vector` renvoie `ERR(0A000)` dans l'image `citus:14.2.0-pg17`. |
+| **Sémantique cœur PG 19 & dérive `0` :** `0` reprise `40001` en `V1/V2` `A`–`H` (`V5` `E`/`E3` : `2`/`18`), `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-93,6 %` à `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) et `10.28 TPS` à `50 ms` (`p95=1527.651 ms`). |
+| **Riche compatibilité PG & séquence unique :** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` et `pg_try_advisory_lock(42)` sur coord passent (`L6`), `L1` `1.62 ms`, `T18` `next_id=51`. | **Pièges de schéma `0A000` (`L2`/`L4`/`L6`) :** `ADD PRIMARY KEY`/`serial` post-sharding et `UNIQUE` sans clé bloqués (`0A000`), `vector` renvoie `ERR(0A000)` dans `citus:14.2.0-pg17` (`V1 L6`). |
 | **2PC déterministe & lectures réf. (`L7`) :** Garantit `0` dérive (`A`/`B1`/`B2`/`D`) et maintient tables de référence + `worker1` lisibles si `worker2` tombe (`L7`). | **Zéro HA native (`L8`/`T16`) :** Arrêt du coordinateur bloque tout (`L8`) ; `SIGKILL` `worker2` lève `08006` (`T16`, `21/21` au redémarrage) ; `E`/`E3` `6`/`66` erreurs vs `112`/`192` seul. |
 
 ---
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence au 99e percentile n'est pas enregistrée dans `results/`).
+Tests `V1/V2` à `pg_scale = 2` (`retries_40001 = 0`). En `V5` optimisé (`PG_SCALE=20`, Ch. 13, `benchmark_optimized.csv`) : `449.05` `A`, `1 059.54` `G_c32`, `2 327.88` `H`, `29.17` `F_25ms`, `69.67` `E` (`rt=2`) et `532.88` `E3` (`rt=18`). Seules `Avg`, `Stddev` (`0` `sysbench`) et `p95` sont mesurées (`p99` absent).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -111,7 +112,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 | Sonde | Résultat empirique observé |
 | :--- | :--- |
-| `F1` Santé | `PASS: Citus=14.2.0 active_workers=2` |
+| `F1` Santé | `PASS: Citus=15.0.0 (PG 19.0) active_workers=2` *(V1 `L1–L8` sous `14.2.0-pg17`)* |
 | `L1` PK `SERIAL` | `PASS: single coordinator sequence (avg 1.62ms)` |
 | `L2` Sans PK | `EXPECTED_LIMITATION: 0A000 ADD PRIMARY KEY/serial blocked post-distribution; upfront PK(aid hid) works` |
 | `L3` *Lost Update* | `PASS: RC_bal=1100; RR raises SQLSTATE 40001 on concurrent update` |
@@ -130,14 +131,14 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `T18` Seq (50) | `PASS: single sequence safe (next_id=51)` |
 | **SQLSTATEs** | `L1–L8: 0A000;40001` \| `T11–T18: 08006` |
 
-### Tableau D — Spécification Docker PoC (`env/multi-db-docker-env/`)
+### Tableau D — Spécification Docker & HAProxy PoC (`env/multi-db-docker-env/`)
 
 | Paramètre | Configuration / Observation PoC |
 | :--- | :--- |
-| **Compose & Scripts** | `docker-compose-citus.yml` + `scripts/citus/setup_citus.sh` + `tests/test_citus.sh` |
-| **Nœuds & Ports** | `citus_coord` (`127.0.0.1:15490:5432`), `citus_worker1` (`127.0.0.1:15491:5432`), `citus_worker2` (`127.0.0.1:15492:5432`) |
-| **Image & Ressources** | `citusdata/citus:14.2.0-pg17` (`PG 17.10`), `mem_limit: 512m` par nœud, pont `citus_net` |
-| **GUCs & Setup** | `shared_preload_libraries=citus`, `shared_buffers=128MB`, `max_connections=100`, `citus.shard_count=8`, `citus_set_coordinator_host('citus_coord', 5432)`, `citus_add_node('citus_worker1|2', 5432)`, `PRIMARY KEY(aid, hid)` sur `pgbench_history`. |
+| **Compose & Scripts** | `docker-compose-citus.yml` + `scripts/citus/setup_citus.sh` + `conf/haproxy/citus.cfg` + `tests/test_citus.sh` |
+| **Nœuds & HAProxy** | `citus_coord` (`:15490:5432`), `citus_worker1..2` (`:15491..15492:5432`), `haproxy_citus` (`:15495:5432`, stats `:15499:8404`) |
+| **Image & Ressources** | `citusdata/citus:15.0.0-pg19` (`PG 19.0`, `mem_limit: 2048m`), `haproxy:lts-alpine` (`64m`), `citus_net`, TLS `verify-ca` |
+| **GUCs & Setup** | `shared_preload_libraries=citus`, `shared_buffers=512MB`, `max_connections=200`, `citus.shard_count=32`, `citus_set_coordinator_host`, `citus_add_node`, `PK(aid, hid)` sur `pgbench_history`. |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
