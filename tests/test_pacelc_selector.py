@@ -17,9 +17,9 @@ for _p in (SCRIPTS, ROOT / "tests"):
         sys.path.insert(0, str(_p))
 
 import pacelc_catalog  # noqa: E402
-from test_benchmark_artifacts import CORE_TOPOLOGIES, PG18_TOPOLOGIES, YT_TOPOLOGIES  # noqa: E402
+from test_benchmark_artifacts import CORE_TOPOLOGIES, PG18_TOPOLOGIES, PG19_TOPOLOGIES, YT_TOPOLOGIES  # noqa: E402
 
-ALL_19 = CORE_TOPOLOGIES | PG18_TOPOLOGIES | YT_TOPOLOGIES | {"pgedge-delta-apply", "cockroach-rc"}
+ALL_24 = CORE_TOPOLOGIES | PG18_TOPOLOGIES | PG19_TOPOLOGIES | YT_TOPOLOGIES | {"pgedge-delta-apply", "cockroach-rc"}
 
 
 def _load_pacelc_bundle() -> dict[str, object]:
@@ -34,15 +34,17 @@ class TestPacelcSelector(unittest.TestCase):
     """Validate PACELC catalog parity, lab commands, sheet links, and JS scoring."""
 
     def test_catalog_coverage_parity_and_ascii(self) -> None:
-        """Verify data_pacelc.js matches generator verbatim and covers 17 base + 2 variants."""
+        """Verify data_pacelc.js matches generator verbatim and covers 22 base + 2 variants."""
         self.assertTrue(all(b <= 127 for b in (DASH / "data_pacelc.js").read_bytes()), "data_pacelc.js must be ASCII")
         cat = _load_pacelc_bundle()
         self.assertEqual(cat, pacelc_catalog.build_pacelc_catalog(), "data_pacelc.js drifted from pacelc_catalog.py")
-        self.assertEqual(cat["base_count"], 17)
+        self.assertEqual(cat["base_count"], 22)
         rows = [dict(zip(cat["cols"], r)) for r in cat["rows"]]
-        self.assertEqual({r["topology"] for r in rows}, ALL_19)
-        self.assertEqual(len(rows), 19)
+        self.assertEqual({r["topology"] for r in rows}, ALL_24)
+        self.assertEqual(len(rows), 24)
         caveats = cat["caveats"]
+        self.assertIn("-367K", caveats["bk"][0])
+        self.assertIn("REFRESH SEQ", caveats["r19"][0])
         for r in rows:
             self.assertIn(r["pacelc_class"], {"CA", "PA/EL", "PC/EC"})
             self.assertIn(r["tco_tier"], {"low", "medium", "high"})
@@ -139,7 +141,7 @@ a.strictEqual(s4wo.top.topology, "cockroach-rc"); a.strictEqual(s4wo.top.balance
 for (const rpo of ["zero", "async"]) for (const wanRttMs of [0, 10, 25, 50])
   for (const conflictRate of ["none", "disjoint", "counter_crdt", "high_contention"]) for (const dataset of ["baseline", "optimized"]) {
     const res = eng.rank({ rpo, wanRttMs, conflictRate, tco: "medium", dataset }, ctx);
-    a.strictEqual(res.results.length, 18);
+    a.strictEqual(res.results.length, 23);
     for (const r of res.results) a.strictEqual(r.score, Math.max(0, Math.min(100, 54 + r.reasons.reduce((s, x) => s + x.delta, 0))));
   }
 const na = eng.rank({}, { LP_PACELC_CATALOG: ctx.LP_PACELC_CATALOG, LP_BENCH_META: { cols: ["topology", "suite", "tps", "lat_p95_ms"] }, LP_BENCH_ROWS_1: [["yugabyte", "A_single_rw", "N/A", ""]] });
