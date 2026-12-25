@@ -15,7 +15,7 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | :---: | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
 | #1 | PG Native Birep | Core PG 16-19 | Std PG | Async `pgoutput` | AP | PA/EL | Full Mesh | 2 | None |
 | #2 | pgEdge Spock v5 | PG 15-19 Ext | Std PG | Async Spock WAL | AP | PA/EL | Full Mesh | 2-3 | None |
-| #3 | pglogical 2 | PG 9.4-19 Ext | Std PG | Async `pglogical` | AP | PA/EL | Mesh / Hub | 2 | None |
+| #3 | pglogical 2 | PG 9.4-17 Ext | Std PG | Async `pglogical` | AP | PA/EL | Mesh / Hub | 2 | None |
 | #4 | EDB PGD (BDR) | PG Ext + Proxy | Std PG | Logical + Raft | Hybrid | PA/EL or PC/EC | Mesh / Lead | 3 | Raft (CAMO/Eager) |
 | #5 | YugabyteDB | Fork PG C (YSQL) | DocDB LSM | Per-Tablet Raft | CP | PC/EC | Active-Active | 3 | Raft Majority |
 | #6 | CockroachDB | Go SQL Engine | Pebble LSM | Per-Range Raft | CP | PC/EC | Active-Active | 3 | Raft Majority |
@@ -107,7 +107,7 @@ All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](so
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | #1 | PG Native Birep | PostgreSQL (OSS) | Low SW cost; manual ops risk | Core PG 16-19 | Prod (partitioned) | Partitioned regional writers / upgrades |
 | #2 | pgEdge Spock v5 | PostgreSQL (OSS) | Low SW cost; optional support | PG 15–19 | Active Production | Geo-distributed low-latency active-active |
-| #3 | pglogical 2 | PostgreSQL (OSS) | Low SW cost; legacy debt | PG 9.4–19 | Maintenance | Legacy upgrades & selective subsets |
+| #3 | pglogical 2 | PostgreSQL (OSS) | Low SW cost; legacy debt | PG 9.4–17 | Maintenance | Legacy upgrades & selective subsets |
 | #4 | EDB PGD (BDR) | **Proprietary** | **High** (per-core EDB license + witness) | PG 14–17 | Mature Enterprise | Regulated multi-region enterprise SLA |
 | #5 | YugabyteDB | Apache 2.0 (OSS) | Medium-High (min 3 nodes, ops) | Fork PG 11/15+ | Mature Production | Cloud-native OLTP needing `RPO=0` + PL/pgSQL |
 | #6 | CockroachDB | BSL / Enterprise | Medium-High (BSL prod limits/cloud) | Wire only | Mature Production | Greenfield SaaS built with `40001` retries |
@@ -148,4 +148,4 @@ Evaluated in detail in [Chapter 14 — Transparent Data Encryption](14_transpare
 | #16 | PG 17 Uni-Logical | None in core (`pg_tde` opt.) | Independent Pub/Sub KEKs | Logical rows over TLS (`hostssl`) | Target `pg_tde`/LUKS + `pgBackRest` AES |
 | #17 | PG 18.6 Native | None in core (`pg_tde` 2.1) | `pg_tde` 2.1 (AIO) or OS/LUKS | `pg_tde.wal_encrypt` GA WAL | `pg_tde_basebackup` / `pgBackRest` AES |
 | #18 | YT Cluster 1.21 | None in PG 18.7 core | OS/LUKS on PG + `ytserv` | Unix gRPC + peer `ytserv` mTLS | LUKS on PG + `ytserv` + AES backups |
-| #19 | PG 19.0 Native | None in core PG 19.0 | OS/LUKS or Percona `pg_tde` | Shared KEK (phys.) / TLS (log.) | LUKS/KMS + `pgBackRest` AES + `WAIT FOR LSN` |
+| #19 | PG 19.0 Native | None in core PG 19.0 | OS/LUKS (`pg_tde` pending) | Shared KEK (phys.) / TLS (log.) | LUKS/KMS + `pgBackRest` AES + `WAIT FOR LSN` |
