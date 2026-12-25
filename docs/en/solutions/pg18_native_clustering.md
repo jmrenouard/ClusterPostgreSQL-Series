@@ -77,7 +77,7 @@ All 87 rows ran sequentially at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`
 
 | Topology | `A_single_rw` TPS (`p95`) | `C_multinode_ro` TPS | `E_sysbench_oltp_rw` TPS | `E3_wo` TPS | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | `T11` 10k Bulk (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`pg18-standalone`** | 766.25 (`27.14 ms`) | 49,599.55 | 1,047.13 | 1,890.07 | 3,495.86 | N/A | 80,108 (`125ms`) |
+| **`pg18-standalone`** | 766.25 (`27.14 ms`) | 49,599.55 | 1,047.13 | 1,890.07 | 3,495.86 | N/A | 76,240 (`131ms`) |
 | **`pg18-async-streaming`** | 600.34 (`34.281 ms`) | 46,875.78 | 943.75 | 1,547.64 | 2,577.13 | 556.82 | 87,903 (`114ms`, `88.4ms`) |
 | **`pg18-sync-streaming`** | 508.40 (`39.19 ms`) | 46,561.24 | 704.41 | 1,163.78 | 1,499.93 | 51.72 (`p95 400.468 ms`) | 75,629 (`132ms`, `99.8ms`) |
 | **`pg18-logical`** | 749.63 (`26.481 ms`) | 46,929.45 | 853.18 | 1,632.25 | **3,635.17** | 735.02 | 69,827 (`143ms`, `316.0ms`) |
@@ -85,7 +85,7 @@ All 87 rows ran sequentially at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`
 
 | Verified Probe / Limit | Empirical PG 18.6 Result (`results/functional_limits_pg18.csv`) |
 | :--- | :--- |
-| **AIO & Storage (`pg18-standalone`)** | `io_method=worker` (`workers=3`), `data_checksums=on`; cold scan `829.4 ms` vs `1,018.3 ms` `sync` (`-18.5%`); `io_uring=EPERM` |
+| **AIO & Storage (`pg18-standalone`)** | `io_method=worker` (`workers=4`), `data_checksums=on`; cold scan `829.4 ms` vs `1,018.3 ms` `sync` (`-18.5%`); `io_uring=EPERM` |
 | **`uuidv7()` & Sequences (`L1`/`T18`)** | `pg18-birep` `50/50` `uuidv7()` converged (`0x 23505`); physical WAL synced seq (`66|true`, `next_id=67`); logical `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` raised **`SQLSTATE 42601`** (`1|false` -> **`23505`**) |
 | **7 `confl_*` Counters** | Verified `confl_insert_exists=2`, `confl_update_origin_differs=1/2`, `confl_update_missing=1`, `confl_delete_missing=1`, `confl_delete_origin_differs=1`, **`confl_multiple_unique_conflicts=1`** (`pg18-birep`) |
 | **Shared-Key Drift (`B2`/`D`/`L3`/`T12`)** | `pg18-birep` diverged `+25,929` (`B2`), `-94,889` (`D`), `+100/-30` (`n1=970.00` vs `n2=1100.00`), `T12` `DELETE` won (`DELETED/DELETED`); `pg18-logical` `T12` diverged `upd_n1`/`DELETED` |
