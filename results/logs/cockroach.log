@@ -4,14 +4,14 @@
 [OK] Cluster initialized.
 [INFO] Waiting for 3 live nodes...
 [OK] CockroachDB node status:
-id	address	sql_address	build	started_at	updated_at	locality	is_available	is_live
-1	crdb_node1:26257	crdb_node1:26257	v24.3.0	2026-11-19 11:47:00.174673 +0000 UTC	2026-11-19 11:47:03.205532 +0000 UTC		true	true
-2	crdb_node3:26257	crdb_node3:26257	v24.3.0	2026-11-19 11:47:01.0023 +0000 UTC	2026-11-19 11:47:01.025471 +0000 UTC		true	true
-3	crdb_node2:26257	crdb_node2:26257	v24.3.0	2026-11-19 11:47:01.055465 +0000 UTC	2026-11-19 11:47:01.082342 +0000 UTC		true	true
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
-NOTICE:  No license is installed. Throttling will begin after 2026-11-26 11:46:58 +0000 UTC unless a license is installed before then.
-NOTICE:  No license is installed. Throttling will begin after 2026-11-26 11:46:58 +0000 UTC unless a license is installed before then.
-[... repeated CRDB enterprise license NOTICE lines omitted ...]
+id	address	sql_address	build	started_at	updated_at	locality	attrs	is_available	is_live
+1	crdb_node1:26257	crdb_node1:26257	v26.4.3	2026-12-25 00:16:44.959035 +0000 UTC	2026-12-25 00:16:45.047255 +0000 UTC		[]	true	true
+2	crdb_node3:26257	crdb_node3:26257	v26.4.3	2026-12-25 00:16:45.131655 +0000 UTC	2026-12-25 00:16:45.168055 +0000 UTC		[]	true	true
+3	crdb_node2:26257	crdb_node2:26257	v26.4.3	2026-12-25 00:16:45.34447 +0000 UTC	2026-12-25 00:16:45.382799 +0000 UTC		[]	true	true
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+[... repeated NOTICE lines omitted ...]
 transaction type: <builtin: TPC-B (sort of)>
 scaling factor: 2
 query mode: simple
@@ -19,16 +19,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 849
+number of transactions actually processed: 2908
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 33 (3.887%)
-total number of retries: 44
-latency average = 190.129 ms
-initial connection time = 4.088 ms
-tps = 42.076639 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+number of transactions retried: 138 (4.746%)
+total number of retries: 167
+latency average = 55.078 ms
+initial connection time = 13.424 ms
+tps = 145.249086 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_d1.sql
 scaling factor: 1
 query mode: simple
@@ -36,16 +36,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 625
+number of transactions actually processed: 1478
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 32 (5.120%)
-total number of retries: 45
-latency average = 128.517 ms
-initial connection time = 4.010 ms
-tps = 31.124176 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+number of transactions retried: 85 (5.751%)
+total number of retries: 119
+latency average = 54.171 ms
+initial connection time = 16.747 ms
+tps = 73.839662 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_d2.sql
 scaling factor: 1
 query mode: simple
@@ -53,16 +53,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 587
+number of transactions actually processed: 1391
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 32 (5.451%)
-total number of retries: 42
-latency average = 136.864 ms
-initial connection time = 4.053 ms
-tps = 29.226185 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+number of transactions retried: 82 (5.895%)
+total number of retries: 121
+latency average = 57.546 ms
+initial connection time = 12.887 ms
+tps = 69.509393 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
 query mode: simple
@@ -70,16 +70,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 906
+number of transactions actually processed: 1576
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 27 (2.980%)
-total number of retries: 29
-latency average = 88.729 ms
-initial connection time = 3.945 ms
-tps = 45.081035 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+number of transactions retried: 42 (2.665%)
+total number of retries: 46
+latency average = 50.995 ms
+initial connection time = 13.313 ms
+tps = 78.438899 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
 query mode: simple
@@ -87,16 +87,19 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 584
+number of transactions actually processed: 1231
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 42 (7.192%)
-total number of retries: 67
-latency average = 137.505 ms
-initial connection time = 3.608 ms
-tps = 29.089885 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+number of transactions retried: 79 (6.418%)
+total number of retries: 102
+latency average = 65.509 ms
+initial connection time = 12.265 ms
+tps = 61.060514 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+[... repeated NOTICE lines omitted ...]
 transaction type: <builtin: select only>
 scaling factor: 2
 query mode: simple
@@ -104,16 +107,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 174237
+number of transactions actually processed: 118932
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 0.918 ms
-initial connection time = 4.610 ms
-tps = 8713.219282 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+latency average = 1.344 ms
+initial connection time = 23.350 ms
+tps = 5952.801033 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: <builtin: select only>
 scaling factor: 2
 query mode: simple
@@ -121,16 +124,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 89431
+number of transactions actually processed: 64639
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 1.789 ms
-initial connection time = 4.788 ms
-tps = 4472.320581 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+latency average = 2.473 ms
+initial connection time = 17.424 ms
+tps = 3234.510762 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -138,16 +141,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 3861
+number of transactions actually processed: 2977
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 15.584 ms
-initial connection time = 3.983 ms
-tps = 256.674791 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+latency average = 20.157 ms
+initial connection time = 13.679 ms
+tps = 198.444983 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -155,15 +158,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 3230
+number of transactions actually processed: 2597
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 18.610 ms
-initial connection time = 4.168 ms
-tps = 214.932613 (without initial connection time)
+latency average = 23.145 ms
+initial connection time = 16.020 ms
+tps = 172.824553 (without initial connection time)
 sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
 
 Running the test with following options:
@@ -177,31 +180,34 @@ Threads started!
 
 SQL statistics:
     queries performed:
-        read:                            22159
-        write:                           3748
-        other:                           4903
-        total:                           30810
-    transactions:                        902    (44.84 per sec.)
-    queries:                             30810  (1531.47 per sec.)
-    ignored errors:                      685    (34.05 per sec.)
+        read:                            52948
+        write:                           10849
+        other:                           10001
+        total:                           73798
+    transactions:                        2067   (102.99 per sec.)
+    queries:                             73798  (3677.03 per sec.)
+    ignored errors:                      1715   (85.45 per sec.)
     reconnects:                          0      (0.00 per sec.)
 
 General statistics:
-    total time:                          20.1168s
-    total number of events:              902
+    total time:                          20.0681s
+    total number of events:              2067
 
 Latency (ms):
-         min:                                   20.18
-         avg:                                  177.91
-         max:                                 1508.06
-         95th percentile:                      502.20
-         sum:                               160473.12
+         min:                                   15.58
+         avg:                                   77.53
+         max:                                  788.75
+         95th percentile:                      204.11
+         sum:                               160247.70
 
 Threads fairness:
-    events (avg/stddev):           112.7500/9.19
-    execution time (avg/stddev):   20.0591/0.04
+    events (avg/stddev):           258.3750/14.78
+    execution time (avg/stddev):   20.0310/0.02
 
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 13.0.0)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 18.0.0)
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+NOTICE:  No license is installed. Throttling will begin after 2027-01-01 00:16:40 +0000 UTC unless a license is installed before then.
+[... repeated NOTICE lines omitted ...]
 transaction type: <builtin: TPC-B (sort of)>
 scaling factor: 2
 query mode: simple
@@ -209,13 +215,13 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 167
+number of transactions actually processed: 325
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
-number of transactions retried: 13 (7.784%)
-total number of retries: 14
-latency average = 794.931 ms
-initial connection time = 4.099 ms
-tps = 10.063766 (without initial connection time)
+number of transactions retried: 16 (4.923%)
+total number of retries: 25
+latency average = 376.663 ms
+initial connection time = 14.071 ms
+tps = 21.239166 (without initial connection time)
 === [cockroach] Down ===
