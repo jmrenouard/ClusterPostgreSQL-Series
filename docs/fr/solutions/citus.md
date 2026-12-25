@@ -67,7 +67,7 @@ $$
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Débit colocalisé et ajout élevé :** `1381.76 TPS` (`D`, dérive `0`), `2160.83 TPS` (`H`), `15924.95 TPS` (`C`), `15495.87 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-62,9 %` (`292.14` vs `788.23 TPS`) ; `G_conc` sature à `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
+| **Débit colocalisé et ajout élevé :** `1381.76 TPS` (`D`, dérive `0`), `2160.83 TPS` (`H`), `15924.95 TPS` (`C`), `15495.87 TPS` (`E4`) et `22654 rows/s` en bulk (`T11`). | **Surcoût 2PC & plafond concurrence :** Le TPC-B multi-clés chute de `-62,9 %` (`292.14` vs `788.23 TPS`) ; `G_conc` sature à `316.45` (`c=8`) -> `313.46 TPS` (`c=32`, `p95=298.299 ms`). |
 | **Sémantique cœur PG 17 & dérive `0` :** `0` reprise `40001` en `A`–`H`, `L3` `READ COMMITTED` sérialise (`1100`), `L5` propage `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Effondrement 2PC sur WAN (`Suite F`) :** Chute de `-93,6 %` à `25 ms` WAN (`18.84 TPS`, `p95=863.507 ms`) et `10.28 TPS` à `50 ms` (`p95=1527.651 ms`). |
 | **Riche compatibilité PG & séquence unique :** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` et `pg_try_advisory_lock(42)` sur coord passent (`L6`) ; `L1` `1.62 ms`, `T18` `next_id=51`. | **Pièges de schéma `0A000` (`L2`/`L4`/`L6`) :** `ADD PRIMARY KEY`/`serial` post-sharding et `UNIQUE` sans clé bloqués (`0A000`) ; `vector` renvoie `ERR(0A000)` dans l'image `citus:14.2.0-pg17`. |
 | **2PC déterministe & lectures réf. (`L7`) :** Garantit `0` dérive (`A`/`B1`/`B2`/`D`) et maintient tables de référence + `worker1` lisibles si `worker2` tombe (`L7`). | **Zéro HA native (`L8`/`T16`) :** Arrêt du coordinateur bloque tout (`L8`) ; `SIGKILL` `worker2` lève `08006` (`T16`, `21/21` au redémarrage) ; `E`/`E3` `6`/`66` erreurs vs `112`/`192` seul. |
@@ -98,11 +98,11 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 | Suite | Param | TPS | Avg / Stddev / p95 (ms) | Validées | Statut |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `G_conc_c1` (8s) | 1 cl | 102.5 | 9.74 / 6.602 / 14.998 | 820 | `PASS` |
-| `G_conc_c4` (8s) | 4 cl | 250.29 | 15.939 / 7.291 / 28.207 | 2000 | `PASS` |
-| `G_conc_c8` (8s) | 8 cl | 268.71 | 29.66 / 20.253 / 71.539 | 2154 | `PASS` |
-| `G_conc_c16` (8s) | 16 cl | 264.65 | 60.028 / 54.883 / 170.4 | 2131 | `PASS` |
-| `G_conc_c32` (8s) | 32 cl | 260.76 | 121.122 / 117.985 / 343.094 | 2104 | `PASS` |
+| `G_conc_c1` (8s) | 1 cl | 134.52 | 7.425 / 3.651 / 11.708 | 1079 | `PASS` |
+| `G_conc_c4` (8s) | 4 cl | 302.1 | 13.211 / 6.098 / 21.954 | 2420 | `PASS` |
+| `G_conc_c8` (8s) | 8 cl | 316.45 | 25.22 / 16.85 / 60.227 | 2533 | `PASS` |
+| `G_conc_c16` (8s) | 16 cl | 247.01 | 64.447 / 77.764 / 186.278 | 1981 | `PASS` |
+| `G_conc_c32` (8s) | 32 cl | 313.46 | 101.229 / 104.365 / 298.299 | 2522 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 43.93 | 180.805 / 96.104 / 382.264 | 533 | `PASS_NETEM_10MS` |
 | `F_wan_netem_25ms` (15s) | 25 ms | 18.84 | 420.524 / 214.947 / 863.507 | 288 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 10.28 | 760.148 / 344.968 / 1527.651 | 130 | `PASS_NETEM_50MS` |
