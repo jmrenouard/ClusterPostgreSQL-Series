@@ -44,7 +44,7 @@ citus,F_wan_netem_25ms,2,8,15,18.84,N/A,420.524,214.947,863.507,288,0,0,PASS_NET
 yugabyte,A_single_rw,2,8,20,172.04,N/A,46.418,33.595,111.821,3438,0,0,PASS_CONVERGED,0,exp_delta=29971 yb-node1:acc=29971/br=29971/hist=3438 yb-node2:acc=29971/br=29971/hist=3438 yb-node3:acc=29971/br=29971/hist=3438
 yugabyte,B1_disjoint_rw,2,8,20,168.2,N/A,47.506,32.538,108.039,3359,0,0,PASS_CONVERGED,0,exp_delta=76473 yb-node1:acc=76473/br=76473/hist=3359 yb-node2:acc=76473/br=76473/hist=3359 yb-node3:acc=76473/br=76473/hist=3359
 yugabyte,B2_overlap_rw,2,8,20,154.98,N/A,51.516,50.8,160.625,3099,0,0,PASS_CONVERGED,0,exp_delta=72250 yb-node1:acc=72250/br=72250/hist=3099 yb-node2:acc=72250/br=72250/hist=3099 yb-node3:acc=72250/br=72250/hist=3099
-yugabyte,C_multinode_ro,2,16,20,17150.58,N/A,0.922,0.438,1.423,341974,0,0,PASS,0,select_only 16 clients
+yugabyte,C_multinode_ro,2,16,20,11582.07,N/A,1.373,0.385,2.012,230829,0,0,PASS,0,select_only 16 clients
 yugabyte,D_hot_conflict,2,8,15,832.65,N/A,9.591,7.008,15.138,12457,0,0,PASS_CONVERGED,0,exp_delta=624295 yb-node1:acc=624295/br=0/hist=12457 yb-node2:acc=624295/br=0/hist=12457 yb-node3:acc=624295/br=0/hist=12457
 yugabyte,E_sysbench_oltp_rw,2,8,20,128.24,2564.8,62.25,0,81.48,2574,0,0,PASS,0,oltp_read_write tables=4 size=10000
 yugabyte,F_wan_netem_25ms,2,8,15,5.78,N/A,1327.297,1114.498,3401.333,95,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (yb_node2,yb_node3)"

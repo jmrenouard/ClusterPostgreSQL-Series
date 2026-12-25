@@ -28,7 +28,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | **#2 `pgedge` (Spock 5)** | `665.73` (`12.00`) | `907.42` (`8.80`) | `1,017.54` (`7.85`) | `0` | **`-41,154` (Lost)** | `40,672.59` (`0.372`) |
 | **#9 `bucardo`** | `642.69` (`12.43`) | `816.62` (`9.78`) | `991.07` (`8.06`) | `0` | **`-308,387` (Lost)** | `39,647.01` (`0.383`) |
 | **#7 `citus`** | `292.14` (`27.35`) | `279.05` (`28.63`) | `285.81` (`27.96`) | `0` | `0` | `15,924.95` (`0.978`) |
-| **#5 `yugabyte`** | `172.04` (`46.42`) | `168.20` (`47.51`) | `154.98` (`51.52`) | `0` | `0` | `17,150.58` (`0.922`) |
+| **#5 `yugabyte`** | `172.04` (`46.42`) | `168.20` (`47.51`) | `154.98` (`51.52`) | `0` | `0` | `11,582.07` (`1.373`) |
 | **#6 `cockroach`** | `42.08` (`187.60`) | `60.35` (`132.32`) | `74.17` (`106.44`) | `96` | `0` | `13,185.54` (`1.199`) |
 
 *Catalog ID disambiguation: `#16` (`T3`) designates `pg17-logical` (legacy `results/functional_limits_matrix.csv` tags it `#14 Baseline`), whereas `#14` is reserved for Legacy Trigger Systems (`Slony-I / Londiste / RubyRep`).*
@@ -37,7 +37,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 
 1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
 2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`907.42 TPS`), and `bucardo` (`816.62 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,004.79` / `1,017.54` / `991.07 TPS`) because async writers skipped locks. That corrupted balances by `+44,992`, `-41,154`, and `-308,387` units! Notably, `pg-birep` did not even converge (`node1: 678,983` vs `node2: 593,871` vs expected `633,991`).
-3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–40,866 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`15,924.95 TPS`), YugabyteDB (`17,150.58 TPS`), and CockroachDB (`13,185.54 TPS`).
+3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–40,866 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`15,924.95 TPS`), YugabyteDB (`11,582.07 TPS`), and CockroachDB (`13,185.54 TPS`).
 4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`4.1x`** on Suite A (`172.04` vs `42.08 TPS`). CockroachDB logged `44` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 625.04 ms` in Suite A).
 
 ---
@@ -126,7 +126,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`yt-cluster-async`** (`nodes>=0`) | **`41.45`** | **`88.19`** | **`55.03`** (`0`) | **`163.01`** (`0`) | `40,774.49` | **`124.05`** | **`133.55`** | **`177,442.88`** | **`224.93`** | `8.47->4.78->2.90` | `53.94->91.68->44.20` |
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
-| **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `832.65` (`0`) | `17,150.58` | `128.24` | `360.02` | `11,557.45` | **`2,987.24`** | `15.38->5.78->3.06` | `68.14->111.55->99.49` |
+| **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `832.65` (`0`) | `11,582.07` | `128.24` | `360.02` | `11,557.45` | **`2,987.24`** | `15.38->5.78->3.06` | `68.14->111.55->99.49` |
 | **`cockroach`** (`Pebble Raft`) | `42.08` | `60.35` | `74.17` (`0`) | `471.61` (`0`) | `13,185.54` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
