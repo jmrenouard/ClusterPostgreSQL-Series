@@ -1,24 +1,24 @@
 # 13 — Optimisation de Production et Benchmarks Réalistes (`PG_SCALE=20`)
 
 **Série :** Architectures PostgreSQL Multi-Maîtres & Active-Active | **Auteur :** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr) (MIT)  
-**Liens :** [English version](../en/13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06](06_resultats_tests_et_benchmarks.md) · [Ch. 09](09_methodologie_benchmarks_et_graphiques.md) · [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md) · [Dashboard](../../dashboard/index.html)
+**Liens :** [English version](../en/13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06](06_resultats_tests_et_benchmarks.md) · [Ch. 09](09_methodologie_benchmarks_et_graphiques.md) · [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md) · [Dashboard](../../dashboard/index.html)
 
 ---
 
-## 1. Passage de `PG_SCALE=2` aux réglages durables de production (`v2.6.1`)
+## 1. Passage de `PG_SCALE=2` aux réglages durables de production (`v2.8.0`)
 
-Les suites V1–V4 ([Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md)) testaient les défauts à `PG_SCALE=2` (`200k` lignes), `sysbench` `4x10k`, protocole simple et `0s` de chauffe. Avec `env/multi-db-docker-env` **`v2.6.1`** (`scripts/bench_pg_optimized_runner.sh`), les 13 piles PG appliquent des **réglages durables** (`fsync=on`, `full_page_writes=on`, `RPO=0` en sync/Raft/XA), produisant **318 lignes** sur **18 topologies** (`2` standalone x `15` + `16` répliquées x `18`) dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)) :
+Les suites V1–V4 ([Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md)) testaient les défauts à `PG_SCALE=2` (`200k` lignes), `sysbench` `4x10k`, protocole simple et `0s` de chauffe. Avec `env/multi-db-docker-env` **`v2.8.0`** (`scripts/bench_pg_optimized_runner.sh`), les 16 piles PG appliquent des **réglages durables** (`fsync=on`, `full_page_writes=on`, `RPO=0` en sync/Raft/XA), produisant **405 lignes** sur **23 topologies** (`3` standalone x `15` + `20` répliquées x `18`) dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log](../../results/logs/benchmark-optimized.log)) :
 
 - **Volume 10x & Sysbench 2,5x :** `PG_SCALE=20` (`2M` `pgbench_accounts`, `20` agences, `200` guichets) + `sysbench` `4x25k` (`100k` lignes) sous plafond `15 Gio` (`2048m` x3 Citus, `3072m` x3 Yugabyte/Cockroach).
 - **Préparé + Chauffe + HOT :** `pgbench -M prepared --max-tries=200` après `WARMUP_S=5` (`A`–`D`, `F`, `G_conc_c1`), plus `WITH (fillfactor=90)` sur `pgbench_{accounts,branches,tellers}` (omis sur DocDB LSM YugabyteDB).
-- **Retries & HAProxy :** `sysbench` utilise `/tmp/sb_wrap.lua` (`sql_error_ignorable` sur `55409`/`40001`/`40P01` + `ROLLBACK`). YugabyteDB (`:15470`) et CockroachDB v25.4 (`:15480`) utilisent HAProxy TCP, ajoutant `cockroach-rc` (`READ COMMITTED`).
+- **Retries & HAProxy :** `sysbench` utilise `/tmp/sb_wrap.lua` (`sql_error_ignorable` sur `55409`/`40001`/`40P01` + `ROLLBACK`). YugabyteDB (`2026.1.3.3-b3`, `:15470`) et CockroachDB (`v26.4.3`, `:15480`) utilisent HAProxy TCP, ajoutant `cockroach-rc` (`READ COMMITTED`).
 
 ```mermaid
 flowchart LR
-    B["Baseline V1-V4 (310 lignes)<br/>PG_SCALE=2, 4x10k, simple, 0s warm"] --> T["Réglages durables v2.6.1<br/>fillfactor=90, wal_compression=lz4<br/>-M prepared, chauffe 5s, fsync=on"]
-    T --> N["PG 17/18 natif + Spock<br/>io_method=worker/4, delta_apply<br/>0 dérive pgedge B2 et D"]
-    T --> D["SQL Distribué et Sharding<br/>Citus 1-shard, YB RC+CACHE 1000<br/>CRDB v25.4 HAProxy + rôle bench RC"]
-    T --> Y["YT Cluster 1.21.3<br/>YT_MAX_PREPARED=300, ytctl par.<br/>Affinité Leader + hook Lua 55409"]
+    B["Baseline V1-V6 (397 lignes)<br/>PG_SCALE=2, 4x10k, simple, 0s warm"] --> T["Réglages durables v2.8.0<br/>fillfactor=90, wal_compression=lz4<br/>-M prepared, chauffe 5s, fsync=on"]
+    T --> N["PG 17/18/19 natif + Spock 5.0.15<br/>io_method=worker/4, delta_apply<br/>0 dérive pgedge B2 et D"]
+    T --> D["SQL Distribué et Sharding<br/>Citus 15.0 1-shard, YB 2026.1.3.3-b3<br/>CRDB v26.4.3 HAProxy + rôle bench RC"]
+    T --> Y["YT Cluster 1.21.23 (PG 18.7)<br/>YT_MAX_PREPARED=300, ytctl par.<br/>Affinité Leader + hook Lua 55409"]
 ```
 
 Nous mesurons le multiplicateur $G_{\text{opt}}$ et le gain sur queue `p95` $R_{p95}$ par suite :
@@ -29,18 +29,19 @@ $$
 
 ---
 
-## 2. Cahier d'optimisation durable par solution (`18` topologies)
+## 2. Cahier d'optimisation durable par solution (`23` topologies)
 
-|Groupe (`#`)|Optimisations Compose, DDL et Runtime (`v2.6.1`)|Piège d'ingénierie vérifié|
+|Groupe (`#`)|Optimisations Compose, DDL et Runtime (`v2.8.0`)|Piège d'ingénierie vérifié|
 |:---|:---|:---|
-|**PG 17** (`pg17-*`, `pg-birep`) (`#15`, `#16`, `#1`)|`shared_buffers=512MB`, `effective_cache_size=2GB`, `work_mem=16MB`, `maintenance_work_mem=128MB`, `max_connections=200`, `wal_compression=lz4`, `wal_buffers=16MB`, `max_wal_size=2GB`, `min_wal_size=512MB`, `checkpoint_completion_target=0.9`, `random_page_cost=1.1`, `effective_io_concurrency=16`, `jit=off`, `fillfactor=90` ; logique/birep : `logical_decoding_work_mem=256MB`, `max_parallel_apply_workers_per_subscription=4`, `max_logical_replication_workers=8`, `max_worker_processes=16`.|`io_method`/`io_workers` échouent sur PG 17 (`17.11`) ; limiter à PG 18/YT. `pg-birep` garde `INCREMENT BY 2` `hid`.|
-|**PG 18.6** (`pg18-*`) (`#17`)|GUC PG 17 + `io_method=worker`, `io_workers=4`, `data_checksums=on`, `uuidv7()` natif sur `pg18-birep`.|`io_uring` bloqué (`EPERM`) sous seccomp Docker ; `pg18-birep` diverge toujours en `D` (`-95989`).|
-|**pgEdge Spock 5** (`pgedge`, `17.12`) (`#2`)|`wal_compression=lz4`, `logical_decoding_work_mem=256MB`, `spock.batch_inserts=on`, `spock.use_spi=off`, `spock.synchronous_commit=off`, `spock.feedback_frequency=200`, `spock.save_resolutions=on`, `snowflake.node=1..3` ; `SET (log_old_value=true, delta_apply_function=spock.delta_apply)` sur `abalance`/`bbalance`/`tbalance`.|Drainer `pgbench_history` sur les pairs avant remise à zéro sur `hs[0]` pour éviter un delta `-old` faux (`0` dérive sur 18 suites).|
-|**Bucardo 5.6** (`bucardo`, `17.12`) (`#9`)|GUC PG 17 + `autovacuum_naptime=5s`, `autovacuum_vacuum_scale_factor=0.05`, `autovacuum_analyze_scale_factor=0.05`, `autovacuum_vacuum_cost_limit=2000`, `autovacuum_max_workers=4` ; `bucardo set quick_delta_check=1 ctl_sleep=0.1 kid_sleep=0.1` ; `autokick=1 stayalive=1 kidsalive=1`.|`sync_pgbench` exclut `sbtest*` (`_sb_prepare` attend `hs[0]` seul). Le LWW perd des maj (`15339` `B2`, `-303741` `D`).|
-|**Citus 14.2** (`citus`, `17.10`) (`#7`)|`2048m`/nœud, `shared_buffers=512MB`, `effective_cache_size=1536MB`, `wal_compression=lz4`, `jit=off`, `citus.shard_count=32`, `citus.max_adaptive_executor_pool_size=16`, `citus.multi_shard_modify_mode=parallel`, `citus.local_shared_pool_size=50` ; **1-shard** : `branches(bid)`, `tellers(tid)`, `accounts(aid)`, `history(aid, colocate_with=>'pgbench_accounts')`.|Colocaliser sur `bid` force un fan-out 32 shards sur `WHERE aid=:aid` (`40.56 TPS`, `197.2ms` moy.). `DROP TABLE` autocommit évite les deadlocks.|
-|**YugabyteDB `2026.1.3`** (`yugabyte`) (`#5`)|`3072m` (`master` `512MiB`, `tserver` `1.5GiB`), `yb_enable_read_committed_isolation=true`, `enable_wait_queues=true`, `ysql_enable_packed_row=true`, `yb_num_shards_per_tserver=1`, `ysql_num_shards_per_tserver=1`, `ysql_max_connections=300`, `ysql_pg_conf_csv={yb_enable_cbo=on,jit=off}`, `CACHE 1000`, HAProxy `:15470`.|`COPY` risque l'OOM à `PG_SCALE=20` ; lots `INSERT` `50k`. `sysbench` `4x25k` paie HAProxy + scan distribué.|
-|**CockroachDB `v25.4.21`** (`cockroach`, `cockroach-rc`) (`#6`)|Migration `v24.3.0->latest-v25.4` (`3072m`), `--cache=1GiB --max-sql-memory=1GiB`, HAProxy `:15480` (`/health?ready=1`), `/tmp/sb_wrap.lua` `40001`. `cockroach-rc` : `SET CLUSTER SETTING sql.txn.read_committed_isolation.enabled=true;` + admin `bench` (`ALTER ROLE bench SET default_transaction_isolation='read committed'`).|`sql.defaults.default_transaction_isolation` invalide (`42P02`) ; `ALTER ROLE ALL` ignore `root` (`42501`) ; `bench` impose RC.|
-|**YT Cluster `1.21.3`** (`yt-cluster*`, PG `18.7`) (`#18`)|`YT_MAX_PREPARED=300` + GUC PG 18 (`shared_buffers=512MB`, `wal_compression=lz4`, `io_method=worker`, `io_workers=4`, `jit=off`) ; jetons `ytctl` `CgPIAQE=` (`cc=half`, `parallel_apply_conns=4`) et `CgcSAhACyAEB` (`cc=nodes>=0` + parallèle) ; Leader (`yt_info('o')`) ; `/tmp/sb_wrap.lua` (`55409`).|Ne jamais écraser `shared_preload_libraries` en CLI (`conf.d/yt.conf`). `pgbench` échoue sur `55409` (`RC=2`), d'où `YT_RETRY_PY`.|
+|**PG 17** (`pg17-*`, `pg-birep`) (`#15`, `#16`, `#1`)|`shared_buffers=512MB`, `effective_cache_size=2GB`, `work_mem=16MB`, `maintenance_work_mem=128MB`, `max_connections=200`, `wal_compression=lz4`, `wal_buffers=16MB`, `max_wal_size=2GB`, `min_wal_size=512MB`, `checkpoint_completion_target=0.9`, `random_page_cost=1.1`, `effective_io_concurrency=16`, `jit=off`, `fillfactor=90`, `logical_decoding_work_mem=256MB`, `max_parallel_apply_workers_per_subscription=4`.|`io_method`/`io_workers` échouent sur PG 17 (`17.11`). Limiter à PG 18/19/YT. `pg-birep` garde `INCREMENT BY 2` `hid`.|
+|**PG 18.6** (`pg18-*`) (`#17`)|GUC PG 17 + `io_method=worker`, `io_workers=4`, `data_checksums=on`, `uuidv7()` natif sur `pg18-birep`.|`io_uring` bloqué (`EPERM`) sous seccomp Docker. `pg18-birep` diverge toujours en `D` (`-123160`).|
+|**PG 19.0** (`pg19-*`) (`#19`)|GUC PG 18 + `io_min_workers=2`, `io_max_workers=4`, `effective_wal_level` auto `replica->logical`, `FOR ALL SEQUENCES`, `REPACK (CONCURRENTLY)`.|Le sync de séquences exige `REFRESH SEQUENCES` manuel. `pg19-birep` diverge en `D` (`-103725`) sous LWW.|
+|**pgEdge Spock `5.0.15`** (`pgedge`, `17.12`) (`#2`)|`wal_compression=lz4`, `logical_decoding_work_mem=256MB`, `spock.batch_inserts=on`, `spock.use_spi=off`, `spock.synchronous_commit=off`, `spock.feedback_frequency=200`, `spock.save_resolutions=on`, `snowflake.node=1..3`, `log_old_value=true`, `spock.delta_apply`.|Drainer `pgbench_history` sur les pairs avant remise à zéro sur `hs[0]` pour éviter un delta `-old` faux (`0` dérive sur 18 suites).|
+|**Bucardo `5.6.0`** (`bucardo`, PG `17/18`) (`#9`)|GUC PG 17 + `autovacuum_naptime=5s`, `autovacuum_vacuum_scale_factor=0.05`, `autovacuum_vacuum_cost_limit=2000`, `quick_delta_check=1 ctl_sleep=0.1 kid_sleep=0.1 autokick=1`.|Exclut `sbtest*` (`_sb_prepare`). Incompatible PG 19 (`escape_string_warning` supprimé). LWW perd des maj (`-2424` `B2`, `-345485` `D`).|
+|**Citus `15.0.0-pg19`** (`citus`) (`#7`)|`2048m`/nœud, `shared_buffers=512MB`, `wal_compression=lz4`, `jit=off`, `citus.shard_count=32`, `citus.max_adaptive_executor_pool_size=16`, `citus.multi_shard_modify_mode=parallel`, distribution 1-shard (`aid`, `bid`, `tid`).|Colocaliser sur `bid` force un fan-out 32 shards sur `WHERE aid=:aid`. `DROP TABLE` autocommit évite les deadlocks.|
+|**YugabyteDB `2026.1.3.3-b3`** (`yugabyte`) (`#5`)|`3072m` (`master` `512MiB`, `tserver` `1.5GiB`), `yb_enable_read_committed_isolation=true`, `enable_wait_queues=true`, `ysql_enable_packed_row=true`, `ysql_num_shards_per_tserver=1`, `CACHE 1000`, HAProxy `:15470`.|`COPY` risque l'OOM à `PG_SCALE=20`, d'où lots `INSERT` `50k`. `sysbench` `4x25k` paie HAProxy et le scan distribué.|
+|**CockroachDB `v26.4.3`** (`cockroach`, `cockroach-rc`) (`#6`)|`3072m`, `--cache=1GiB --max-sql-memory=1GiB`, HAProxy `:15480` (`/health?ready=1`), `/tmp/sb_wrap.lua` `40001`. `cockroach-rc` : `sql.txn.read_committed_isolation.enabled=true` + rôle `bench` RC.|`sql.defaults.default_transaction_isolation` invalide (`42P02`). `ALTER ROLE ALL` ignore `root` (`42501`). `bench` impose RC.|
+|**YT Cluster `1.21.23`** (`yt-cluster*`, PG `18.7`) (`#18`)|`YT_MAX_PREPARED=300` + GUC PG 18 (`shared_buffers=512MB`, `wal_compression=lz4`, `io_method=worker`, `io_workers=4`, `jit=off`), jetons `ytctl` `cc=half` et `cc=nodes>=0` parallèles, Leader (`yt_info('o')`), hook `55409`.|Ne jamais écraser `shared_preload_libraries` en CLI (`conf.d/yt.conf`). `pgbench` échoue sur `55409` (`RC=2`), d'où `YT_RETRY_PY`.|
 
 ---
 
