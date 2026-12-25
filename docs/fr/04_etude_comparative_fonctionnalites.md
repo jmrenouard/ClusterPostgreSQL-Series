@@ -1,8 +1,8 @@
 # Étude comparative fonctionnelle (40 critères sur 18 solutions)
 
-> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
+> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/04_comprehensive_feature_comparison.md)
 
-Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 PG 18.6 Natif](solutions/pg18_native_clustering.md)** ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et **[#18 YT Cluster](solutions/yt_cluster_lite.md)** — sur **40 critères techniques** regroupés en six axes (détails TDE au [Ch. 14](14_chiffrement_transparent_tde.md)). Les identifiants `#1` à `#18` renvoient aux chapitres 03a, 03b et 14.
+Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 PG 18.6 Natif](solutions/pg18_native_clustering.md)** ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)** et **[#19 PG 19.0 Natif](solutions/pg19_native_clustering.md)** ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) — sur **40 critères techniques** regroupés en six axes (détails TDE au [Ch. 14](14_chiffrement_transparent_tde.md)). Les identifiants `#1` à `#19` renvoient aux chapitres 03a, 03b, 14 et 15.
 
 ---
 
@@ -10,7 +10,7 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 
 | # | Solution | Stockage | Réplication / Consensus | CAP/PACELC | Topologie écriture | Latence commit | Horloge | RPO / RTO (1 nœud) |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| **#1** | PG 16-18 natif | PG Heap | WAL logique `origin=none` | PA/EL | Multi-maître async | Local (0 RTT) | NTP local | RPO>0 / RTO~0 |
+| **#1** | PG 16-19 natif | PG Heap | WAL logique `origin=none` | PA/EL | Multi-maître async | Local (0 RTT) | NTP local | RPO>0 / RTO~0 |
 | **#2** | pgEdge / Spock 5 | PG Heap | WAL logique `spock` | PA/EL | Multi-maître async | Local (0 RTT) | NTP `commit_ts` | RPO>0 / RTO~0 |
 | **#3** | pglogical 2 | PG Heap | WAL logique binaire | PA/EL | Multi-maître async | Local (0 RTT) | NTP `commit_ts` | RPO>0 / RTO~0 |
 | **#4** | EDB PGD (Com.) | PG Heap | WAL logique + Raft | PA/EL / PC/EC | Multi / Write-Lead | Local ou 1-2 RTT | NTP / Raft | RPO=0 (Eager) / >0 |
@@ -27,6 +27,7 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 | **#15** | PG 17 / Patroni HA | PG Heap | WAL physique streaming | PC/EC (sync) | **Mono-primaire** | Local / 1 AZ RTT | Unique | RPO=0 / RTO 10-30s |
 | **#17** | PG 18.6 Native (AIO/uuidv7) | PG Heap (AIO+chk) | WAL stream / `substream=p` | PA/EL / PC/EC | Mono ou Mesh async | Local ou 1 AZ RTT | Locale / NTP | RPO=0 (sync) / >0 |
 | **#18** | YT Cluster 1.21 | PG Heap (ext.) | Triggers + Leader XA 2PC | CP(W)/EL(R) | Multi-maître 2PC | 4 RTT (`cc=half`) | Term/Subterm | RPO=0 / ~8s (`57P03`) |
+| **#19** | PG 19.0 Native (`REPACK`/`WAIT`) | PG Heap (AIO+chk) | WAL dyn. / Seq sync | PA/EL / PC/EC | Mono ou Mesh async | Local ou 1 AZ RTT | Locale / NTP | RPO=0 (sync) / >0 |
 
 ---
 
@@ -50,7 +51,8 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 | **#14** | Legacy triggers | Batch/diff | LWW / Source | **Exposé** | Pas décalé | Manuel | Manuel | Aucun | RC local |
 | **#15** | PG 17 / Patroni | Aucun conflit | Verrous PG natifs | **Protégé** (ACID) | `SERIAL` 100% natif | **Oui** (Tx) | **Oui** | Non requis | RC/RR/SSI |
 | **#17** | PG 18.6 Native (AIO/uuidv7) | 7 `confl_*` (`23505`) | Manuel (arrêt Birep) | **Sync:Oui / Birep:Non** | **`uuidv7()`** (`42601` seq) | Stream / Non (Log) | Oui | Aucun / SyncRep | RC/RR/SSI |
-| **#18** | YT Cluster 1.21 | Checkin Leader | Rejet `55409`/`40001` | **Protégé** (dérive `0`) | `uuidv7()` / Pas | Non (`sge`) | Oui | XA 2PC (`half`) | RC/RR/Ser* |
+| **#18** | YT Cluster 1.21 | Checkin Leader | Rejet `55409`/`40001` | **Protégé** (dérive `0`) | `uuidv7()` / Pas | Non (`1/0/0`) | Oui | XA 2PC (`half`) | RC/RR/Ser* |
+| **#19** | PG 19.0 Native (`REPACK`/`WAIT`) | 7 `confl_*` (`23505`) | Manuel (arrêt Birep) | **Sync:Oui / Birep:Non** | `uuidv7()`+`FOR ALL SEQ` | Stream / Non (Log) | Oui | Aucun / SyncRep | RC/RR/SSI |
 
 ---
 
@@ -73,8 +75,9 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 | **#13** | GCP Spanner PG | **PK obligatoire** | **Global garanti** | **Globale garantie** | Non | Limités | Non | **Non** (AlloyDB oui) | Spanner/ADB |
 | **#14** | Legacy triggers | **PK obligatoire** | Risque collision | Fragile async | Local | Oui | Non | **100 % oui** | N/A |
 | **#15** | PG 17 / Patroni | **100 % supporté** | **100 % natif** | **100 % natif** | **Natif** | **Natifs** | **Oui** | **100 % oui** | **100 % oui** |
-| **#17** | PG 18.6 Native (AIO/uuidv7) | Stream OK / `55000` | Sync OK / `23505` | Stream OK / `23503` | Local | Natifs (`REPLICA`) | Stream / Non | **100 % oui** | **100 % oui** |
+| **#17** | PG 18.6 Native (AIO/uuidv7) | Stream OK / `55000` | Sync OK / `23505` | Local (`T13` 10/10) | Local | Natifs (`REPLICA`) | Stream / Non | **100 % oui** | **100 % oui** |
 | **#18** | YT Cluster 1.21 | DML OK (copie PK) | Global (`40001`) | Global (`half` 10/10) | Local | Natifs+`yt_sync` | Non | **Oui** (cast) | **Oui** (cast) |
+| **#19** | PG 19.0 Native (`REPACK`/`WAIT`) | Stream OK / `55000` | Sync OK / `23505` | Local (`T13` 10/10) | Local | Natifs (`REPLICA`) | Stream / Non | **100 % oui** | **100 % oui** |
 
 ---
 
@@ -99,6 +102,7 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 | **#15** | PG 17 / Patroni | 100 % PG | **Global (unique)** | **100 % natif** | **Natif** | **Natif** | **Quorum etcd** (3+) | Bascule Patroni auto |
 | **#17** | PG 18.6 Native (AIO/uuidv7) | 100 % PG | Local (Global 1-Pri) | Local (1-Pri natif) | Natif | Natif (`25006` RO) | Patroni / Aucun (Birep) | Slot WAL / SyncRep |
 | **#18** | YT Cluster 1.21 | 100 % PG | **Local au nœud** | **Local au nœud** | **`0A000` rollback** | Natif | Leader (`min=2`) | Tolère 1/3 (`57P03` 2/3) |
+| **#19** | PG 19.0 Native (`REPACK`/`WAIT`) | 100 % PG | Local (Global 1-Pri) | Local (1-Pri natif) | Natif | Natif (`25006` RO) | Patroni / Aucun (Birep) | Slot WAL / SyncRep |
 
 ---
 
@@ -106,7 +110,7 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 
 | # | Solution | Backup / PITR | Surcharge | Complexité ops | Maturité (2026) | Licence / Coût | Lock-in |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **#1** | PG natif | `pgBackRest` par nœud (non coord.) | Faible | Moyenne (conflits) | Stable (PG 16-18) | PG License (Gratuit) | Nul |
+| **#1** | PG natif | `pgBackRest` par nœud (non coord.) | Faible | Moyenne (conflits) | Stable (PG 16-19) | PG License (Gratuit) | Nul |
 | **#2** | pgEdge/Spock 5 | `pgBackRest` par nœud | Faible-mod. | Modérée | Active | PG License (OS) | Faible |
 | **#3** | pglogical 2 | `pgBackRest` par nœud | Faible | Modérée | Legacy | PG License (OS) | Faible |
 | **#4** | EDB PGD (Com.) | `Barman` / `pgBackRest` | Modérée-élevée | Élevée | Entreprise | **Commercial** (vCPU) | Fort |
@@ -114,15 +118,16 @@ Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 
 | **#6** | CockroachDB | `BACKUP` distribué | Élevée (RAM) | Élevée (SRE) | Active | BSL / Entreprise | Mod.-fort |
 | **#7** | Citus | `pgBackRest` coordonné | Faible-mod. | Modérée (shard) | Active | AGPLv3 / Cloud | Modéré |
 | **#8** | OpenTenBase/XL | Outils MPP dédiés | Élevée (GTM) | Élevée | XL gelé / OTB actif | Open-Source | Fort |
-| **#9** | Bucardo 5 | `pgBackRest` par nœud | **Élevée (delta)** | Modérée (`plperl`) | Maint. réduite | BSD (Gratuit) | Faible |
+| **#9** | Bucardo 5 | `pgBackRest` par nœud | **Élevée (delta)** | Modérée (`plperl`) | PG 17/18 (HS PG19) | BSD (Gratuit) | Faible |
 | **#10** | SymmetricDS | `pgBackRest` par nœud | **Élevée (JVM)** | Modérée-élevée | Active (Edge) | GPLv3 / Pro | Faible |
 | **#11** | PgPool-II (Rep) | `pgBackRest` par nœud | Élevée (SI) | Élevée (fragile) | Déconseillé MM | MIT/BSD (Gratuit) | Faible |
 | **#12** | Aurora Limitless | Snapshots AWS managés | Managée | Faible (managée) | Active (Limitless) | Cloud AWS (Élevé) | **Très fort** |
 | **#13** | GCP Spanner PG | Backup managé GCP | Managée | Faible (managée) | Active | Cloud GCP (Élevé) | **Très fort** |
 | **#14** | Legacy triggers | `pgBackRest` par nœud | **Élevée (trig.)** | Élevée | **Obsolète** | Open-Source | Nul |
 | **#15** | PG 17 / Patroni | `pgBackRest` + PITR natif | Minimale | Standard | Référence | Open-Source | Nul |
-| **#17** | PG 18.6 Native (AIO/uuidv7) | `pgBackRest` (1-Pri/nœud) | Faible (AIO+chk) | Standard / Moy. (Birep) | **Cible PG 18.6** | PG License (Gratuit) | Nul |
-| **#18** | YT Cluster 1.21 | `pgBackRest` (réversible) | Élevée (2PC+trig) | Moy.-élevée (`ytserv`) | Jeune (`v1.21`, bus=1) | MIT + PolyForm/Com. | Modéré (`DROP EXT`) |
+| **#17** | PG 18.6 Native (AIO/uuidv7) | `pgBackRest` (1-Pri/nœud) | Faible (AIO+chk) | Standard / Moy. (Birep) | LTS supportée | PG License (Gratuit) | Nul |
+| **#18** | YT Cluster 1.21 | `pgBackRest` (réversible) | Élevée (2PC+trig) | Moy.-élevée (`ytserv`) | Jeune (`v1.21.23`, bus=1) | MIT + PolyForm/Com. | Modéré (`DROP EXT`) |
+| **#19** | PG 19.0 Native (`REPACK`/`WAIT`) | `pgBackRest` (1-Pri/nœud) | Faible (AIO+`REPACK`) | Standard (`wal_level` dyn.) | **Cible PG 19.0** | PG License (Gratuit) | Nul |
 
 ---
 
@@ -132,7 +137,7 @@ Analyse complète des couches KMS et TDE au [Chapitre 14 — Chiffrement Transpa
 
 | # | Solution | 37. TDE moteur | 38. KMS et portée des clés | 39. Réplication et WAL chiffré | 40. Sauvegarde chiffrée et socle |
 |:---|:---|:---|:---|:---|:---|
-| **#1** | PG 16-18 natif | Absent cœur (`pg_tde` opt.) | OS/LUKS ou Percona `pg_tde` | Tuples logiques en clair sous TLS | LUKS + `hostssl` + `pgBackRest` AES |
+| **#1** | PG 16-19 natif | Absent cœur (`pg_tde` opt.) | OS/LUKS ou Percona `pg_tde` | Tuples logiques en clair sous TLS | LUKS + `hostssl` + `pgBackRest` AES |
 | **#2** | pgEdge / Spock 5 | Absent de `spock` std | OS/LUKS ou KMS disque cloud | `spock_output` sous TLS (`hostssl`) | LUKS/KMS + `verify-full` + dépôt AES |
 | **#3** | pglogical 2 | Absent du cœur PG | OS/LUKS ou KMS disque cloud | Flux `pglogical` sous TLS | LUKS/KMS + dépôt `pgBackRest` AES |
 | **#4** | EDB PGD (Com.) | **Intégré (`EPAS`/`PGE`)** | `key_wrap_command` (`KMIP`/KMS) | Heap/WAL chiffrés + TLS | `Barman` hérite du TDE + KMS |
@@ -150,3 +155,4 @@ Analyse complète des couches KMS et TDE au [Chapitre 14 — Chiffrement Transpa
 | **#16** | PG 17 Logique Uni | Absent cœur (`pg_tde` opt.) | KEK indépendantes Pub / Sub | Lignes logiques sous TLS (`hostssl`) | Cible `pg_tde`/LUKS + `pgBackRest` AES |
 | **#17** | PG 18.6 Native | Absent cœur (`pg_tde` 2.1) | `pg_tde` 2.1 (AIO) ou OS/LUKS | `pg_tde.wal_encrypt` WAL GA | `pg_tde_basebackup` / `pgBackRest` AES |
 | **#18** | YT Cluster 1.21 | Absent cœur PG 18.7 | OS/LUKS sur PG + `ytserv` | gRPC Unix + mTLS pairs `ytserv` | LUKS PG + `ytserv` + backups AES |
+| **#19** | PG 19.0 Native | Absent cœur PG 19.0 | OS/LUKS (`pg_tde` en attente) | KEK partagée (phys.) / TLS (log.) | LUKS/KMS + `pgBackRest` AES + `WAIT FOR LSN` |
