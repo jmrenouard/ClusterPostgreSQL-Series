@@ -14,7 +14,7 @@ This repository provides a comparative PostgreSQL study, a 40-criterion matrix, 
 
 PostgreSQL is built on a **single-writer WAL engine** (`LSN`, `XID`, `ProcArray`, local heap pages). Turning PostgreSQL into an "active-active multi-master" system forces an unavoidable trade-off along the **PACELC** spectrum:
 
-- **Asynchronous Logical & Trigger Meshes (`PA/EL`):** Nodes commit locally under `15 ms` even with `50 ms` WAN RTT (`618–763 TPS`). Contended workloads lose updates (`-107K` to `-367K` drift) or stall on `23505`. **CRDT Delta-Apply** avoids this (`spock.delta_apply` reached `2,050.63 TPS` with **`0` drift**).
+- **Asynchronous Logical & Trigger Meshes (`PA/EL`):** Nodes commit locally under `16 ms` even with `50 ms` WAN RTT (`515–756 TPS`). Contended workloads lose updates (`-107K` to `-367K` drift) or stall on `23505`. **CRDT Delta-Apply** avoids this (`spock.delta_apply` reached `2,050.63 TPS` with **`0` drift**).
 - **Distributed Consensus Raft/Paxos (`PC/EC`):** Raft guarantees `RPO = 0` and `0` drift. Cross-node RTT cuts throughput (`-76%` to `-97%` under `25 ms` WAN delay). Clients need `SQLSTATE 40001` retries (`sysbench` failed `685` of `1,587` attempts on CockroachDB).
 - **Single-Primary HA Control (`#15 Patroni + etcd`):** Remains the lowest-TCO, zero-conflict optimal choice for 80%+ of OLTP workloads.
 
@@ -33,7 +33,7 @@ Executed sequentially inside isolated Docker bridge networks on a 20-vCPU / 16.4
 | **`pg-birep` (#1 Native)** | `695.30` | `1,004.79` | `1,942.68` (**`-107,336`**) | `882.73` (`78`) | **`617.50`** (`-11%`) | `23505` halt; `55000` keyless |
 | **`pgedge` (#2 Spock LWW)** | `665.73` | `1,017.54` | `1,989.65` (**`-247,809`**) | `961.57` (`81`) | **`713.82`** (`+7%`) | `23505` transdiscard; LWW loss |
 | **`pgedge-delta-apply` (#2 CRDT)** | — | — | **`2,050.63` (`0` drift)** | — | — | Zero drift on delta columns |
-| **`bucardo` (#9 Trigger)** | `642.69` | `991.07` | `982.18` (**`-366,798`**) | `874.65` (`62`) | **`763.23`** (`+19%`) | PK req; `23505` sync stall |
+| **`bucardo` (#9 Trigger)** | `642.69` | `991.07` | `982.18` (**`-366,798`**) | `874.65` (`62`) | **`514.83`** (`-20%`) | PK req; `23505` sync stall |
 | **`citus` (#7 Sharded 2PC)** | `309.04` | `312.98` | `1,691.45` (`0`) | `189.44` (`9`) | **`21.67`** (`-93%`) | `0A000` non-dist `UNIQUE`; `40001` |
 | **`yugabyte` (#5 DocDB Raft)** | `173.64` | `170.19` | `832.65` (`0`) | `128.24` (`0`) | **`5.78`** (`-97%`) | `40001` (`RR`); `0A000` `LISTEN`; `2/3` halt |
 | **`cockroach` (#6 Pebble Raft)** | `42.08` | `74.17` | `471.61` (`0`) | `44.84` (**`685`**) | **`10.06`** (`-76%`) | `40001`; `XCEXF`; `42601`; `57014` (`2/3`) |

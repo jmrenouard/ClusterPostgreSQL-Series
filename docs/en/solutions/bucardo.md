@@ -69,7 +69,7 @@ $$
 | :--- | :--- |
 | **Fast Disjoint & `sysbench` Local Writes:** `816.62 TPS` (`B1`), `874.65 TPS` (`E`), `1,607.89 TPS` (`E3`), `39,647.01 TPS` (`C`), and `0` drift on `B1`/`E`/`H`. | **Extreme Hot-Row Drift (`D`/`B2`/`L3`):** `D_hot_conflict` loses `-366,798` (`49.0%` of `747,939`); `B2` drifts `-308,387`; `L3` loses `+100` (`970.00`). |
 | **Trigger Portability Across PG Versions:** Works with `PL/pgSQL` + `plperlu` without WAL decoding slots or core `pgoutput` (`wal_level` independent). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=544.63 ms` / `p95=1,267.87 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
-| **WAN-Resilient Commits & Bulk Speed:** Holds `763.23 TPS` at `25 ms` WAN (`612.56` at `50 ms`), `50,404 rows/s` bulk (`T11`, `94.6 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
+| **WAN-Resilient Commits & Bulk Speed:** Holds `514.83 TPS` at `25 ms` WAN (`684.11` at `50 ms`), `50,404 rows/s` bulk (`T11`, `94.6 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
 | **Strict Pre-Sync PK Guard (`L2`):** `validate_sync` refuses keyless tables immediately instead of silently skipping `UPDATE`/`DELETE` like Spock. | **No Auto-DDL (`L5`), Write Amp & `E` Noise:** `ALTER TABLE` does not propagate; delta tables inflate `VACUUM`; `sysbench` `62` (`E`) / `193` (`E3`) = Lua collision noise. |
 
 ---
@@ -92,7 +92,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1607.89 | 9707.55 | 4.97 / 0 / 6.43 | 20529 (193) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 143920.93 | 143920.93 | 0.11 / 0 / 0.28 | 1728510 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 1105.99 | N/A | 7.222 / 1.98 / 10.472 | 13255 (0) | 0 | `PASS_CONVERGED` |
-| `F_wan_netem_25ms` | 8 / 15s | 763.23 | N/A | 10.466 / 8.486 / 27.255 | 11444 (0) | 0 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` | 8 / 15s | 514.83 | N/A | 15.522 / 20.87 / 43.33 | 7715 (0) | 0 | `PASS_NETEM_25MS` |
 
 *(Divergence details: `B2` `exp=565115`, `n1/n2=256728`. `D` `exp=747939`, `n1/n2=381141`.)*
 
@@ -105,9 +105,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `G_conc_c8` (8s) | 8 cl | 649.72 | 12.288 / 9.173 / 30.693 | 5187 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 598.61 | 26.658 / 26.474 / 80.308 | 4781 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 582.0 | 54.769 / 64.546 / 183.552 | 4640 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 593.03 | 13.469 / 10.124 / 33.581 | 7100 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 763.23 | 10.466 / 8.486 / 27.255 | 11444 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 612.56 | 13.038 / 9.506 / 32.517 | 7337 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 656.63 | 12.165 / 10.747 / 29.34 | 7873 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 514.83 | 15.522 / 20.87 / 43.33 | 7715 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 684.11 | 11.675 / 10.706 / 27.719 | 8202 | `PASS_NETEM_50MS` |
 
 ### Table C — Functional Limits (`F1`, `L1–L8`) & Extended Probes (`T11–T18`)
 
