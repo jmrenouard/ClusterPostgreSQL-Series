@@ -93,8 +93,8 @@ Limitless se positionne directement face aux références `T5` (`PC/EC`) et au t
 | **Consensus / Stockage** | Stockage AZ 4/6 + Time Sync 2PC | 2PC Coord (sans Raft worker) | Raft par tablette (`RF=3`) + HLC | Raft par plage (`RF=3`) + HLC | Primaire unique (`CA`) |
 | **Parité PG / Extensions** | Aurora PG 16+ (allowlist) | **Cœur `PG 17`** (haute parité) | Fork C `PG 15` (`YSQL`, `vector`) | Go `pgwire` (zéro ext. C) | **Cœur `PG 17.11` (`100 %`)** |
 | **Sharding et règle de clé** | `sharded` / `reference` / `standard` | **`0A000` sans clé (`L2`/`L4`)** | Hachage/plage auto (`23505` global) | Plages auto (`23505` global) | Aucune (`23505` local) |
-| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`APP-005`) | `309.04 TPS` (`0` dérive) | `173.64 TPS` (`0` reprise) | `42.08 TPS` (`44` reprises) | `866.82 TPS` (`23.958 ms` `p95`) |
-| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (multi-AZ régional) | `21.67 TPS` (`-93,0 %` 2PC WAN) | `5.78 TPS` (`-96,7 %` Raft WAN) | `10.06 TPS` (`-76,1 %` Raft WAN) | N/A |
+| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`APP-005`) | `292.14 TPS` (`0` dérive) | `172.04 TPS` (`0` reprise) | `145.25 TPS` (`167` reprises) | `788.23 TPS` (`24.454 ms` `p95`) |
+| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (multi-AZ régional) | `18.84 TPS` (`-93,6 %` 2PC WAN) | `6.85 TPS` (`-96,0 %` Raft WAN) | `21.24 TPS` (`-85,4 %` Raft WAN) | N/A |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

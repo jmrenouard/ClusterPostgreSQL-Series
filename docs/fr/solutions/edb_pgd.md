@@ -84,17 +84,17 @@ $$
 **Pourquoi EDB PGD n'a pas été benchmarké en direct (`APP-005`) :** Selon `docs/RCA_REGISTER.md` (`APP-005`), EDB PGD impose une licence commerciale EnterpriseDB et des registres privés. Intégrer des binaires soumis à licence dans `env/multi-db-docker-env/` romprait le contrat de reproductibilité ouverte `make bench-all` sous licence MIT.
 
 Chaque mode PGD se projette néanmoins rigoureusement sur les références mesurées de `results/*.csv` (aucun chiffre TPS/latence synthétique n'est inventé pour EDB PGD) :
-- **PGD Async + CRDT** partage la physique WAL logique et fusion delta de **`#2 pgedge` / `pgedge-delta-apply`** (`1837.64 TPS`, `0` dérive sur `D_hot_conflict`, et `646.77 TPS` à `25 ms` WAN).
-- **PGD Eager / CAMO** rejoint le régime consensus Raft `PC/EC` borné par `2 * RTT` WAN (`#5 YugabyteDB` : `5.78 TPS` à `25 ms` WAN. `#6 CockroachDB` : `10.06 TPS` à `25 ms` WAN).
+- **PGD Async + CRDT** partage la physique WAL logique et fusion delta de **`#2 pgedge` / `pgedge-delta-apply`** (`2050.63 TPS`, `0` dérive sur `D_hot_conflict`, et `pgedge` `713.82 TPS` à `25 ms` WAN).
+- **PGD Eager / CAMO** rejoint le régime consensus Raft `PC/EC` borné par `2 * RTT` WAN (`#5 YugabyteDB` : `6.85 TPS` à `25 ms` WAN. `#6 CockroachDB` : `21.24 TPS` à `25 ms` WAN).
 - **PGD Write-Lead** se comporte en OLTP mono-région comme **`#15b Patroni HA`** tout en gardant des pairs multi-régions chauds.
 
 | Capacité / Référence | `#4 EDB PGD` *(Réf. Arch., `APP-005`)* | `#2 pgEdge / Spock 5` *(PoC)* | `#1 pg-birep` *(PoC)* | `#5 YugabyteDB` / `#6 CockroachDB` *(PoC)* |
 | :--- | :--- | :--- | :--- | :--- |
 | **Consensus / Quorum** | Raft embarqué (`>=3` nœuds/témoin) | Aucun (`PA/EL` async) | Aucun (`PA/EL` async) | Raft par tablet / range (`RF=3`) |
-| **CRDT / Gestion conflits** | `bdr.crdt_*` + `bdr.conflict_history` + Eager | `spock.delta_apply` (`0` dérive `D`) | Arrêt (`23505`, `-71063` dérive `D`) | ACID Raft natif (`0` dérive `D`) |
+| **CRDT / Gestion conflits** | `bdr.crdt_*` + `bdr.conflict_history` + Eager | `spock.delta_apply` (`0` dérive `D`) | Arrêt (`23505`, `-107 336` dérive `D`) | ACID Raft natif (`0` dérive `D`) |
 | **Sérialisation DDL** | **Verrou DDL global Raft** | Event trigger (sans verrou global) | Manuel par nœud (`L5` échoue) | DDL transactionnel distribué |
 | **Sharding horizontal** | Non (copie complète par nœud) | Non (copie complète par nœud) | Non (copie complète par nœud) | **Oui (sharding tablet/range auto)** |
-| **Ancre empirique de réf.** | Non benchmarké (`APP-005`) | `1837.64 TPS` CRDT (`D`), `646.77 TPS` (`25 ms`) | `875.91 TPS` (`A`), `824.04 TPS` (`25 ms`) | `5.78` / `10.06 TPS` à `25 ms` WAN (`PC/EC`) |
+| **Ancre empirique de réf.** | Non benchmarké (`APP-005`) | `2050.63 TPS` CRDT (`D`), `713.82 TPS` (`25 ms`) | `695.30 TPS` (`A`), `617.50 TPS` (`25 ms`) | `6.85` / `21.24 TPS` à `25 ms` WAN (`PC/EC`) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
