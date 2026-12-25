@@ -41,7 +41,7 @@ flowchart TB
     N1 <-->|"Multi-Raft 64 MiB Ranges + HLC + Parallel 2PC"| N3
 ```
 
-In `V5`, `haproxy_cockroach` (`:15480`) fronts `A`/`E*`/`F*`/`G*`, while `B1`–`D` and `H` hit `crdb_node1`/`crdb_node2` directly (`V2` omits HAProxy, `node3` stays in Raft quorum, `conv_chk` checks all 3).
+In `V5`, `:15480` (`haproxy_cockroach`) fronts `A`/`E*`/`G*`, `F*` pins `crdb_node1`, and `B1`–`D`/`H` hit `crdb_node1`/`node2` (`V2` omits HAProxy, `node3` stays in quorum, `conv_chk` checks all 3).
 
 ---
 
