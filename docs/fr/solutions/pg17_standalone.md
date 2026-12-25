@@ -72,7 +72,7 @@ La durabilité dépend de `synchronous_commit` et `wal_sync_method` (valeurs par
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Plafond mono-nœud maximal :** `40865.51 TPS` (`C_multinode_ro`), `143147.96 TPS` (`E4`), `86468 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
+| **Plafond mono-nœud maximal :** `40865.51 TPS` (`C_multinode_ro`), `119469.95 TPS` (`E4`), `86468 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
 | **Parité PostgreSQL à 100 % :** DML sans PK (`L2`), DDL transactionnel/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, verrous consultatifs, `TEMP TABLE`, extensions (`L6`). | **Zéro scalabilité horizontale :** Lectures et écritures partagent le CPU, la RAM et les IOPS d'un seul nœud. |
 | **Dérive nulle (`0`) :** Les verrous empêchent les *Lost Updates* (`B2`, `D`), lectures sales (`T17`) et courses FK (`T13` : `10/10`). | **Aucune HA ni PRA multi-sites :** Contrainte `23505` locale (`L4`), mais toute maintenance exige une coupure. |
 | **Zéro surcoût de réplication :** Aucun slot WAL bloquant, aucune dérive de séquence (`T18` `next_id = 51`), reprise nette (`T16`). | **Plafond vertical :** Requiert `#15b` (streaming) ou `#16` (logique) pour la HA ou l'upgrade sans coupure. |
@@ -93,12 +93,12 @@ Tests exécutés à `pg_scale = 2` (`retries_40001 = 0`). Seules les latences `A
 | `C_multinode_ro` | 16 / 20s | 40865.51 | N/A | 0.356 / 0.09 / 0.51 | 815784 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 2500.76 | N/A | 3.18 / 3.181 / 4.647 | 37473 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1064.38 | 21380.22 | 7.51 / 0 / 8.9 | 21299 (103) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 1774.04 | 28384.66 | 4.5 / 0 / 6.09 | 21300 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 1784.36 | 10770.03 | 4.48 / 0 / 6.79 | 21424 (192) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 143147.96 | 143147.96 | 0.11 / 0 / 0.27 | 1718999 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 3108.22 | N/A | 2.556 / 0.768 / 3.481 | 37246 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 1515.02 | 24240.35 | 5.28 / 0 / 6.32 | 18192 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 2167.33 | 13092.92 | 3.69 / 0 / 5.37 | 26021 (267) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 119469.95 | 119469.95 | 0.13 / 0 / 0.3 | 1434918 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 3344.79 | N/A | 2.378 / 2.309 / 2.768 | 40090 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 
-*(Les `tx_failed` `103` en `E` et `192` en `E3` sont des `ignored errors` Sysbench sous contention d'index. Zéro erreur `SQLSTATE` sous `pgbench`.)*
+*(Les `tx_failed` `103` en `E` et `267` en `E3` sont des `ignored errors` Sysbench sous contention d'index. Zéro erreur `SQLSTATE` sous `pgbench`.)*
 
 ### Tableau B — Balayage de concurrence (`results/benchmark_concurrency_sweep.csv`, `8s` RW)
 
