@@ -57,7 +57,7 @@ $$
 
 | Mode / Fonction | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
-| **`SERIALIZABLE` + reprise `40001`** *(Défaut PoC)* | MVCC global + intentions | Contrôle optimiste (`T17` `2.1 s` attente) ; client réessaie `40001` | `44`/`87`/`96` reprises (`A`/`B1`/`B2`) ; `685` échecs en `E` sans reprise | Zéro anomalie ; chute si client sans reprise |
+| **`SERIALIZABLE` + reprise `40001`** *(Défaut PoC)* | MVCC global + intentions | Contrôle optimiste (`T17` `2.3 s` attente) ; client réessaie `40001` | `44`/`87`/`96` reprises (`A`/`B1`/`B2`) ; `685` échecs en `E` sans reprise | Zéro anomalie ; chute si client sans reprise |
 | **`READ COMMITTED` optionnel** *(Arch. v24.x — Hors PoC)* | `sql.defaults.default_transaction_isolation` | Attente pessimiste de verrou en v23.2+/v24.x (désactivée en PoC) | Réduit fortement les abandons `40001` sur lignes chaudes | Relâche la sérialisabilité vers *read committed* |
 | **Follower Reads** *(Arch. — Hors PoC)* | `AS OF SYSTEM TIME follower_read_timestamp()` | Sert des lectures datées depuis le réplica Raft le plus proche | Élimine le RTT WAN vers le leaseholder | Fraîcheur bornée (~`4.8 s` derrière HLC) |
 | **Survie & localités multi-régions** *(Arch.)* | `SURVIVE ZONE \| REGION`, `REGIONAL BY ROW`, `GLOBAL` | Épingle leaseholders/votants ou réplique les tables `GLOBAL` | Automatise placement géo et bascule régionale | Surcoût RTT écriture pour `SURVIVE REGION` |
@@ -70,7 +70,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`SERIALIZABLE` strict & dérive `0` :** Garantit l'absence d'anomalies (`0` dérive en `A`/`B1`/`B2`/`D`/`H`) et `471.61 TPS` sur `D_hot_conflict` (`0` reprise). | **Reprises `40001` & échecs `E` :** `pgbench` a subi `44`/`87`/`96` reprises (`A`/`B1`/`B2`) et `0..88` (`G`, pic `c=4` `74.11` -> `40.25 TPS` `c=32`) ; `E` échoue `685` fois (`902` validées / `1 587` tentées). |
-| **Multi-Raft `RPO = 0` & lectures rapides :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `13185.54 TPS` (`C`), `13245.96 TPS` (`E4`), `22079 rows/s` (`T11`). | **Zéro extension C PG & `XCEXF`/`42601` (`L6`) :** Pas de `pgBackRest` ni d'extensions C (`pg_trgm`/`uuid-ossp`/`vector` émulés en Go) ; `TEMP TABLE` lève `XCEXF` sans flag ; `LISTEN` échoue `42601`. |
+| **Multi-Raft `RPO = 0` & lectures rapides :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `13185.54 TPS` (`C`), `13245.96 TPS` (`E4`), `30511 rows/s` (`T11`). | **Zéro extension C PG & `XCEXF`/`42601` (`L6`) :** Pas de `pgBackRest` ni d'extensions C (`pg_trgm`/`uuid-ossp`/`vector` émulés en Go) ; `TEMP TABLE` lève `XCEXF` sans flag ; `LISTEN` échoue `42601`. |
 | **Courbe WAN plus douce que YugabyteDB :** Les commits parallèles gardent `10.06 TPS` (`25 ms`) et `4.53 TPS` (`50 ms`), devançant YugabyteDB (`5.78` / `3.06 TPS`) sur WAN. | **Latence unitaire élevée & coût `CACHE 1` :** En LAN, `A` atteint `42.08 TPS` (`187.6 ms` moy.) ; `SEQUENCE CACHE 1` coûte `46.07 ms` (`L1`) et `unique_rowid()` reste désordonné. |
 | **`rowid` auto & sûreté `T18` :** `L2` injecte un `rowid` caché ; `L4` applique `23505` global ; `L5` DDL + `SAVEPOINT` et `T13` FK `10/10` passent ; `T18` donne `next_id=51`. | **Arrêt sur perte de quorum (`L8`) & BSL :** Perdre `2/3` nœuds bloque le SQL (`57014` timeout) ; `cockroach.log` journalise un `NOTICE` de bridage licence BSL après grâce. |
 
@@ -126,13 +126,13 @@ Tests à `pg_scale = 2`. Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` s
 | `L6` Fonctions PG | `PARTIAL: temp_default=ERR(XCEXF); temp_exp_on adv_lock pg_trgm uuid-ossp vector=OK; LISTEN=ERR(42601)` *(verrou consultatif testé sur node1 seul)* |
 | `L7` Panne nœud | `PASS: 1/3 node down survives (RPO=0 bal=500)` |
 | `L8` Quorum | `EXPECTED_LIMITATION: 2/3 down lost Raft quorum -> HALTED (57014 timeout); recovers` |
-| `T11` Bulk 10k | `PASS: 22079 rows/s (453ms); peer_catchup=264.5ms` |
+| `T11` Bulk 10k | `PASS: 30511 rows/s (328ms); peer_catchup=536.1ms` |
 | `T12` Upd vs Del | `PASS: consensus (upd=OK del=OK) nodes=DELETED/DELETED/DELETED` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` MD5 riche | `PASS: 3/3 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité | `p50=4.09ms p95=4.98ms max=22.77ms (n=30)` |
+| `T15` Lag visibilité | `p50=2.38ms p95=7.30ms max=18.77ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ(serializable_intent_wait=2.1s); side_tx_unblocked(165ms); post_commit_vis=115ms (ok=True)` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ(serializable_intent_wait=2.3s); side_tx_unblocked(107ms); post_commit_vis=88ms (ok=True)` |
 | `T18` Seq (50) | `PASS: global sequence safe on node2 (next_id=51; zero 23505)` |
 | **SQLSTATEs** | `L1–L8: 40001;23505;XCEXF;42601;57014` \| `T11–T18: NONE` |
 
