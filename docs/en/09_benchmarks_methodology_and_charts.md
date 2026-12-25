@@ -75,9 +75,9 @@ Under `50 ms` egress delay (`~100 ms` RTT), `PC/EC` stacks dropped to **`29.23 T
 
 ## 4. Why Logarithmic (`log10`) Scales Are Mathematically Mandatory
 
-Across all **310 raw benchmark rows**, measurements span **over five orders of magnitude**:
-- **Throughput (`TPS`):** `1.41 TPS` (`yt-cluster`, `F_wan_netem_50ms`) to `177,442.88 TPS` (`yt-cluster-async`, `E4_sysbench_point_select`) — dynamic ratio $R_{\text{TPS}} = 177{,}442.88 / 1.41 \approx 125{,}846\times$ ($5.10$ decades, and `pgbench` `2.25` to `55,614.16 TPS` spans $4.39$ decades).
-- **Latency (`ms`):** `0.090 ms` (`yt-cluster-async` `E4` avg, `0.110 ms` PG 17 `E4`) to `12,893.483 ms` (`yt-cluster-async`, `F_wan_netem_50ms` `p95`, `5,474.705 ms` on `yugabyte`) — dynamic ratio $R_{\text{lat}} = 12{,}893.483 / 0.090 \approx 143{,}261\times$ ($5.16$ decades).
+Across all **397 raw baseline rows**, measurements span **over five orders of magnitude**:
+- **Throughput (`TPS`):** `1.31 TPS` (`yt-cluster`, `F_wan_netem_50ms`) to `137,984.61 TPS` (`pg18-logical`, `E4_sysbench_point_select`) — dynamic ratio $R_{\text{TPS}} = 137{,}984.61 / 1.31 \approx 105{,}332\times$ ($5.02$ decades, and `pgbench` `1.31` to `49,675.45 TPS` spans $4.58$ decades).
+- **Latency (`ms`):** `0.120 ms` (`pg18-standalone` `E4` avg) to `13,095.533 ms` (`yt-cluster`, `F_wan_netem_50ms` `p95`, `4,962.905 ms` on `yugabyte`) — dynamic ratio $R_{\text{lat}} = 13{,}095.533 / 0.120 \approx 109{,}129\times$ ($5.04$ decades).
 
 The decade span $D_{\text{decades}}$ and visual distance $\Delta y_{\log}$ between any two engines $(v_1, v_2)$ obey:
 
@@ -85,13 +85,13 @@ $$
 D_{\text{decades}} = \log_{10}\!\left(\frac{v_{\max}}{v_{\min}}\right), \qquad \Delta y_{\log} = \log_{10}(v_2) - \log_{10}(v_1) = \log_{10}\!\left(\frac{v_2}{v_1}\right)
 $$
 
-On a linear axis scaled to `55,614` or `177,443 TPS`, a `57.00 TPS` sync WAN bar occupies `< 0.04%` pixel height and `1.41 TPS` disappears completely (`0.0008%`). A `log10` axis maps every `2x` speedup to an identical step ($\log_{10}(2) \approx 0.301$), preserving multiplicative ratios across all decades.
+On a linear axis scaled to `49,675` or `137,985 TPS`, a `60.05 TPS` sync WAN bar occupies `< 0.05%` pixel height and `1.31 TPS` disappears completely (`0.00095%`). A `log10` axis maps every `2x` speedup to an identical step ($\log_{10}(2) \approx 0.301$), preserving multiplicative ratios across all decades.
 
 ---
 
-## 5. Interactive Dashboard, 13 Logarithmic Charts & Master Traceability Matrix
+## 5. Interactive Dashboard, 14 Logarithmic Charts & Master Traceability Matrix
 
-Explore **18 topologies**, **301 deduplicated baseline rows** (`310` raw, `PG_SCALE=2`), and **318 V5 tuned rows** (`PG_SCALE=20`) in [**Interactive Benchmark Explorer (`dashboard/index.html`)**](../../dashboard/index.html). It adds a Baseline/Optimized toggle, `log10`/linear axes, presets, and EN/FR UI. It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `YT`), Popularity tab, and CSV export.
+Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SCALE=2`), and **405 V5 tuned rows** (`PG_SCALE=20`) in [**Interactive Benchmark Explorer (`dashboard/index.html`)**](../../dashboard/index.html). It adds a Baseline/Optimized toggle, `log10`/linear axes, presets, and EN/FR UI. It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `YT`), Popularity tab, and CSV export.
 
 ### 5.1 Master Benchmark-to-Chart Traceability Matrix
 
@@ -102,26 +102,28 @@ Explore **18 topologies**, **301 deduplicated baseline rows** (`310` raw, `PG_SC
 | **`bench_pg_v2_runner.sh`** (`v2.2.0`) | `benchmark_wan_sweep.csv` | `F_wan_netem_10ms/25ms/50ms` | `9` replicated PG 17 & DistSQL | `27` |
 | **`bench_pg_v2_runner.sh`** (`v2.2.0`) | `benchmark_concurrency_sweep.csv` | `G_conc_c1/c4/c8/c16/c32` | `10` PG 17 & DistSQL | `50` |
 | **`bench_pg18_runner.sh`** (`v2.3.0`) | `benchmark_pg18.csv` | All `18` (`15` on `pg18-standalone`, no WAN) | `5` PG 18.6 native (`worker` AIO, `uuidv7()`) | `87` |
+| **`bench_pg19_runner.sh`** (`v2.8.0`) | `benchmark_pg19.csv` | All `18` (`15` on `pg19-standalone`, no WAN) | `5` PG 19.0 native (sequence sync, `REPACK`, `WAIT FOR LSN`) | `87` |
 | **`bench_yt_runner.sh`** (`v2.4.1`) | `benchmark_yt_cluster.csv` | All `18` (`A`–`H`, `F_wan*`, `G_conc*`) | `yt-cluster` (`cc=half`) & `yt-cluster-async` (`nodes>=0`) | `36` |
-| **`bench_pg_optimized_runner.sh`** (`v2.6.1`) | `benchmark_optimized.csv` | All `18` @ `PG_SCALE=20`, `-M prepared`, `5s` warm | All `18` topologies (incl. `cockroach-rc` non-root `bench`) | `318` |
-| **`collect_popularity.py`** + Tests | `project_popularity.csv` + `functional_limits_*.csv` | GitHub API metrics; `L1–L8` / `T11–T18` probes | `22` solutions (`19` GitHub repos); `16` matrix rows | `22` / `26` |
+| **`bench_pg_optimized_runner.sh`** (`v2.8.0`) | `benchmark_optimized.csv` | All `18` @ `PG_SCALE=20`, `-M prepared`, `5s` warm | All `23` topologies (incl. `cockroach-rc` and `pg19-*`) | `405` |
+| **`collect_popularity.py`** + Tests | `project_popularity.csv` + `functional_limits_*.csv` | GitHub API metrics, `L1–L8` / `T11–T18` probes | `22` solutions (`19` GitHub repos), `31` matrix rows | `22` / `31` |
 
 | Artifact (`assets/charts/` & `dashboard/`) | Input CSV(s) | Suites Visualized | Generator Script | Chapter Link |
 | :--- | :--- | :--- | :--- | :--- |
-| **`chart_01_tps_log_all_suites.png`** | All `6` benchmark CSVs (`17` topos) | `A`, `B1`, `C`, `E1`, `H` | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
-| **`chart_02_latency_log_all_suites.png`** | All `6` benchmark CSVs (`17` topos) | `A`, `B1`, `C`, `E1`, `F_25ms` (`avg`/`p95`) | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
-| **`chart_03_concurrency_sweep_log.png`** | `summary`+`conc`+`pg18`+`yt_cluster` | `G_conc_c1`, `c4`, `c8`, `c16`, `c32` | `scripts/generate_charts.py` | [Ch. 09 §5](#chart-03--concurrency-scalability-sweep-g_conc_c1c32-log10) |
-| **`chart_04_wan_netem_sweep_log.png`** | `summary`+`wan`+`pg18`+`yt_cluster` | `0ms` (`A`), `10ms`, `25ms`, `50ms` | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
-| **`chart_05_sysbench_profile_log.png`** | `summary`+`ext`+`pg18`+`yt_cluster` | `E_rw`, `E2_ro`, `E3_wo`, `E4_pt` | `scripts/generate_charts.py` | [Ch. 09 §5](#chart-05--sysbench-workload-profile-e1e4-log10) |
-| **`chart_06_streaming_vs_logical_vs_mm.png`** | All `6` benchmark CSVs (`17` topos) | `A`, `C`, `F_wan_netem_25ms` | `scripts/generate_charts.py` | [Ch. 10](10_streaming_vs_logical_vs_multimaster.md) |
-| **`chart_07_integrity_vs_throughput.png`** | `summary`+`pg18`+`yt_cluster` (`18` bars) | `D_hot_conflict` TPS vs drift | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
+| **`chart_01_tps_log_all_suites.png`** | All `7` baseline CSVs (`22` topos) | `A`, `B1`, `C`, `E1`, `H` | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
+| **`chart_02_latency_log_all_suites.png`** | All `7` baseline CSVs (`22` topos) | `A`, `B1`, `C`, `E1`, `F_25ms` (`avg`/`p95`) | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
+| **`chart_03_concurrency_sweep_log.png`** | `summary`+`conc`+`pg18`+`pg19`+`yt` | `G_conc_c1`, `c4`, `c8`, `c16`, `c32` | `scripts/generate_charts.py` | [Ch. 09 §5](#chart-03--concurrency-scalability-sweep-g_conc_c1c32-log10) |
+| **`chart_04_wan_netem_sweep_log.png`** | `summary`+`wan`+`pg18`+`pg19`+`yt` | `0ms` (`A`), `10ms`, `25ms`, `50ms` | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
+| **`chart_05_sysbench_profile_log.png`** | `summary`+`ext`+`pg18`+`pg19`+`yt` | `E_rw`, `E2_ro`, `E3_wo`, `E4_pt` | `scripts/generate_charts.py` | [Ch. 09 §5](#chart-05--sysbench-workload-profile-e1e4-log10) |
+| **`chart_06_streaming_vs_logical_vs_mm.png`** | All `7` baseline CSVs (`22` topos) | `A`, `C`, `F_wan_netem_25ms` | `scripts/generate_charts.py` | [Ch. 10](10_streaming_vs_logical_vs_multimaster.md) |
+| **`chart_07_integrity_vs_throughput.png`** | `summary`+`pg18`+`pg19`+`yt` (`23` bars) | `D_hot_conflict` TPS vs drift | `scripts/generate_charts.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) |
 | **`chart_08_popularity_stars_forks_log.png`** | `project_popularity.csv` (`19` repos) | Stars, forks, commits vs role | `scripts/generate_charts_v3.py` | [Ch. 11](11_ecosystem_popularity_and_vitality.md) |
 | **`chart_09_popularity_commits_activity_log.png`** | `project_popularity.csv` (`19` repos) | 12m commits vs days idle | `scripts/generate_charts_v3.py` | [Ch. 11](11_ecosystem_popularity_and_vitality.md) |
 | **`chart_10_pg18_vs_pg17_log.png`** | `summary`+`ext`+`wan` vs `benchmark_pg18.csv` | `A`, `C`, `E`, `E3`, `H`, `F_25ms` | `scripts/generate_charts_v3.py` | [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md) |
-| **`chart_11_yt_cluster_vs_multimaster_log.png`** | `yt_cluster`+`pg18`+`summary/ext/wan/conc` | `18/18` (`yt-*` vs `pg18-birep`/`pgedge`/`yb`/`crdb`) | `scripts/generate_charts_v4.py` | [Ch. 06 §7](06_empirical_test_and_benchmark_results.md) · [#18](solutions/yt_cluster_lite.md) |
-| **`chart_12_baseline_vs_optimized_log.png`** | `benchmark_optimized.csv` vs `6` baseline CSVs | `A`, `B2`, `D`, `E`, `H`, `F_25ms` (`PG_SCALE=2` vs `20`) | `scripts/generate_charts_v5.py` | [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06 §8](06_empirical_test_and_benchmark_results.md) |
-| **`chart_13_optimized_all_topologies_log.png`** | `benchmark_optimized.csv` (`318` rows) | `A`, `B1`, `C`, `E1`, `H`, `G_c1..32`, `F_0..50ms` (`18` topos) | `scripts/generate_charts_v5.py` | [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06 §8](06_empirical_test_and_benchmark_results.md) |
-| **`dashboard/index.html`** (`dashboard/*.js`) | `6` baseline + `benchmark_optimized.csv` + `4` limit + `popularity` | Dual-dataset `301` + `318` rows / `18` topos + presets | `scripts/build_dashboard.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) · [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) |
+| **`chart_11_yt_cluster_vs_multimaster_log.png`** | `yt_cluster`+`pg18`+`pg19`+`summary/ext/wan/conc` | `18/18` (`yt-*` vs `pg18-birep`/`pg19-birep`/`pgedge`/`yb`/`crdb`) | `scripts/generate_charts_v4.py` | [Ch. 06 §7](06_empirical_test_and_benchmark_results.md) · [#18](solutions/yt_cluster_lite.md) |
+| **`chart_12_baseline_vs_optimized_log.png`** | `benchmark_optimized.csv` vs `7` baseline CSVs | `A`, `B2`, `D`, `E`, `H`, `F_25ms` (`PG_SCALE=2` vs `20`) | `scripts/generate_charts_v5.py` | [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06 §8](06_empirical_test_and_benchmark_results.md) |
+| **`chart_13_optimized_all_topologies_log.png`** | `benchmark_optimized.csv` (`405` rows) | `A`, `B1`, `C`, `E1`, `H`, `G_c1..32`, `F_0..50ms` (`23` topos) | `scripts/generate_charts_v5.py` | [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) · [Ch. 06 §8](06_empirical_test_and_benchmark_results.md) |
+| **`chart_14_pg19_vs_pg18_vs_pg17_log.png`** | `summary`+`ext`+`wan`+`pg18` vs `benchmark_pg19.csv` | `A`, `C`, `E`, `E3`, `H`, `F_25ms` across PG 17/18/19 | `scripts/generate_charts_v6.py` | [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md) · [#19](solutions/pg19_native_clustering.md) |
+| **`dashboard/index.html`** (`dashboard/*.js`) | `7` baseline + `benchmark_optimized.csv` + `5` limit + `popularity` | Dual-dataset `388` + `405` rows / `23` topos + presets | `scripts/build_dashboard.py` | [Ch. 06](06_empirical_test_and_benchmark_results.md) · [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) |
 
 ### Chart 01 — Multi-Suite Throughput (`log10` TPS)
 ![Log10 Throughput Across Core Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
