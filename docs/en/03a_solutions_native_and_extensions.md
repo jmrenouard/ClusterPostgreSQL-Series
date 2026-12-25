@@ -19,6 +19,7 @@
 | **#16** | PG 17 Native Uni-Directional Logical (`pg17-logical`) | [Solution #16 — PG 17 Uni-Directional Logical](solutions/pg17_logical_unidirectional.md) | Live-benchmarked (`T3`) |
 | **#17** | PG 18.6 Native Clustering (`pg18-standalone/streaming/logical/birep`) | [Solution #17 - PG 18.6 Native Clustering](solutions/pg18_native_clustering.md) | Live-benchmarked (5 tiers, 87 rows) |
 | **#18** | YT Cluster & YT Cluster Lite (`yt-cluster`, `yt-cluster-async`) | [Solution #18 - YT Cluster & YT Cluster Lite](solutions/yt_cluster_lite.md) | Live-benchmarked (3-node 1.21.3, 22 rows) |
+| **#19** | PG 19.0 Native Clustering (`pg19-standalone/streaming/logical/birep`) | [Solution #19 - PG 19.0 Native Clustering](solutions/pg19_native_clustering.md) | Live-benchmarked (5 tiers, 87 rows) |
 
 ---
 

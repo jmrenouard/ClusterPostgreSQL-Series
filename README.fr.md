@@ -103,7 +103,7 @@ Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tuto
 
 ---
 
-## 2b. Catalogue des solutions et fiches techniques (`19` fiches FR + EN)
+## 2b. Catalogue des solutions et fiches techniques (`20` fiches FR + EN)
 
 Chaque solution étudiée dispose d'une fiche technique d'environ 1 à 2 pages A4 en français (`docs/fr/solutions/`) et en anglais (`docs/en/solutions/`). Chaque fiche inclut des schémas Mermaid, les principes internes, les modes d'implémentation, les forces/faiblesses et les métriques vérifiées.
 
@@ -130,6 +130,7 @@ Chaque solution étudiée dispose d'une fiche technique d'environ 1 à 2 pages A
 | **[#16 — PG 17 Logique Unidirectionnelle](docs/fr/solutions/pg17_logical_unidirectional.md)** | [Doc PG 17 Logique](https://www.postgresql.org/docs/17/logical-replication.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Réplication logique native unidirectionnelle par publication/abonnement (`pgoutput`, `PA/EL`) découplant stockage et versions majeures (`N3`, upgrades sans coupure). |
 | **[#17 — Clustering Natif PostgreSQL 18.6 (AIO, uuidv7, Streaming & Logique)](docs/fr/solutions/pg18_native_clustering.md)** | [Doc PG 18](https://www.postgresql.org/docs/18/index.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Pile cible native PG 18.6 sur les 5 niveaux ajoutant AIO `worker`, `data_checksums=on`, clés `uuidv7()` actif-actif, 7 compteurs `confl_*`, `substream=p` et report `42601` de synchro des séquences. |
 | **[#18 — YT Cluster & YT Cluster Lite](docs/fr/solutions/yt_cluster_lite.md)** | [Aperçu YT](https://dbinvent.com/30p) · [Docker Hub](https://hub.docker.com/r/dbinvent/yt) · [agent.md](https://dbinvent.com/agent.md) · [Jepsen](https://dbinvent.com/cluster/articles/jepsen) | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) | PG 18 non modifié + triggers + daemon Rust `ytserv` XA 2PC (`cc=half`), dérive zéro (`55409`/`40001`), réversibilité `DROP EXTENSION` ; feuille/ext embarquée MIT vs `dbinvent/yt` PolyForm/Commercial. |
+| **[#19 — Clustering Natif PostgreSQL 19.0 (Séquences, REPACK, WAIT & AIO)](docs/fr/solutions/pg19_native_clustering.md)** | [Doc PG 19](https://www.postgresql.org/docs/19/index.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Pile cible native PG 19.0 sur les 5 niveaux ajoutant `wal_level` dynamique, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, AIO adaptative et `max_locks=128`. |
 
 ---
 

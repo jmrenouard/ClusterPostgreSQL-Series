@@ -84,7 +84,7 @@ class TestTier3And4ParityAndNavigation(unittest.TestCase):
 
     def test_tier3_csv_parity_p99_and_reference(self) -> None:
         topos = {r["topology"].strip() for r in self.summary_rows}
-        self.assertEqual((len(BENCH) + len(EXTRA_BENCH) + len(REF), {k for ks in BENCH.values() for k in ks}, len(topos)), (19, topos, 11))
+        self.assertEqual((len(BENCH) + len(EXTRA_BENCH) + len(REF), {k for ks in BENCH.values() for k in ks}, len(topos)), (20, topos, 11))
         by_t: dict[str, list[dict[str, str]]] = {}
         for r in self.summary_rows:
             by_t.setdefault(r["topology"].strip(), []).append(r)

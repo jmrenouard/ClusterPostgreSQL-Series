@@ -108,7 +108,7 @@ See the [Diataxis Documentation Portal](docs/index.md) for a goal-based map acro
 
 ---
 
-## Solutions Catalog & Architecture Sheets (`19` EN + FR Deep Dives)
+## Solutions Catalog & Architecture Sheets (`20` EN + FR Deep Dives)
 
 Every evaluated solution has an EN (`docs/en/solutions/`) and FR (`docs/fr/solutions/`) sheet. Each sheet provides Mermaid diagrams, modes, strengths, weaknesses, and verified metrics or exclusion baselines.
 
@@ -135,6 +135,7 @@ Every evaluated solution has an EN (`docs/en/solutions/`) and FR (`docs/fr/solut
 | **[#16 — PG 17 Uni-Directional Logical](docs/en/solutions/pg17_logical_unidirectional.md)** | [PG 17 Logical Docs](https://www.postgresql.org/docs/17/logical-replication.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Built-in PG 17 `pgoutput` publish/subscribe row replication (`PA/EL`) decoupling storage and major versions (`T3`, zero-downtime upgrades, selective filtering). |
 | **[#17 - PostgreSQL 18.6 Native Clustering (AIO, uuidv7, Streaming & Logical)](docs/en/solutions/pg18_native_clustering.md)** | [PG 18 Docs](https://www.postgresql.org/docs/18/index.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Core PG 18.6 target stack across all 5 native tiers adding AIO `worker`, default `data_checksums=on`, native `uuidv7()` active-active PKs, 7 `confl_*` counters, `substream=p`, and `42601` sequence sync deferral. |
 | **[#18 - YT Cluster & YT Cluster Lite](docs/en/solutions/yt_cluster_lite.md)** | [YT Overview](https://dbinvent.com/30p) / [Docker Hub](https://hub.docker.com/r/dbinvent/yt) / [agent.md](https://dbinvent.com/agent.md) / [Jepsen](https://dbinvent.com/cluster/articles/jepsen) | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) | Unmodified PG 18 + row triggers + Rust `ytserv` XA 2PC (`cc=half`), zero drift (`55409`/`40001`), `DROP EXTENSION` reversibility; MIT embedded leaf/ext vs `dbinvent/yt` PolyForm/Commercial. |
+| **[#19 - PostgreSQL 19.0 Native Clustering (Sequences, REPACK, WAIT & AIO)](docs/en/solutions/pg19_native_clustering.md)** | [PG 19 Docs](https://www.postgresql.org/docs/19/index.html) | [`postgres/postgres`](https://github.com/postgres/postgres) | Core PG 19.0 target stack across all 5 native tiers adding dynamic `wal_level`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`, `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, adaptive AIO, and `max_locks=128`. |
 
 ---
 

@@ -17,6 +17,7 @@ Ce chapitre analyse les solutions directement ancrées dans le noyau ou l'API C 
 | **#16** | PG 17 Logique unidirectionnelle native (`pg17-logical`) | [#16 — PG 17 Logique unidirectionnelle](solutions/pg17_logical_unidirectional.md) | Benchmarké (`N3`) |
 | **#17** | PG 18.6 Clustering Natif (`pg18-standalone/streaming/logical/birep`) | [#17 — Clustering Natif PG 18.6](solutions/pg18_native_clustering.md) | Benchmarké (5 niveaux, 87 lignes) |
 | **#18** | YT Cluster & YT Cluster Lite (`yt-cluster`, `yt-cluster-async`) | [#18 — YT Cluster & YT Cluster Lite](solutions/yt_cluster_lite.md) | Benchmarké (3 nœuds 1.21.3, 22 lignes) |
+| **#19** | PG 19.0 Clustering Natif (`pg19-standalone/streaming/logical/birep`) | [#19 — Clustering Natif PG 19.0](solutions/pg19_native_clustering.md) | Benchmarké (5 niveaux, 87 lignes) |
 
 ---
 
