@@ -56,7 +56,7 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | **`pgedge` (Default LWW)** | `1,989.65` | `4.00` (`6.05`) | `1,507,909` | `1,260,100` (all 3) | **`-247,809`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
 | **`pgedge-delta-apply`** | **`2,050.63`** | `3.88` (`5.71`) | `1,557,577` | `1,557,577` (all 3) | **`0`** | **`PASS_CONVERGED` (CRDT)** |
 | **`bucardo`** | `982.18` | `8.14` (`17.52`) | `747,939` | `381,141` (both) | **`-366,798`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
-| **`citus`** | `1,691.45` | `4.72` (`6.72`) | `1,283,370` | `1,283,370` | `0` | `PASS_CONVERGED` |
+| **`citus`** | `1,381.76` | `5.78` (`8.78`) | `1,052,350` | `1,052,350` | `0` | `PASS_CONVERGED` |
 | **`yugabyte`** | `832.65` | `9.59` (`15.14`) | `624,295` | `624,295` | `0` | `PASS_CONVERGED` |
 | **`cockroach`** | `471.61` | `16.91` (`34.17`) | `359,402` | `359,402` | `0` | `PASS_CONVERGED` |
 
