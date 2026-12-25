@@ -92,7 +92,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `E3_sysbench_oltp_wo` | 8 / 12s | 563.34 | 3402.62 | 14.17 / 0 / 21.89 | 6777 (68) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 19831.34 | 19831.34 | 0.8 / 0 / 1.42 | 238537 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 2040.36 | N/A | 3.905 / 2.015 / 6.134 | 24446 (0) | 0 | `PASS_CONVERGED` |
-| `F_wan_netem_25ms` | 8 / 15s | 21.67 | N/A | 364.812 / 138.872 / 633.963 | 332 (0) | 0 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` | 8 / 15s | 18.84 | N/A | 420.524 / 214.947 / 863.507 | 288 (0) | 0 | `PASS_NETEM_25MS` |
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -103,9 +103,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `G_conc_c8` (8s) | 8 cl | 268.71 | 29.66 / 20.253 / 71.539 | 2154 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 264.65 | 60.028 / 54.883 / 170.4 | 2131 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 260.76 | 121.122 / 117.985 / 343.094 | 2104 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 44.37 | 179.145 / 76.089 / 355.182 | 537 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 21.67 | 364.812 / 138.872 / 633.963 | 332 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 8.84 | 876.664 / 408.462 / 1486.044 | 113 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 43.93 | 180.805 / 96.104 / 382.264 | 533 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 18.84 | 420.524 / 214.947 / 863.507 | 288 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 10.28 | 760.148 / 344.968 / 1527.651 | 130 | `PASS_NETEM_50MS` |
 
 ### Table C — Functional Limits (`F1`, `L1–L8`) & Extended Probes (`T11–T18`)
 
