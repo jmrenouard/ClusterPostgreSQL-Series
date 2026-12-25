@@ -38,7 +38,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
 2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`907.42 TPS`), and `bucardo` (`816.62 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,004.79` / `1,017.54` / `991.07 TPS`) because async writers skipped locks. That corrupted balances by `+44,992`, `-41,154`, and `-308,387` units! Notably, `pg-birep` did not even converge (`node1: 678,983` vs `node2: 593,871` vs expected `633,991`).
 3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–40,866 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`15,924.95 TPS`), YugabyteDB (`11,582.07 TPS`), and CockroachDB (`13,185.54 TPS`).
-4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`4.1x`** on Suite A (`172.04` vs `42.08 TPS`). CockroachDB logged `44` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 625.04 ms` in Suite A).
+4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`1.2x`** on Suite A (`172.04` vs `145.25 TPS`). CockroachDB logged `167` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 203.45 ms` in Suite A).
 
 ---
 
@@ -81,7 +81,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | **`bucardo`** | `874.65` | `17,548.76` (`11.45`) | `62` | `642.69` | **`514.83`** (`43.33`) | `-19.9%` |
 | **`citus`** | `72.58` | `1,456.92` (`132.49`) | `6` (of `1,466`; `1,460` comm.) | `292.14` | **`18.84`** (`863.51`) | **`-93.6%`** |
 | **`yugabyte`** | `115.72` | `2,315.19` (`90.78`) | **`1`** (of `2,326`; `2,325` comm.) | `172.04` | **`6.85`** (`2,984.07`) | **`-96.0%`** |
-| **`cockroach`** | `44.84` | `1,531.47` (`502.20`) | **`685`** (of `1,587`; `902` comm.) | `42.08` | **`10.06`** (`2,930.54`) | **`-76.1%`** |
+| **`cockroach`** | `44.84` | `1,531.47` (`502.20`) | **`685`** (of `1,587`; `902` comm.) | `145.25` | **`10.06`** (`2,930.54`) | **`-93.1%`** |
 
 ### Two Critical Production Realities Exposed by Suites E & F
 
@@ -89,7 +89,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.6%` (`18.84 TPS`, `avg = 420.52 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
-   - `yugabyte` (`6.85 TPS`, `avg = 1,131.76 ms`, `p95 = 2,984.07 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.0%` and `-76.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
+   - `yugabyte` (`6.85 TPS`, `avg = 1,131.76 ms`, `p95 = 2,984.07 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.0%` and `-93.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
    - Asynchronous `PA/EL` systems (`pg17-logical` `755.98 TPS`, `pgedge` `713.82 TPS`, `pg-birep` `617.50 TPS`, `bucardo` `514.83 TPS`) committed locally without waiting for WAN round-trips.
 
 ---
@@ -127,13 +127,13 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
 | **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `115.72` | `381.18` | `12,080.84` | **`3,098.21`** | `16.05->6.85->3.36` | `83.08->174.11->102.56` |
-| **`cockroach`** (`Pebble Raft`) | `42.08` | `60.35` | `74.17` (`0`) | `471.61` (`0`) | `13,185.54` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
+| **`cockroach`** (`Pebble Raft`) | `145.25` | `60.35` | `74.17` (`0`) | `471.61` (`0`) | `13,185.54` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
 ### Four Empirical Takeaways for YT Cluster
 1. **Sync vs Async Within YT Cluster:** Switching from `cc=half` to `cc=nodes>=0` speeds writes **`2.0x` to `5.1x`** (`A` `20.63->41.45`, `B2` `10.69->55.03`, `D` `67.76->163.01`, `E1` `28.48->124.05`, `E3` `26.43->133.55 TPS`) with **`0` drift**. Trade-offs include higher retry churn (`2,173` in `B2`) and `RPO > 0` async exposure.
-2. **Reads Match Native PG (`177k` `E4`), Writes Trail Raft on LAN:** Native local reads hit **`177,442.88 TPS`** (`E4`) and `48,787.74 TPS` (`C`, `13.4x` CockroachDB on `E4`). Trigger + Rust `ytserv` checkin caps `yt-cluster` (`cc=half`) below CockroachDB on `A` (`20.63` vs `42.08 TPS`) and `~11x` below YugabyteDB on `D` (`67.76` vs `741.05`). Still, YT keeps `0` drift unlike `pg18-birep` (`-94,889`) or `pgedge` LWW (`-247,809`).
+2. **Reads Match Native PG (`177k` `E4`), Writes Trail Raft on LAN:** Native local reads hit **`177,442.88 TPS`** (`E4`) and `48,787.74 TPS` (`C`, `13.4x` CockroachDB on `E4`). Trigger + Rust `ytserv` checkin caps `yt-cluster` (`cc=half`) below CockroachDB on `A` (`20.63` vs `145.25 TPS`) and `~11x` below YugabyteDB on `D` (`67.76` vs `741.05`). Still, YT keeps `0` drift unlike `pg18-birep` (`-94,889`) or `pgedge` LWW (`-247,809`).
 3. **WAN `ytserv` Leader Affinity & `SQLSTATE 55000` `recon` Quarantine:** At `10/25/50ms` WAN, `yt-cluster` (`cc=half`) drops to `2.25 -> 1.41 TPS`, while `yt-cluster-async` still calls the Leader (`8.47 -> 4.78 -> 2.90 TPS`). Under `cc=nodes>=0`, running `E3` on reused post-`E1` tables triggered `SQLSTATE 55000` (`recon` blocked). Isolated table prep reached **`133.55 TPS`** (`0` drift).
 4. **Full 17-Topology Visual Traceability:** All 17 topologies render across [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17` + `PG18` + `YT`). Interactive filtering uses the **`YT vs Multi-Master`** preset in [`dashboard/index.html`](../../dashboard/index.html) with CSV lineage in [Chapter 09](09_benchmarks_methodology_and_charts.md).
 
@@ -153,7 +153,7 @@ In `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner.s
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` faster), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (1-shard colocation; `4x25k` scan `+5.8%`) |
 | **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.75x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
-| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `42.08` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`7.32x`** (`p95 625.042->51.183ms`), **`9.08x`** using HAProxy `:15480` |
+| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`9.08x`** using HAProxy `:15480` |
 | **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `44.84` (`fl=685`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`3.43x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` `40001` retries) |
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` avg / `0.21ms` `p95` (`E4`) |
 
