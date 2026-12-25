@@ -7,7 +7,7 @@
 [OK] Mesh replicating on pgedge_node3 (2/2 peers)
 [OK] accounts schema + delta_apply replicated to pgedge_node2
 [OK] accounts schema + delta_apply replicated to pgedge_node3
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: <builtin: TPC-B (sort of)>
 scaling factor: 2
 query mode: simple
@@ -15,16 +15,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 11122
+number of transactions actually processed: 13310
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 14.387 ms
-initial connection time = 21.277 ms
-tps = 556.064384 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 12.017 ms
+initial connection time = 20.053 ms
+tps = 665.727679 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_d1.sql
 scaling factor: 1
 query mode: simple
@@ -32,16 +32,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 3471
+number of transactions actually processed: 9063
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 23.061 ms
-initial connection time = 14.818 ms
-tps = 173.449469 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 8.819 ms
+initial connection time = 26.391 ms
+tps = 453.560064 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_d2.sql
 scaling factor: 1
 query mode: simple
@@ -49,16 +49,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 3473
+number of transactions actually processed: 9068
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 23.055 ms
-initial connection time = 12.825 ms
-tps = 173.495693 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 8.813 ms
+initial connection time = 28.053 ms
+tps = 453.855489 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
 query mode: simple
@@ -66,16 +66,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 8162
+number of transactions actually processed: 10164
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.798 ms
-initial connection time = 15.479 ms
-tps = 408.250563 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 7.863 ms
+initial connection time = 23.766 ms
+tps = 508.680983 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_ov.sql
 scaling factor: 1
 query mode: simple
@@ -83,16 +83,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 8204
+number of transactions actually processed: 10168
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 9.747 ms
-initial connection time = 14.384 ms
-tps = 410.402534 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 7.861 ms
+initial connection time = 24.212 ms
+tps = 508.863829 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: <builtin: select only>
 scaling factor: 2
 query mode: simple
@@ -100,16 +100,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 540536
+number of transactions actually processed: 406438
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 0.296 ms
-initial connection time = 21.918 ms
-tps = 27055.455786 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 0.393 ms
+initial connection time = 28.006 ms
+tps = 20349.056834 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: <builtin: select only>
 scaling factor: 2
 query mode: simple
@@ -117,16 +117,16 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 20 s
-number of transactions actually processed: 540910
+number of transactions actually processed: 406033
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 0.296 ms
-initial connection time = 19.450 ms
-tps = 27069.530976 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 0.394 ms
+initial connection time = 27.903 ms
+tps = 20323.529295 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -134,16 +134,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 17098
+number of transactions actually processed: 14867
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 3.506 ms
-initial connection time = 14.611 ms
-tps = 1140.800907 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 4.031 ms
+initial connection time = 21.203 ms
+tps = 992.391355 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -151,16 +151,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 17077
+number of transactions actually processed: 14941
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 3.511 ms
-initial connection time = 14.219 ms
-tps = 1139.310136 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 4.011 ms
+initial connection time = 20.995 ms
+tps = 997.255195 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -168,16 +168,16 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 13776
+number of transactions actually processed: 15333
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 4.353 ms
-initial connection time = 14.603 ms
-tps = 918.964673 (without initial connection time)
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+latency average = 3.909 ms
+initial connection time = 18.880 ms
+tps = 1023.329756 (without initial connection time)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: /tmp/s_hot.sql
 scaling factor: 1
 query mode: simple
@@ -185,15 +185,15 @@ number of clients: 4
 number of threads: 2
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 13769
+number of transactions actually processed: 15395
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 4.354 ms
-initial connection time = 14.780 ms
-tps = 918.676665 (without initial connection time)
+latency average = 3.894 ms
+initial connection time = 18.257 ms
+tps = 1027.296458 (without initial connection time)
 sysbench 1.0.20 (using system LuaJIT 2.1.1700206165)
 
 Running the test with following options:
@@ -207,31 +207,31 @@ Threads started!
 
 SQL statistics:
     queries performed:
-        read:                            251272
-        write:                           71394
-        other:                           36066
-        total:                           358732
-    transactions:                        17834  (888.56 per sec.)
-    queries:                             358732 (17873.46 per sec.)
-    ignored errors:                      114    (5.68 per sec.)
+        read:                            270494
+        write:                           76963
+        other:                           38801
+        total:                           386258
+    transactions:                        19240  (961.57 per sec.)
+    queries:                             386258 (19304.29 per sec.)
+    ignored errors:                      81     (4.05 per sec.)
     reconnects:                          0      (0.00 per sec.)
 
 General statistics:
-    total time:                          20.0699s
-    total number of events:              17834
+    total time:                          20.0081s
+    total number of events:              19240
 
 Latency (ms):
-         min:                                    4.30
-         avg:                                    8.99
-         max:                                  160.89
-         95th percentile:                       15.27
-         sum:                               160328.54
+         min:                                    6.01
+         avg:                                    8.31
+         max:                                  104.02
+         95th percentile:                       10.09
+         sum:                               159955.41
 
 Threads fairness:
-    events (avg/stddev):           2229.2500/8.91
-    execution time (avg/stddev):   20.0411/0.02
+    events (avg/stddev):           2405.0000/3.46
+    execution time (avg/stddev):   19.9944/0.00
 
-pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 17.12)
+pgbench (17.11 (Debian 17.11-1.pgdg13+2), server 19.0)
 transaction type: <builtin: TPC-B (sort of)>
 scaling factor: 2
 query mode: simple
@@ -239,13 +239,13 @@ number of clients: 8
 number of threads: 4
 maximum number of tries: 100
 duration: 15 s
-number of transactions actually processed: 9737
+number of transactions actually processed: 10694
 number of failed transactions: 0 (0.000%)
 number of serialization failures: 0 (0.000%)
 number of deadlock failures: 0 (0.000%)
 number of transactions retried: 0 (0.000%)
 total number of retries: 0
-latency average = 12.369 ms
-initial connection time = 17.569 ms
-tps = 646.766341 (without initial connection time)
+latency average = 11.207 ms
+initial connection time = 30.065 ms
+tps = 713.821708 (without initial connection time)
 === [pgedge] Down ===
