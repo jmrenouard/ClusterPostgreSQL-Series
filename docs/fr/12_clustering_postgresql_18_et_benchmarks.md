@@ -63,14 +63,14 @@ $$
 | :--- | :---: | :---: | :--- |
 | `confl_insert_exists` | `0` (`23505` sur sonde) | `0` (`23505` sur sonde) | Collision `SERIAL` + `UNIQUE(email)` rejetée (`SQLSTATE 23505`) avant incrément |
 | `confl_update_origin_differs` | **0** | **1** | *Lost Update* concurrent `+100/-30` comptabilisé sur `pg18-birep` |
-| `confl_update_missing` | **1** | **1** | `T12` `UPDATE` vs `DELETE` (`logical` diverge, `birep` converge vers `DELETED`) |
+| `confl_update_missing` | **1** | **1** | `T12` `UPDATE` vs `DELETE` (`logical` diverge ; `birep` converge vers `DELETED`) |
 | `confl_delete_missing` | **1** | **1** | `DELETE` distant sur une ligne déjà supprimée côté abonné |
 | `confl_delete_origin_differs` | 0 | **0** | Testé avec `confl_delete_missing` lors de la sonde `T12` |
 | `confl_multiple_unique_conflicts` *(PG 18)* | 0 | **0** | Colonne PG 18 présente dans `pg_stat_subscription_stats` |
 
 Résultats clés `L1-L8` / `T11-T18` (`results/functional_limits_pg18.csv`) :
 - **`T11` Bulk 10k :** `pg18-logical` mène à **`85 858 lignes/s`** (`116 ms`, rattrapage `293,8 ms`), devant `pg18-async-streaming` `80 729` (`124 ms`, `97,2 ms`), `pg18-birep` `80 019` (`125 ms`, `301,6 ms`), `pg18-standalone` `76 240` (`131 ms`) et `pg18-sync-streaming` `74 175` (`135 ms`, `115,5 ms`).
-- **`T13` Course FK inter-nœuds :** `pg18-standalone`, `pg18-logical` et `pg18-birep` valident **`10/10`** (`0` erreur FK), tandis que le streaming bloque l'écriture (`25006x10`).
+- **`T13` Course FK inter-nœuds :** `pg18-standalone`, `pg18-logical` et `pg18-birep` valident **`10/10`** (`0` erreur FK), tandis que le streaming rejette l'écriture (`25006x10`).
 - **`T14` / `T15` / `T16` / `T17` :** Tous valident `T14` bit-identique (`md5=00493e3a`, `BYTEA` `65 536 o`, `JSONB`, UTF-8). Le lag RAW `T15` mesure `0,81/1,29 ms` (`standalone`), `3,99/4,84 ms` (`async`), `0,79/1,23 ms` (`sync`), `0,83/1,72 ms` (`logical`) et `0,79/1,30 ms` (`birep`). Tous passent `T16` (`RPO=0`, `21/21`) et `T17` (`NO_DIRTY_READ`, `87-102 ms`).
 - **`T18` Séquences & `L7` WAL :** Le streaming garde `66|true` (`next_id=67`, sync gèle sur `wait_event=SyncRep`). `pg18-logical` et `pg18-birep` laissent les séquences distantes à `1|false` -> **`SQLSTATE 23505`** (résolu en [Ch. 15 PG 19.0](15_clustering_postgresql_19_et_benchmarks.md)).
 
@@ -96,27 +96,27 @@ Les 87 mesures PG 18.6 tournent séquentiellement à `PG_SCALE=2` dans le harnai
 
 | Paire | `E_oltp_rw` TPS | `E2_oltp_ro` TPS | `E3_oltp_wo` TPS | `E4_point_select` QPS | `T11` Bulk 10k (`lignes/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`standalone`** | 1 046,67 / 1 129,51 | **2 000,88** / 1 774,04 (+12,8 %) | 1 382,15 / 1 784,36 | 130 850,73 / 143 147,96 | **80 108** / 52 496 (+52,6 %) |
-| **`async-streaming`** | **980,72** / 962,84 | 1 706,90 / 1 804,13 | **1 809,82** / 1 569,06 (+15,3 %) | 126 416,90 / 148 022,41 | **87 903** / 28 693 (**3,06x**) |
-| **`sync-streaming`** | 767,63 / 819,36 | **1 869,54** / 1 693,64 (+10,4 %) | **1 184,57** / 370,71 (**3,20x**) | 122 246,91 / 124 105,25 | **75 629** / 39 697 (+90,5 %) |
-| **`logical`** | **1 027,84** / 595,81 (+72,5 %) | 1 517,26 / 1 806,08 | **1 582,39** / 801,11 (**+97,5 %**) | 131 542,35 / 146 564,77 | **69 827** / 52 816 (+32,2 %) |
-| **`birep`** | 1 055,55 / 1 105,32 | **2 053,07** / 1 658,72 (+23,8 %) | **1 492,99** / 1 308,81 (+14,1 %) | **146 907,74** / 141 203,99 | **70 470** / 65 881 (+7,0 %) |
+| **`standalone`** | 1 047,13 / 1 064,38 | **2 007,44** / 1 515,02 (+32,5 %) | 1 890,07 / 2 167,33 | **131 618,05** / 119 469,95 | 76 240 / 86 468 (-11,8 %) |
+| **`async-streaming`** | **943,75** / 849,55 (+11,1 %) | **1 997,26** / 1 722,65 (+15,9 %) | **1 547,64** / 1 232,97 (+25,5 %) | **132 902,93** / 117 421,55 | 80 729 / 81 101 (-0,5 %) |
+| **`sync-streaming`** | **704,41** / 663,82 (+6,1 %) | **2 000,64** / 1 543,31 (+29,6 %) | **1 163,78** / 926,85 (+25,6 %) | **136 051,28** / 105 757,24 | 74 175 / 76 666 (-3,2 %) |
+| **`logical`** | 853,18 / 858,97 (-0,7 %) | **1 974,80** / 1 694,81 (+16,5 %) | 1 632,25 / 1 859,22 (-12,2 %) | **137 984,61** / 107 316,38 | **85 858** / 83 460 (+2,9 %) |
+| **`birep`** | **1 076,80** / 882,73 (+22,0 %) | **1 981,37** / 1 235,16 (+60,4 %) | **2 009,80** / 1 872,31 (+7,3 %) | **135 820,26** / 91 698,16 | **80 019** / 61 788 (+29,5 %) |
 
 ### 3.3 Balayages WAN (`10 / 25 / 50 ms`) et Concurrence (`c = 1, 4, 8, 16, 32`)
 
 | Paire | WAN `10/25/50ms` PG 18 | WAN `10/25/50ms` PG 17 | Conc `c=1/4/8/16/32` PG 18 | Conc `c=1/4/8/16/32` PG 17 |
 | :--- | :---: | :---: | :---: | :---: |
-| **`standalone`** | N/A | N/A | 308,6 / 753,5 / 832,5 / 692,8 / 813,9 | 298,4 / 525,0 / 630,2 / 739,6 / 801,3 |
-| **`async-streaming`** | 617,0 / 554,9 / 408,0 | 587,2 / 599,6 / 619,4 | 399,7 / 586,1 / 651,5 / 634,1 / 624,9 | 336,8 / 545,9 / 577,7 / 624,8 / 571,6 |
-| **`sync-streaming`** | 113,7 / 41,6 / 25,6 | 121,8 / 57,0 / 25,8 | 286,8 / 315,1 / 307,0 / 425,2 / 305,2 | 89,9 / 238,2 / 410,8 / 424,7 / 425,0 |
-| **`logical`** | **683,3 / 844,1 / 721,6** | 636,6 / 654,1 / 395,5 | 407,6 / 788,6 / 718,2 / 736,4 / 627,7 | 306,1 / 731,1 / 736,3 / 596,1 / 706,7 |
-| **`birep`** | **763,8 / 747,4 / 782,6** | 274,5 / 824,0 / 223,3 | **334,7 / 689,2 / 799,8 / 790,5 / 721,5** | 201,0 / 196,6 / 162,4 / 337,6 / 254,4 |
+| **`standalone`** | N/A | N/A | **416,0 / 811,8 / 918,4 / 781,5 / 823,4** | 407,8 / 788,1 / 756,0 / 739,8 / 782,8 |
+| **`async-streaming`** | **681,6 / 556,8 / 664,4** | 541,2 / 567,8 / 462,8 | **373,6 / 563,5 / 629,4 / 666,0 / 526,1** | 335,9 / 560,9 / 525,3 / 622,6 / 539,3 |
+| **`sync-streaming`** | **132,0 / 51,7 / 29,2** | 122,2 / 60,1 / 17,7 | **259,0 / 487,8 / 463,8 / 387,3 / 402,0** | 215,6 / 291,5 / 410,5 / 401,1 / 295,5 |
+| **`logical`** | **783,2 / 735,0 / 837,9** | 796,5 / 756,0 / 773,3 | **393,5 / 697,5 / 804,7 / 776,8 / 806,3** | 334,6 / 542,3 / 706,8 / 691,7 / 776,6 |
+| **`birep`** | **756,3 / 814,6 / 779,0** | 710,6 / 765,9 / 717,1 | 370,9 / 668,3 / 742,4 / 691,4 / 785,4 | 391,1 / 795,3 / 694,8 / 788,8 / 809,3 |
 
 ### Synthèse des performances
 
-1. **Gains nets de PG 18.6 :** `substream=p`, `uuidv7()` et le groupement I/O accélèrent `H_append_only` (`pg18-birep` **3,30x**, `pg18-logical` **+85,1 %**, `pg18-sync` **+35,3 %**). En `sysbench` écriture, `pg18-sync` `E3` gagne **3,20x** et `pg18-logical` **+72,5 %** (`E`) / **+97,5 %** (`E3`), avec `c=8` (**4,92x**), WAN `50 ms` (**3,50x**) et `T11` (+7 % à **3,06x**).
-2. **Coût honnête sur micro-OLTP chaud :** Sur petites écritures en cache (`A`/`B1`/`B2`) et `C`, `data_checksums=on` et `io_method=worker` réduisent les pointes de `-8,5 %` à `-41 %`. Ce retrait concorde avec PG 17 (`checksums=off`, `sync`) et la sonde A/B (`290,75` vs `323,98 TPS`).
-3. **Lois physiques inchangées :** `pg18-sync-streaming` chute de `-94,9 %` à `50 ms` WAN (`25,60 TPS`, `p95 = 766,21 ms`). `pg18-birep` diverge encore sur chevauchement (`B2` `-338`, `D` `-83 252`).
+1. **Gains étendus de PG 18.6 :** `substream=p`, `uuidv7()` et le groupement I/O accélèrent `C` (`+21,4 %` à `+34,0 %`), `E2` (`+15,9 %` à `+60,4 %`) et `E4` (`131,6k–138,0k QPS`). En écriture, `pg18-logical` progresse en `B1` (`+73,7 %`) et `H` (`+22,3 %`, `3 635,17 TPS`), tandis que `pg18-birep` mène en `A` (`841,13`), `B2` (`1 244,22`) et `T11` (`+29,5 %`).
+2. **Coût honnête sur micro-écritures :** `data_checksums=on` + IPC `worker` réduisent légèrement certains pics purs (`pg18-birep` `H` `-11,9 %`, `pg18-logical` `E3` `-12,2 %`, `pg18-standalone` `E3` `-12,8 %`), en phase avec la sonde A/B (`290,75` vs `323,98 TPS`).
+3. **Lois physiques inchangées :** `pg18-sync-streaming` chute de `-94,3 %` à `50 ms` WAN (`29,23 TPS`, `p95 = 727,62 ms`). `pg18-birep` diverge encore sur chevauchement (`B2` `+25 929`, `D` `-94 889`).
 
 ---
 
@@ -126,18 +126,18 @@ Les 87 mesures PG 18.6 tournent séquentiellement à `PG_SCALE=2` dans le harnai
 
 1. **Stockage conteneur :** Monter `/var/lib/postgresql` et résoudre `$PGDATA` (`/var/lib/postgresql/18/docker`) dans `pg_basebackup` et Patroni.
 2. **Checksums et AIO :** Activer les checksums avant `pg_upgrade` (`pg_checksums --enable`). Garder `io_method=worker` en mixte ou scans. Tester `sync` en micro-OLTP RAM et ouvrir `io_uring` dans seccomp avant bascule.
-3. **Séquences manuelles :** Avant PG 19, exécuter le script `setval()` (Ch. 10, §5.2) sur chaque bascule logique pour éviter `SQLSTATE 23505`.
+3. **Séquences manuelles sur PG 18 :** Avant [PG 19.0 (`Ch. 15`)](15_clustering_postgresql_19_et_benchmarks.md), exécuter le script `setval()` (Ch. 10, §5.2) sur chaque bascule logique pour éviter `SQLSTATE 23505`.
 
 ### 4.2 Frontière honnête : PG 18 natif vs extensions et SQL distribué
 
 | Besoin cible | PG 18 natif suffisant ? | Architecture recommandée |
 | :--- | :---: | :--- |
-| HA mono-primaire (`RPO=0` métro, parité PG) | **Oui** | **Streaming PG 18 + Patroni** (`pg18-sync` +21,6 % `A`, +90,5 % `T11`) |
-| Upgrade majeur sans coupure / flux filtrés | **Oui (avec `setval`)** | **Logique PG 18** (`substream=p`, `pubgencols=s`, +72,5 % `E`, +85,1 % `H`) |
-| Actif-actif append-only / clés disjointes | **Oui (`uuidv7()`)** | **Birep PG 18 (`origin=none`) + `uuidv7()` + `confl_*`** (2 066,70 TPS, 0 clash PK) |
-| Compteurs chevauchants, LWW, Auto-DDL, 3+ nœuds | **Non** | **pgEdge Spock 5 (`delta_apply` CRDT)** ou **EDB PGD** (PG 18 dérive -83 252 en D) |
-| ACID `RPO=0` global, `UNIQUE` global, FK inter-nœuds | **Non** | **YugabyteDB** ou **CockroachDB** (`pg18-birep` subit `23505` et `T13` `23503x8`) |
+| HA mono-primaire (`RPO=0` métro, parité PG) | **Oui** | **Streaming PG 18 + Patroni** (`pg18-sync` +5,4 % `A`, `46,5k` `C` QPS) |
+| Upgrade majeur sans coupure / flux filtrés | **Oui (avec `setval`)** | **Logique PG 18** (`substream=p`, `pubgencols=s`, +73,7 % `B1`, +22,3 % `H`) |
+| Actif-actif append-only / clés disjointes | **Oui (`uuidv7()`)** | **Birep PG 18 (`origin=none`) + `uuidv7()` + `confl_*`** (1 988,61 TPS `H`, 0 clash PK) |
+| Compteurs chevauchants, LWW, Auto-DDL, 3+ nœuds | **Non** | **pgEdge Spock 5 (`delta_apply` CRDT)** ou **EDB PGD** (PG 18 dérive -94 889 en D) |
+| ACID `RPO=0` global, `UNIQUE` global, FK inter-nœuds | **Non** | **YugabyteDB** ou **CockroachDB** (`pg18-birep` reste exposé au piège séquences `23505`) |
 
 ---
 
-**Navigation :** [Index](../../README.fr.md) · [Ch. 09 — Méthodologie & Graphiques Log10](09_methodologie_benchmarks_et_graphiques.md) · [Ch. 10 — Streaming vs Logique vs Multi-Maîtres](10_comparatif_streaming_logique_multimaster.md) · [Ch. 11 — Popularité et Vitalité](11_popularite_et_vitalite_ecosysteme.md) · [English version](../en/12_postgresql_18_clustering_and_benchmarks.md)
+**Navigation :** [Index](../../README.fr.md) · [Ch. 09 — Méthodologie & Graphiques Log10](09_methodologie_benchmarks_et_graphiques.md) · [Ch. 10 — Streaming vs Logique vs Multi-Maîtres](10_comparatif_streaming_logique_multimaster.md) · [Ch. 11 — Popularité et Vitalité](11_popularite_et_vitalite_ecosysteme.md) · [Ch. 15 — Clustering PG 19.0](15_clustering_postgresql_19_et_benchmarks.md) · [English version](../en/12_postgresql_18_clustering_and_benchmarks.md)
