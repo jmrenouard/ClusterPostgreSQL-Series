@@ -68,21 +68,21 @@ pg18-logical,G_conc_c4,2,4,8,697.48,N/A,5.717,4.544,9.939,5572,0,0,PASS,0,c=4 j=
 pg18-logical,G_conc_c8,2,8,8,804.66,N/A,9.924,6.973,23.608,6429,0,0,PASS,0,c=8 j=4
 pg18-logical,G_conc_c16,2,16,8,776.84,N/A,20.548,20.562,58.026,6207,0,0,PASS,0,c=16 j=4
 pg18-logical,G_conc_c32,2,32,8,806.31,N/A,39.522,41.59,124.134,6435,0,0,PASS,0,c=32 j=4
-pg18-birep,A_single_rw,2,8,15,514.28,N/A,15.53,14.348,40.902,7713,0,0,PASS_CONVERGED,0,d=187686 acc=187686/187686 h=7713/7713
-pg18-birep,B1_disjoint_rw,2,8,15,417.18,N/A,19.151,18.981,54.956,6254,0,0,PASS_CONVERGED,0,d=312783 acc=312783/312783 h=6254/6254
+pg18-birep,A_single_rw,2,8,15,841.13,N/A,9.496,6.891,22.645,12613,0,0,PASS_CONVERGED,0,d=609835 acc=609835/609835 h=12613/12613
+pg18-birep,B1_disjoint_rw,2,8,15,984.19,N/A,8.092,5.792,15.201,14831,0,0,PASS_CONVERGED,0,d=1624 acc=1624/1624 h=14831/14831
 pg18-birep,B2_overlap_rw,2,8,15,792.45,N/A,10.077,11.041,22.086,11886,0,0,EXPECTED_LIMITATION_DIVERGED,-338,d=-35444 acc=-35782/-54760 h=11886/11886
-pg18-birep,C_multinode_ro,2,16,15,42190.66,N/A,0.35,0.417,0.689,632177,0,0,PASS,0,select_only 16c
+pg18-birep,C_multinode_ro,2,16,15,46349.54,N/A,0.327,0.097,0.51,694186,0,0,PASS,0,select_only 16c
 pg18-birep,D_hot_conflict,2,8,12,1774.11,N/A,4.487,4.904,10.638,21269,0,0,EXPECTED_LIMITATION_DIVERGED,-83252,d=1078534 acc=995282/995230 h=21269/21269
-pg18-birep,E_sysbench_oltp_rw,2,8,15,1055.55,21202.11,7.57,0,9.73,15844,76,0,PASS,0,oltp_read_write 4x10k
-pg18-birep,E2_sysbench_oltp_ro,2,8,12,2053.07,32849.2,3.89,0,4.65,24651,0,0,PASS,0,oltp_read_only 4x10k
-pg18-birep,E3_sysbench_oltp_wo,2,8,12,1492.99,9021.65,5.35,0,7.04,17927,192,0,PASS,0,oltp_write_only 4x10k
-pg18-birep,E4_sysbench_point_select,2,16,12,146907.74,146907.74,0.11,0,0.28,1764313,0,0,PASS,0,oltp_point_select 4x10k
-pg18-birep,H_append_only_insert,2,8,12,2066.7,N/A,3.86,2.582,5.424,24767,0,0,PASS_CONVERGED,0,uuidv7 2n rows=24767/24767
-pg18-birep,F_wan_netem_10ms,2,8,12,763.8,N/A,10.457,7.782,25.665,9155,0,0,PASS_NETEM_10MS,0,netem 10ms
-pg18-birep,F_wan_netem_25ms,2,8,12,747.42,N/A,10.684,8.017,26.95,8961,0,0,PASS_NETEM_25MS,0,netem 25ms
-pg18-birep,F_wan_netem_50ms,2,8,12,782.57,N/A,10.206,7.197,24.748,9381,0,0,PASS_NETEM_50MS,0,netem 50ms
-pg18-birep,G_conc_c1,2,1,8,334.72,N/A,2.976,0.802,4.097,2676,0,0,PASS,0,c=1 j=1
-pg18-birep,G_conc_c4,2,4,8,689.16,N/A,5.788,2.922,10.629,5504,0,0,PASS,0,c=4 j=2
-pg18-birep,G_conc_c8,2,8,8,799.84,N/A,9.983,7.109,24.545,6391,0,0,PASS,0,c=8 j=4
-pg18-birep,G_conc_c16,2,16,8,790.46,N/A,20.174,19.364,60.942,6320,0,0,PASS,0,c=16 j=4
-pg18-birep,G_conc_c32,2,32,8,721.49,N/A,44.167,48.118,140.376,5778,0,0,PASS,0,c=32 j=4
+pg18-birep,E_sysbench_oltp_rw,2,8,15,1076.8,21624.7,7.42,0,8.9,16162,74,0,PASS,0,oltp_read_write 4x10k
+pg18-birep,E2_sysbench_oltp_ro,2,8,12,1981.37,31701.85,4.03,0,4.57,23788,0,0,PASS,0,oltp_read_only 4x10k
+pg18-birep,E3_sysbench_oltp_wo,2,8,12,2009.8,12128.42,3.98,0,5.99,24132,209,0,PASS,0,oltp_write_only 4x10k
+pg18-birep,E4_sysbench_point_select,2,16,12,135820.26,135820.26,0.12,0,0.26,1631105,0,0,PASS,0,oltp_point_select 4x10k
+pg18-birep,H_append_only_insert,2,8,12,1988.61,N/A,4.002,3.412,7.322,23834,0,0,PASS_CONVERGED,0,uuidv7 2n rows=23834/23834
+pg18-birep,F_wan_netem_10ms,2,8,12,756.3,N/A,10.561,10.542,25.683,9070,0,0,PASS_NETEM_10MS,0,netem 10ms
+pg18-birep,F_wan_netem_25ms,2,8,12,814.63,N/A,9.805,7.056,23.534,9769,0,0,PASS_NETEM_25MS,0,netem 25ms
+pg18-birep,F_wan_netem_50ms,2,8,12,778.97,N/A,10.254,7.575,25.089,9341,0,0,PASS_NETEM_50MS,0,netem 50ms
+pg18-birep,G_conc_c1,2,1,8,370.88,N/A,2.69,1.502,3.455,2965,0,0,PASS,0,c=1 j=1
+pg18-birep,G_conc_c4,2,4,8,668.25,N/A,5.966,3.612,11.185,5338,0,0,PASS,0,c=4 j=2
+pg18-birep,G_conc_c8,2,8,8,742.43,N/A,10.756,8.86,26.315,5933,0,0,PASS,0,c=8 j=4
+pg18-birep,G_conc_c16,2,16,8,691.35,N/A,23.095,24.331,67.061,5517,0,0,PASS,0,c=16 j=4
+pg18-birep,G_conc_c32,2,32,8,785.37,N/A,40.499,43.873,125.838,6288,0,0,PASS,0,c=32 j=4
