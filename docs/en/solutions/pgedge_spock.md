@@ -11,7 +11,7 @@
 | **Catalog ID** | `#2` (`pgEdge / Spock (#2)` in `results/functional_limits_matrix.csv`) |
 | **Benchmark Topology IDs** | `pgedge` (default LWW), `pgedge-delta-apply` (CRDT mode in `D_hot_conflict`) |
 | **Family / Tier** | `T4` — Logical Extension Multi-Master (`Niveau 4`) |
-| **Versions** | `PostgreSQL 17.12` (`pgedge-postgres:17-spock5-minimal`), `Spock 5.0.14`, `Snowflake 2.6.1`, `HAProxy 2.9` (`haproxy:2.9-alpine`) |
+| **Versions** | `PostgreSQL 19.0` (`pgedge-postgres:19-spock5-minimal`), `Spock 5.0.15`, `Snowflake 2.6.1`, `HAProxy` (`haproxy:lts-alpine`) |
 | **CAP / PACELC Profile** | `AP / PA-EL` — asynchronous 3-node active-active mesh (LWW or CRDT Delta-Apply) |
 | **License / Deployment** | PostgreSQL License / GPL-2.0 (HAProxy) / 4 containers (`docker-compose-pgedge.yml`) |
 | **TDE / Encryption at Rest** | None in `spock`; OS/LUKS + `verify-full` + AES repo ([Ch. 14](../14_transparent_data_encryption_tde.md)) |
@@ -20,7 +20,7 @@
 
 ## 1. Technology Description & What It Does
 
-**pgEdge / Spock** (`pglogical` fork, PG 15–17) runs `spock` (`5.0.14`) for mesh, conflicts, and auto-DDL, plus `snowflake` (`2.6.1`) for 64-bit PKs.
+**pgEdge / Spock** (`pglogical` fork, PG 15–19) runs `spock` (`5.0.15`) for mesh, conflicts, and auto-DDL, plus `snowflake` (`2.6.1`) for 64-bit PKs (`v2.8.0`, V1 L1–L8 predate PG 19).
 
 Unlike `#1 pg-birep` (halts on `23505`), Spock uses `last_update_wins` (`transdiscard`) or `spock.delta_apply`. `lolor` (`Ch. 03a`) stays unloaded.
 
@@ -32,10 +32,10 @@ HAProxy balances TCP round-robin across `pgedge_node1..3` in a 6-sub mesh on `pg
 
 ```mermaid
 flowchart TB
-    C["Active-Active Clients"] -->|"TCP 127.0.0.1:15450->5432"| HAP["haproxy_pgedge (2.9-alpine)<br/>roundrobin | Stats :8404 internal"]
-    HAP -->|"RW/RO"| N1["pgedge_node1 (PG 17.12 + Spock 5.0.14)<br/>127.0.0.1:15451->5432 | snowflake.node=1"]
-    HAP -->|"RW/RO"| N2["pgedge_node2 (PG 17.12 + Spock 5.0.14)<br/>127.0.0.1:15452->5432 | snowflake.node=2"]
-    HAP -->|"RW/RO"| N3["pgedge_node3 (PG 17.12 + Spock 5.0.14)<br/>127.0.0.1:15453->5432 | snowflake.node=3"]
+    C["Active-Active Clients"] -->|"TCP 127.0.0.1:15450->5432"| HAP["haproxy_pgedge (lts-alpine)<br/>roundrobin | Stats :15459->8404"]
+    HAP -->|"RW/RO"| N1["pgedge_node1 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15451->5432 | snowflake.node=1"]
+    HAP -->|"RW/RO"| N2["pgedge_node2 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15452->5432 | snowflake.node=2"]
+    HAP -->|"RW/RO"| N3["pgedge_node3 (PG 19.0 + Spock 5.0.15)<br/>127.0.0.1:15453->5432 | snowflake.node=3"]
     N1 <-->|"spock_output mesh"| N2
     N2 <-->|"spock_output mesh"| N3
     N1 <-->|"spock_output mesh"| N3
@@ -119,7 +119,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 
 | Probe | Observed Empirical Result |
 | :--- | :--- |
-| `F1` Health | `PASS: 3 nodes 2/2 replicating; snowflake.node=1/2/3; LWW+DDL=on` |
+| `F1` Health | `PASS: 3 nodes 2/2 replicating (PG 19.0, Spock 5.0.15), snowflake.node=1/2/3, LWW+DDL=on` |
 | `L1` Serial PK | `EXPECTED_LIMITATION: LWW silent overwrite (spock.resolutions=1 winner=from_n2)` |
 | `L2` Keyless Table | `EXPECTED_LIMITATION: default_insert_only skips UPDATE/DELETE silently; PK fixed` |
 | `L3` Lost Update | `EXPECTED_LIMITATION (LWW=970.00)` \| `PASS (spock.delta_apply=1070.00 on all 3 nodes)` |
@@ -142,9 +142,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 
 | Parameter | PoC Setting / Observation |
 | :--- | :--- |
-| **Compose & Scripts** | `docker-compose-pgedge.yml` + `scripts/pgedge/setup_pgedge.sh` + `scripts/pgedge/haproxy.cfg` + `tests/test_pgedge.sh` |
-| **Nodes & Image** | `pgedge_node1..3` (`127.0.0.1:15451..15453:5432`), `ghcr.io/pgedge/pgedge-postgres:17-spock5-minimal` (`PG 17.12`, Rocky UBI) |
-| **HAProxy LB** | `haproxy_pgedge` (`haproxy:2.9-alpine`), `127.0.0.1:15450:5432` (TCP RR `inter 2s fall 2 rise 2`); `:8404/stats` internal only |
+| **Compose & Scripts** | `docker-compose-pgedge.yml` + `scripts/pgedge/setup_pgedge.sh` + `conf/haproxy/pgedge.cfg` + `tests/test_pgedge.sh` |
+| **Nodes & Image** | `pgedge_node1..3` (`127.0.0.1:15451..15453:5432`), `ghcr.io/pgedge/pgedge-postgres:19-spock5-minimal` (`PG 19.0`, Rocky UBI) |
+| **HAProxy LB** | `haproxy_pgedge` (`haproxy:lts-alpine`), `127.0.0.1:15450:5432` (TCP RR `inter 2s fall 2 rise 2`), `127.0.0.1:15459:8404` stats |
 | **Key GUCs & Mesh** | `shared_preload_libraries=spock,snowflake`, `output_plugin_libraries=pgoutput,spock_output`, `track_commit_timestamp=on`, `spock.conflict_resolution=last_update_wins`, `spock.exception_behaviour=transdiscard` (default), `spock.enable_ddl_replication=on`, `spock.include_ddl_repset=on`, `spock.save_resolutions=on`, `snowflake.node=1..3`. |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
