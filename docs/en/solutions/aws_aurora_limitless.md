@@ -98,7 +98,7 @@ Instead, Limitless maps directly onto our live-benchmarked `T5` (`PC/EC` sharded
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |

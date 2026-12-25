@@ -101,15 +101,15 @@ In our empirical baseline (`results/benchmark_summary.csv`, `results/functional_
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Google Cloud Spanner & AlloyDB (#13)** | `Partial (PGAdapter only; engine proprietary)` -- `Proprietary (Managed Cloud)` | N/A (Proprietary) | N/A / N/A / N/A | N/A / N/A | N/A / N/A | N/A / Proprietary | N/A / N/A |
-| **Cloud Spanner PGAdapter (#13a)** | `Partial (Proxy only)` -- `Primary (Client Proxy; Engine Proprietary)` | [`GoogleCloudPlatform/pgadapter`](https://github.com/GoogleCloudPlatform/pgadapter) (`Org / 1545`) | 94 / 36 / 26 | 4040 / 934 | 22 / 74 | Java / `Apache-2.0` | `v0.56.4` / `2026-11-20T11:30:29Z` |
+| **Cloud Spanner PGAdapter (#13a)** | `Partial (Proxy only)` -- `Primary (Client Proxy; Engine Proprietary)` | [`GoogleCloudPlatform/pgadapter`](https://github.com/GoogleCloudPlatform/pgadapter) (`Org / 1562`) | 95 / 37 / 26 | 4179 / 1036 | 22 / 78 | Java / `Apache-2.0` | `v0.57.3` / `2026-12-24T15:02:28Z` |
 
-- **Maintenance Level:** **Closed / Managed Cloud (+ OSS Proxy)** -- Spanner and AlloyDB engines are closed GCP services (`N/A`). Open-source `GoogleCloudPlatform/pgadapter` logs `934` commits/12m (`4,040` total, `22` contributors, `94` stars, `74` open issues).
-- **Currency / Freshness:** **Opaque Engine + Active Proxy** -- Engine push is `N/A`. PGAdapter last push was `2026-11-20T11:30:29Z` (`934` commits/12m, release `v0.56.4`).
+- **Maintenance Level:** **Closed / Managed Cloud (+ OSS Proxy)** -- Spanner and AlloyDB engines are closed GCP services (`N/A`). Open-source `GoogleCloudPlatform/pgadapter` logs `1,036` commits/12m (`4,179` total, `22` contributors, `95` stars, `78` open issues).
+- **Currency / Freshness:** **Opaque Engine + Active Proxy** -- Engine push is `N/A`. PGAdapter last push was `2026-12-24T15:02:28Z` (`1,036` commits/12m, release `v0.57.3`).
 - **Operational Manageability:** **Vendor Lock-In** -- Requires managed GCP Spanner/AlloyDB services (or commercial `AlloyDB Omni`), `PGAdapter` sidecar ops, and Spanner dialect constraints.
 
 ---
