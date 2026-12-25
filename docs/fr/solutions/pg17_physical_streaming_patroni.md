@@ -60,7 +60,7 @@ $$
 
 | Mode / Paramètre | Portée | Chemin de commit | RPO / Blocage | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
-| **`pg17-async-streaming`** (`N1`, PoC) | `synchronous_standby_names=''` | Flush local ; async | `RPO > 0` ; sans gel | `610.15 TPS` (`A`) ; WAN `25ms` `599.61` |
+| **`pg17-async-streaming`** (`N1`, PoC) | `synchronous_standby_names=''` | Flush local ; async | `RPO > 0` ; sans gel | `542.93 TPS` (`A`) ; WAN `25ms` `599.61` |
 | **`pg17-sync-streaming`** (`N2`, PoC) | `synchronous_commit=on` | Flush primaire + standby | **`RPO = 0`** ; perte **gèle** | `409.48 TPS` (`-52,8 %` vs standalone) ; `57.0 TPS` WAN `25ms` |
 | **`remote_write`** | Session/global *(Arch.)* | `write()` OS (sans `fsync`) | Survit crash PG ; `RPO > 0` | Latence < `on` |
 | **`remote_apply`** | Session/global *(Arch.)* | Rejeu standby pré-`COMMIT` | **`RPO = 0`** + RO strict | Latence sync max |
@@ -89,7 +89,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 
 | Suite (Cl/Dur) | Async TPS | Async Avg/Std/p95 (ms) | Async Comm(Fail) | Sync TPS | Sync Avg/Std/p95 (ms) | Sync Comm(Fail) | Statut (Les deux) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` (8/20s) | 610.15 | 13.094/10.073/33.928 | 12199(0) | 409.48 | 19.516/15.543/50.307 | 8192(0) | `PASS_SINGLE_PRIMARY` |
+| `A_single_rw` (8/20s) | 542.93 | 14.719 / 18.755 / 37.536 | 10853 (0) | 409.48 | 19.516/15.543/50.307 | 8192(0) | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` (8/20s) | 627.39 | 12.731/6.053/24.346 | 12540(0) | 407.41 | 19.612/16.57/45.134 | 8152(0) | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` (8/20s) | 584.8 | 13.663/10.657/34.406 | 11686(0) | 465.22 | 17.171/18.922/46.194 | 9315(0) | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` (16/20s) | 45358.52 | 0.325/0.147/0.557 | 906086(0) | 54483.07 | 0.271/0.091/0.427 | 1088619(0) | `PASS` |
