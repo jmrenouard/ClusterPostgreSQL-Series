@@ -72,7 +72,7 @@ La durabilité dépend de `synchronous_commit` et `wal_sync_method` (valeurs par
 
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
-| **Plafond mono-nœud maximal :** `55614.16 TPS` (`C_multinode_ro`), `143147.96 TPS` (`E4`), `52496 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
+| **Plafond mono-nœud maximal :** `55614.16 TPS` (`C_multinode_ro`), `143147.96 TPS` (`E4`), `86468 rows/s` en bulk (`T11`). | **Point unique de défaillance (`SPOF`) :** Toute panne hôte/conteneur coupe `100 %` des lectures et écritures (`L7`/`L8`). |
 | **Parité PostgreSQL à 100 % :** DML sans PK (`L2`), DDL transactionnel/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, verrous consultatifs, `TEMP TABLE`, extensions (`L6`). | **Zéro scalabilité horizontale :** Lectures et écritures partagent le CPU, la RAM et les IOPS d'un seul nœud. |
 | **Dérive nulle (`0`) :** Les verrous empêchent les *Lost Updates* (`B2`, `D`), lectures sales (`T17`) et courses FK (`T13` : `10/10`). | **Aucune HA ni PRA multi-sites :** Contrainte `23505` locale (`L4`), mais toute maintenance exige une coupure. |
 | **Zéro surcoût de réplication :** Aucun slot WAL bloquant, aucune dérive de séquence (`T18` `next_id = 51`), reprise nette (`T16`). | **Plafond vertical :** Requiert `#15b` (streaming) ou `#16` (logique) pour la HA ou l'upgrade sans coupure. |
@@ -123,13 +123,13 @@ Tests exécutés à `pg_scale = 2` (`retries_40001 = 0`). Seules les latences `A
 | `L6` Fonctions / Ext. PG | `PASS: advisory_lock LISTEN/NOTIFY TEMP TABLE extensions OK` |
 | `L7` Panne nœud / WAL | `N/A: single node full outage on stop` |
 | `L8` Perte quorum | `N/A: no replication quorum` |
-| `T11` Bulk 10k & rattrapage | `PASS: 52496 rows/s (190ms); catchup=0ms (single-view)` |
+| `T11` Bulk 10k & rattrapage | `PASS: 86468 rows/s (116ms); catchup=0ms (single-view)` |
 | `T12` `UPDATE` vs `DELETE` | `PASS: primary row-lock serialized (final=DELETED)` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Fidélité MD5 riche | `PASS: 1/1 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité brut | `p50=1.15ms p95=1.55ms max=1.56ms (n=30)` |
+| `T15` Lag visibilité brut | `p50=0.71ms p95=1.02ms max=1.21ms (n=30)` |
 | `T16` Crash `SIGKILL` RPO | `PASS: WAL crash recovery 20/20 (RPO=0); restart+write OK (21/21)` |
-| `T17` Tx longue ouverte | `PASS: NO_DIRTY_READ; side_tx_unblocked(115ms); post_commit_vis=144ms (ok=True)` |
+| `T17` Tx longue ouverte | `PASS: NO_DIRTY_READ; side_tx_unblocked(92ms); post_commit_vis=96ms (ok=True)` |
 | `T18` Sync séquence (50) | `PASS: single sequence safe (next_id=51)` |
 | **SQLSTATE vérifiés** | `L1–L8: 23505` \| `T11–T18: NONE` |
 
