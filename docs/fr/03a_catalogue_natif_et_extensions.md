@@ -1,6 +1,6 @@
 # Catalogue des solutions : natif PostgreSQL, extensions et baselines
 
-> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
+> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/03a_solutions_native_and_extensions.md)
 
 Ce chapitre analyse les solutions directement ancrées dans le noyau ou l'API C d'extension PostgreSQL (`#1` à `#4`, `#16` logique unidirectionnelle) ainsi que les références de contrôle mono-primaire (`#15a` et `#15b`).
 
@@ -16,7 +16,7 @@ Ce chapitre analyse les solutions directement ancrées dans le noyau ou l'API C 
 | **#15b** | PG 17 Streaming physique & Patroni HA (`pg17-async/sync-streaming`) | [#15b — PG 17 Streaming & Patroni](solutions/pg17_physical_streaming_patroni.md) | Benchmarké (`N1`/`N2`) |
 | **#16** | PG 17 Logique unidirectionnelle native (`pg17-logical`) | [#16 — PG 17 Logique unidirectionnelle](solutions/pg17_logical_unidirectional.md) | Benchmarké (`N3`) |
 | **#17** | PG 18.6 Clustering Natif (`pg18-standalone/streaming/logical/birep`) | [#17 — Clustering Natif PG 18.6](solutions/pg18_native_clustering.md) | Benchmarké (5 niveaux, 87 lignes) |
-| **#18** | YT Cluster & YT Cluster Lite (`yt-cluster`, `yt-cluster-async`) | [#18 — YT Cluster & YT Cluster Lite](solutions/yt_cluster_lite.md) | Benchmarké (3 nœuds 1.21.3, 22 lignes) |
+| **#18** | YT Cluster & YT Cluster Lite (`yt-cluster`, `yt-cluster-async`) | [#18 — YT Cluster & YT Cluster Lite](solutions/yt_cluster_lite.md) | Benchmarké (3 nœuds 1.21.23, 36 lignes) |
 | **#19** | PG 19.0 Clustering Natif (`pg19-standalone/streaming/logical/birep`) | [#19 — Clustering Natif PG 19.0](solutions/pg19_native_clustering.md) | Benchmarké (5 niveaux, 87 lignes) |
 
 ---
@@ -140,12 +140,12 @@ Intégrée au noyau (`wal_level = logical`, `pgoutput`), la réplication `PUBLIC
 ### Évolution PG 16 -> PG 17 -> PG 18.6 et apports vérifiés
 Évalué sur `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` sur cinq niveaux natifs (`pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep`, `87` lignes dans `results/benchmark_pg18.csv`). PG 18.6 améliore PG 16 (`origin=none`, I/O `sync`, `checksums=off`) et PG 17 (`pg_createsubscriber`, `sync_replication_slots`, 6 compteurs `confl_*`) :
 - **AIO et intégrité par défaut :** Active `data_checksums=on` à `initdb` et `io_method=worker` (`io_workers=3`, `-18,5 %` sur scan froid `829,4 ms` vs `1 018,3 ms` `sync`). `io_uring` échoue en `EPERM` sous seccomp Docker, et `PGDATA` passe à `/var/lib/postgresql/18/docker` (`VOLUME /var/lib/postgresql`).
-- **Clés actif-actif `uuidv7()` natives :** Les UUID RFC 9562 chronologiques convergent à `50/50` insertions concurrentes sur `pg18-birep` (`0` `23505`, `0` inversion B-tree) et portent `H_append_only_insert` à **`2 066,70 TPS`** (`3,30x` PG 17 `627,13 TPS`).
-- **7 compteurs `confl_*` et apply parallèle :** Étend `pg_stat_subscription_stats` à 7 compteurs (`+confl_multiple_unique_conflicts`), active `substream=p` par défaut et `publish_generated_columns=stored` (`s`), accélérant `pg18-logical` (`E` `1 027,84 TPS` `+72,5 %`, `H` `3 518,49 TPS` `+85,1 %`).
+- **Clés actif-actif `uuidv7()` natives :** Les UUID RFC 9562 chronologiques convergent à `50/50` insertions concurrentes sur `pg18-birep` (`0` `23505`, `0` inversion B-tree) et portent `H_append_only_insert` à **`1 988,61 TPS`** (`pg18-logical` **`3 635,17 TPS`**).
+- **7 compteurs `confl_*` et apply parallèle :** Étend `pg_stat_subscription_stats` à 7 compteurs (`+confl_multiple_unique_conflicts`), active `substream=p` par défaut et ajoute `publish_generated_columns=stored` (`s`). En benchmark, `pg18-logical` atteint `853,18 TPS` (`E_sysbench_oltp_rw`) et `3 635,17 TPS` (`H_append_only_insert`).
 
 ### Limites natives persistantes (PG 18.6)
-- **Synchro séquences reportée (`SQLSTATE 42601`) :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` échouent en `42601` sous PG 18.6 (PG 19). Les séquences abonnées restent à `1|false` en `T18` (`23505` sans `setval()` ou `uuidv7()`).
-- **Sans Auto-DDL, LWW ni CRDT :** `ALTER TABLE` reste local (`TRUNCATE` seul) et `UPDATE`/`DELETE` sans PK lève `55000`. Sur `pg18-birep`, les écritures concurrentes divergent (`B2` `-338`, `D` `-83 252`) et la course FK `T13` échoue `23503x8` (`2/10 ok`).
+- **Synchro séquences reportée (`SQLSTATE 42601`) :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` échouent en `42601` sous PG 18.6 (résolu en PG 19). Les séquences abonnées restent à `1|false` en `T18` (`23505` sans `setval()` ou `uuidv7()`).
+- **Sans Auto-DDL, LWW ni CRDT :** `ALTER TABLE` reste local (`TRUNCATE` seul) et `UPDATE`/`DELETE` sans PK lève `55000`. Sur `pg18-birep`, les écritures concurrentes divergent (`B2` `+25 929`, `D` `-94 889`), tandis que `pg18-birep` passe `T13` à `10/10` FK inter-nœuds.
 
 ---
 
@@ -154,10 +154,19 @@ Intégrée au noyau (`wal_level = logical`, `pgoutput`), la réplication `PUBLIC
 **Fiche dédiée :** [#18 — YT Cluster & YT Cluster Lite](solutions/yt_cluster_lite.md)
 
 ### Architecture, dualité de licence et nuance Jepsen auto-exécuté
-- **Cœur MIT vs `ytserv` fermé :** `DBinvent/yt-cluster-lite` (MIT, 7 jours, `bus factor = 1`) publie `yt-core-proto`, `ytpgc` et le nœud feuille `yt-lite`. Le coordinateur **`ytserv`/`ytctl`** (`dbinvent/yt:1.21.3`, PG 18.7) est fermé sous double licence PolyForm Noncommercial / Commerciale.
+- **Cœur MIT vs `ytserv` fermé :** `DBinvent/yt-cluster-lite` (MIT, `bus factor = 1`) publie `yt-core-proto`, `ytpgc` et le nœud feuille `yt-lite`. Le coordinateur **`ytserv`/`ytctl`** (`dbinvent/yt:1.21.23`, PG 18.7) est fermé sous double licence PolyForm Noncommercial / Commerciale.
 - **Triggers + XA 2PC + checkin Leader :** Fonctionne sur PostgreSQL standard (`max_prepared_transactions >= 100`) avec les triggers de ligne `yt_synchronize()` et `XACT_EVENT_PRE_COMMIT` XA 2PC (`PREPARE TRANSACTION` / `COMMIT PREPARED`). Tous les nœuds acceptent les écritures, mais un Leader élu arbitre l'ordre global et les conflits (`40001`/`55409`). Par défaut `cluster_commit=half` impose un 2PC majoritaire synchrone (`RPO=0`, dérive `0`), tandis que les lectures sur les pairs hors quorum restent à cohérence à terme (`NO_SC`).
-- **Nuance Jepsen Elle :** DBinvent a auto-exécuté Jepsen 0.3.14 + Elle (hors Jepsen LLC) en vérifiant uniquement **`cursor-stability`** (écritures fortes, lectures à cohérence à terme — pas de sérialisabilité stricte), corrigeant 51 anomalies sur 397 exécutions.
+- **Nuance Jepsen Elle :** DBinvent a auto-exécuté Jepsen 0.3.14 + Elle (hors Jepsen LLC) en vérifiant uniquement **`cursor-stability`** (écritures fortes, lectures à cohérence à terme — pas de sérialisabilité stricte), corrigeant 51 anomalies (`49/49` tests validés après correctifs).
 
-### Réversibilité (`T_REVERT`) et réalité des benchmarks (`dbinvent/yt:1.21.3`, `PG_SCALE = 2`)
+### Réversibilité (`T_REVERT`) et réalité des benchmarks (`dbinvent/yt:1.21.23`, `PG_SCALE = 2`)
 - **Réversibilité et dérive zéro :** `DROP EXTENSION yt_cluster CASCADE` sur `yt3` laisse `ext=0`, `triggers=0` et `5/5` lignes intactes avec reprise en PG natif (`6/6`). `L3` (`+100/-30`) bloque le *Lost Update* avec `55409` (dérive `0`), `L4` rejette les doublons `UNIQUE` (`40001`) et `T13` passe `10/10` FK inter-nœuds.
-- **Plafond 2PC vs lectures locales :** En `cc=half`, `yt-cluster` plafonne à **`20,63 TPS`** (`A`), `10,69` (`B2`), `67,76` (`D`), `28,48` (`E`), `110,53` (`H`), `2,25` (`F_wan25`) et `86 lignes/s` (`T11`). Les lectures atteignent `48 787,74 TPS` (`C`) et `165 472,75 TPS` (`E4`), tandis que `cc=nodes>=0` monte à `41,45` (`A`), `55,03` (`B2`), `163,01` (`D`) et `4,78` (`F_wan25`, dérive `0`). `SAVEPOINT` lève `0A000`, `ALTER TABLE` reste local (`sge`), perte `2/3` bloque (`57P03`), `advisory_lock`/`LISTEN` sont locaux et `.s.YT.5432.pid` risque `YT-E1104`.
+- **Plafond 2PC vs lectures locales :** En `cc=half`, `yt-cluster` atteint **`24,65 TPS`** (`A`), `32,36` (`B2`), `50,69` (`D`), `58,07` (`H`), `2,02` (`F_wan25`) et `86 lignes/s` (`T11`). Sans patch, `sysbench` (`E`/`E3`) lève `0A000` (`SAVEPOINT` XA, `23,98–27,89 TPS` en V5 avec hook Lua `55409`). Les lectures atteignent `39 071,39 TPS` (`C`) et `107 903,42 TPS` (`E4`). En parallèle, `cc=nodes>=0` donne `25,67` (`A`), `39,19` (`B2`), `50,90` (`D`), `125 262,95` (`E4`) et `5,08` (`F_wan25`, dérive `0`). `ALTER TABLE` reste local (`1/0/0`), perte `2/3` bloque (`57P03`), `advisory_lock`/`LISTEN` sont locaux et `.s.YT.5432.pid` risque `YT-E1104`.
+
+---
+
+## #19 PostgreSQL 19.0 Clustering Natif (`wal_level` dynamique, `REPACK`, `WAIT FOR LSN`)
+
+**Fiche dédiée :** [#19 — Clustering Natif PostgreSQL 19.0](solutions/pg19_native_clustering.md) · **Benchmarks empiriques :** [Ch. 15 — Clustering PG 19.0](15_clustering_postgresql_19_et_benchmarks.md)
+
+- **Apports opérationnels :** Évalué sur `PostgreSQL 19.0` (`87` lignes baseline `results/benchmark_pg19.csv` et `87` lignes `PG_SCALE=20` dans `results/benchmark_optimized.csv`). PG 19.0 apporte `effective_wal_level` dynamique (`replica -> logical` sans redémarrage), `REPACK (CONCURRENTLY)`, `WAIT FOR LSN`, AIO adaptatif (`io_min_workers=2`, `io_max_workers=4`) et **`FOR ALL SEQUENCES` / `REFRESH SEQUENCES`** (`75|true` en `T18`).
+- **Limites persistantes :** `REFRESH SEQUENCES` reste par instantané et laisse les écrivains `SERIAL` concurrents lever `23505` (`L1`, `uuidv7()` `50/50` OK). `pg19-birep` dérive encore sur clés partagées (`B2` `+27 870`, `D` `-95 197` en `PG_SCALE=2` / `-103 725` en `PG_SCALE=20`) et `ALTER TABLE` reste local (`TRUNCATE` seul).
