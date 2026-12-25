@@ -86,8 +86,8 @@ Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `S
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Validées (Échecs) | Dérive | Statut |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `A_single_rw` | 8 / 20s | 172.04 | N/A | 46.418 / 33.595 / 111.821 | 3438 (0) | 0 | `PASS_CONVERGED` |
-| `B1_disjoint_rw` | 8 / 20s | 194.75 | N/A | 41.039 / 31.351 / 101.369 | 3895 (0) | 0 | `PASS_CONVERGED` |
-| `B2_overlap_rw` | 8 / 20s | 170.19 | N/A | 46.962 / 49.146 / 152.133 | 3407 (0) | 0 | `PASS_CONVERGED` |
+| `B1_disjoint_rw` | 8 / 20s | 168.2 | N/A | 47.506 / 32.538 / 108.039 | 3359 (0) | 0 | `PASS_CONVERGED` |
+| `B2_overlap_rw` | 8 / 20s | 154.98 | N/A | 51.516 / 50.8 / 160.625 | 3099 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 17150.58 | N/A | 0.922 / 0.438 / 1.423 | 341974 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 832.65 | N/A | 9.591 / 7.008 / 15.138 | 12457 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 128.24 | 2564.8 | 62.25 / 0 / 81.48 | 2574 (0) | 0 | `PASS` |

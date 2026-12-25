@@ -25,7 +25,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **2 050,63** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
 | **`bucardo`** | Triggers Perl (`#9`) | 642,69 | 991,07 | 982,18 | **-366 798** (Lost Upd.) | 874,65 | **514,83** | `23505`, rejet sans PK |
 | **`citus`** | Sharding MPP (`#7`) | 292,14 | 285,81 | 1 381,76 | **0** | 72,58 | **18,84** (-94 %) | `0A000`, `40001` |
-| **`yugabyte`** | Raft DocDB (`#5`) | 172,04 | 170,19 | 832,65 | **0** | 128,24 | **5,78** (-97 %) | `40001`, `23505`, `0A000` |
+| **`yugabyte`** | Raft DocDB (`#5`) | 172,04 | 154,98 | 832,65 | **0** | 128,24 | **5,78** (-97 %) | `40001`, `23505`, `0A000` |
 | **`cockroach`** | Raft Pebble (`#6`) | 42,08 | 74,17 | 471,61 | **0** | 44,84 | **10,06** (-76 %) | `40001`, `XCEXF`, `42601`, `57014` |
 
 ### Topologies cibles PostgreSQL 18.6 (`results/benchmark_pg18.csv`, `PG_SCALE = 2`)
