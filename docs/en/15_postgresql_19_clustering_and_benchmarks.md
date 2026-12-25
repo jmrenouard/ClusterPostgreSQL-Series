@@ -4,7 +4,7 @@
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
 **Copyright:** Copyright (c) 2026 Jean-Marie Renouard  
 **License:** MIT License  
-**Links:** [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md)
+**Links:** [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Solution #19](solutions/pg19_native_clustering.md)
 
 ---
 
@@ -67,6 +67,8 @@ $$
 
 All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness (`results/benchmark_pg19.csv` and `results/benchmark_optimized.csv`). Only `Avg`, `Stddev`, and `p95` latencies are recorded.
 
+![PostgreSQL 19.0 vs 18.6 vs 17.11 Log10 Benchmark Comparison](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
+
 ### 3.1 Baseline `PG_SCALE=2`: Core `pgbench` & `H_append_only` (PG 19.0 / PG 18.6 / PG 17.11)
 
 | Tier | `A_single_rw` | `B1_disjoint_rw` | `B2_overlap_rw` (Drift) | `C_multinode_ro` | `D_hot_conflict` (Drift) | `H_append_only` |
@@ -113,4 +115,4 @@ All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness
 
 ---
 
-**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md)
+**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Solution #19](solutions/pg19_native_clustering.md) | [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md)

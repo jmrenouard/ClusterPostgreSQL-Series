@@ -25,7 +25,7 @@ This portal maps all English documents across the four Diataxis quadrants. Use t
 Browse [Reference Index](en/03-reference/index.md), [Action Logbook](ACTION_LOGBOOK.md), and [RCA Register](RCA_REGISTER.md).
 
 - **Chapters:** [04 Matrix](en/04_comprehensive_feature_comparison.md) | [05 PoC Protocol](en/05_poc_architectures_and_test_protocol.md) | [06 Benchmarks](en/06_empirical_test_and_benchmark_results.md) | [07 Decision Guide](en/07_decision_framework_and_production_guide.md) | [08 Limits](en/08_limits_and_failure_modes.md) | [09 Methodology](en/09_benchmarks_methodology_and_charts.md) | [11 Vitality](en/11_ecosystem_popularity_and_vitality.md) | [13 Tuning](en/13_production_tuning_and_realistic_benchmarks.md) | [14 TDE](en/14_transparent_data_encryption_tde.md)
-### 19 Architecture Sheets (`docs/en/solutions/`)
+### 20 Architecture Sheets (`docs/en/solutions/`)
 
 | Group | Sheets |
 | :--- | :--- |
@@ -33,7 +33,7 @@ Browse [Reference Index](en/03-reference/index.md), [Action Logbook](ACTION_LOGB
 | **Distributed SQL** | [#5 YugabyteDB](en/solutions/yugabytedb.md) · [#6 CockroachDB](en/solutions/cockroachdb.md) · [#7 Citus](en/solutions/citus.md) · [#8 OpenTenBase](en/solutions/opentenbase_pgxl.md) |
 | **Triggers & Proxy** | [#9 Bucardo](en/solutions/bucardo.md) · [#10 SymmetricDS](en/solutions/symmetricds.md) · [#11 PgPool-II](en/solutions/pgpool_ii.md) · [#14 Triggers](en/solutions/legacy_triggers.md) |
 | **Cloud & Baselines** | [#12 Aurora](en/solutions/aws_aurora_limitless.md) · [#13 Spanner](en/solutions/gcp_spanner_alloydb.md) · [#15a Standalone](en/solutions/pg17_standalone.md) · [#15b Patroni](en/solutions/pg17_physical_streaming_patroni.md) |
-| **PG 17/18 & YT Cluster** | [#16 Logical](en/solutions/pg17_logical_unidirectional.md) · [#17 PG 18.6](en/solutions/pg18_native_clustering.md) · [#18 YT Cluster](en/solutions/yt_cluster_lite.md) |
+| **PG 17/18/19 & YT Cluster** | [#16 Logical](en/solutions/pg17_logical_unidirectional.md) · [#17 PG 18.6](en/solutions/pg18_native_clustering.md) · [#18 YT Cluster](en/solutions/yt_cluster_lite.md) · [#19 PG 19.0](en/solutions/pg19_native_clustering.md) |
 
 ## 4. Explanation
 

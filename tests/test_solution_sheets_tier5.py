@@ -55,7 +55,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
     """Tier 5 checks covering README 4-column catalog, headline parity, 4-CSV row parity, and EN/FR tables."""
 
     def test_tier5_readme_catalog_and_headline_parity(self) -> None:
-        """Verify 19-row 4-col Solutions Catalog in README*.md and headline CSV accuracy in README*/06*."""
+        """Verify 20-row 4-col Solutions Catalog in README*.md and headline CSV accuracy in README*/06*."""
         e: list[str] = []
         for rm, sd, prop_ok in (
             (ROOT / "README.md", SOL_EN, rc(r"^Proprietary\s*/\s*N/A$", re.I)),
@@ -230,7 +230,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
         self.assertEqual(e, [], "\n".join(e))
 
     def test_tier5_popularity_vitality_and_freshness_parity(self) -> None:
-        """Verify row-scoped Section 6 popularity, vitality, freshness, and synthesis across 38 sheets and 22 CSV rows."""
+        """Verify row-scoped Section 6 popularity, vitality, freshness, and synthesis across 40 sheets and 22 CSV rows."""
         pop_map: dict[str, tuple[str, ...]] = {
             "pg17_standalone": ("postgres-core",), "pg17_physical_streaming_patroni": ("postgres-core", "patroni"),
             "pg17_logical_unidirectional": ("postgres-core",), "pg17_bidirectional_logical": ("postgres-core",),
