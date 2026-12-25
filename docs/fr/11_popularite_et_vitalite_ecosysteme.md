@@ -2,15 +2,16 @@
 
 **Série :** Architectures PostgreSQL Multi-Maîtres & Active-Active  
 **Auteur :** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**Licence :** MIT License
+**Licence :** MIT License  
+**Langue :** [English version](../en/11_ecosystem_popularity_and_vitality.md)
 
 ---
 
-## 1. Protocole de télémétrie GitHub (`2026-11-20T13:34:55Z`)
+## 1. Protocole de télémétrie GitHub (`2026-12-24T19:44:06Z`)
 
-De nombreux choix d'architecture échouent en confondant notoriété passée ou étoiles GitHub cumulées avec la cadence réelle d'ingénierie. Le **`2026-11-20T17:26:02Z`**, [`scripts/collect_popularity.py`](../../scripts/collect_popularity.py) a interrogé les API REST et GraphQL GitHub sur **22 entrées du catalogue** (**19 dépôts publics** et **3 moteurs propriétaires/managés**) dans [`results/project_popularity.csv`](../../results/project_popularity.csv) :
+De nombreux choix d'architecture échouent en confondant notoriété passée ou étoiles GitHub cumulées avec la cadence réelle d'ingénierie. Le **`2026-12-24T19:44:06Z`**, [`scripts/collect_popularity.py`](../../scripts/collect_popularity.py) a interrogé les API REST et GraphQL GitHub sur **22 entrées du catalogue** (**19 dépôts publics** et **3 moteurs propriétaires/managés**) dans [`results/project_popularity.csv`](../../results/project_popularity.csv) :
 
-- **Pagination exacte (`total_commits`, `commits_12m`, `contributors`) :** Interroge `per_page=1` sur la `default_branch` (`since=2025-11-20T13:34:55Z` sur 12 mois) et lit `Link: rel="last"` sans cloner les dépôts.
+- **Pagination exacte (`total_commits`, `commits_12m`, `contributors`) :** Interroge `per_page=1` sur la `default_branch` (`since=2025-12-24T19:44:06Z` sur 12 mois) et lit `Link: rel="last"` sans cloner les dépôts.
 - **Vrais watchers et redirections :** Collecte `subscribers_count` (vrais observateurs, pas `watchers_count` qui duplique les étoiles), résout `JumpMind/symmetric-ds` -> `jumpmindinc/symmetric-ds` et cible `GoogleCloudPlatform/pgadapter`.
 - **Tags chronologiques :** Lit `/releases/latest` avec repli GraphQL `TAG_COMMIT_DATE DESC` pour les dépôts à tags (`postgres/postgres`, `pgEdge/spock`, `cockroachdb/cockroach`, `pgpool/pgpool2`).
 
@@ -20,7 +21,7 @@ $$
 M_{12\text{m}} = \frac{C_{12\text{m}}}{C_{\text{total}}} \times 100\%, \qquad R_{\text{vel/star}} = \frac{C_{12\text{m}}}{\max(S, 1)}, \qquad D_{\text{décades}} = \log_{10}\!\left(\frac{v_{\max}}{v_{\min}^{+}}\right)
 $$
 
-Les 18 dépôts couvrent **trois ordres de grandeur** : étoiles de `26` (`pgq/londiste`) à `32 638` (`cockroachdb/cockroach`, $1\,255\times$, $D = 3,10$). Les commits totaux vont de `89` à `118 999` ($1\,337\times$, $D = 3,13$), les commits 12m de `8` à `7 581` ($948\times$, $D = 2,98$) et les contributeurs de `2` à `1 217` ($609\times$, $D = 2,78$). Comme au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), l'échelle `log10` est indispensable.
+Les 19 dépôts couvrent **trois ordres de grandeur** : étoiles de `15` (`DBinvent/yt-cluster-lite`) à `32 747` (`cockroachdb/cockroach`, $2\,183\times$, $D = 3,34$). Les commits totaux vont de `60` à `119 001` ($1\,983\times$, $D = 3,30$), et les commits 12m positifs de `8` à `6 437` ($805\times$, $D = 2,91$). Les contributeurs s'étendent de `2` à `1 243` ($622\times$, $D = 2,79$). Comme au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), l'échelle `log10` est indispensable.
 
 ---
 
@@ -28,32 +29,32 @@ Les 18 dépôts couvrent **trois ordres de grandeur** : étoiles de `26` (`pgq/l
 
 | Solution (`#`) | Présence Git (`Oui/Non`) | Compte Git (`Org/User`, Dépôts) | Dépôt | Étoiles / Forks | Commits (`Tot`/`12m`) | Contrib | Lang / SPDX | Tag (`Push`) |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **PostgreSQL Core (`#1/#15/#16/#17`)** | Oui (Miroir*) | `postgres` (Org, 6) | `postgres/postgres` | 22 893 / 6 122 | 66 089 / **3 449** | 58* | C / NOASSERTION | `REL_19_0` (2026-11-20) |
-| **Patroni HA (`#15b`)** | Oui | `patroni` (Org, 1) | `patroni/patroni` | 8 845 / 1 048 | 2 712 / 141 | 246 | Py / MIT | `v4.1.5` (2026-11-20) |
-| **pgEdge Spock (`#2`)** | Oui | `pgEdge` (Org, 51) | `pgEdge/spock` | 769 / 59 | 1 616 / **621** | 32 | C / NOASSERTION | `v6.0.0-beta.2` (2026-11-20) |
-| **pgEdge Snowflake (`#2b`)** | Oui | `pgEdge` (Org, 51) | `pgEdge/snowflake` | 103 / 14 | 239 / 48 | 20 | PLpgSQL / PG | `v2.6.1` (2026-11-18) |
-| **pgEdge LOLOR (`#2c`)** | Oui | `pgEdge` (Org, 51) | `pgEdge/lolor` | 51 / 8 | 159 / 79 | 16 | C / PG | `v1.2.3` (2026-11-20) |
-| **pglogical 2 (`#3`)** | Oui | `2ndQuadrant` (Org, 46) | `2ndQuadrant/pglogical` | 1 243 / 179 | 876 / **15** | 52 | C / NOASSERTION | `REL2_4_8` (2026-07-28) |
-| **YugabyteDB (`#5`)** | Oui | `yugabyte` (Org, 314) | `yugabyte/yugabyte-db` | 10 670 / 1 481 | 41 469 / **5 342** | **1 217** | C / NOASSERTION | `v2026.1.3.0` (2026-11-20) |
-| **CockroachDB (`#6`)** | Oui | `cockroachdb` (Org, 227) | `cockroachdb/cockroach` | **32 638** / 4 239 | **118 999** / **7 581** | 1 123 | Go / NOASSERTION | `v25.2.29` (2026-11-18) |
-| **Citus (`#7`)** | Oui | `citusdata` (Org, 67) | `citusdata/citus` | 12 865 / 810 | 7 400 / 222 | 152 | C / AGPL-3.0 | `v14.3.0` (2026-11-20) |
-| **OpenTenBase (`#8`)** | Oui | `OpenTenBase` (Org, 14) | `OpenTenBase/OpenTenBase` | 797 / 633 | 817 / **14** | 64 | C / NOASSERTION | `v5.0` (2026-11-09) |
+| **PostgreSQL Core (`#1/#15–#17/#19`)** | Oui (Miroir*) | `postgres` (Org, 6) | `postgres/postgres` | 23 329 / 6 121 | 66 389 / **3 442** | 58* | C / NOASSERTION | `REL_19_0` (2026-12-24) |
+| **Patroni HA (`#15b`)** | Oui | `patroni` (Org, 2) | `patroni/patroni` | 8 910 / 1 063 | 2 751 / 173 | 250 | Py / MIT | `v5.0.0` (2026-12-24) |
+| **pgEdge Spock (`#2`)** | Oui | `pgEdge` (Org, 52) | `pgEdge/spock` | 777 / 62 | 1 722 / **699** | 32 | C / NOASSERTION | `v5.0.15` (2026-12-24) |
+| **pgEdge Snowflake (`#2b`)** | Oui | `pgEdge` (Org, 52) | `pgEdge/snowflake` | 102 / 14 | 239 / 45 | 20 | PLpgSQL / PG | `v2.6.1` (2026-12-24) |
+| **pgEdge LOLOR (`#2c`)** | Oui | `pgEdge` (Org, 52) | `pgEdge/lolor` | 52 / 8 | 202 / 115 | 16 | C / PG | `v2.0.0-rc.2` (2026-12-24) |
+| **pglogical 2 (`#3`)** | Oui | `2ndQuadrant` (Org, 46) | `2ndQuadrant/pglogical` | 1 244 / 182 | 876 / **15** | 52 | C / NOASSERTION | `REL2_4_8` (2026-07-28) |
+| **YugabyteDB (`#5`)** | Oui | `yugabyte` (Org, 317) | `yugabyte/yugabyte-db` | 10 709 / 1 426 | 42 939 / **6 191** | **1 243** | C / NOASSERTION | `v2026.1.3.3` (2026-12-24) |
+| **CockroachDB (`#6`)** | Oui | `cockroachdb` (Org, 229) | `cockroachdb/cockroach` | **32 747** / 4 204 | **119 001** / **6 437** | 1 124 | Go / NOASSERTION | `v25.4.24` (2026-12-17) |
+| **Citus (`#7`)** | Oui | `citusdata` (Org, 67) | `citusdata/citus` | 12 900 / 816 | 7 418 / 217 | 154 | C / AGPL-3.0 | `v15.0.0` (2026-12-23) |
+| **OpenTenBase (`#8`)** | Oui | `OpenTenBase` (Org, 14) | `OpenTenBase/OpenTenBase` | 1 304 / 749 | 817 / **14** | 64 | C / NOASSERTION | `v5.0` (2026-11-09) |
 | **Bucardo 5 (`#9`)** | Oui | `bucardo` (Org, 15) | `bucardo/bucardo` | 807 / 110 | 2 535 / **0** | 30 | Perl / NOASSERTION | `5.6.0` (2025-05-31) |
-| **SymmetricDS (`#10`)** | Oui | `jumpmindinc` (Org, 8) | `jumpmindinc/symmetric-ds` | 882 / 241 | 14 926 / **425** | 96 | Java / N/A | `3.18.4` (2026-11-19) |
-| **PgPool-II (`#11`)** | Oui (Miroir*) | `pgpool` (Org, 8) | `pgpool/pgpool2` | 448 / 102 | 4 627 / 140 | 35* | C / NOASSERTION | `V4_7_3` (2026-11-18) |
+| **SymmetricDS (`#10`)** | Oui | `jumpmindinc` (Org, 8) | `jumpmindinc/symmetric-ds` | 882 / 241 | 14 957 / **441** | 97 | Java / N/A | `3.18.5` (2026-12-24) |
+| **PgPool-II (`#11`)** | Oui (Miroir*) | `pgpool` (Org, 8) | `pgpool/pgpool2` | 449 / 104 | 4 653 / 146 | 35* | C / NOASSERTION | `V4_8_0` (2026-12-22) |
 | **Slony-I (`#14a`)** | Oui | `ssinger` (User, 36) | `ssinger/slony1-engine` | 42 / 19 | 2 569 / **0** | 23 | C / NOASSERTION | `REL_2_2_11` (2024-03-11) |
-| **PGQ Queue (`#14b`)** | Oui | `pgq` (Org, 13) | `pgq/pgq` | 427 / 23 | 89 / 8 | 7 | PLpgSQL / ISC | `v3.5.2` (2026-07-09) |
+| **PGQ Queue (`#14b`)** | Oui | `pgq` (Org, 13) | `pgq/pgq` | 426 / 24 | 93 / 12 | 7 | PLpgSQL / ISC | `v3.5.3` (2026-12-14) |
 | **Londiste (`#14c`)** | Oui | `pgq` (Org, 13) | `pgq/londiste` | 26 / 8 | 195 / 8 | 5 | Py / ISC | `v3.12` (2026-07-22) |
 | **RubyRep (`#14d`)** | Oui | `rubyrep` (User, 2) | `rubyrep/rubyrep` | 179 / 74 | 556 / **0** | **2** | Ruby / MIT | `v2.0.0` (2023-07-10) |
-| **Spanner PGAdapter (`#13a`)** | Partiel (Proxy) | `GoogleCloudPlatform` (Org, 1 545) | `GoogleCloudPlatform/pgadapter` | 94 / 36 | 4 040 / **934** | 22 | Java / Apache-2.0 | `v0.56.4` (2026-11-20) |
-| **YT Cluster Lite (Cœur MIT) (`#18`)** | Oui (Cœur MIT ; `ytserv` double lic.) | `DBinvent` (Org, 10) | `DBinvent/yt-cluster-lite` | 15 / 0 | 21 / **21** | **2** | Rust / MIT | `v1.21` (2026-11-20) |
+| **Spanner PGAdapter (`#13a`)** | Partiel (Proxy) | `GoogleCloudPlatform` (Org, 1 562) | `GoogleCloudPlatform/pgadapter` | 95 / 37 | 4 179 / **1 036** | 22 | Java / Apache-2.0 | `v0.57.3` (2026-12-24) |
+| **YT Cluster Lite (Cœur MIT) (`#18`)** | Oui (Cœur MIT, `ytserv` double lic.) | `DBinvent` (Org, 10) | `DBinvent/yt-cluster-lite` | 15 / 0 | 60 / **60** | **2** | Shell / MIT | `v1.21.17` (2026-12-24) |
 | **EDB PGD / BDR (`#4`)** | Non (Propriétaire) | N/A (Propriétaire) | N/A | N/A | N/A | N/A | N/A / Proprietary | N/A |
 | **AWS Aurora Limitless (`#12`)** | Non (Cloud managé) | N/A (Propriétaire) | N/A | N/A | N/A | N/A | N/A / Proprietary | N/A |
 | **GCP Spanner & AlloyDB (`#13`)** | Partiel (Proxy seul) | N/A (Moteur fermé) | N/A | N/A | N/A | N/A | N/A / Proprietary | N/A |
 
-**Vitalité du cœur PostgreSQL 18.6 (`#17`) :** Le [Clustering Natif PostgreSQL 18.6](solutions/pg18_native_clustering.md) ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) hérite directement du niveau **S** de `postgres/postgres` : **`66 089`** commits totaux, **`3 449`** commits/12m, **`22 893`** étoiles, **`6 122`** forks, `Organization` `postgres` (`6` dépôts publics), miroir officiel de `git.postgresql.org`.
+**Vitalité du cœur PostgreSQL 18.6 et 19.0 (`#17`, `#19`) :** Les solutions [PostgreSQL 18.6](solutions/pg18_native_clustering.md) ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et [PostgreSQL 19.0](solutions/pg19_native_clustering.md) ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) héritent directement du niveau **S** de `postgres/postgres` : **`66 389`** commits totaux, **`3 442`** commits/12m, **`23 329`** étoiles, **`6 121`** forks, `Organization` `postgres` (`6` dépôts publics), miroir officiel de `git.postgresql.org`.
 
-*\*Notes : `postgres/postgres` (58) et `pgpool/pgpool2` (35) sont des miroirs officiels en lecture seule de `git.postgresql.org`. Les contributeurs reflètent les committeurs, non tous les auteurs. `NOASSERTION` signale des licences doubles ou personnalisées (PostgreSQL sur Core/Spock/pglogical, BSL/CSL CockroachDB, Apache-2.0 + Polyform YugabyteDB, BSD PgPool/Bucardo/Slony). `cockroachdb` porte `v25.2.29` (LTS) près de `v26.2.12`. `pgEdge/spock` couple `v6.0.0-beta.2` et la stable `v5.0.14`.*
+*\*Notes : `postgres/postgres` (58) et `pgpool/pgpool2` (35) sont des miroirs officiels en lecture seule de `git.postgresql.org`. Les contributeurs reflètent les committeurs, non tous les auteurs. `NOASSERTION` signale des licences doubles ou personnalisées (PostgreSQL sur Core/Spock/pglogical, BSL/CSL CockroachDB, Apache-2.0 + Polyform YugabyteDB, BSD PgPool/Bucardo/Slony). `cockroachdb` porte `v25.4.24` (LTS) près de `v26.4.3`. `pgEdge/spock` maintient `v5.0.15` sur PG 17–19.*
 
 ---
 
@@ -63,11 +64,11 @@ Filtrez les 22 entrées (19 dépôts publics + 3 fermés), basculez `log10` / li
 
 ### Graphique 08 — Portée communautaire : Étoiles et Forks (`log10`)
 ![Étoiles et Forks Log10 sur l'écosystème PostgreSQL](../../assets/charts/chart_08_popularity_stars_forks_log.png)
-*Compare la notoriété cumulée (`15` à `32 638` étoiles et `0` à `6 122` forks) sur 19 dépôts face aux moteurs fermés/managés.*
+*Compare la notoriété cumulée (`15` à `32 747` étoiles et `0` à `6 121` forks) sur 19 dépôts face aux moteurs fermés/managés.*
 
 ### Graphique 09 — Vitalité d'ingénierie : Commits, Vélocité 12m et Contributeurs (`log10`)
 ![Commits totaux, vélocité 12 mois et contributeurs Log10](../../assets/charts/chart_09_popularity_commits_activity_log.png)
-*Expose l'écart entre étoiles héritées et activité réelle : `pgEdge/spock` (`621`/12m) et `pgadapter` (`934`/12m) dépassent les outils anciens figés.*
+*Expose l'écart entre étoiles héritées et activité réelle : `pgEdge/spock` (`699`/12m) et `pgadapter` (`1 036`/12m) dépassent les outils anciens figés.*
 
 ---
 
