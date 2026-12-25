@@ -359,7 +359,10 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         for topo in YT_TOPOLOGIES:
             self.assertEqual(len({r["suite"].strip() for r in yt_rows if r["topology"].strip() == topo}), 18)
         for r in yt_rows:
-            self.assertGreater(float(r["tps"]), 0.0)
+            if r["convergence_status"].strip() == "EXPECTED_LIMITATION_UNSUPPORTED":
+                self.assertGreaterEqual(float(r["tps"]), 0.0)
+            else:
+                self.assertGreater(float(r["tps"]), 0.0)
 
         yt_m = RESULTS / "functional_limits_yt_cluster.csv"
         self.assertTrue(yt_m.is_file(), "Missing functional_limits_yt_cluster.csv")
