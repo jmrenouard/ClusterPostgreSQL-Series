@@ -3,7 +3,7 @@
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
 **License:** MIT License  
-**Links:** [Index](../../README.md) | [Docs Portal](../index.md) | [Ch. 01 — Taxonomy](01_executive_summary_and_taxonomy.md)
+**Links:** [Version française](../fr/00_programme_etude_et_glossaire.md) | [Index](../../README.md) | [Docs Portal](../index.md) | [Ch. 01 — Taxonomy](01_executive_summary_and_taxonomy.md)
 
 ---
 
@@ -23,8 +23,8 @@ Prerequisites: PostgreSQL SQL/ACID/`pg_stat_*` fluency, Linux/Docker Compose ski
 | :--- | :--- | :--- | :--- |
 | **M1. Foundations** | [Ch. 01](01_executive_summary_and_taxonomy.md), [Ch. 02](02_theoretical_foundations_cap_pacelc_conflicts.md), [Ch. 10](10_streaming_vs_logical_vs_multimaster.md) | [#15a](solutions/pg17_standalone.md), [#15b](solutions/pg17_physical_streaming_patroni.md), [#16](solutions/pg17_logical_unidirectional.md) | WAL/XID invariants, CAP/PACELC, conflict math, 5-tier replication |
 | **M2. Catalog** | [Ch. 03a](03a_solutions_native_and_extensions.md), [Ch. 03b](03b_solutions_distributed_triggers_cloud.md), [Ch. 04](04_comprehensive_feature_comparison.md), [Ch. 11](11_ecosystem_popularity_and_vitality.md), [Ch. 14](14_transparent_data_encryption_tde.md) | [#1](solutions/pg17_bidirectional_logical.md)–[#14](solutions/legacy_triggers.md), [#18](solutions/yt_cluster_lite.md) | 7 families, 40 criteria, GitHub vitality, `KEK`/`DEK` TDE |
-| **M3. Labs** | [Ch. 05](05_poc_architectures_and_test_protocol.md), [Ch. 06](06_empirical_test_and_benchmark_results.md), [Ch. 08](08_limits_and_failure_modes.md), [Ch. 09](09_benchmarks_methodology_and_charts.md), [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) | Live PoCs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#18`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, `PG_SCALE=20` |
-| **M4. PG 18/19** | [Ch. 07](07_decision_framework_and_production_guide.md), [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), Ch. 15 (PG 19) | [#17](solutions/pg18_native_clustering.md), `#19` (`pg19_native_clustering`) | Decision tree, PG 18 AIO/`uuidv7()`, PG 19 sequences/`REPACK`/`WAIT`, PITR |
+| **M3. Labs** | [Ch. 05](05_poc_architectures_and_test_protocol.md), [Ch. 06](06_empirical_test_and_benchmark_results.md), [Ch. 08](08_limits_and_failure_modes.md), [Ch. 09](09_benchmarks_methodology_and_charts.md), [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) | Live PoCs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#19`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, `PG_SCALE=20` |
+| **M4. PG 18/19** | [Ch. 07](07_decision_framework_and_production_guide.md), [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Decision tree, PG 18 AIO/`uuidv7()`, PG 19 sequences/`REPACK`/`WAIT`, PITR |
 
 - **M1–M2** cover single-writer invariants, CAP/PACELC formulas, extensions ([#2](solutions/pgedge_spock.md)–[#4](solutions/edb_pgd.md), [#7](solutions/citus.md), [#18](solutions/yt_cluster_lite.md)), Raft ([#5](solutions/yugabytedb.md), [#6](solutions/cockroachdb.md), [#8](solutions/opentenbase_pgxl.md)), triggers/proxies ([#9](solutions/bucardo.md)–[#11](solutions/pgpool_ii.md), [#14](solutions/legacy_triggers.md)), cloud ([#12](solutions/aws_aurora_limitless.md), [#13](solutions/gcp_spanner_alloydb.md)), and `TDE`.
 - **M3–M4** run Docker probes (`F1`–`F10`, `L1`–`L8`, `T11`–`T18`), inspect the [offline dashboard](../../dashboard/index.html) (`PG_SCALE=2` vs `20`), and evaluate PG 18/19 features and PITR.
@@ -138,7 +138,7 @@ $$
 | :---: | :--- | :--- |
 | **`08006`** | Connection failure | Citus `worker2` `SIGKILL` during `T16` probe |
 | **`0A000`** | Feature unsupported | Citus non-dist `UNIQUE`/`vector`, Yugabyte `LISTEN`, YT `SAVEPOINT` |
-| **`23503`** | Foreign key violation | Async `T13` FK race (`bucardo` `0/10`, `pg18-birep` `2/10`) |
+| **`23503`** | Foreign key violation | Async `T13` FK race (`bucardo` `0/10`, `pg18-birep` passes `10/10`) |
 | **`23505`** | Unique violation | Uncoordinated `SERIAL` PK, `UNIQUE(email)`, or sequence trap |
 | **`25006`** | Read-only transaction | Write, `DELETE`, or `TEMP TABLE` on physical hot standby |
 | **`40001`** | Serialization failure | CockroachDB / YugabyteDB / Citus / YT write conflict retry |

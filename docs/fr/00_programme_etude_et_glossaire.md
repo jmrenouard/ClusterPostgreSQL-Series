@@ -23,8 +23,8 @@ Prérequis : maîtrise SQL/ACID/`pg_stat_*`, pratique Linux et Docker Compose, n
 | :--- | :--- | :--- | :--- |
 | **M1. Fondements** | [Ch. 01](01_synthese_et_taxonomie.md), [Ch. 02](02_fondements_theoriques_cap_pacelc_conflits.md), [Ch. 10](10_comparatif_streaming_logique_multimaster.md) | [#15a](solutions/pg17_standalone.md), [#15b](solutions/pg17_physical_streaming_patroni.md), [#16](solutions/pg17_logical_unidirectional.md) | Invariants WAL/XID, CAP/PACELC, calcul des conflits, spectre 5 niveaux |
 | **M2. Catalogue** | [Ch. 03a](03a_catalogue_natif_et_extensions.md), [Ch. 03b](03b_catalogue_distribue_triggers_cloud.md), [Ch. 04](04_etude_comparative_fonctionnalites.md), [Ch. 11](11_popularite_et_vitalite_ecosysteme.md), [Ch. 14](14_chiffrement_transparent_tde.md) | [#1](solutions/pg17_bidirectional_logical.md)–[#14](solutions/legacy_triggers.md), [#18](solutions/yt_cluster_lite.md) | 7 familles, 40 critères, vitalité GitHub, chiffrement `KEK`/`DEK` |
-| **M3. Labos** | [Ch. 05](05_architectures_poc_et_protocole_de_test.md), [Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 08](08_limites_et_modes_de_defaillance.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md), [Ch. 13](13_optimisation_production_et_benchmarks_realistes.md) | PoCs directs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#18`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, réglage `PG_SCALE=20` |
-| **M4. PG 18/19** | [Ch. 07](07_guide_de_choix_et_architecture_cible.md), [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md), Ch. 15 (PG 19) | [#17](solutions/pg18_native_clustering.md), `#19` (`pg19_native_clustering`) | Décision, PG 18 AIO/`uuidv7()`, PG 19 séquences/`REPACK`/`WAIT`, PITR |
+| **M3. Labos** | [Ch. 05](05_architectures_poc_et_protocole_de_test.md), [Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 08](08_limites_et_modes_de_defaillance.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md), [Ch. 13](13_optimisation_production_et_benchmarks_realistes.md) | PoCs directs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#19`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, réglage `PG_SCALE=20` |
+| **M4. PG 18/19** | [Ch. 07](07_guide_de_choix_et_architecture_cible.md), [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md), [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Décision, PG 18 AIO/`uuidv7()`, PG 19 séquences/`REPACK`/`WAIT`, PITR |
 
 - **M1–M2** : WAL/XID, CAP/PACELC, extensions ([#2](solutions/pgedge_spock.md)–[#4](solutions/edb_pgd.md), [#7](solutions/citus.md), [#18](solutions/yt_cluster_lite.md)), Raft ([#5](solutions/yugabytedb.md), [#6](solutions/cockroachdb.md), [#8](solutions/opentenbase_pgxl.md)), triggers/proxys ([#9](solutions/bucardo.md)–[#11](solutions/pgpool_ii.md), [#14](solutions/legacy_triggers.md)), cloud ([#12](solutions/aws_aurora_limitless.md), [#13](solutions/gcp_spanner_alloydb.md)) et `TDE`.
 - **M3–M4** : sondes Docker (`F1`–`F10`, `L1`–`L8`, `T11`–`T18`), [tableau de bord](../../dashboard/index.html) (`PG_SCALE=2` vs `20`), PG 18/19 et PITR.
@@ -138,7 +138,7 @@ $$
 | :---: | :--- | :--- |
 | **`08006`** | Échec de connexion | Arrêt brutal (`SIGKILL`) de `worker2` Citus (`T16`) |
 | **`0A000`** | Fonctionnalité non supportée | Index `UNIQUE`/`vector` Citus, `LISTEN` Yugabyte, `SAVEPOINT` YT |
-| **`23503`** | Violation de clé étrangère | Course asynchrone `T13` (`bucardo` `0/10`, `pg18-birep` `2/10`) |
+| **`23503`** | Violation de clé étrangère | Course asynchrone `T13` (`bucardo` `0/10`, `pg18-birep` réussit `10/10`) |
 | **`23505`** | Violation d'unicité | `SERIAL` non coordonné, `UNIQUE(email)` ou piège séquence |
 | **`25006`** | Transaction en lecture seule | Écriture, `DELETE` ou `TEMP TABLE` sur secondaire physique |
 | **`40001`** | Échec de sérialisation | Conflit CockroachDB, YugabyteDB, Citus ou YT exigeant ré-essai |
