@@ -330,10 +330,24 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         with pg19_b.open(encoding="utf-8", newline="") as fh:
             b19_rows = list(csv.DictReader(fh))
         self.assertEqual(len(b19_rows), 87)
+        self.assertEqual(len({(r["topology"].strip(), r["suite"].strip()) for r in b19_rows}), 87)
         self.assertTrue(required.issubset(b19_rows[0].keys()))
         self.assertEqual({r["topology"].strip() for r in b19_rows}, PG19_TOPOLOGIES)
         for r in b19_rows:
             self.assertGreater(float(r["tps"]), 0.0)
+
+        pg19_m = RESULTS / "functional_limits_pg19.csv"
+        self.assertTrue(pg19_m.is_file(), "Missing functional_limits_pg19.csv")
+        with pg19_m.open(encoding="utf-8", newline="") as fh:
+            m19_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(m19_rows), 5)
+        self.assertEqual(len(m19_rows[0]), 26)
+        self.assertEqual([k.replace("pg19_", "pg18_") for k in m19_rows[0]], list(m18_rows[0].keys()))
+        self.assertEqual({r["topology"].strip() for r in m19_rows}, PG19_TOPOLOGIES)
+        for r in m19_rows:
+            self.assertTrue(all(v.strip() for v in r.values()), f"Empty cell in {r['topology']}")
+            if "AP /" in r["cap_pacelc"]:
+                self.assertNotIn("PC+", r["cap_pacelc"])
 
         yt_b = RESULTS / "benchmark_yt_cluster.csv"
         self.assertTrue(yt_b.is_file(), "Missing benchmark_yt_cluster.csv")
