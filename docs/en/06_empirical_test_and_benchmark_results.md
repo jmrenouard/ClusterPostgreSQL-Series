@@ -25,7 +25,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | **#15 `pg17-sync-streaming`** | `482.52` (`16.56`) | `515.60` (`15.49`) | `489.56` (`16.32`) | `0` | `0` | `34,744.97` (`0.436`) |
 | **#16 `pg17-logical`** | `687.72` (`11.62`) | `520.57` (`15.34`) | `546.61` (`14.62`) | `0` | `0` | `35,414.57` (`0.425`) |
 | **#1 `pg-birep`** | `695.30` (`11.49`) | `903.34` (`8.84`) | `1,004.79` (`7.95`) | `0` | **`+44,992` (Diverged)** | `36,037.71` (`0.420`) |
-| **#2 `pgedge` (Spock 5)** | `665.73` (`12.00`) | `907.42` (`8.80`) | `1,017.54` (`7.85`) | `0` | **`-41,154` (Lost)** | `54,124.99` (`0.273`) |
+| **#2 `pgedge` (Spock 5)** | `665.73` (`12.00`) | `907.42` (`8.80`) | `1,017.54` (`7.85`) | `0` | **`-41,154` (Lost)** | `40,672.59` (`0.372`) |
 | **#9 `bucardo`** | `735.38` (`10.86`) | `1,078.90` (`7.40`) | **`1,267.77`** (`6.30`) | `0` | **`+123,679` (Lost)** | `53,731.92` (`0.274`) |
 | **#7 `citus`** | `309.04` (`25.85`) | `265.29` (`30.12`) | `312.98` (`25.53`) | `0` | `0` | `21,324.70` (`0.724`) |
 | **#5 `yugabyte`** | `173.64` (`45.88`) | `194.75` (`41.04`) | `170.19` (`46.96`) | `0` | `0` | `17,150.58` (`0.922`) |
@@ -37,7 +37,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 
 1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
 2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`907.42 TPS`), and `bucardo` (`1,078.90 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,004.79` / `1,017.54` / `1,267.77 TPS`) because async writers skipped locks. That corrupted balances by `+44,992`, `-41,154`, and `+123,679` units! Notably, `pg-birep` did not even converge (`node1: 678,983` vs `node2: 593,871` vs expected `633,991`).
-3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–54,125 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`21,324.70 TPS`), YugabyteDB (`17,150.58 TPS`), and CockroachDB (`13,185.54 TPS`).
+3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–53,732 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`21,324.70 TPS`), YugabyteDB (`17,150.58 TPS`), and CockroachDB (`13,185.54 TPS`).
 4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`4.1x`** on Suite A (`173.64` vs `42.08 TPS`). CockroachDB logged `44` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 625.04 ms` in Suite A).
 
 ---
@@ -125,7 +125,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`yt-cluster`** (`cc=half`) | `20.63` | `36.14` | `10.69` (`0`) | `67.76` (`0`) | `48,787.74` | `28.48` | `26.43` | `165,472.75` | `110.53` | `4.81->2.25->1.41` | `28.07->27.47->4.60` |
 | **`yt-cluster-async`** (`nodes>=0`) | **`41.45`** | **`88.19`** | **`55.03`** (`0`) | **`163.01`** (`0`) | `40,774.49` | **`124.05`** | **`133.55`** | **`177,442.88`** | **`224.93`** | `8.47->4.78->2.90` | `53.94->91.68->44.20` |
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
-| **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `2,280.11` (**`-278,698`**) | **`54,124.99`** | `888.56` | `1,279.51` | `140,124.63` | `2,206.60` | `644.63->646.77->687.00` | `312.94->616.09->575.54` |
+| **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `2,280.11` (**`-278,698`**) | `40,672.59` | `888.56` | `1,279.51` | `140,124.63` | `2,206.60` | `644.63->646.77->687.00` | `312.94->616.09->575.54` |
 | **`yugabyte`** (`DocDB Raft`) | `173.64` | `194.75` | `170.19` (`0`) | `832.65` (`0`) | `17,150.58` | `128.24` | `360.02` | `11,557.45` | **`2,987.24`** | `15.38->5.78->3.06` | `68.14->111.55->99.49` |
 | **`cockroach`** (`Pebble Raft`) | `42.08` | `60.35` | `74.17` (`0`) | `471.61` (`0`) | `13,185.54` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
