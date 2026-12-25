@@ -73,9 +73,9 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **CRDT à dérive nulle (`pgedge-delta-apply`) :** Supprime `-278698` (`16,0 %`) de perte sur `D_hot_conflict` (`1837.64 TPS`, dérive `0` x3) et converge `L3` (`1070.00` x3). | **Pertes LWW & `transdiscard` (`B2`/`D`/`L4`) :** LWW perd `-66328` (`B2`) et `-278698` (`D`) ; `L4` écrit `23505` dans `spock.exception_log=1` et diverge (`n1=u1` vs `n2=u2`). |
-| **Maillage résilient WAN & Auto-DDL :** Stable à `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=1.16 ms`, `T13` FK `10/10`, `L5` auto-DDL + `TRUNCATE`. | **DML sans PK (`L2`) & `SQL_ASCII` (`T14`) :** Tables sans PK en `default_insert_only` (`UPDATE`/`DELETE` non répliqués) ; `SQL_ASCII` UBI lève `54000` sur `chr(20013)`. |
+| **Maillage résilient WAN & Auto-DDL :** Stable à `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=0.85 ms`, `T13` FK `10/10`, `L5` auto-DDL + `TRUNCATE`. | **DML sans PK (`L2`) & `SQL_ASCII` (`T14`) :** Tables sans PK en `default_insert_only` (`UPDATE`/`DELETE` non répliqués) ; `SQL_ASCII` UBI lève `54000` sur `chr(20013)`. |
 | **IDs globaux & reprise panne :** `snowflake.nextval` évite `T18` `23505` ; `L7` retient `309560 B` WAL (`5/5`) ; `T16` SIGKILL garde `20/20` RPO=0 (`21/21` post-redémarrage). | **`output_plugin_libraries` & `lolor` absent :** UBI omet `spock_output` (`42501`) ; `lolor` absent du PoC ; `ignored errors` `sysbench` (`114` `E`/`160` `E3`) = bruit Lua standalone (`112` `E`/`192` `E3`). |
-| **Débit lecture/insertion :** `54124.99 TPS` (`C`), `140124.63 TPS` (`E4`), `2206.6 TPS` (`H` x3) et `67406 rows/s` (`T11`, `350.0 ms` rattrapage). | **Verrous locaux & zéro quorum (`L6`/`L8`) :** `advisory_lock`/`LISTEN` locaux, `TEMP` local ; `transdiscard` masque la divergence sans suivi de `spock.exception_log`. |
+| **Débit lecture/insertion :** `54124.99 TPS` (`C`), `140124.63 TPS` (`E4`), `2206.6 TPS` (`H` x3) et `81118 rows/s` (`T11`, `519.3 ms` rattrapage). | **Verrous locaux & zéro quorum (`L6`/`L8`) :** `advisory_lock`/`LISTEN` locaux, `TEMP` local ; `transdiscard` masque la divergence sans suivi de `spock.exception_log`. |
 
 ---
 
@@ -128,13 +128,13 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `L6` Fonctions PG | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Panne nœud | `PASS: slot active=false WAL retained=309560B; caught up 5/5` |
 | `L8` Quorum | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 67406 rows/s (148ms); peer_catchup=350.0ms` |
+| `T11` Bulk 10k | `PASS: 81118 rows/s (123ms); peer_catchup=519.3ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: n1/n2/n3=DELETED/DELETED/DELETED (spock.resolutions=0)` |
 | `T13` Course FK | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` MD5 riche | `PASS: 3/3 identical md5=f798eb5a (BYTEA=65536B; SQL_ASCII chr()=54000; UTF-8 escaped)` |
-| `T15` Lag visibilité | `p50=1.16ms p95=1.63ms max=1.71ms (n=30)` |
+| `T15` Lag visibilité | `p50=0.85ms p95=1.06ms max=2.23ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(104ms); post_commit_vis=115ms` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(96ms); post_commit_vis=99ms` |
 | `T18` Seq (50) | `EXPECTED_LIMITATION: std seq 1\|false -> SQLSTATE 23505 (use snowflake.nextval)` |
 | **SQLSTATEs** | `L1–L8: 23505` \| `T11–T18: 23505;54000` |
 

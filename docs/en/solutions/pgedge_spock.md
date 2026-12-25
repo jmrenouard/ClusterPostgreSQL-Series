@@ -73,9 +73,9 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Zero-Drift CRDT (`pgedge-delta-apply`):** Eliminates `-278,698` (`16.0%`) lost-update drift on `D_hot_conflict` (`1,837.64 TPS`, `0` drift x3) and converges `L3` (`1070.00` x3). | **LWW Lost Updates & `transdiscard` (`B2`/`D`/`L4`):** Default LWW loses `-66,328` (`B2`) and `-278,698` (`D`); `L4` logs `23505` to `spock.exception_log=1` and leaves `n1=u1` vs `n2=u2`. |
-| **WAN-Resilient Mesh & Auto-DDL:** Holds across `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=1.16 ms`, `T13` FK `10/10`, `L5` auto-replicates `ALTER TABLE` + `TRUNCATE`. | **Keyless DML Drop (`L2`) & `SQL_ASCII` (`T14`):** Keyless tables enter `default_insert_only` (local `UPDATE`/`DELETE` never replicate); Rocky UBI `SQL_ASCII` raises `54000` on `chr(20013)`. |
+| **WAN-Resilient Mesh & Auto-DDL:** Holds across `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=0.85 ms`, `T13` FK `10/10`, `L5` auto-replicates `ALTER TABLE` + `TRUNCATE`. | **Keyless DML Drop (`L2`) & `SQL_ASCII` (`T14`):** Keyless tables enter `default_insert_only` (local `UPDATE`/`DELETE` never replicate); Rocky UBI `SQL_ASCII` raises `54000` on `chr(20013)`. |
 | **Global IDs & Outage Survival:** `snowflake.nextval` avoids `T18` `23505`; `L7` retains `309,560 B` WAL (`5/5` catchup); `T16` SIGKILL keeps `20/20` RPO=0 (`21/21` post-restart). | **`output_plugin_libraries` & Absent `lolor`:** UBI defaults omit `spock_output` (`42501`); `lolor` is absent in PoC; `sysbench` `ignored errors` (`114` `E`/`160` `E3`) match standalone Lua noise (`112` `E`/`192` `E3`). |
-| **High Read/Append Speed:** `54,124.99 TPS` (`C`), `140,124.63 TPS` (`E4`), `2,206.6 TPS` (`H` x3), and `67,406 rows/s` bulk (`T11`, `350.0 ms` catch-up). | **Local Locks & No Quorum (`L6`/`L8`):** `advisory_lock`/`LISTEN` stay node-local, `TEMP` session-local, and `transdiscard` hides divergence unless `spock.exception_log` is monitored. |
+| **High Read/Append Speed:** `54,124.99 TPS` (`C`), `140,124.63 TPS` (`E4`), `2,206.6 TPS` (`H` x3), and `81,118 rows/s` bulk (`T11`, `519.3 ms` catch-up). | **Local Locks & No Quorum (`L6`/`L8`):** `advisory_lock`/`LISTEN` stay node-local, `TEMP` session-local, and `transdiscard` hides divergence unless `spock.exception_log` is monitored. |
 
 ---
 
@@ -128,13 +128,13 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `L6` PG Features | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Node Outage | `PASS: slot active=false WAL retained=309560B; caught up 5/5` |
 | `L8` Quorum Loss | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 67406 rows/s (148ms); peer_catchup=350.0ms` |
+| `T11` Bulk 10k | `PASS: 81118 rows/s (123ms); peer_catchup=519.3ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: n1/n2/n3=DELETED/DELETED/DELETED (spock.resolutions=0)` |
 | `T13` FK Race | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Rich MD5 | `PASS: 3/3 identical md5=f798eb5a (BYTEA=65536B; SQL_ASCII chr()=54000; UTF-8 escaped)` |
-| `T15` Vis. Lag | `p50=1.16ms p95=1.63ms max=1.71ms (n=30)` |
+| `T15` Vis. Lag | `p50=0.85ms p95=1.06ms max=2.23ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(104ms); post_commit_vis=115ms` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(96ms); post_commit_vis=99ms` |
 | `T18` Seq Sync (50) | `EXPECTED_LIMITATION: std seq 1\|false -> SQLSTATE 23505 (use snowflake.nextval)` |
 | **Verified SQLSTATEs** | `L1–L8: 23505` \| `T11–T18: 23505;54000` |
 
