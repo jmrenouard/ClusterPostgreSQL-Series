@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-288 - Bump Submodule multi-db-docker-env to 79489e9 (`#747`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#747` (`chore/issue-747-bump-mdb-79489e9`)
+- **Request / Changes / Result**: Advanced `env/multi-db-docker-env` from `43cf9d5` to `79489e9` (PG 18/19 limits probe fixes and YugabyteDB HAProxy healthcheck fix); `45/45` unit tests pass (`< 2,000`-byte diff).
+
 ### ACT-287 - Add PostgreSQL 19 Functional Limits CSV and Validation Test (`#743`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#743` (`feat/issue-743-pg19-limits-csv`)
 - **Request / Changes / Result**: Added regenerated `results/functional_limits_pg19.csv` (`5` rows x `26` columns across 5 PG 19 topologies, `AP / PA+EL`, verified `pg19_conflict_stats`), added schema/column/non-empty/CAP-PACELC assertions plus unique `(topology, suite)` count check on `benchmark_pg19.csv` in `tests/test_benchmark_artifacts.py`; `45/45` unit tests pass (`< 15,000`-char diff).
