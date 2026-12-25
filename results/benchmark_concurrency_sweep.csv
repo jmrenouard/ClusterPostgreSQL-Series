@@ -1,9 +1,9 @@
 topology,suite,pg_scale,clients,duration_s,tps,qps,lat_avg_ms,lat_stddev_ms,lat_p95_ms,tx_committed,tx_failed,retries_40001,convergence_status,balance_drift,notes
-pg17-standalone,G_conc_c1,2,1,8,298.4,N/A,3.342,1.861,5.134,2386,0,0,PASS,0,pgbench_rw c=1 j=1
-pg17-standalone,G_conc_c4,2,4,8,524.95,N/A,7.597,7.82,16.649,4174,0,0,PASS,0,pgbench_rw c=4 j=2
-pg17-standalone,G_conc_c8,2,8,8,630.17,N/A,12.674,14.94,34.489,5032,0,0,PASS,0,pgbench_rw c=8 j=4
-pg17-standalone,G_conc_c16,2,16,8,739.61,N/A,21.588,23.539,64.954,5903,0,0,PASS,0,pgbench_rw c=16 j=4
-pg17-standalone,G_conc_c32,2,32,8,801.27,N/A,39.775,42.674,122.2,6392,0,0,PASS,0,pgbench_rw c=32 j=4
+pg17-standalone,G_conc_c1,2,1,8,407.76,N/A,2.447,0.755,3.692,3259,0,0,PASS,0,pgbench_rw c=1 j=1
+pg17-standalone,G_conc_c4,2,4,8,788.13,N/A,5.057,3.415,9.031,6294,0,0,PASS,0,pgbench_rw c=4 j=2
+pg17-standalone,G_conc_c8,2,8,8,755.97,N/A,10.56,11.941,25.856,6043,0,0,PASS,0,pgbench_rw c=8 j=4
+pg17-standalone,G_conc_c16,2,16,8,739.8,N/A,21.564,30.005,61.553,5913,0,0,PASS,0,pgbench_rw c=16 j=4
+pg17-standalone,G_conc_c32,2,32,8,782.79,N/A,40.744,43.685,129.705,6231,0,0,PASS,0,pgbench_rw c=32 j=4
 pg17-async-streaming,G_conc_c1,2,1,8,336.82,N/A,2.959,0.99,4.256,2692,0,0,PASS,0,pgbench_rw c=1 j=1
 pg17-async-streaming,G_conc_c4,2,4,8,545.91,N/A,7.309,3.136,12.943,4357,0,0,PASS,0,pgbench_rw c=4 j=2
 pg17-async-streaming,G_conc_c8,2,8,8,577.65,N/A,13.824,10.732,35.125,4599,0,0,PASS,0,pgbench_rw c=8 j=4
