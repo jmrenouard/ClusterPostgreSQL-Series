@@ -59,7 +59,7 @@ $$
 | Mode / Option | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
 | **`last_update_wins` + `transdiscard`** *(Default)* | `conflict_resolution` / `exception_behaviour` | Commit-ts LWW; failed TX to `exception_log` | Peers writable; lost updates (`B2`/`D`/`L3`), `23505` drift (`L4`) | AP over consistency |
-| **`spock.delta_apply` CRDT** *(`pgedge-delta-apply` PoC)* | Column (`log_old_value=true`) | Ships $\Delta = v_{\text{new}} - v_{\text{old}}$ on `accounts.balance` / `abalance` | **Zero drift (`0`)** (`D`: `1,391,780` exact; `L3`: `1070.00` x3) | `-19.4%` TPS (`2,280.11 -> 1,837.64`); numeric only |
+| **`spock.delta_apply` CRDT** *(`pgedge-delta-apply` PoC)* | Column (`log_old_value=true`) | Ships $\Delta = v_{\text{new}} - v_{\text{old}}$ on `accounts.balance` / `abalance` | **Zero drift (`0`)** (`D`: `1,391,780` exact; `L3`: `1070.00` x3) | `-7.6%` TPS (`1,989.65 -> 1,837.64`); numeric only |
 | **Auto-DDL** *(PoC)* | `enable_ddl_replication=on`, `include_ddl_repset=on` | Event triggers capture `ALTER TABLE`; `TRUNCATE` streams natively in WAL (`L5`) | Replicates DDL without manual wrappers | No Raft global lock on concurrent DDL |
 | **`snowflake.nextval`** *(PoC)* | Extension `snowflake` (`2.6.1`, `node=1..3`) | 64-bit K-sortable ID (`ts + node + counter`) | Avoids `23505` PK collisions (`T18` seq trap) | Unique `snowflake.node` per peer |
 | **`default_insert_only`** *(PoC Keyless)* | `spock.tables` | Keyless tables route into `default_insert_only` (`L2`) | `INSERT` replicates; `UPDATE`/`DELETE` **silently skip peers** | Add PK for full DML replication |
@@ -72,7 +72,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Zero-Drift CRDT (`pgedge-delta-apply`):** Eliminates `-278,698` (`16.0%`) lost-update drift on `D_hot_conflict` (`1,837.64 TPS`, `0` drift x3) and converges `L3` (`1070.00` x3). | **LWW Lost Updates & `transdiscard` (`B2`/`D`/`L4`):** Default LWW loses `-41,154` (`B2`) and `-278,698` (`D`); `L4` logs `23505` to `spock.exception_log=1` and leaves `n1=u1` vs `n2=u2`. |
+| **Zero-Drift CRDT (`pgedge-delta-apply`):** Eliminates `-247,809` (`16.4%`) lost-update drift on `D_hot_conflict` (`1,837.64 TPS`, `0` drift x3) and converges `L3` (`1070.00` x3). | **LWW Lost Updates & `transdiscard` (`B2`/`D`/`L4`):** Default LWW loses `-41,154` (`B2`) and `-247,809` (`D`); `L4` logs `23505` to `spock.exception_log=1` and leaves `n1=u1` vs `n2=u2`. |
 | **WAN-Resilient Mesh & Auto-DDL:** Holds across `10/25/50 ms` WAN (`644.63`/`646.77`/`687.0 TPS`), `T15` `p50=0.85 ms`, `T13` FK `10/10`, `L5` auto-replicates `ALTER TABLE` + `TRUNCATE`. | **Keyless DML Drop (`L2`) & `SQL_ASCII` (`T14`):** Keyless tables enter `default_insert_only` (local `UPDATE`/`DELETE` never replicate); Rocky UBI `SQL_ASCII` raises `54000` on `chr(20013)`. |
 | **Global IDs & Outage Survival:** `snowflake.nextval` avoids `T18` `23505`; `L7` retains `309,560 B` WAL (`5/5` catchup); `T16` SIGKILL keeps `20/20` RPO=0 (`21/21` post-restart). | **`output_plugin_libraries` & Absent `lolor`:** UBI defaults omit `spock_output` (`42501`); `lolor` is absent in PoC; `sysbench` `ignored errors` (`114` `E`/`160` `E3`) match standalone Lua noise (`112` `E`/`192` `E3`). |
 | **High Read/Append Speed:** `40,672.59 TPS` (`C`), `140,124.63 TPS` (`E4`), `2,206.6 TPS` (`H` x3), and `81,118 rows/s` bulk (`T11`, `519.3 ms` catch-up). | **Local Locks & No Quorum (`L6`/`L8`):** `advisory_lock`/`LISTEN` stay node-local, `TEMP` session-local, and `transdiscard` hides divergence unless `spock.exception_log` is monitored. |
@@ -91,7 +91,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `B1_disjoint_rw` | 8 / 20s | 907.42 | N/A | 8.8 / 6.821 / 16.469 | 18131 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 1017.54 | N/A | 7.847 / 7.115 / 14.608 | 20332 (0) | -41154 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 40672.59 | N/A | 0.372 / 0.119 / 0.585 | 812471 (0) | 0 | `PASS` |
-| `D_hot_conflict` *(LWW)* | 8 / 15s | 2280.11 | N/A | 3.492 / 3.187 / 5.311 | 34175 (0) | -278698 | `EXPECTED_LIMITATION_LOST_UPDATE` |
+| `D_hot_conflict` *(LWW)* | 8 / 15s | 1989.65 | N/A | 4.001 / 4.295 / 6.045 | 29808 (0) | -247809 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `D_hot_conflict` *(`pgedge-delta-apply`)* | 8 / 15s | 1837.64 | N/A | 4.336 / 4.186 / 9.347 | 27545 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 888.56 | 17873.46 | 8.99 / 0 / 15.27 | 17834 (114) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1754.57 | 28073.19 | 4.55 / 0 / 6.09 | 21068 (0) | 0 | `PASS` |
@@ -100,7 +100,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `H_append_only_insert` | 8 / 12s | 2206.6 | N/A | 3.607 / 1.848 / 5.074 | 26449 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 646.77 | N/A | 12.324 / 11.513 / 32.402 | 9737 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Divergence details: `B2` `exp=1102657`, `n1/n2/n3=1061503`. `D` LWW `exp=1737102`, `n1/n2/n3=1458404`. `D` CRDT `exp=1391780`, `n1/n2/n3=1391780`.)*
+*(Divergence details: `B2` `exp=1102657`, `n1/n2/n3=1061503`. `D` LWW `exp=1507909`, `n1/n2/n3=1260100`. `D` CRDT `exp=1391780`, `n1/n2/n3=1391780`.)*
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
