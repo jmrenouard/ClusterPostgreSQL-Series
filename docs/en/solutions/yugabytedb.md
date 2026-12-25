@@ -70,7 +70,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`173.64` vs `42.08`), `0` failed in `E` (`128.24 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.7%` at `25 ms` (`5.78 TPS`, `p95=3,401.333 ms`) and `3.06 TPS` at `50 ms` (`p95=5,474.705 ms`). |
+| **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `4.1x` CockroachDB TPS in `A` (`172.04` vs `42.08`), `0` failed in `E` (`128.24 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.6%` at `25 ms` (`5.78 TPS`, `p95=3,401.333 ms`) and `3.06 TPS` at `50 ms` (`p95=5,474.705 ms`). |
 | **Strong Append, Read & Catch-Up Speed:** Hits `2,987.24 TPS` (`H`), `17,150.58 TPS` (`C`), `11,557.45 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `2048m` container cap (`320 MiB` master + `1024 MiB` tserver); `G_conc` peaks `c=8` (`122.98 TPS`) -> `99.49` (`c=32`, `p95=797.971 ms`). |
 | **Broad YSQL Extension Parity (`L6`):** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (single-node probed), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` keyless OK. | **`LISTEN/NOTIFY` Disabled & `E3`/`RR` Limits:** `LISTEN` fails `0A000`; `REPEATABLE READ` hits `8x` `40001` (`L3`, `33` retries); `E3` recorded `tx_failed=1`. |
 | **Zero-RPO Raft Resilience (`L7`/`T16`):** Survives `1/3` node stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), plus global `23505` (`L4`). | **Majority Quorum Halt (`L8`) & `T18` Cache Gaps:** Losing `2/3` nodes halts YSQL (`connection timeout`); default `CACHE 100` skips to `next_id=101` on `node2` (`T18`). |
@@ -85,7 +85,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 173.64 | N/A | 45.881 / 41.181 / 131.768 | 3485 (0) | 0 | `PASS_CONVERGED` |
+| `A_single_rw` | 8 / 20s | 172.04 | N/A | 46.418 / 33.595 / 111.821 | 3438 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 194.75 | N/A | 41.039 / 31.351 / 101.369 | 3895 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 170.19 | N/A | 46.962 / 49.146 / 152.133 | 3407 (0) | 0 | `PASS_CONVERGED` |
 | `C_multinode_ro` | 16 / 20s | 17150.58 | N/A | 0.922 / 0.438 / 1.423 | 341974 (0) | 0 | `PASS` |
