@@ -149,17 +149,17 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **pgEdge Spock (#2)** | `Yes` -- `Primary` | [`pgEdge/spock`](https://github.com/pgEdge/spock) (`Org / 51`) | 769 / 59 / 15 | 1616 / 621 | 32 / 68 | C / `NOASSERTION` | `v6.0.0-beta.2` / `2026-11-20T17:04:58Z` |
-| **pgEdge Snowflake (#2b)** | `Yes` -- `Primary (Companion)` | [`pgEdge/snowflake`](https://github.com/pgEdge/snowflake) (`Org / 51`) | 103 / 14 / 17 | 239 / 48 | 20 / 4 | PLpgSQL / `PostgreSQL` | `v2.6.1` / `2026-11-18T22:39:13Z` |
-| **pgEdge LOLOR (#2c)** | `Yes` -- `Primary (Companion)` | [`pgEdge/lolor`](https://github.com/pgEdge/lolor) (`Org / 51`) | 51 / 8 / 7 | 159 / 79 | 16 / 16 | C / `PostgreSQL` | `v1.2.3` / `2026-11-20T07:41:54Z` |
+| **pgEdge Spock (#2)** | `Yes` -- `Primary` | [`pgEdge/spock`](https://github.com/pgEdge/spock) (`Org / 52`) | 777 / 62 / 15 | 1722 / 699 | 32 / 109 | C / `NOASSERTION` | `v5.0.15` / `2026-12-24T19:43:33Z` |
+| **pgEdge Snowflake (#2b)** | `Yes` -- `Primary (Companion)` | [`pgEdge/snowflake`](https://github.com/pgEdge/snowflake) (`Org / 52`) | 102 / 14 / 17 | 239 / 45 | 20 / 25 | PLpgSQL / `PostgreSQL` | `v2.6.1` / `2026-12-24T15:21:34Z` |
+| **pgEdge LOLOR (#2c)** | `Yes` -- `Primary (Companion)` | [`pgEdge/lolor`](https://github.com/pgEdge/lolor) (`Org / 52`) | 52 / 8 / 7 | 202 / 115 | 16 / 10 | C / `PostgreSQL` | `v2.0.0-rc.2` / `2026-12-24T10:10:14Z` |
 
-- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `pgEdge/spock` (`621`/12m, `32` contributeurs, `769` stars) avec `snowflake` (`48`/12m) et `lolor` (`79`/12m) actifs.
-- **Fraîcheur / Actualité :** **À jour -- Vélocité élevée** -- Dernier push `2026-11-20T17:04:58Z`, `621` commits/12m, dernière version `v6.0.0-beta.2`.
-- **Maintenabilité opérationnelle :** **Modéré** -- Extensions C actives (`spock` + `snowflake`). Surveiller SPDX `NOASSERTION`, le tag `v6.0.0-beta.2` et `exception_log`.
+- **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `pgEdge/spock` (`699`/12m, `32` contributeurs, `777` stars) avec `snowflake` (`45`/12m) et `lolor` (`115`/12m) actifs.
+- **Fraîcheur / Actualité :** **À jour -- Vélocité élevée** -- Dernier push `2026-12-24T19:43:33Z`, `699` commits/12m, dernière version `v5.0.15`.
+- **Maintenabilité opérationnelle :** **Modéré** -- Extensions C actives (`spock` + `snowflake`). Surveiller SPDX `NOASSERTION`, le tag `v5.0.15` et `exception_log`.
 
 ---
 
