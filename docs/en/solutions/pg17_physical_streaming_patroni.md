@@ -61,7 +61,7 @@ $$
 | Mode / Parameter | Scope | Commit Path | RPO / Stall Behavior | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
 | **`pg17-async-streaming`** (`T1`, PoC) | `synchronous_standby_names=''` | Local WAL flush; ships async | `RPO > 0`; zero primary stall | `542.93 TPS` (`A`); immune to `25ms` WAN (`567.81`) |
-| **`pg17-sync-streaming`** (`T2`, PoC) | `synchronous_commit=on` | Primary + standby disk flush | **`RPO = 0`**; sole standby loss **stalls primary** | `409.48 TPS` (`-52.8%` vs standalone); `57.0 TPS` at `25ms` WAN |
+| **`pg17-sync-streaming`** (`T2`, PoC) | `synchronous_commit=on` | Primary + standby disk flush | **`RPO = 0`**; sole standby loss **stalls primary** | `482.52 TPS` (`-38.8%` vs standalone); `57.0 TPS` (`25ms`) |
 | **`remote_write`** | Session / global *(Arch.)* | Standby OS `write()` (no `fsync`) | Survives PG crash; `RPO > 0` on power loss | Lower latency than `on` |
 | **`remote_apply`** | Session / global *(Arch.)* | Standby replays WAL before `COMMIT` | **`RPO = 0`** + strict RO read-after-write | Highest sync latency |
 | **`off` / `local`** | Session *(Arch.)* | `off`: async local; `local`: local flush only | Relaxes remote sync per tx | Non-critical write fast-path |
@@ -89,7 +89,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 
 | Suite (Cl/Dur) | Async TPS | Async Avg/Std/p95 (ms) | Async Comm(Fail) | Sync TPS | Sync Avg/Std/p95 (ms) | Sync Comm(Fail) | Status (Both) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` (8/20s) | 542.93 | 14.719 / 18.755 / 37.536 | 10853 (0) | 409.48 | 19.516/15.543/50.307 | 8192(0) | `PASS_SINGLE_PRIMARY` |
+| `A_single_rw` (8/20s) | 542.93 | 14.719 / 18.755 / 37.536 | 10853 (0) | 482.52 | 16.559 / 14.427 / 42.646 | 9650 (0) | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` (8/20s) | 546.05 | 14.621 / 17.232 / 27.852 | 10950 (0) | 407.41 | 19.612/16.57/45.134 | 8152(0) | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` (8/20s) | 546.39 | 14.623 / 18.217 / 35.791 | 10926 (0) | 465.22 | 17.171/18.922/46.194 | 9315(0) | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` (16/20s) | 38179.27 | 0.398 / 0.169 / 0.663 | 762502 (0) | 54483.07 | 0.271/0.091/0.427 | 1088619(0) | `PASS` |
