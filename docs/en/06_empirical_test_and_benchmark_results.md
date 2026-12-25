@@ -55,13 +55,13 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | **`pg-birep`** | `1,942.68` | `4.10` (`6.16`) | `1,467,452` | `n1: 1,360,116 / n2: 1,360,097` | **`-107,336`** | **`EXPECTED_LIMITATION_DIVERGED`** |
 | **`pgedge` (Default LWW)** | `1,989.65` | `4.00` (`6.05`) | `1,507,909` | `1,260,100` (all 3) | **`-247,809`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
 | **`pgedge-delta-apply`** | **`2,050.63`** | `3.88` (`5.71`) | `1,557,577` | `1,557,577` (all 3) | **`0`** | **`PASS_CONVERGED` (CRDT)** |
-| **`bucardo`** | `1,378.79` | `5.79` (`8.03`) | `1,046,798` | `515,178` (both) | **`-531,620`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
+| **`bucardo`** | `982.18` | `8.14` (`17.52`) | `747,939` | `381,141` (both) | **`-366,798`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
 | **`citus`** | `1,691.45` | `4.72` (`6.72`) | `1,283,370` | `1,283,370` | `0` | `PASS_CONVERGED` |
 | **`yugabyte`** | `832.65` | `9.59` (`15.14`) | `624,295` | `624,295` | `0` | `PASS_CONVERGED` |
 | **`cockroach`** | `471.61` | `16.91` (`34.17`) | `359,402` | `359,402` | `0` | `PASS_CONVERGED` |
 
 This experiment yields a definitive architectural result:
-- **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits. `bucardo` lost **`50.8%`** (`-531,620`) of committed money! `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
+- **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits. `bucardo` lost **`49.0%`** (`-366,798`) of committed money! `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
 - **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.5x` YugabyteDB throughput and `4.3x` CockroachDB while remaining `PA/EL`.
 
 ---
