@@ -105,16 +105,20 @@ EXPECTED_DASH_FILES = (
     "data_bench_3.js",
     "data_bench_pg18_2.js",
     "data_bench_pg18.js",
+    "data_bench_pg19.js",
     "data_bench_yt.js",
     "data_bench_opt_1.js",
     "data_bench_opt_2.js",
     "data_bench_opt_2_2.js",
     "data_bench_opt_3.js",
     "data_bench_opt_4.js",
+    "data_bench_opt_5.js",
+    "data_bench_opt_6.js",
     "data_matrix.js",
     "data_matrix_ext.js",
     "data_matrix_pg18_2.js",
     "data_matrix_pg18.js",
+    "data_matrix_pg19.js",
     "data_popularity.js",
 )
 
@@ -195,16 +199,20 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "data_bench_3.js",
             "data_bench_pg18_2.js",
             "data_bench_pg18.js",
+            "data_bench_pg19.js",
             "data_bench_yt.js",
             "data_bench_opt_1.js",
             "data_bench_opt_2.js",
             "data_bench_opt_2_2.js",
             "data_bench_opt_3.js",
             "data_bench_opt_4.js",
+            "data_bench_opt_5.js",
+            "data_bench_opt_6.js",
             "data_matrix.js",
             "data_matrix_ext.js",
             "data_matrix_pg18_2.js",
             "data_matrix_pg18.js",
+            "data_matrix_pg19.js",
             "data_popularity.js",
             "pacelc.css",
             "data_pacelc.js",
@@ -260,6 +268,11 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             pg18_rows.extend(json.loads(m18_2.group(1)))
         self.assertEqual(len(pg18_rows), 87)
 
+        pg19_js = (DASH / "data_bench_pg19.js").read_text(encoding="utf-8")
+        m19 = re.search(r"window\.LP_BENCH_ROWS_PG19=(\[.*\]);", pg19_js)
+        self.assertIsNotNone(m19, "Missing LP_BENCH_ROWS_PG19 in data_bench_pg19.js")
+        self.assertEqual(len(json.loads(m19.group(1))), 87)
+
         yt_js = (DASH / "data_bench_yt.js").read_text(encoding="utf-8")
         myt_b = re.search(r"window\.LP_BENCH_ROWS_YT=(\[.*?\]);", yt_js)
         self.assertIsNotNone(myt_b, "Missing LP_BENCH_ROWS_YT in data_bench_yt.js")
@@ -277,17 +290,18 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertEqual(opt_meta["pg_scale"], 20)
         self.assertEqual(opt_meta["suite_count"], 18)
         opt_rows: list[list[object]] = []
-        for suf in ("1", "2", "2_2", "3", "4"):
+        for suf in ("1", "2", "2_2", "3", "4", "5", "6"):
             sh_txt = (DASH / f"data_bench_opt_{suf}.js").read_text(encoding="utf-8")
             m_sh = re.search(r"window\.LP_BENCH_OPT_ROWS=(?:\(window\.LP_BENCH_OPT_ROWS\|\|\[\]\)\.concat\()?(\[.*\])\)?;", sh_txt)
             self.assertIsNotNone(m_sh, f"Missing LP_BENCH_OPT_ROWS in data_bench_opt_{suf}.js")
             opt_rows.extend(json.loads(m_sh.group(1)))
-        self.assertEqual(len(opt_rows), 318)
-        self.assertEqual(len({r[0] for r in opt_rows}), 18)
+        self.assertEqual(len(opt_rows), 405)
+        self.assertEqual(len({r[0] for r in opt_rows}), 23)
 
         for fname, var, exp_len in (
             ("data_matrix.js", "LP_MATRIX_CORE", 10),
             ("data_matrix_ext.js", "LP_MATRIX_EXT", 10),
+            ("data_matrix_pg19.js", "LP_MATRIX_PG19", 5),
             ("data_popularity.js", "LP_POPULARITY", 22),
         ):
             txt = (DASH / fname).read_text(encoding="utf-8")
