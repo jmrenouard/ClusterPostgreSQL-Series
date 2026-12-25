@@ -92,14 +92,14 @@ Instead, PgPool-II's streaming vs. multi-node write behavior anchors directly on
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **PgPool-II (#11)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`pgpool/pgpool2`](https://github.com/pgpool/pgpool2) (`Org / 8`) | 448 / 102 / 25 | 4627 / 140 | 35 / 89 | C / `NOASSERTION` | `V4_7_3` / `2026-11-18T04:00:10Z` |
+| **PgPool-II (#11)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`pgpool/pgpool2`](https://github.com/pgpool/pgpool2) (`Org / 8`) | 449 / 104 / 23 | 4653 / 146 | 35 / 102 | C / `NOASSERTION` | `V4_8_0` / `2026-12-22T10:00:15Z` |
 
-- **Maintenance Level:** **Tier B (Niche)** -- The `pgpool/pgpool2` mirror logs `140` commits/12m (`4,627` total, `35` mirror committers per `APP-007`, `448` stars, `89` open issues).
-- **Currency / Freshness:** **Current -- Steady** -- Last push `2026-11-18T04:00:10Z`, `140` commits/12m, latest release `V4_7_3`.
+- **Maintenance Level:** **Tier B (Niche)** -- The `pgpool/pgpool2` mirror logs `146` commits/12m (`4,653` total, `35` mirror committers per `APP-007`, `449` stars, `102` open issues).
+- **Currency / Freshness:** **Current -- Steady** -- Last push `2026-12-22T10:00:15Z`, `146` commits/12m, latest release `V4_8_0`.
 - **Operational Manageability:** **Moderate** -- Steady C proxy (`Pgpool-II` license, `NOASSERTION` SPDX). Use streaming mode with Watchdog quorum and avoid statement broadcast.
 
 ---

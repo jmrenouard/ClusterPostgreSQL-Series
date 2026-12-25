@@ -102,14 +102,14 @@ All 36 rows (18 `yt-cluster` + 18 `yt-cluster-async`) ran sequentially at `pg_sc
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **YT Cluster Lite (MIT Core) (`#18`)** | `Yes (MIT Core; ytserv dual-licensed)` -- `Primary (MIT leaf/ext; ytserv PolyForm Noncommercial/Commercial)` | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) (`Org / 10`) | 15 / 0 / 1 | 21 / 21 | 2 / 0 | Rust / `MIT` | `v1.21` / `2026-11-20T00:05:13Z` |
+| **YT Cluster Lite (MIT Core) (`#18`)** | `Yes (MIT Core; ytserv dual-licensed)` -- `Primary (MIT leaf/ext; ytserv PolyForm Noncommercial/Commercial)` | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) (`Org / 10`) | 15 / 0 / 1 | 60 / 60 | 2 / 0 | Shell / `MIT` | `v1.21.17` / `2026-12-24T06:07:51Z` |
 
-- **Maintenance Level:** **Tier C (Fragile / Young)** -- Repo created `2026-11-13` (`15` stars, `0` forks, `21` total / `21` 12m commits, `0` open issues, `2` contributors: single core author `vkrinitsyn` + bot).
-- **Currency / Freshness:** **Current -- Young** -- Last push `2026-11-20T00:05:13Z`, `21` commits/12m, latest release `v1.21`.
+- **Maintenance Level:** **Tier C (Fragile / Young)** -- Repo created `2026-11-13` (`15` stars, `0` forks, `60` total / `60` 12m commits, `0` open issues, `2` contributors: single core author `vkrinitsyn` + bot).
+- **Currency / Freshness:** **Current -- Young** -- Last push `2026-12-24T06:07:51Z`, `60` commits/12m, latest release `v1.21.17`.
 - **Operational Manageability:** **High Risk** -- Reversible extension install, but closed `ytserv` dual-licensing, bus factor = 1, `20.6-41.5 TPS` write ceiling, and `0A000` savepoint limit restrict production adoption.
 
 ---
