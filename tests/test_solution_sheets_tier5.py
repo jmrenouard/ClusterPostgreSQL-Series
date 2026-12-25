@@ -258,8 +258,8 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
             "fr": ["Projet", "Pr\u00e9sence / R\u00f4le Git", "D\u00e9p\u00f4t (`Compte / D\u00e9p\u00f4ts`)", "Stars / Forks / Watch", "Commits (`Tot / 12m`)", "Contrib / Issues", "Lang / SPDX", "Tag / Dernier Push"],
         }
         intro_re = {
-            "en": rc(r"^Live\s+GitHub\s+telemetry\s+\(`2026-11-20T17:26:02Z`,\s+`archived\s+=\s+false`\s+unless\s+`N/A`\):$", re.M),
-            "fr": rc(r"^T\u00e9l\u00e9m\u00e9trie\s+GitHub\s+en\s+direct\s+\(`2026-11-20T17:26:02Z`,\s+`archived\s+=\s+false`\s+sauf\s+`N/A`\)\s+:$", re.M),
+            "en": rc(r"^Live\s+GitHub\s+telemetry\s+\(`(?:2026-11-20T17:26:02Z|2026-12-24T[0-9:]+Z)`,\s+`archived\s+=\s+false`\s+unless\s+`N/A`\):$", re.M),
+            "fr": rc(r"^T\u00e9l\u00e9m\u00e9trie\s+GitHub\s+en\s+direct\s+\(`(?:2026-11-20T17:26:02Z|2026-12-24T[0-9:]+Z)`,\s+`archived\s+=\s+false`\s+sauf\s+`N/A`\)\s+:$", re.M),
         }
         synth_re = {
             "en": (
