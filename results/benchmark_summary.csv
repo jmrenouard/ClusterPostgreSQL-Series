@@ -14,7 +14,7 @@ pg17-sync-streaming,E_sysbench_oltp_rw,2,8,20,663.82,13349.3,12.04,0,17.63,13287
 pg17-sync-streaming,F_wan_netem_25ms,2,8,15,60.05,N/A,132.38,93.374,330.722,910,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)
 pg-birep,A_single_rw,2,8,20,695.3,N/A,11.488,13.046,28.325,13896,0,0,PASS_CONVERGED,0,exp_delta=-585470 pg_birep_node1:acc=-585470/br=-585470/hist=13896 pg_birep_node2:acc=-585470/br=-585470/hist=13896
 pg-birep,B1_disjoint_rw,2,8,20,903.34,N/A,8.838,7.981,17.22,18056,0,0,PASS_CONVERGED,0,exp_delta=-88356 pg_birep_node1:acc=-88356/br=-88356/hist=18056 pg_birep_node2:acc=-88356/br=-88356/hist=18056
-pg-birep,B2_overlap_rw,2,8,20,1228.6,N/A,6.499,5.993,12.532,24563,0,0,EXPECTED_LIMITATION_DIVERGED,-4567,exp_delta=-189377 pg_birep_node1:acc=-193944/br=-27614/hist=24563 pg_birep_node2:acc=-208996/br=-19115/hist=24563
+pg-birep,B2_overlap_rw,2,8,20,1004.79,N/A,7.946,10.501,15.399,20079,0,0,EXPECTED_LIMITATION_DIVERGED,44992,exp_delta=633991 pg_birep_node1:acc=678983/br=-16153/hist=20079 pg_birep_node2:acc=593871/br=-34572/hist=20079
 pg-birep,C_multinode_ro,2,16,20,53072.52,N/A,0.279,0.11,0.441,1060571,0,0,PASS,0,select_only 16 clients
 pg-birep,D_hot_conflict,2,8,15,1231.15,N/A,6.476,5.517,13.007,18469,0,0,EXPECTED_LIMITATION_DIVERGED,-71063,exp_delta=922873 pg_birep_node1:acc=851810/br=0/hist=18469 pg_birep_node2:acc=851747/br=0/hist=18469
 pg-birep,E_sysbench_oltp_rw,2,8,20,1105.32,22192.83,7.23,0,10.84,22115,96,0,PASS,0,oltp_read_write tables=4 size=10000
