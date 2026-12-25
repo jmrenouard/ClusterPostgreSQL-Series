@@ -19,7 +19,7 @@
 
   function indexBench(ctx, ds) {
     const opt = ds === "optimized" || ds === "compare", cols = ((opt ? ctx.LP_BENCH_OPT_META : ctx.LP_BENCH_META) || ctx.LP_BENCH_META || {}).cols || [];
-    const raw = opt ? (ctx.LP_BENCH_OPT_ROWS || []) : ["1", "2", "3", "PG18", "YT"].flatMap((k) => ctx[`LP_BENCH_ROWS_${k}`] || []);
+    const raw = opt ? (ctx.LP_BENCH_OPT_ROWS || []) : ["1", "2", "3", "PG18", "PG19", "YT"].flatMap((k) => ctx[`LP_BENCH_ROWS_${k}`] || []);
     const idx = {};
     for (const r of upk(cols, raw)) (idx[r.topology] = idx[r.topology] || {})[r.suite] = r;
     return idx;
@@ -27,7 +27,7 @@
 
   function indexSqlstates(ctx) {
     const sets = {};
-    for (const k of ["CORE", "EXT", "PG18", "YT"]) {
+    for (const k of ["CORE", "EXT", "PG18", "PG19", "YT"]) {
       const pk = ctx[`LP_MATRIX_${k}`];
       if (!pk || !pk.cols) continue;
       for (const r of upk(pk.cols, pk.rows)) if (r.topology) {
@@ -51,7 +51,7 @@
     if (mode === "none") return it.multi_writer ? add(-10, "Multi-writer overhead", "Surco\u00fbt multi-ma\u00eetre") : add(14, "Single-primary: 0 conflicts", "Mono-primaire : 0 conflit");
     if (!it.multi_writer) return add(-28, "Single-primary only", "Mono-primaire uniquement", 1);
     if (mode === "disjoint") {
-      if (p === "uuidv7") add(18, "PG18 uuidv7(): 0 23505");
+      if (p === "uuidv7") add(18, "PG18/19 uuidv7(): 0 23505");
       else if (p === "disjoint" || p === "lww_crdt" || p === "crdt") add(10, p === "disjoint" ? "PG17 origin=none OK" : "Spock+Snowflake OK");
       else if (p === "sharded_2pc") add(8, "2PC sharding OK");
       else if (raft) add(6, "Raft active-active RPO=0");
@@ -61,14 +61,17 @@
       else if (hasDr) add(-34, `Drift ${dr} loses updates`, `D\u00e9rive ${dr} : pertes`, 1);
       else if (raft) add(8, "Raft 0 drift (40001)");
       else if (p === "sharded_2pc") add(4, "2PC 0 drift co-located");
-      else add(-6, "XA 0 drift, low TPS");
+      else if (p === "xa_sync" || p === "xa_async") add(-6, "XA 0 drift, low TPS");
+      else add(-22, "Async LWW/23505 risk", "", 1);
     } else {
       if (hasDr) add(-40, `Drift ${dr} breaks integrity`, `D\u00e9rive ${dr} critique`, 1);
       else if (p === "crdt" || p === "lww_crdt") add(-22, "CRDT: no global UNIQUE/FK", "", 1);
       else if (raft) add(20, "Raft: 0 drift & UNIQUE/FK");
       else if (p === "sharded_2pc") add(-10, "Citus 0A000 UNIQUE/FK limit");
+      else if (p === "uuidv7") add(-22, "Async BiRep LWW/23505 risk", "", 1);
       else if (p === "xa_sync") add(-8, "YT 0 drift, 0A000, low TPS");
-      else add(-20, "YT async 55000 & RPO>0", "", 1);
+      else if (p === "xa_async") add(-20, "YT async 55000 & RPO>0", "", 1);
+      else add(-18, "Async LWW/conflict risk", "", 1);
     }
   }
 
@@ -92,6 +95,7 @@
     if (td <= 0) add(td === 0 && cfg.tco === "low" ? 6 : 4, `Fits ${cfg.tco} TCO`, `TCO ${cfg.tco} OK`);
     else add(td === 1 ? -9 : -18, `Exceeds ${cfg.tco} TCO (${it.nodes}n)`, `D\u00e9passe TCO (${it.nodes}n)`);
     if (it.topology.startsWith("pg18-")) add(2, "PG18 AIO+checksums");
+    if (it.topology.startsWith("pg19-")) add(3, "PG19 SEQ+REPACK+WAIT");
     if (p === "raft_rc") add(2, "V5 RC: 0 40001");
     if (p === "xa_sync" || p === "xa_async") add(-6, "APP-008: Closed ytserv, BF=1");
     if (p === "lww_trig") add(-6, "Perl triggers, low vitality");
