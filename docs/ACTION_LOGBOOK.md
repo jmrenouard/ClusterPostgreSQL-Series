@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-293 - Refresh Extended Functional Matrix and Lockstep Sheet Probes (`#780`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#780` (`data/issue-780-efm-p9`)
+- **Request / Changes / Result**: Refreshed all `10` topology rows of `results/extended_functional_matrix.csv` (`pg17-*`, `pg-birep`, `pgedge`, `bucardo`, `citus`, `yugabyte`, `cockroach`) and synchronized `T11`/`T15`/`T17` + SQLSTATE probes across all corresponding EN/FR solution sheets in lockstep via PRs `#799`-`#807` and the closing Part 9 PR (preserving `benchmark_summary` metrics, versions, and Section 6 for `#781`/`#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-292 - Refresh PostgreSQL 18.6 Benchmark, Limits CSVs, and Solution Sheets (`#775`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#775` (`data/issue-775-pg18-p11`)
 - **Request / Changes / Result**: Refreshed all `87` rows of `results/benchmark_pg18.csv` and all `5` rows of `results/functional_limits_pg18.csv` (`workers=4`, `T11` `74,175-85,858 rows/s`, `T13` `10/10 OK`, `T15` `0.79-3.99 ms`), and synchronized `docs/{en,fr}/solutions/pg18_native_clustering.md` Sections 1-5 across PRs `#787`-`#797` and the closing Part 11 PR (leaving Section 6 for `#782`); `45/45` unit tests pass (`< 14,500`-byte diff).
