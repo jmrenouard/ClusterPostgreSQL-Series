@@ -24,7 +24,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | **#15 `pg17-async-streaming`** | `542.93` (`14.72`) | `546.05` (`14.62`) | `546.39` (`14.62`) | `0` | `0` | `38,179.27` (`0.398`) |
 | **#15 `pg17-sync-streaming`** | `482.52` (`16.56`) | `515.60` (`15.49`) | `489.56` (`16.32`) | `0` | `0` | `34,744.97` (`0.436`) |
 | **#16 `pg17-logical`** | `687.72` (`11.62`) | `520.57` (`15.34`) | `546.61` (`14.62`) | `0` | `0` | `35,414.57` (`0.425`) |
-| **#1 `pg-birep`** | `695.30` (`11.49`) | `820.09` (`9.74`) | `1,228.60` (`6.50`) | `0` | **`-4,567` (Diverged)** | `53,072.52` (`0.279`) |
+| **#1 `pg-birep`** | `695.30` (`11.49`) | `903.34` (`8.84`) | `1,228.60` (`6.50`) | `0` | **`-4,567` (Diverged)** | `53,072.52` (`0.279`) |
 | **#2 `pgedge` (Spock 5)** | `556.06` (`14.37`) | `346.95` (`23.03`) | `818.65` (`9.76`) | `0` | **`-66,328` (Lost)** | `54,124.99` (`0.273`) |
 | **#9 `bucardo`** | `735.38` (`10.86`) | `1,078.90` (`7.40`) | **`1,267.77`** (`6.30`) | `0` | **`+123,679` (Lost)** | `53,731.92` (`0.274`) |
 | **#7 `citus`** | `309.04` (`25.85`) | `265.29` (`30.12`) | `312.98` (`25.53`) | `0` | `0` | `21,324.70` (`0.724`) |
@@ -36,7 +36,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 ### Key Insights from Suites A–C
 
 1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
-2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`820.09 TPS`), `pgedge` (`346.95 TPS`), and `bucardo` (`1,078.90 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,228.60` / `818.65` / `1,267.77 TPS`) because async writers skipped locks. That corrupted balances by `-4,567`, `-66,328`, and `+123,679` units! Notably, `pg-birep` did not even converge (`node1: -193,944` vs `node2: -208,996` vs expected `-189,377`).
+2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`346.95 TPS`), and `bucardo` (`1,078.90 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,228.60` / `818.65` / `1,267.77 TPS`) because async writers skipped locks. That corrupted balances by `-4,567`, `-66,328`, and `+123,679` units! Notably, `pg-birep` did not even converge (`node1: -193,944` vs `node2: -208,996` vs expected `-189,377`).
 3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–54,125 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`21,324.70 TPS`), YugabyteDB (`17,150.58 TPS`), and CockroachDB (`13,185.54 TPS`).
 4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`4.1x`** on Suite A (`173.64` vs `42.08 TPS`). CockroachDB logged `44` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 625.04 ms` in Suite A).
 
