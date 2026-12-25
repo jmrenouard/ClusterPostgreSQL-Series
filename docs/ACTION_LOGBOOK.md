@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-283 - Add French Study Syllabus and Technical Glossary (`#739`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#739` (`docs/issue-739-study-syllabus-glossary-fr`)
+- **Request / Changes / Result**: Added `docs/fr/00_programme_etude_et_glossaire.md` (4-module curriculum `Ch. 01-15`/`#1-#19`, unified 13-stack lab loop, outcomes, distributed/PG 18/19 glossary, 16 `SQLSTATE` codes) and wired `mkdocs.fr.yml` nav; `45/45` tests pass (`< 15,000`-char diff).
+
 ### ACT-282 - Add English Study Syllabus and Technical Glossary (`#737`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#737` (`docs/issue-737-study-syllabus-glossary-en`)
 - **Request / Changes / Result**: Added `docs/en/00_study_syllabus_and_glossary.md` (4-module curriculum `Ch. 01-15`/`#1-#19`, Docker lab sequence, outcomes, distributed/PG 18/19 glossary, 16 `SQLSTATE` codes) and wired `mkdocs.yml` nav; `45/45` tests pass (`< 15,000`-char diff).
