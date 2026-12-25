@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-287 - Add PostgreSQL 19 Functional Limits CSV and Validation Test (`#743`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#743` (`feat/issue-743-pg19-limits-csv`)
+- **Request / Changes / Result**: Added regenerated `results/functional_limits_pg19.csv` (`5` rows x `26` columns across 5 PG 19 topologies, `AP / PA+EL`, verified `pg19_conflict_stats`), added schema/column/non-empty/CAP-PACELC assertions plus unique `(topology, suite)` count check on `benchmark_pg19.csv` in `tests/test_benchmark_artifacts.py`; `45/45` unit tests pass (`< 15,000`-char diff).
+
 ### ACT-286 - Add PostgreSQL 19 Benchmark Execution Log (`#745`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#745` (`docs/issue-745-pg19-benchmark-log`)
 - **Request / Changes / Result**: Added `results/logs/pg19-benchmark.log` (`7,959` B across 5 PG 19.0 topologies), splitting YT Cluster log refresh to keep PR diffs `< 15,000` chars; `45/45` unit tests pass.
