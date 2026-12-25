@@ -127,13 +127,13 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 | `L6` PG Feat | `EXPECTED_LIMITATION`: `adv_lock`/`LISTEN` local; standby rejects `TEMP` (`25006`) | `PASS`: `adv_lock`/`LISTEN` local; standby RO |
 | `L7` Outage | `PASS`: primary writable; slot `active=false`, WAL `3088B`; catchup `10/10` | `EXPECTED_LIMITATION`: primary commits block if sync standby offline (`RPO=0`) |
 | `L8` Quorum | `N/A`: `AP` async continues (`RPO > 0` risk on primary crash) | `EXPECTED_LIMITATION`: `1/2` sync standby loss stalls writes unless relaxed |
-| `T11` Bulk10k | `PASS`: `28693 rows/s` (`349ms`); `peer_catchup=105.2ms` | `PASS`: `39697 rows/s` (`252ms`); `peer_catchup=114.6ms` |
+| `T11` Bulk10k | `PASS`: `81101 rows/s` (`123ms`); `peer_catchup=94.6ms` | `PASS`: `76666 rows/s` (`130ms`); `peer_catchup=94.5ms` |
 | `T12` Upd/Del | `PASS`: standby `DELETE` rejected (`25006`); primary serialized (`DELETED`) | `PASS`: standby `DELETE` rejected (`25006`); primary serialized (`DELETED`) |
 | `T13` FK Race | `EXPECTED_LIMITATION`: `0/10` ok; `failures=25006x10` | `EXPECTED_LIMITATION`: `0/10` ok; `failures=25006x10` |
 | `T14` MD5 | `PASS`: `2/2` `md5=00493e3a` (`BYTEA=65536B` JSONB/NULL/TS/UTF8) | `PASS`: `2/2` `md5=00493e3a` (`BYTEA=65536B` JSONB/NULL/TS/UTF8) |
-| `T15` Vis Lag | `p50=9.65ms p95=25.13ms max=57.44ms (n=30)` | `p50=1.88ms p95=2.74ms max=2.96ms (n=30)` |
+| `T15` Vis Lag | `p50=3.77ms p95=4.46ms max=8.01ms (n=30)` | `p50=0.98ms p95=1.43ms max=1.64ms (n=30)` |
 | `T16` SIGKILL | `PASS`: `peer_surv=20/20 RPO=0 RO_standby`; `post_restart=21/21` | `PASS`: `peer_surv=20/20 RPO=0 RO_standby`; `post_restart=21/21` |
-| `T17` Long TX | `PASS`: `NO_DIRTY_READ`; `side_tx(98ms)`; `post_commit_vis=277ms (ok=True)` | `PASS`: `NO_DIRTY_READ`; `side_tx(99ms)`; `post_commit_vis=112ms (ok=True)` |
+| `T17` Long TX | `PASS`: `NO_DIRTY_READ`; `side_tx(102ms)`; `post_commit_vis=94ms (ok=True)` | `PASS`: `NO_DIRTY_READ`; `side_tx(94ms)`; `post_commit_vis=93ms (ok=True)` |
 | `T18` Seq (50) | `PASS`: WAL synced seq (`last_value=66\|true`; safe on `pg_promote`) | `PASS`: WAL synced seq (`last_value=66\|true`; safe on `pg_promote`) |
 | **SQLSTATEs** | `L1–L8: 25006` \| `T11–T18: 25006` | `L1–L8: 23505;25006` \| `T11–T18: 25006` |
 
