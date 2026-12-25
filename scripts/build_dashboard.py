@@ -231,23 +231,23 @@ def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 6) -> list[pa
     non19 = [r for r in opt_rows if not str(r[0]).startswith("pg19-")]
     pg19 = [r for r in opt_rows if str(r[0]).startswith("pg19-")]
     if len(non19) >= 220 and pg19 and n_shards == 6:
-        # Keep non-PG19 in shards 1-4 (64/77/89/88) and PG19 in shards 5-6.
-        n1 = min(64, max(1, (len(non19) + 4) // 5))
-        n2 = min(77, max(1, (len(non19) - n1) // 3))
-        n3 = (len(non19) - n1 - n2 + 1) // 2
+        # Preserve (80,80,80,78)=318 non-PG19 bounds with sub-14.5KB diffs via 1_2/2_2, plus 87 PG19 in 5-6.
         mid19 = (len(pg19) + 1) // 2
-        chunks = [non19[:n1], non19[n1 : n1 + n2], non19[n1 + n2 : n1 + n2 + n3], non19[n1 + n2 + n3 :], pg19[:mid19], pg19[mid19:]]
+        named = [
+            ("1", non19[:40]), ("1_2", non19[40:80]), ("2", non19[80:120]), ("2_2", non19[120:160]),
+            ("3", non19[160:240]), ("4", non19[240:]), ("5", pg19[:mid19]), ("6", pg19[mid19:]),
+        ]
     else:
         step = max(1, (len(opt_rows) + n_shards - 1) // n_shards)
-        chunks = [opt_rows[i * step : (i + 1) * step] for i in range(n_shards)]
+        named = [(str(i + 1), opt_rows[i * step : (i + 1) * step]) for i in range(n_shards)]
     out: list[pathlib.Path] = []
-    for idx, chunk in enumerate(chunks, 1):
-        p = DASH / f"data_bench_opt_{idx}.js"
+    for suf, chunk in named:
+        p = DASH / f"data_bench_opt_{suf}.js"
         arr = json.dumps(chunk, ensure_ascii=True, separators=(",", ":"))
-        if idx == 1:
-            txt = dump_js_chunk("LP_BENCH_OPT_META", meta, f"Opt shard {idx}/{n_shards}") + f"window.LP_BENCH_OPT_ROWS={arr};\n"
+        if suf == "1":
+            txt = dump_js_chunk("LP_BENCH_OPT_META", meta, f"Opt shard {suf}") + f"window.LP_BENCH_OPT_ROWS={arr};\n"
         else:
-            txt = f"/* Opt shard {idx}/{n_shards} */\nwindow.LP_BENCH_OPT_ROWS=(window.LP_BENCH_OPT_ROWS||[]).concat({arr});\n"
+            txt = f"/* Opt shard {suf} */\nwindow.LP_BENCH_OPT_ROWS=(window.LP_BENCH_OPT_ROWS||[]).concat({arr});\n"
         p.write_text(txt, encoding="utf-8", newline="\n")
         out.append(p)
     return out
