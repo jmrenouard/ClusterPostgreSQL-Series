@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **Cross-Version & Cross-OS Upgrades:** Bridges `PG 15 -> 17 -> 18` and differing CPU/OS/`glibc` with near-zero cutover downtime. | **Sequence Non-Sync Trap (`L1`/`T18`):** `sub_seq` stays `1\|false` after `50` publisher inserts (`pub=50\|true`), immediately hitting `SQLSTATE 23505` on promotion without `setval()`. |
 | **Granular Filtering & Writable Target:** Supports `WHERE` row filters, column projections, and writable local analytics/reporting tables on subscriber. | **Keyless DML (`55000`) & No Auto-DDL (`L2`/`L5`):** `UPDATE`/`DELETE` fails (`55000`) without PK/`REPLICA IDENTITY FULL`; `ALTER TABLE ADD COLUMN` halts apply if missing on subscriber. |
-| **WAN-Resilient Async Commits:** `654.11 TPS` at `25ms` WAN (`+22.9%` vs `A_single_rw` `532.38`); `42,302.43 TPS` on `C_multinode_ro` and `146,564.77 TPS` on `E4`. | **Silent Divergence & Apply Halt (`L3`/`L4`/`T12`):** Local subscriber writes diverge silently or halt the apply worker (`errors 0->2`, `23505`); missing-row `UPDATE` diverges (`T12`). |
+| **WAN-Resilient Async Commits:** `654.11 TPS` at `25ms` WAN (`-4.9%` vs `A_single_rw` `687.72`); `42,302.43 TPS` on `C_multinode_ro` and `146,564.77 TPS` on `E4`. | **Silent Divergence & Apply Halt (`L3`/`L4`/`T12`):** Local subscriber writes diverge silently or halt the apply worker (`errors 0->2`, `23505`); missing-row `UPDATE` diverges (`T12`). |
 | **No `pg_largeobject` / Extension Lock:** Preserves all publisher extensions (`L6`); `TRUNCATE` propagates cleanly (`L5`). | **Logical Slot WAL Retention (`L7`):** Offline subscriber retained `27,320 B` in `sub_logical` (unbounded in prod without `max_slot_wal_keep_size`). |
 
 ---
@@ -84,7 +84,7 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Committed (Fail) | Drift | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 532.38 | N/A | 14.994 / 14.472 / 39.319 | 10658 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `A_single_rw` | 8 / 20s | 687.72 | N/A | 11.617 / 11.921 / 30.107 | 13750 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` | 8 / 20s | 251.63 | N/A | 31.747 / 28.543 / 78.407 | 5038 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` | 8 / 20s | 355.57 | N/A | 22.475 / 29.148 / 77.992 | 7109 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` | 16 / 20s | 42302.43 | N/A | 0.348 / 0.213 / 0.637 | 845078 (0) | 0 | `PASS` |

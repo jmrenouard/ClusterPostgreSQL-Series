@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **Upgrades inter-versions & OS :** Relie `PG 15 -> 17 -> 18`, CPU et `glibc` hétérogènes avec coupure quasi nulle. | **Piège des séquences (`L1`/`T18`) :** `sub_seq` reste à `1\|false` après `50` insertions (`pub=50\|true`), frappant `23505` à la bascule sans `setval()`. |
 | **Filtrage fin & cible inscriptible :** Filtres `WHERE`, colonnes, et tables locales sur l'abonné. | **DML sans PK (`55000`) & zéro Auto-DDL (`L2`/`L5`) :** `UPDATE`/`DELETE` bloqué (`55000`) sans PK/`FULL` ; `ALTER TABLE` non propagé bloque l'apply. |
-| **Résistance au WAN en async :** `654.11 TPS` à `25ms` WAN (`+22,9 %` vs `A` `532.38`) ; `42302.43 TPS` (`C`) et `146564.77 TPS` (`E4`). | **Dérive silencieuse & arrêt apply (`L3`/`L4`/`T12`) :** Écritures locales abonné divergent ou bloquent l'apply (`errors 0->2`, `23505`) ; `T12` diverge. |
+| **Résistance au WAN en async :** `654.11 TPS` à `25ms` WAN (`-4,9 %` vs `A` `687.72`) ; `42302.43 TPS` (`C`) et `146564.77 TPS` (`E4`). | **Dérive silencieuse & arrêt apply (`L3`/`L4`/`T12`) :** Écritures locales abonné divergent ou bloquent l'apply (`errors 0->2`, `23505`) ; `T12` diverge. |
 | **Extensions libres :** Conserve 100 % des extensions éditeur (`L6`) ; `TRUNCATE` propagé (`L5`). | **Rétention WAL du slot (`L7`) :** Abonné coupé a retenu `27320B` dans `sub_logical` (illimité sans `max_slot_wal_keep_size`). |
 
 ---
@@ -84,7 +84,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 
 | Suite | Cl / Dur | TPS | QPS | Avg / Stddev / p95 (ms) | Validées (Échecs) | Dérive | Statut |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `A_single_rw` | 8 / 20s | 532.38 | N/A | 14.994 / 14.472 / 39.319 | 10658 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `A_single_rw` | 8 / 20s | 687.72 | N/A | 11.617 / 11.921 / 30.107 | 13750 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` | 8 / 20s | 251.63 | N/A | 31.747 / 28.543 / 78.407 | 5038 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` | 8 / 20s | 355.57 | N/A | 22.475 / 29.148 / 77.992 | 7109 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` | 16 / 20s | 42302.43 | N/A | 0.348 / 0.213 / 0.637 | 845078 (0) | 0 | `PASS` |
