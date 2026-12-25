@@ -72,7 +72,7 @@ Durability depends on `synchronous_commit` and `wal_sync_method` (Linux PG 17 de
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Peak Single-Node Baseline:** `40,865.51 TPS` (`C_multinode_ro`), `143,147.96 TPS` (`E4`), `86,468 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
+| **Peak Single-Node Baseline:** `40,865.51 TPS` (`C_multinode_ro`), `119,469.95 TPS` (`E4`), `86,468 rows/s` bulk (`T11`). | **Single Point of Failure (`SPOF`):** Host/container outage stops all reads and writes (`L7`/`L8`). |
 | **100% PostgreSQL Parity:** Keyless DML (`L2`), transactional DDL/`SAVEPOINT` (`L5`), `LISTEN/NOTIFY`, advisory locks, `TEMP TABLE`, extensions (`L6`). | **No Horizontal Read/Write Scale:** All clients contend on one node's CPU, RAM, and IOPS. |
 | **Zero Drift (`0`):** Row locks prevent Lost Updates (`B2`, `D`), dirty reads (`T17`), and FK races (`T13`: `10/10`). | **No HA or Cross-Region DR:** Enforces local `23505` (`L4`), but maintenance/upgrades require downtime. |
 | **Zero Replication Overhead:** No slot WAL bloat, no sequence drift (`T18` `next_id = 51`), clean crash recovery (`T16`). | **Vertical Ceiling:** Requires `#15b` (streaming) or `#16` (logical) for HA or zero-downtime upgrades. |
@@ -93,12 +93,12 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0`
 | `C_multinode_ro` | 16 / 20s | 40865.51 | N/A | 0.356 / 0.09 / 0.51 | 815784 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 2500.76 | N/A | 3.18 / 3.181 / 4.647 | 37473 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 1064.38 | 21380.22 | 7.51 / 0 / 8.9 | 21299 (103) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 1774.04 | 28384.66 | 4.5 / 0 / 6.09 | 21300 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 1784.36 | 10770.03 | 4.48 / 0 / 6.79 | 21424 (192) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 143147.96 | 143147.96 | 0.11 / 0 / 0.27 | 1718999 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 3108.22 | N/A | 2.556 / 0.768 / 3.481 | 37246 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 1515.02 | 24240.35 | 5.28 / 0 / 6.32 | 18192 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 2167.33 | 13092.92 | 3.69 / 0 / 5.37 | 26021 (267) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 119469.95 | 119469.95 | 0.13 / 0 / 0.3 | 1434918 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 3344.79 | N/A | 2.378 / 2.309 / 2.768 | 40090 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 
-*(Sysbench `tx_failed` = `103` in `E`, `192` in `E3` are `ignored errors`. Zero `SQLSTATE` aborts occurred in `pgbench`.)*
+*(Sysbench `tx_failed` = `103` in `E`, `267` in `E3` are `ignored errors`. Zero `SQLSTATE` aborts occurred in `pgbench`.)*
 
 ### Table B — Concurrency Sweep (`results/benchmark_concurrency_sweep.csv`, `8s` RW)
 
