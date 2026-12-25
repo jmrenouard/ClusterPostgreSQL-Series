@@ -20,7 +20,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pg17-async-streaming`** | Stream Async (`#15`) | 542,93 | 546,39 | 2 122,43 | **0** | 849,55 | **567,81** | `25006` RO ; seq `66\|true` |
 | **`pg17-sync-streaming`** | Stream Sync (`#15`) | 482,52 | 489,56 | 1 274,59 | **0** | 663,82 | **60,05** (-88 %) | `23505`, `25006` |
 | **`pg17-logical`** | Logique Uni (`#16`) | 687,72 | 546,61 | 2 339,61 | **0** | 858,97 | **755,98** | `55000`, piège seq `23505` |
-| **`pg-birep`** | Logique natif (`#1`) | 875,91 | 1 228,60 | 1 231,15 | **-71 063** (Diverge) | 1 105,32 | **824,04** | `23505`, `55000` |
+| **`pg-birep`** | Logique natif (`#1`) | 695,30 | 1 228,60 | 1 231,15 | **-71 063** (Diverge) | 1 105,32 | **824,04** | `23505`, `55000` |
 | **`pgedge` (LWW)** | Extension (`#2`) | 556,06 | 818,65 | 2 280,11 | **-278 698** (Lost Upd.) | 888,56 | **646,77** | `23505` (`transdiscard`) |
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **1 837,64** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
 | **`bucardo`** | Triggers Perl (`#9`) | 735,38 | 1 267,77 | 1 378,79 | **-531 620** (Lost Upd.) | 1 232,84 | **763,23** | `23505`, rejet sans PK |
