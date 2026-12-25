@@ -92,14 +92,14 @@ Instead, SymmetricDS's Family 5 trigger-daemon physics (`PA/EL`, trigger write a
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **SymmetricDS (#10)** | `Yes` -- `Primary` | [`jumpmindinc/symmetric-ds`](https://github.com/jumpmindinc/symmetric-ds) (`Org / 8`) | 882 / 241 / 59 | 14926 / 425 | 96 / 17 | Java / `N/A` | `3.18.4` / `2026-11-20T16:39:06Z` |
+| **SymmetricDS (#10)** | `Yes` -- `Primary` | [`jumpmindinc/symmetric-ds`](https://github.com/jumpmindinc/symmetric-ds) (`Org / 8`) | 882 / 241 / 59 | 14957 / 441 | 97 / 34 | Java / `N/A` | `3.18.5` / `2026-12-24T19:35:17Z` |
 
-- **Maintenance Level:** **Tier B (Niche)** -- `jumpmindinc/symmetric-ds` records `425` commits/12m (`14,926` total, `96` contributors, `882` stars, `17` open issues).
-- **Currency / Freshness:** **Current -- Active** -- Last push `2026-11-20T16:39:06Z`, `425` commits/12m, latest release `3.18.4`.
+- **Maintenance Level:** **Tier B (Niche)** -- `jumpmindinc/symmetric-ds` records `441` commits/12m (`14,957` total, `97` contributors, `882` stars, `34` open issues).
+- **Currency / Freshness:** **Current -- Active** -- Last push `2026-12-24T19:35:17Z`, `441` commits/12m, latest release `3.18.5`.
 - **Operational Manageability:** **Moderate** -- Active Java trigger-sync engine (LGPL/GPLv3 dual-licensed, SPDX `N/A`). JVM agents and `sym_data` purge jobs require strict ops.
 
 ---

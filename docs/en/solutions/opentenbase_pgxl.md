@@ -94,13 +94,13 @@ Instead, `#8` maps cleanly onto the live-benchmarked `T5` (`CP / PC-EC`) and sin
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
-Live GitHub telemetry (`2026-11-20T17:26:02Z`, `archived = false` unless `N/A`):
+Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 | Project | Git Presence / Role | Repo (`Account / Repos`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Release / Last Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **OpenTenBase (#8)** | `Yes` -- `Primary (PG-XL/XC Successor)` | [`OpenTenBase/OpenTenBase`](https://github.com/OpenTenBase/OpenTenBase) (`Org / 14`) | 816 / 636 / 112 | 817 / 14 | 64 / 421 | C / `NOASSERTION` | `v5.0` / `2026-11-09T13:23:30Z` |
+| **OpenTenBase (#8)** | `Yes` -- `Primary (PG-XL/XC Successor)` | [`OpenTenBase/OpenTenBase`](https://github.com/OpenTenBase/OpenTenBase) (`Org / 14`) | 1304 / 749 / 112 | 817 / 14 | 64 / 428 | C / `NOASSERTION` | `v5.0` / `2026-11-09T13:23:30Z` |
 
-- **Maintenance Level:** **Tier C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` records `14` commits/12m (`817` total, `64` contributors, `816` stars, `421` open issues). Postgres-XC is retired and Postgres-XL is frozen on PG 10.
+- **Maintenance Level:** **Tier C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` records `14` commits/12m (`817` total, `64` contributors, `1,304` stars, `428` open issues). Postgres-XC is retired and Postgres-XL is frozen on PG 10.
 - **Currency / Freshness:** **Low Cadence** -- Last push `2026-11-09T13:23:30Z`, `14` commits/12m, latest release `v5.0`.
 - **Operational Manageability:** **High Risk** -- Forked `PG 10-11` kernel (`MulanPSL-2.0` / `NOASSERTION` SPDX) and 4-role GTM/CN/DN stack impose heavy SRE burden vs. `#7 Citus`.
 

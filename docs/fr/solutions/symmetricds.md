@@ -92,14 +92,14 @@ La physique Famille 5 de SymmetricDS (`PA/EL`, amplification par triggers, laten
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **SymmetricDS (#10)** | `Yes` -- `Primary` | [`jumpmindinc/symmetric-ds`](https://github.com/jumpmindinc/symmetric-ds) (`Org / 8`) | 882 / 241 / 59 | 14926 / 425 | 96 / 17 | Java / `N/A` | `3.18.4` / `2026-11-20T16:39:06Z` |
+| **SymmetricDS (#10)** | `Yes` -- `Primary` | [`jumpmindinc/symmetric-ds`](https://github.com/jumpmindinc/symmetric-ds) (`Org / 8`) | 882 / 241 / 59 | 14957 / 441 | 97 / 34 | Java / `N/A` | `3.18.5` / `2026-12-24T19:35:17Z` |
 
-- **Niveau de maintenance :** **Niveau B (Niche)** -- `jumpmindinc/symmetric-ds` totalise `425` commits/12m (`14 926` total, `96` contributeurs, `882` stars, `17` issues).
-- **Fraîcheur / Actualité :** **À jour -- Actif** -- Dernier push `2026-11-20T16:39:06Z`, `425` commits/12m, dernière version `3.18.4`.
+- **Niveau de maintenance :** **Niveau B (Niche)** -- `jumpmindinc/symmetric-ds` totalise `441` commits/12m (`14 957` total, `97` contributeurs, `882` stars, `34` issues).
+- **Fraîcheur / Actualité :** **À jour -- Actif** -- Dernier push `2026-12-24T19:35:17Z`, `441` commits/12m, dernière version `3.18.5`.
 - **Maintenabilité opérationnelle :** **Modéré** -- Moteur Java actif (double licence LGPL/GPLv3, SPDX `N/A`). Les agents JVM et purges `sym_data` demandent un suivi strict.
 
 ---
