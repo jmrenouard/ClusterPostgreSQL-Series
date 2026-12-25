@@ -8,9 +8,9 @@ pg17-sync-streaming,F_wan_netem_50ms,2,8,12,17.69,N/A,443.824,438.157,1466.805,2
 pg17-logical,F_wan_netem_10ms,2,8,12,796.54,N/A,10.025,6.921,23.587,9544,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_logical_sub)
 pg17-logical,F_wan_netem_25ms,2,8,15,755.98,N/A,10.565,10.08,26.204,11335,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_logical_sub)
 pg17-logical,F_wan_netem_50ms,2,8,12,773.25,N/A,10.329,9.951,24.755,9271,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_logical_sub)
-pg-birep,F_wan_netem_10ms,2,8,12,274.53,N/A,29.098,29.698,84.045,3293,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_birep_node2)
-pg-birep,F_wan_netem_25ms,2,8,15,824.04,N/A,9.694,10.444,24.949,12354,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_birep_node2)
-pg-birep,F_wan_netem_50ms,2,8,12,223.32,N/A,35.751,30.676,92.48,2678,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_birep_node2)
+pg-birep,F_wan_netem_10ms,2,8,12,710.59,N/A,11.238,12.655,28.694,8525,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_birep_node2)
+pg-birep,F_wan_netem_25ms,2,8,15,765.87,N/A,10.428,9.103,24.847,11480,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_birep_node2)
+pg-birep,F_wan_netem_50ms,2,8,12,717.14,N/A,11.135,12.681,26.754,8595,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_birep_node2)
 pgedge,F_wan_netem_10ms,2,8,12,644.63,N/A,12.386,9.132,30.828,7718,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (pgedge_node2,pgedge_node3)"
 pgedge,F_wan_netem_25ms,2,8,15,646.77,N/A,12.324,11.513,32.402,9737,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (pgedge_node2,pgedge_node3)"
 pgedge,F_wan_netem_50ms,2,8,12,687.0,N/A,11.62,8.57,29.072,8234,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (pgedge_node2,pgedge_node3)"

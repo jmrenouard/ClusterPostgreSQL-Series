@@ -106,9 +106,9 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `G_conc_c8` (8s) | 8 cl | 162.43 | 49.087 / 78.957 / 169.136 | 1303 | `PASS` |
 | `G_conc_c16` (8s) | 16 cl | 337.61 | 47.265 / 157.109 / 112.233 | 2692 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 254.43 | 125.201 / 178.846 / 445.723 | 2037 | `PASS` |
-| `F_wan_netem_10ms` (12s) | 10 ms | 274.53 | 29.098 / 29.698 / 84.045 | 3293 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 824.04 | 9.694 / 10.444 / 24.949 | 12354 | `PASS_NETEM_25MS` |
-| `F_wan_netem_50ms` (12s) | 50 ms | 223.32 | 35.751 / 30.676 / 92.48 | 2678 | `PASS_NETEM_50MS` |
+| `F_wan_netem_10ms` (12s) | 10 ms | 710.59 | 11.238 / 12.655 / 28.694 | 8525 | `PASS_NETEM_10MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 765.87 | 10.428 / 9.103 / 24.847 | 11480 | `PASS_NETEM_25MS` |
+| `F_wan_netem_50ms` (12s) | 50 ms | 717.14 | 11.135 / 12.681 / 26.754 | 8595 | `PASS_NETEM_50MS` |
 
 ### Table C — Functional Limits (`F1`, `L1–L8`) & Extended Probes (`T11–T18`)
 
