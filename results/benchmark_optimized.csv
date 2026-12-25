@@ -191,42 +191,42 @@ pgedge,G_conc_c4,20,4,8,985.64,N/A,4.038,3.311,5.411,7872,0,0,PASS,0,m=1 c=4 j=2
 pgedge,G_conc_c8,20,8,8,1719.75,N/A,4.627,1.483,7.164,13732,0,0,PASS,0,m=1 c=8 j=4
 pgedge,G_conc_c16,20,16,8,2162.39,N/A,7.35,8.318,15.342,17226,0,0,PASS,0,m=1 c=16 j=4
 pgedge,G_conc_c32,20,32,8,3596.47,N/A,8.798,5.738,18.978,28638,0,0,PASS,0,m=1 c=32 j=4
-bucardo,A_single_rw,20,8,15,641.72,N/A,12.451,59.904,18.268,9618,0,0,PASS_CONVERGED,0,d=-108845 acc=-108845/-108845 h=9618/9618
-bucardo,B1_disjoint_rw,20,8,15,712.22,N/A,11.215,16.124,21.418,10681,0,0,PASS_CONVERGED,0,d=-157845 acc=-157845/-157845 h=10681/10681
-bucardo,B2_overlap_rw,20,8,15,1125.12,N/A,7.097,8.93,9.383,16864,0,0,EXPECTED_LIMITATION_LOST_UPDATE,15339,d=-663383 acc=-648044/-648044 h=16864/16864
-bucardo,C_multinode_ro,20,16,15,53749.11,N/A,0.269,0.131,0.453,804807,0,0,PASS,0,m=2 c=16 j=4
-bucardo,D_hot_conflict,20,8,12,1015.75,N/A,7.865,11.645,9.732,12178,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-303741,d=618989 acc=315248/315248 h=12178/12178
-bucardo,E_sysbench_oltp_rw,20,8,15,1058.84,21213.88,7.55,0,8.74,15892,0,31,PASS,0,oltp_read_write 4x25k
-bucardo,E2_sysbench_oltp_ro,20,8,12,1951.28,31220.53,4.1,0,4.65,23430,0,0,PASS,0,oltp_read_only 4x25k
-bucardo,E3_sysbench_oltp_wo,20,8,12,1786.5,10743.66,4.47,0,6.09,21447,0,74,PASS,0,oltp_write_only 4x25k
-bucardo,E4_sysbench_point_select,20,16,12,141151.83,141151.83,0.11,0,0.28,1695175,0,0,PASS,0,oltp_point_select 4x25k
-bucardo,H_append_only_insert,20,8,12,1043.14,N/A,7.655,7.417,11.188,12504,0,0,PASS_CONVERGED,0,2n rows=12504/12504
-bucardo,F_wan_netem_10ms,20,8,12,719.69,N/A,11.1,6.412,19.369,8627,0,0,PASS_NETEM_10MS,0,tc netem 10ms (bucardo_node2)
-bucardo,F_wan_netem_25ms,20,8,12,712.79,N/A,11.208,12.014,17.805,8544,0,0,PASS_NETEM_25MS,0,tc netem 25ms (bucardo_node2)
-bucardo,F_wan_netem_50ms,20,8,12,702.26,N/A,11.374,6.904,21.142,8421,0,0,PASS_NETEM_50MS,0,tc netem 50ms (bucardo_node2)
-bucardo,G_conc_c1,20,1,8,320.64,N/A,3.108,3.401,4.208,2564,0,0,PASS,0,m=1 c=1 j=1
-bucardo,G_conc_c4,20,4,8,506.35,N/A,7.883,11.45,14.394,4045,0,0,PASS,0,m=1 c=4 j=2
-bucardo,G_conc_c8,20,8,8,680.74,N/A,11.727,4.462,19.868,5439,0,0,PASS,0,m=1 c=8 j=4
-bucardo,G_conc_c16,20,16,8,633.25,N/A,25.215,26.129,53.044,5060,0,0,PASS,0,m=1 c=16 j=4
-bucardo,G_conc_c32,20,32,8,567.95,N/A,55.245,60.033,166.937,4700,0,0,PASS,0,m=1 c=32 j=4
-citus,A_single_rw,20,8,15,493.76,N/A,16.125,15.594,25.144,7455,0,0,PASS_SINGLE_PRIMARY,0,d=-114673 acc=-114673 h=7455
-citus,B1_disjoint_rw,20,8,15,317.34,N/A,25.175,18.866,43.745,4762,0,0,PASS_SINGLE_PRIMARY,0,d=-209920 acc=-209920 h=4762
-citus,B2_overlap_rw,20,8,15,514.14,N/A,15.538,17.286,24.336,7708,0,0,PASS_SINGLE_PRIMARY,0,d=-165299 acc=-165299 h=7708
-citus,C_multinode_ro,20,16,15,18857.31,N/A,0.818,0.3,1.216,282072,0,0,PASS,0,m=1 c=16 j=4
-citus,D_hot_conflict,20,8,12,1267.12,N/A,6.297,8.046,9.157,15196,0,0,PASS_SINGLE_PRIMARY,0,d=765851 acc=765851 h=15196
-citus,E_sysbench_oltp_rw,20,8,15,76.76,1536.3,104.08,0,130.13,1157,0,1,PASS,0,oltp_read_write 4x25k
-citus,E2_sysbench_oltp_ro,20,8,12,83.16,1330.54,95.92,0,121.08,1004,0,0,PASS,0,oltp_read_only 4x25k
-citus,E3_sysbench_oltp_wo,20,8,12,513.18,3083.39,15.58,0,38.94,6164,0,13,PASS,0,oltp_write_only 4x25k
-citus,E4_sysbench_point_select,20,16,12,20737.81,20737.81,0.77,0,1.3,249622,0,0,PASS,0,oltp_point_select 4x25k
-citus,H_append_only_insert,20,8,12,2544.52,N/A,3.13,3.183,4.147,30494,0,0,PASS_SINGLE_PRIMARY,0,1n rows=30494
-citus,F_wan_netem_10ms,20,8,12,78.52,N/A,101.289,21.756,129.114,951,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (citus_worker1,citus_worker2)"
-citus,F_wan_netem_25ms,20,8,12,33.2,N/A,239.562,57.636,311.327,404,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (citus_worker1,citus_worker2)"
-citus,F_wan_netem_50ms,20,8,12,16.38,N/A,482.299,158.122,635.437,203,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (citus_worker1,citus_worker2)"
-citus,G_conc_c1,20,1,8,113.07,N/A,8.832,8.162,19.081,906,0,0,PASS,0,m=1 c=1 j=1
-citus,G_conc_c4,20,4,8,337.9,N/A,11.815,10.752,16.287,2698,0,0,PASS,0,m=1 c=4 j=2
-citus,G_conc_c8,20,8,8,561.35,N/A,14.212,4.969,22.909,4492,0,0,PASS,0,m=1 c=8 j=4
-citus,G_conc_c16,20,16,8,646.63,N/A,24.657,30.772,62.176,5168,0,0,PASS,0,m=1 c=16 j=4
-citus,G_conc_c32,20,32,8,894.14,N/A,35.529,46.108,96.622,7149,0,0,PASS,0,m=1 c=32 j=4
+bucardo,A_single_rw,20,8,15,623.82,N/A,12.809,14.552,21.357,9352,0,0,PASS_CONVERGED,0,d=-148921 acc=-148921/-148921 h=9352/9352
+bucardo,B1_disjoint_rw,20,8,15,835.76,N/A,9.556,7.172,18.26,12530,0,0,PASS_CONVERGED,0,d=2967 acc=2967/2967 h=12530/12530
+bucardo,B2_overlap_rw,20,8,15,1053.55,N/A,7.579,8.637,10.421,15794,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-2424,d=-460010 acc=-462434/-462434 h=15794/15794
+bucardo,C_multinode_ro,20,16,15,45173.0,N/A,0.333,0.124,0.542,676293,0,0,PASS,0,m=2 c=16 j=4
+bucardo,D_hot_conflict,20,8,12,1162.01,N/A,6.875,6.963,9.438,13929,0,0,EXPECTED_LIMITATION_LOST_UPDATE,-345485,d=703336 acc=357851/357851 h=13929/13929
+bucardo,E_sysbench_oltp_rw,20,8,15,926.32,18549.26,8.63,0,10.09,13904,0,19,PASS,0,oltp_read_write 4x25k
+bucardo,E2_sysbench_oltp_ro,20,8,12,1441.77,23068.24,5.54,0,6.55,17314,0,0,PASS,0,oltp_read_only 4x25k
+bucardo,E3_sysbench_oltp_wo,20,8,12,2090.29,12565.42,3.82,0,4.65,25099,0,71,PASS,0,oltp_write_only 4x25k
+bucardo,E4_sysbench_point_select,20,16,12,112598.34,112598.34,0.14,0,0.32,1352569,0,0,PASS,0,oltp_point_select 4x25k
+bucardo,H_append_only_insert,20,8,12,1050.66,N/A,7.605,9.02,12.71,12596,0,0,PASS_CONVERGED,0,2n rows=12596/12596
+bucardo,F_wan_netem_10ms,20,8,12,639.26,N/A,12.497,11.843,20.436,7657,0,0,PASS_NETEM_10MS,0,tc netem 10ms (bucardo_node2)
+bucardo,F_wan_netem_25ms,20,8,12,764.29,N/A,10.452,8.768,16.788,9164,0,0,PASS_NETEM_25MS,0,tc netem 25ms (bucardo_node2)
+bucardo,F_wan_netem_50ms,20,8,12,698.35,N/A,11.44,12.181,18.727,8373,0,0,PASS_NETEM_50MS,0,tc netem 50ms (bucardo_node2)
+bucardo,G_conc_c1,20,1,8,372.86,N/A,2.674,0.991,4.071,2980,0,0,PASS,0,m=1 c=1 j=1
+bucardo,G_conc_c4,20,4,8,760.71,N/A,5.244,1.472,7.827,6077,0,0,PASS,0,m=1 c=4 j=2
+bucardo,G_conc_c8,20,8,8,613.69,N/A,13.005,12.515,22.434,4926,0,0,PASS,0,m=1 c=8 j=4
+bucardo,G_conc_c16,20,16,8,519.1,N/A,30.757,33.811,89.682,4142,0,0,PASS,0,m=1 c=16 j=4
+bucardo,G_conc_c32,20,32,8,692.37,N/A,46.012,36.578,114.829,5521,0,0,PASS,0,m=1 c=32 j=4
+citus,A_single_rw,20,8,15,449.05,N/A,17.789,17.107,41.534,6743,0,0,PASS_SINGLE_PRIMARY,0,d=-230761 acc=-230761 h=6743
+citus,B1_disjoint_rw,20,8,15,318.65,N/A,25.072,13.723,45.619,4782,0,0,PASS_SINGLE_PRIMARY,0,d=-276768 acc=-276768 h=4782
+citus,B2_overlap_rw,20,8,15,555.19,N/A,14.378,10.293,23.346,8360,0,0,PASS_SINGLE_PRIMARY,0,d=345691 acc=345691 h=8360
+citus,C_multinode_ro,20,16,15,16248.0,N/A,0.965,0.382,1.482,243280,0,0,PASS,0,m=1 c=16 j=4
+citus,D_hot_conflict,20,8,12,1610.0,N/A,4.953,1.298,6.965,19299,0,0,PASS_SINGLE_PRIMARY,0,d=976015 acc=976015 h=19299
+citus,E_sysbench_oltp_rw,20,8,15,69.67,1395.86,114.58,0,142.39,1051,0,2,PASS,0,oltp_read_write 4x25k
+citus,E2_sysbench_oltp_ro,20,8,12,79.15,1266.41,100.76,0,121.08,957,0,0,PASS,0,oltp_read_only 4x25k
+citus,E3_sysbench_oltp_wo,20,8,12,532.88,3203.28,15.0,0,36.89,6404,0,18,PASS,0,oltp_write_only 4x25k
+citus,E4_sysbench_point_select,20,16,12,16468.57,16468.57,0.97,0,1.47,198006,0,0,PASS,0,oltp_point_select 4x25k
+citus,H_append_only_insert,20,8,12,2327.88,N/A,3.426,3.994,4.56,27899,0,0,PASS_SINGLE_PRIMARY,0,1n rows=27899
+citus,F_wan_netem_10ms,20,8,12,79.1,N/A,100.855,20.175,126.082,953,0,0,PASS_NETEM_10MS,0,"tc netem 10ms (citus_worker1,citus_worker2)"
+citus,F_wan_netem_25ms,20,8,12,29.17,N/A,272.46,105.219,483.554,355,0,0,PASS_NETEM_25MS,0,"tc netem 25ms (citus_worker1,citus_worker2)"
+citus,F_wan_netem_50ms,20,8,12,16.59,N/A,474.368,144.045,643.809,206,0,0,PASS_NETEM_50MS,0,"tc netem 50ms (citus_worker1,citus_worker2)"
+citus,G_conc_c1,20,1,8,136.25,N/A,7.331,4.207,11.55,1089,0,0,PASS,0,m=1 c=1 j=1
+citus,G_conc_c4,20,4,8,377.76,N/A,10.562,3.27,15.194,3022,0,0,PASS,0,m=1 c=4 j=2
+citus,G_conc_c8,20,8,8,506.23,N/A,15.765,10.615,25.689,4048,0,0,PASS,0,m=1 c=8 j=4
+citus,G_conc_c16,20,16,8,692.44,N/A,23.014,20.613,48.091,5535,0,0,PASS,0,m=1 c=16 j=4
+citus,G_conc_c32,20,32,8,1059.54,N/A,29.94,20.063,67.39,8498,0,0,PASS,0,m=1 c=32 j=4
 yugabyte,A_single_rw,20,8,15,441.44,N/A,18.089,6.564,25.593,6605,0,0,PASS_CONVERGED,0,d=-94515 acc=-94515/-94515/-94515 h=6605/6605/6605
 yugabyte,B1_disjoint_rw,20,8,15,180.9,N/A,44.163,26.359,98.919,2715,0,0,PASS_CONVERGED,0,d=265370 acc=265370/265370/265370 h=2715/2715/2715
 yugabyte,B2_overlap_rw,20,8,15,379.44,N/A,21.051,17.02,30.179,5674,0,0,PASS_CONVERGED,0,d=-50113 acc=-50113/-50113/-50113 h=5674/5674/5674
