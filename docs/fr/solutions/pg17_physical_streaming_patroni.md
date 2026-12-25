@@ -11,7 +11,7 @@
 | **ID Catalogue** | `#15b` (`#15 Baseline` dans `results/functional_limits_matrix.csv`) |
 | **Topologies Benchmark** | `pg17-async-streaming`, `pg17-sync-streaming` (`results/*.csv`) ; HA : `docker-compose-patroni.yml` |
 | **Famille / Niveau** | `T1` (`pg17-async-streaming`, `Niveau 1`) & `T2` (`pg17-sync-streaming`, `Niveau 2`) |
-| **Versions** | `PostgreSQL 17.11` (`postgres:17`), `Patroni + etcd v3 + HAProxy` (`patroni-rhel8-*`) |
+| **Versions** | `PG 17.11` (`#15b`), `v2.8.0` Patroni : `postgres:19-trixie` + `etcd:v3.5.17` |
 | **CAP / PACELC** | Async : `AP / PA-EL (standby asynchrone)` \| Sync : `CP / PC-EC (standby synchrone)` (`RPO = 0`) |
 | **Licence / Stack** | PostgreSQL License / MIT (Patroni) / Apache-2.0 (etcd) / GPL-2.0 (HAProxy) |
 | **TDE / Chiffrement au repos** | Absent cœur (`pg_tde`/PGEE) ; KEK partagée WAL + LUKS/TLS ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
@@ -143,7 +143,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | :--- | :--- | :--- | :--- |
 | **Streaming** | `docker-compose-pg-streaming.yml` + `scripts/pg_streaming/setup_pg_streaming.sh` | `pg_stream_primary` (`15434:5432`), `pg_stream_standby` (`15435:5432`), `postgres:17` | `wal_level=replica`, `wal_keep_size=64MB`, slot `slot_stream_standby`, `hot_standby=on` |
 | **Paire Sync** | `docker-compose-pg17-baseline.yml` + `scripts/bench_pg_v2_runner.sh` (`ALTER SYSTEM`; `scripts/setup_pg17_baseline.sh`) | `pg17_sync_primary` (`15432:5432`), `pg17_sync_standby` (`15433:5432`), `postgres:17` | `synchronous_standby_names='pg17_sync_standby'`, `synchronous_commit='on'` |
-| **Patroni HA** | `docker-compose-patroni.yml` + `conf/haproxy-patroni.cfg` | `etcd1..3` (`2379:2379`), `node1..3` (`5432`/`8008`), `haproxy-patroni` (`5000/5001/7000`), `patroni-rhel8-*` | mTLS `etcd`, `hostssl`/`verify-ca` ; `/etc/patroni.yml` (`ttl=30/loop_wait=10/retry_timeout=10`). PgBouncer `:6432` absent du compose. |
+| **Patroni HA** | `docker-compose-patroni.yml` + `conf/haproxy-patroni.cfg` + `scripts/patroni/*` | `etcd1..3` (`v3.5.17`, `:2379`), `node1..3` (`postgres:19-trixie`, `:5432/:8008`), `haproxy` (`5000/5001/7000`) | mTLS `etcd`, `hostssl`/`verify-ca`, `/etc/patroni.yml` (`ttl=30/loop_wait=10`). Mesures PG 17 `#15b` inchangées. |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

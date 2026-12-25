@@ -11,7 +11,7 @@
 | **Catalog ID** | `#3` (`pglogical 2` in `Ch. 01`, `Ch. 03a`, `Ch. 04`, `Ch. 07`) |
 | **Benchmark Status** | **Not live-benchmarked (Architectural Reference)** |
 | **Family / Tier** | `T3 / T4` — Logical Replication Extension (`Niveau 3 / 4`) |
-| **Versions** | `pglogical 2.4.x` (`PG 9.4–16/17`; maintenance status on PG 17) |
+| **Versions** | `pglogical 2.4.8` (`REL2_4_8`, PGDG `PG 9.4–18`, maintenance mode, Architecture-Only vs native `pgoutput` / Spock) |
 | **CAP / PACELC Profile** | `AP / PA-EL` — asynchronous logical replication (optional sync commit) |
 | **License / Deployment** | PostgreSQL License (2ndQuadrant / EDB) / C extension (`shared_preload_libraries = 'pglogical'`) |
 | **TDE / Encryption at Rest** | None in core PG; OS/LUKS or Cloud Disk KMS + `hostssl` + `pgBackRest` AES ([Ch. 14](../14_transparent_data_encryption_tde.md)) |
