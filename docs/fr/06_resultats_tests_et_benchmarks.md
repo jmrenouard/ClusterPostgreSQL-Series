@@ -43,7 +43,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`pg17-async-streaming`** | 2 122,43 | 3,749 | 5,813 | 31 786 | 1 607 298 | 1 607 298 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pgedge` (LWW défaut)** | 1 989,65 | 4,001 | 6,045 | 29 808 | 1 507 909 | 1 260 100 | **-247 809** | `LOST_UPDATE` (-16,4 %) |
 | **`pgedge-delta-apply`** | **2 050,63** | 3,882 | 5,711 | 30 728 | **1 557 577** | **1 557 577 (x3)** | **0** | **`PASS_CONVERGED`** |
-| **`citus`** | 1 691,45 | 4,716 | 6,722 | 25 354 | 1 283 370 | 1 283 370 | **0** | `PASS_CONVERGED` |
+| **`citus`** | 1 381,76 | 5,775 | 8,784 | 20 719 | 1 052 350 | 1 052 350 | **0** | `PASS_CONVERGED` |
 | **`bucardo`** | 982,18 | 8,135 | 17,521 | 14 728 | 747 939 | 381 141 | **-366 798** | `LOST_UPDATE` (-49,0 %) |
 | **`pg17-sync-streaming`** | 1 274,59 | 6,263 | 9,656 | 19 103 | 960 772 | 960 772 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg-birep`** | 1 942,68 | 4,098 | 6,164 | 29 101 | 1 467 452 | n1=1360116 / n2=1360097 | **-107 336** | `DIVERGED` |
