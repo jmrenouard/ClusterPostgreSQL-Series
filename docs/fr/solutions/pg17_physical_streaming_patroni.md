@@ -76,7 +76,7 @@ $$
 | :--- | :--- |
 | **Parité PG 100 % :** DML sans PK (`L2`), DDL/`SAVEPOINT` (`L5`), séqs (`T18` : `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **WAN & gel (`N2`) :** `25ms` WAN -> `57.0 TPS` (`-88,2 %` vs LAN), `50ms` -> `25.79` ; perte sync gèle le primaire (`L7`/`L8`). |
 | **Zéro dérive (`0`) :** Zéro conflit (`A`–`D`), zéro `40001`, `RPO = 0` sur `SIGKILL` (`T16` : `20/20`). | **Mono-maître :** Rejet `25006` sur standby (`T12`, `T13`) ; écriture scalée = sharding (`#7`) ou MM. |
-| **Lecture scalée :** `38179.27` (async) / `54483.07 TPS` (sync) en `C` ; `117421.55` / `124105.25 TPS` en `E4`. | **Couplage binaire :** Même majeur PG, CPU et `glibc` requis (pas d'upgrade PG 15 -> 17). |
+| **Lecture scalée :** `38179.27` (async) / `34744.97 TPS` (sync) en `C` ; `117421.55` / `124105.25 TPS` en `E4`. | **Couplage binaire :** Même majeur PG, CPU et `glibc` requis (pas d'upgrade PG 15 -> 17). |
 | **HA clôturée (Patroni) :** Raft `etcd` + coupure HAProxy sans logique app. | **Inflation WAL (`L7`) :** Slot offline garde WAL (`3088B` en test) sans `max_slot_wal_keep_size`. |
 
 ---
@@ -92,7 +92,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `A_single_rw` (8/20s) | 542.93 | 14.719 / 18.755 / 37.536 | 10853 (0) | 482.52 | 16.559 / 14.427 / 42.646 | 9650 (0) | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` (8/20s) | 546.05 | 14.621 / 17.232 / 27.852 | 10950 (0) | 515.6 | 15.494 / 11.132 / 29.992 | 10308 (0) | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` (8/20s) | 546.39 | 14.623 / 18.217 / 35.791 | 10926 (0) | 489.56 | 16.32 / 15.714 / 41.752 | 9791 (0) | `PASS_SINGLE_PRIMARY` |
-| `C_multinode_ro` (16/20s) | 38179.27 | 0.398 / 0.169 / 0.663 | 762502 (0) | 54483.07 | 0.271/0.091/0.427 | 1088619(0) | `PASS` |
+| `C_multinode_ro` (16/20s) | 38179.27 | 0.398 / 0.169 / 0.663 | 762502 (0) | 34744.97 | 0.436 / 0.153 / 0.705 | 694048 (0) | `PASS` |
 | `D_hot_conflict` (8/15s) | 2122.43 | 3.749 / 3.932 / 5.813 | 31786 (0) | 1274.59 | 6.263 / 3.676 / 9.656 | 19103 (0) | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_rw` (8/20s) | 849.55 | 9.41 / 0 / 11.87 | 17014 (77) | 819.36 | 9.76/0/11.65 | 16397(118) | `PASS` (QPS `17060.14`/`16493.23`) |
 | `E2_sysbench_ro` (8/12s) | 1722.65 | 4.64 / 0 / 5.28 | 20685 (0) | 1693.64 | 4.72/0/6.55 | 20340(0) | `PASS` (QPS `27562.45`/`27098.18`) |
