@@ -28,6 +28,8 @@ MATRIX_CSV = RES / "functional_limits_matrix.csv"
 EXT_MATRIX_CSV = RES / "extended_functional_matrix.csv"
 PG18_BENCH_CSV = RES / "benchmark_pg18.csv"
 PG18_MATRIX_CSV = RES / "functional_limits_pg18.csv"
+PG19_BENCH_CSV = RES / "benchmark_pg19.csv"
+PG19_MATRIX_CSV = RES / "functional_limits_pg19.csv"
 YT_BENCH_CSV = RES / "benchmark_yt_cluster.csv"
 YT_MATRIX_CSV = RES / "functional_limits_yt_cluster.csv"
 OPT_BENCH_CSV = RES / "benchmark_optimized.csv"
@@ -158,15 +160,17 @@ def shard_rows(rows: list[list[object]], max_bytes: int = MAX_SHARD_BYTES, n_sha
 def emit_bench_bundles(
     rows: list[list[object]],
     pg18_rows: list[list[object]],
+    pg19_rows: list[list[object]],
     yt_rows: list[list[object]],
     yt_matrix: list[dict[str, str]],
     pop_count: int,
 ) -> list[pathlib.Path]:
-    """Emit V2 shards (data_bench{,_2,_3}.js), PG 18.6, and YT Cluster bundles (< 13.5 KB each)."""
+    """Emit V2 shards, PG 18.6, PG 19.0, and YT Cluster bundles (< 13.5 KB each)."""
     topos = sorted({str(r[0]) for r in rows if r[0] != "pgedge-delta-apply"})
     pg18_topos = sorted({str(r[0]) for r in pg18_rows})
+    pg19_topos = sorted({str(r[0]) for r in pg19_rows})
     yt_topos = sorted({str(r[0]) for r in yt_rows})
-    suites = sorted({str(r[1]) for r in rows + pg18_rows + yt_rows})
+    suites = sorted({str(r[1]) for r in rows + pg18_rows + pg19_rows + yt_rows})
     meta = {
         "cols": BENCH_FIELDS,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
@@ -174,10 +178,12 @@ def emit_bench_bundles(
         "topology_count": len(topos),
         "pg18_row_count": len(pg18_rows),
         "pg18_topology_count": len(pg18_topos),
+        "pg19_row_count": len(pg19_rows),
+        "pg19_topology_count": len(pg19_topos),
         "yt_row_count": len(yt_rows),
         "yt_topology_count": len(yt_topos),
-        "total_row_count": len(rows) + len(pg18_rows) + len(yt_rows),
-        "total_topology_count": len(topos) + len(pg18_topos) + len(yt_topos),
+        "total_row_count": len(rows) + len(pg18_rows) + len(pg19_rows) + len(yt_rows),
+        "total_topology_count": len(topos) + len(pg18_topos) + len(pg19_topos) + len(yt_topos),
         "popularity_count": pop_count,
         "suite_count": len(suites),
     }
@@ -186,6 +192,7 @@ def emit_bench_bundles(
     p2 = DASH / "data_bench_2.js"
     p3 = DASH / "data_bench_3.js"
     p18 = DASH / "data_bench_pg18.js"
+    p19 = DASH / "data_bench_pg19.js"
     pyt = DASH / "data_bench_yt.js"
 
     p1_txt = (
@@ -196,20 +203,21 @@ def emit_bench_bundles(
     p2_txt = dump_js_chunk("LP_BENCH_ROWS_2", shards[1], "Benchmark shard 2 (build_dashboard.py)")
     p3_txt = dump_js_chunk("LP_BENCH_ROWS_3", shards[2], "Benchmark shard 3 (build_dashboard.py)")
     p18_txt = dump_js_chunk("LP_BENCH_ROWS_PG18", pg18_rows, "PostgreSQL 18.6 benchmark rows (87 rows)")
+    p19_txt = dump_js_chunk("LP_BENCH_ROWS_PG19", pg19_rows, "PostgreSQL 19.0 benchmark rows (87 rows)")
     yt_mat_json = json.dumps(pack_matrix(yt_matrix), ensure_ascii=True, separators=(",", ":"))
     pyt_txt = (
-        dump_js_chunk("LP_BENCH_ROWS_YT", yt_rows, "YT Cluster 1.21.3 benchmark & limits bundle")
+        dump_js_chunk("LP_BENCH_ROWS_YT", yt_rows, "YT Cluster 1.21.23 benchmark & limits bundle")
         + "\n\n\n\n"
         + f"window.LP_MATRIX_YT={yt_mat_json};\n"
     )
 
-    for p, txt in ((p1, p1_txt), (p2, p2_txt), (p3, p3_txt), (p18, p18_txt), (pyt, pyt_txt)):
+    for p, txt in ((p1, p1_txt), (p2, p2_txt), (p3, p3_txt), (p18, p18_txt), (p19, p19_txt), (pyt, pyt_txt)):
         p.write_text(txt, encoding="utf-8", newline="\n")
-    return [p1, p2, p3, p18, pyt]
+    return [p1, p2, p3, p18, p19, pyt]
 
 
-def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 4) -> list[pathlib.Path]:
-    """Emit Production-Tuned PG_SCALE=20 benchmark rows across 4 balanced JS shards (< 13.5 KB each)."""
+def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 6) -> list[pathlib.Path]:
+    """Emit Production-Tuned PG_SCALE=20 benchmark rows across 6 balanced JS shards (< 13.5 KB each)."""
     topos = sorted({str(r[0]) for r in opt_rows})
     suites = sorted({str(r[1]) for r in opt_rows})
     meta = {
@@ -252,13 +260,15 @@ def emit_matrix_and_pop_bundles(
     core_rows: list[dict[str, str]],
     ext_rows: list[dict[str, str]],
     pg18_rows: list[dict[str, str]],
+    pg19_rows: list[dict[str, str]],
     pop_rows: list[dict[str, str]],
 ) -> list[pathlib.Path]:
-    """Emit L1-L8, T11-T18, PG 18.6 matrix, and GitHub ecosystem popularity bundles."""
+    """Emit L1-L8, T11-T18, PG 18.6, PG 19.0 matrix, and GitHub ecosystem popularity bundles."""
     specs = (
         (DASH / "data_matrix.js", "LP_MATRIX_CORE", pack_matrix(core_rows), "Functional limits matrix (L1-L8)"),
         (DASH / "data_matrix_ext.js", "LP_MATRIX_EXT", pack_matrix(ext_rows), "Extended resilience matrix (T11-T18)"),
         (DASH / "data_matrix_pg18.js", "LP_MATRIX_PG18", pack_matrix(pg18_rows), "PostgreSQL 18.6 capabilities & limits matrix"),
+        (DASH / "data_matrix_pg19.js", "LP_MATRIX_PG19", pack_matrix(pg19_rows), "PostgreSQL 19.0 capabilities & limits matrix"),
         (DASH / "data_popularity.js", "LP_POPULARITY", pack_matrix(pop_rows, POP_NUM_COLS), "GitHub ecosystem popularity & vitality telemetry"),
     )
     out: list[pathlib.Path] = []
@@ -273,23 +283,25 @@ def main() -> None:
     DASH.mkdir(parents=True, exist_ok=True)
     bench_rows = load_bench_rows(tuple(RES / n for n in BENCH_CSVS))
     pg18_bench = load_bench_rows((PG18_BENCH_CSV,))
+    pg19_bench = load_bench_rows((PG19_BENCH_CSV,))
     yt_bench = load_bench_rows((YT_BENCH_CSV,))
     opt_bench = load_bench_rows((OPT_BENCH_CSV,))
     core_matrix = read_csv_rows(MATRIX_CSV)
     ext_matrix = read_csv_rows(EXT_MATRIX_CSV)
     pg18_matrix = read_csv_rows(PG18_MATRIX_CSV)
+    pg19_matrix = read_csv_rows(PG19_MATRIX_CSV)
     yt_matrix = read_csv_rows(YT_MATRIX_CSV)
     pop_rows = read_csv_rows(POPULARITY_CSV)
     emitted = (
-        emit_bench_bundles(bench_rows, pg18_bench, yt_bench, yt_matrix, len(pop_rows))
+        emit_bench_bundles(bench_rows, pg18_bench, pg19_bench, yt_bench, yt_matrix, len(pop_rows))
         + emit_opt_bundles(opt_bench)
-        + emit_matrix_and_pop_bundles(core_matrix, ext_matrix, pg18_matrix, pop_rows)
+        + emit_matrix_and_pop_bundles(core_matrix, ext_matrix, pg18_matrix, pg19_matrix, pop_rows)
         + [emit_pacelc_bundle(DASH)]
     )
     print(
-        f"Built bundles ({len(bench_rows)} V2 + {len(pg18_bench)} PG18 + {len(yt_bench)} YT + {len(opt_bench)} Opt bench, "
+        f"Built bundles ({len(bench_rows)} V2 + {len(pg18_bench)} PG18 + {len(pg19_bench)} PG19 + {len(yt_bench)} YT + {len(opt_bench)} Opt bench, "
         f"{len(core_matrix)} L1-L8, {len(ext_matrix)} T11-T18, "
-        f"{len(pg18_matrix)} PG18 + {len(yt_matrix)} YT matrix, {len(pop_rows)} popularity):"
+        f"{len(pg18_matrix)} PG18 + {len(pg19_matrix)} PG19 + {len(yt_matrix)} YT matrix, {len(pop_rows)} popularity):"
     )
     for p in emitted:
         sz = p.stat().st_size
