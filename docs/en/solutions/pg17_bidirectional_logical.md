@@ -70,7 +70,7 @@ $$
 | :--- | :--- |
 | **Zero-Extension Native Active-Active:** Uses core `postgres:17` `pgoutput` (`origin = none`), maintaining full extension and OS portability (`L6`). | **Guaranteed Divergence on Shared Keys (`L3`, `B2`, `D`):** `+100/-30` diverged (`n1=970.00` vs `n2=1100.00`, exp `1070.00`); `D_hot_conflict` drifted `-107,336` (`1360116` vs `1360097`); `B2` drifted `+44,992`. |
 | **WAN-Resilient Local Throughput:** `695.30 TPS` (`A`), `617.50 TPS` at `25ms` WAN (`-11.2%`), `36,037.71 TPS` (`C`), `61,788 rows/s` (`T11`), `0.81 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
-| **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`903.34 TPS`), `E` (`882.73 TPS`), and `H_append_only_insert` (`627.13 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
+| **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`903.34 TPS`), `E` (`882.73 TPS`), and `H_append_only_insert` (`2,257.24 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
 | **Clean Peer Outage Catchup (`L7`/`T16`):** `node1` remained writable during `node2` outage (`54,432 B` WAL retained; `5/5` catchup; `20/20` SIGKILL RPO=0). | **No Quorum / Slot Bloat (`L7`/`L8`):** Long outages risk unbounded WAL retention without `max_slot_wal_keep_size` and `idle_in_transaction` timeouts. |
 
 ---
@@ -89,10 +89,10 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `C_multinode_ro` | 16 / 20s | 36037.71 | N/A | 0.42 / 0.252 / 0.721 | 719833 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 1942.68 | N/A | 4.098 / 5.364 / 6.164 | 29101 (0) | -107336 | `EXPECTED_LIMITATION_DIVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 882.73 | 17724.83 | 9.05 / 0 / 12.08 | 17666 (78) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 1658.72 | 26539.51 | 4.82 / 0 / 7.04 | 19914 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 1308.81 | 7907.06 | 6.11 / 0 / 10.84 | 15716 (163) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 141203.99 | 141203.99 | 0.11 / 0 / 0.27 | 1695873 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 627.13 | N/A | 12.717 / 11.294 / 32.793 | 7522 (0) | 0 | `PASS_CONVERGED` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 1235.16 | 19762.58 | 6.47 / 0 / 7.98 | 14835 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 1872.31 | 11295.31 | 4.27 / 0 / 5.88 | 22480 (185) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 91698.16 | 91698.16 | 0.17 / 0 / 0.46 | 1101527 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 2257.24 | N/A | 3.527 / 3.905 / 4.645 | 27051 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 617.5 | N/A | 12.936 / 15.584 / 32.141 | 9254 (0) | 0 | `PASS_NETEM_25MS` |
 
 *(Divergence details: `B2` `exp=633991`, `n1=678983` vs `n2=593871`. `D` `exp=1467452`, `n1=1360116` vs `n2=1360097`.)*
