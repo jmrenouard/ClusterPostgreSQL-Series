@@ -76,7 +76,7 @@ $$
 | :--- | :--- |
 | **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `57.0 TPS` (`-86.1%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
 | **Zero Drift (`0`):** No `A`–`D` conflicts; zero `40001`; `RPO = 0` on `SIGKILL` (`T16`: `20/20`). | **Single-Writer:** Standby writes fail (`25006`, `T12`, `T13`); write scale needs sharding (`#7`) or MM. |
-| **High Read Scale:** `38179.27` (async) / `54483.07 TPS` (sync) on `C`; `148022.41` / `124105.25 TPS` on `E4`. | **Binary Lockstep:** Requires identical major PG version, CPU arch, and `glibc` (cannot cross PG 15 -> 17). |
+| **High Read Scale:** `38179.27` (async) / `54483.07 TPS` (sync) on `C`; `117421.55` / `124105.25 TPS` on `E4`. | **Binary Lockstep:** Requires identical major PG version, CPU arch, and `glibc` (cannot cross PG 15 -> 17). |
 | **Fenced HA (Patroni):** `etcd` Raft election + HAProxy drop without app logic. | **Slot WAL Bloat (`L7`):** Offline slots keep WAL (`3088B` in test) without `max_slot_wal_keep_size`. |
 
 ---
@@ -95,10 +95,10 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 | `C_multinode_ro` (16/20s) | 38179.27 | 0.398 / 0.169 / 0.663 | 762502 (0) | 54483.07 | 0.271/0.091/0.427 | 1088619(0) | `PASS` |
 | `D_hot_conflict` (8/15s) | 2122.43 | 3.749 / 3.932 / 5.813 | 31786 (0) | 1370.1 | 5.827/1.424/8.725 | 20541(0) | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_rw` (8/20s) | 849.55 | 9.41 / 0 / 11.87 | 17014 (77) | 819.36 | 9.76/0/11.65 | 16397(118) | `PASS` (QPS `17060.14`/`16493.23`) |
-| `E2_sysbench_ro` (8/12s) | 1804.13 | 4.43/0/5.99 | 21662(0) | 1693.64 | 4.72/0/6.55 | 20340(0) | `PASS` (QPS `28866.02`/`27098.18`) |
-| `E3_sysbench_wo` (8/12s) | 1569.06 | 5.09/0/6.79 | 18844(179) | 370.71 | 21.56/0/49.21 | 4453(51) | `PASS` (QPS `9473.7`/`2241.22`) |
-| `E4_point_sel` (16/12s) | 148022.41 | 0.11/0/0.27 | 1777606(0) | 124105.25 | 0.13/0/0.32 | 1490530(0) | `PASS` (`QPS = TPS`) |
-| `H_append_only` (8/12s) | 2511.15 | 3.172/0.788/4.306 | 30095(0) | 1301.45 | 6.126/5.016/8.61 | 15573(0) | `PASS_SINGLE_PRIMARY` |
+| `E2_sysbench_ro` (8/12s) | 1722.65 | 4.64 / 0 / 5.28 | 20685 (0) | 1693.64 | 4.72/0/6.55 | 20340(0) | `PASS` (QPS `27562.45`/`27098.18`) |
+| `E3_sysbench_wo` (8/12s) | 1232.97 | 6.48 / 0 / 12.75 | 14804 (163) | 370.71 | 21.56/0/49.21 | 4453(51) | `PASS` (QPS `7452.14`/`2241.22`) |
+| `E4_point_sel` (16/12s) | 117421.55 | 0.14 / 0 / 0.31 | 1410375 (0) | 124105.25 | 0.13/0/0.32 | 1490530(0) | `PASS` (`QPS = TPS`) |
+| `H_append_only` (8/12s) | 2273.61 | 3.493 / 4.88 / 4.563 | 27236 (0) | 1301.45 | 6.126/5.016/8.61 | 15573(0) | `PASS_SINGLE_PRIMARY` |
 | `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 57.0 | 139.564/98.831/353.493 | 866(0) | `PASS_NETEM_25MS` |
 
 ### Table B — Concurrency & WAN Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
