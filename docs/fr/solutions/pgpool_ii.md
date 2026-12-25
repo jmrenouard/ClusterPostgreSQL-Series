@@ -11,7 +11,7 @@
 | **ID Catalogue** | `#11` (`PgPool-II` dans `Ch. 01`, `Ch. 03b`, `Ch. 04`, `Ch. 07`) |
 | **Statut Benchmark** | **Non benchmarké en direct (Référence Architecturale)** ; PoC Streaming dans `env/multi-db-docker-env/docker-compose-pgpool.yml` |
 | **Famille / Niveau** | `Famille 6` — Middleware & Proxy SQL (`T1/T2` Streaming LB vs Diffusion SQL / SI) |
-| **Versions** | `PgPool-II 4.6` (`pgpool/pgpool:4.6`), `PostgreSQL 17` (`postgres:17`), `HAProxy LTS` (`haproxy:lts`) |
+| **Versions** | `PgPool-II 4.7.4` (`multi-db-pgpool:latest`, Debian Trixie PGDG), `PostgreSQL 19.0` (`postgres:19`), `HAProxy LTS` (`haproxy:lts`) |
 | **Profil CAP / PACELC** | Streaming : mono-primaire WAL \| Mode SI : `CP / PC-EC` \| Diffusion native : pseudo-synchrone fragile |
 | **Licence / Déploiement** | Open Source BSD / MIT / Couche proxy (`3+` nœuds Watchdog en prod) + backends PostgreSQL |
 | **TDE / Chiffrement au repos** | **N/A (Proxy seul)** : `pool_passwd` AES + TLS deux sauts ; exige TDE/LUKS backend ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
@@ -33,11 +33,11 @@ Dans `docker-compose-pgpool.yml`, `haproxy_pgpool` (`10.8.0.100`) expose `:5100`
 ```mermaid
 flowchart TB
     C["Clients Applicatifs (libpq / JDBC)"] -->|"RW :5100 / RO :5101 (HAProxy)"| HAP["haproxy_pgpool (haproxy:lts)<br/>10.8.0.100 | Stats :8406->8404"]
-    HAP -->|"Tout SQL -> :9999"| PGPOOL["pgpool (pgpool/pgpool:4.6)<br/>10.8.0.20:9999 | SSL | Pool 32x4"]
+    HAP -->|"Tout SQL -> :9999"| PGPOOL["pgpool (multi-db-pgpool:latest, 4.7.4)<br/>10.8.0.20:9999 | SSL | Pool 32x4"]
     PGPOOL -.->|"Prod HA : Quorum Watchdog (3+ proxys)"| WD["Proxys PgPool-II Standby<br/>Heartbeat + Quorum VIP"]
-    PGPOOL -->|"Ecritures + Split Lecture"| N1["pg_node1 Primaire (postgres:17)<br/>10.8.0.11:5432 (Hote :5611)"]
-    PGPOOL -->|"Equilibrage SELECT RO"| N2["pg_node2 Standby (postgres:17)<br/>10.8.0.12:5432 (Hote :5612)"]
-    PGPOOL -->|"Equilibrage SELECT RO"| N3["pg_node3 Standby (postgres:17)<br/>10.8.0.13:5432 (Hote :5613)"]
+    PGPOOL -->|"Ecritures + Split Lecture"| N1["pg_node1 Primaire (postgres:19)<br/>10.8.0.11:5432 (Hote :5611)"]
+    PGPOOL -->|"Equilibrage SELECT RO"| N2["pg_node2 Standby (postgres:19)<br/>10.8.0.12:5432 (Hote :5612)"]
+    PGPOOL -->|"Equilibrage SELECT RO"| N3["pg_node3 Standby (postgres:19)<br/>10.8.0.13:5432 (Hote :5613)"]
     N1 -->|"Streaming WAL (repli_user)"| N2
     N1 -->|"Streaming WAL (repli_user)"| N3
 ```
@@ -70,15 +70,15 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **Pooling + routage R/W unifié :** Combine cache `num_init_children * max_pool`, répartition de `SELECT` et bascule sans modifier les pilotes clients (mode `Streaming`). | **Divergence SQL non déterministe (`replication`) :** `NOW()`, `CURRENT_TIMESTAMP`, `RANDOM()`, `gen_random_uuid()`, triggers et `nextval()` concurrents désynchronisent les nœuds (`Ch. 07` anti-pattern 5). |
-| **Compatibilité PostgreSQL 17 à 100 % :** Opère en externe sur `pgwire` (port `9999`), préservant tables heap, extensions C et PITR `pgBackRest` en `streaming_replication`. | **Nœud dégénéré et blocages proxy :** En `replication` / `snapshot_isolation`, un écart met un backend hors service et `insert_lock` sérialise les insertions à séquences. |
+| **Compatibilité PostgreSQL 19 à 100 % :** Opère en externe sur `pgwire` (port `9999`), préservant tables heap, extensions C et PITR `pgBackRest` en `streaming_replication`. | **Nœud dégénéré et blocages proxy :** En `replication` / `snapshot_isolation`, un écart met un backend hors service et `insert_lock` sérialise les insertions à séquences. |
 | **Watchdog et reprise en ligne (`pcp`) :** Le quorum multi-proxys évite les promotions concurrentes et `pcp_recovery_node` automatise la reconstruction (`RTO ~ 5–15 s`). | **Coût par processus vs `PgBouncer` :** L'analyse SQL par session consomme plus de RAM/CPU qu'un pool transactionnel `PgBouncer` derrière `HAProxy` (`#15b`). |
-| **Suite fonctionnelle PoC validée :** `tests/test_pgpool.sh` valide `25` assertions `PASS` d'exécution sur `18` groupes (`24` documentées dans `pgpool_cluster.md` ; `pgpool/pgpool:4.6`, SSL, HAProxy `5100`/`5101`/`8406`, DDL et isolation RO). | **SPOF proxy sans Watchdog :** Un unique conteneur `pgpool` (comme dans le compose de labo) reste un point unique de défaillance sans 3 nœuds Watchdog. |
+| **Suite fonctionnelle PoC validée :** `tests/test_pgpool.sh` valide `25` assertions `PASS` sur `18` groupes (`24` dans `pgpool_cluster.md`, `multi-db-pgpool:latest` `4.7.4`, `postgres:19`, SSL, `haproxy:lts` `5100`/`5101`/`8406`). | **SPOF proxy sans Watchdog :** Un unique conteneur `pgpool` (comme dans le compose de labo) reste un point unique de défaillance sans 3 nœuds Watchdog. |
 
 ---
 
 ## 5. Exclusion architecturale, spécification PoC et base de référence
 
-**Pourquoi `#11 PgPool-II` reste hors benchmark direct :** Les stacks `PG_STACKS` isolent les moteurs de réplication natifs (`#15b`, `#1`–`#9`) sans coût proxy dans `results/*.csv`. Le PoC compagnon (`env/multi-db-docker-env/docker-compose-pgpool.yml`) valide uniquement le mode fonctionnel `streaming_replication` (`pgpool/pgpool:4.6`, `num_init_children=32`, `max_pool=4`, `connection_cache=on`, `load_balance_mode=on`, `sr_check_period=5`, `health_check_period=10`, `health_check_max_retries=3`, `failover_on_backend_error=off`, `pg_node1..3` sur `5611..5613`, HAProxy `5100`/`5101`/`8406`). Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#11` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
+**Pourquoi `#11 PgPool-II` reste hors benchmark direct (Référence Architecturale) :** Les stacks `PG_STACKS` isolent les moteurs natifs (`#15b`, `#1`–`#9`) sans coût proxy dans `results/*.csv`. Le PoC (`docker-compose-pgpool.yml`, `scripts/pgpool/{Dockerfile,entrypoint.sh}`, `conf/pgpool/pg_primary.conf`, `conf/haproxy-pgpool.cfg`) valide `streaming_replication` (`multi-db-pgpool:latest`, `PgPool-II 4.7.4` Debian Trixie PGDG + `postgresql-client-19`, backends `postgres:19` `19.0` sur `5611..5613`, `haproxy:lts` `5100`/`5101`/`8406`, `num_init_children=32`, `max_pool=4`, `connection_cache=on`, `load_balance_mode=on`, `sr_check_period=5`, `health_check_period=10`, `health_check_max_retries=3`, `failover_on_backend_error=off`). Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#11` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
 
 Les profils Streaming vs écriture multi-nœuds de PgPool-II s'ancrent directement sur les références mesurées de `results/benchmark_summary.csv` :
 
