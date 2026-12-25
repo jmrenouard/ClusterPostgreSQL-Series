@@ -56,10 +56,10 @@ cockroach,D_hot_conflict,2,8,15,471.61,N/A,16.913,8.303,34.165,7091,0,0,PASS_CON
 cockroach,E_sysbench_oltp_rw,2,8,20,44.84,1531.47,177.91,0,502.2,902,685,0,PASS,0,oltp_read_write tables=4 size=10000
 cockroach,F_wan_netem_25ms,2,8,15,10.06,N/A,715.768,1072.655,2930.542,167,0,14,PASS_NETEM_25MS,0,"tc netem 25ms (crdb_node2,crdb_node3)"
 pg17-async-streaming,A_single_rw,2,8,20,542.93,N/A,14.719,18.755,37.536,10853,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-372977 pg_stream_primary:acc=-372977/br=-372977/hist=10853 pg_stream_standby:acc=-372977/br=-372977/hist=10853
-pg17-async-streaming,B1_disjoint_rw,2,8,20,627.39,N/A,12.731,6.053,24.346,12540,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-294045 pg_stream_primary:acc=-294045/br=-294045/hist=12540 pg_stream_standby:acc=-294045/br=-294045/hist=12540
-pg17-async-streaming,B2_overlap_rw,2,8,20,584.8,N/A,13.663,10.657,34.406,11686,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-90089 pg_stream_primary:acc=-90089/br=-90089/hist=11686 pg_stream_standby:acc=-90089/br=-90089/hist=11686
+pg17-async-streaming,B1_disjoint_rw,2,8,20,546.05,N/A,14.621,17.232,27.852,10950,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=416488 pg_stream_primary:acc=416488/br=416488/hist=10950 pg_stream_standby:acc=416488/br=416488/hist=10950
+pg17-async-streaming,B2_overlap_rw,2,8,20,546.39,N/A,14.623,18.217,35.791,10926,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-130216 pg_stream_primary:acc=-130216/br=-130216/hist=10926 pg_stream_standby:acc=-130216/br=-130216/hist=10926
 pg17-async-streaming,C_multinode_ro,2,16,20,45358.52,N/A,0.325,0.147,0.557,906086,0,0,PASS,0,select_only 16 clients
-pg17-async-streaming,D_hot_conflict,2,8,15,2081.26,N/A,3.82,1.843,6.117,31189,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1578778 pg_stream_primary:acc=1578778/br=0/hist=31189 pg_stream_standby:acc=1578778/br=0/hist=31189
+pg17-async-streaming,D_hot_conflict,2,8,15,2122.43,N/A,3.749,3.932,5.813,31786,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1607298 pg_stream_primary:acc=1607298/br=0/hist=31786 pg_stream_standby:acc=1607298/br=0/hist=31786
 pg17-async-streaming,E_sysbench_oltp_rw,2,8,20,962.84,19353.12,8.3,0,10.27,19268,107,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-async-streaming,F_wan_netem_25ms,2,8,15,599.61,N/A,13.317,10.473,34.381,8991,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
 pg17-logical,A_single_rw,2,8,20,532.38,N/A,14.994,14.472,39.319,10658,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=135941 pg_logical_pub:acc=135941/br=135941/hist=10658 pg_logical_sub:acc=135941/br=135941/hist=10658

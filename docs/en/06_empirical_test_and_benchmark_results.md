@@ -21,7 +21,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 | Topology | Suite A TPS (`avg ms`) | Suite B1 Disjoint TPS (`avg ms`) | Suite B2 Overlap TPS (`avg ms`) | B2 Retries (`40001`) | B2 Balance Drift | Suite C RO TPS (`avg ms`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **#15 `pg17-standalone`** | `788.23` (`10.13`) | `877.26` (`9.10`) | `770.22` (`10.37`) | `0` | `0` | **`40,865.51`** (`0.356`) |
-| **#15 `pg17-async-streaming`** | `542.93` (`14.72`) | `627.39` (`12.73`) | `584.80` (`13.66`) | `0` | `0` | `45,358.52` (`0.325`) |
+| **#15 `pg17-async-streaming`** | `542.93` (`14.72`) | `546.05` (`14.62`) | `546.39` (`14.62`) | `0` | `0` | `45,358.52` (`0.325`) |
 | **#15 `pg17-sync-streaming`** | `409.48` (`19.52`) | `407.41` (`19.61`) | `465.22` (`17.17`) | `0` | `0` | `54,483.07` (`0.271`) |
 | **#16 `pg17-logical`** | `532.38` (`14.99`) | `251.63` (`31.75`) | `355.57` (`22.48`) | `0` | `0` | `42,302.43` (`0.348`) |
 | **#1 `pg-birep`** | `875.91` (`9.12`) | `820.09` (`9.74`) | `1,228.60` (`6.50`) | `0` | **`-4,567` (Diverged)** | `53,072.52` (`0.279`) |
@@ -49,7 +49,7 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | Topology | TPS | `lat_avg_ms` (`p95`) | Expected `SUM(delta)` | Observed `SUM(abalance)` | `balance_drift` | Convergence Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`pg17-standalone`** | `2,500.76` | `3.18` (`4.65`) | `1,880,824` | `1,880,824` | `0` | `PASS_SINGLE_PRIMARY` |
-| **`pg17-async-streaming`** | `2,081.26` | `3.82` (`6.12`) | `1,578,778` | `1,578,778` | `0` | `PASS_SINGLE_PRIMARY` |
+| **`pg17-async-streaming`** | `2,122.43` | `3.75` (`5.81`) | `1,607,298` | `1,607,298` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg17-sync-streaming`** | `1,370.10` | `5.83` (`8.73`) | `1,035,721` | `1,035,721` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg17-logical`** | `2,386.93` | `3.33` (`5.47`) | `1,808,364` | `1,808,364` | `0` | `PASS_SINGLE_PRIMARY` |
 | **`pg-birep`** | `1,231.15` | `6.48` (`13.01`) | `922,873` | `n1: 851,810 / n2: 851,747` | **`-71,063`** | **`EXPECTED_LIMITATION_DIVERGED`** |
