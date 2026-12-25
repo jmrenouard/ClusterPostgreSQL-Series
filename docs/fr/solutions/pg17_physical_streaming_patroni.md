@@ -76,7 +76,7 @@ $$
 | :--- | :--- |
 | **Parité PG 100 % :** DML sans PK (`L2`), DDL/`SAVEPOINT` (`L5`), séqs (`T18` : `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **WAN & gel (`N2`) :** `25ms` WAN -> `60.05 TPS` (`-87,6 %` vs LAN), `50ms` -> `17.69` ; perte sync gèle le primaire (`L7`/`L8`). |
 | **Zéro dérive (`0`) :** Zéro conflit (`A`–`D`), zéro `40001`, `RPO = 0` sur `SIGKILL` (`T16` : `20/20`). | **Mono-maître :** Rejet `25006` sur standby (`T12`, `T13`) ; écriture scalée = sharding (`#7`) ou MM. |
-| **Lecture scalée :** `38179.27` (async) / `34744.97 TPS` (sync) en `C` ; `117421.55` / `124105.25 TPS` en `E4`. | **Couplage binaire :** Même majeur PG, CPU et `glibc` requis (pas d'upgrade PG 15 -> 17). |
+| **Lecture scalée :** `38179.27` (async) / `34744.97 TPS` (sync) en `C` ; `117421.55` / `105757.24 TPS` en `E4`. | **Couplage binaire :** Même majeur PG, CPU et `glibc` requis (pas d'upgrade PG 15 -> 17). |
 | **HA clôturée (Patroni) :** Raft `etcd` + coupure HAProxy sans logique app. | **Inflation WAL (`L7`) :** Slot offline garde WAL (`3088B` en test) sans `max_slot_wal_keep_size`. |
 
 ---
@@ -95,10 +95,10 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `C_multinode_ro` (16/20s) | 38179.27 | 0.398 / 0.169 / 0.663 | 762502 (0) | 34744.97 | 0.436 / 0.153 / 0.705 | 694048 (0) | `PASS` |
 | `D_hot_conflict` (8/15s) | 2122.43 | 3.749 / 3.932 / 5.813 | 31786 (0) | 1274.59 | 6.263 / 3.676 / 9.656 | 19103 (0) | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_rw` (8/20s) | 849.55 | 9.41 / 0 / 11.87 | 17014 (77) | 663.82 | 12.04 / 0 / 17.63 | 13287 (81) | `PASS` (QPS `17060.14`/`13349.30`) |
-| `E2_sysbench_ro` (8/12s) | 1722.65 | 4.64 / 0 / 5.28 | 20685 (0) | 1693.64 | 4.72/0/6.55 | 20340(0) | `PASS` (QPS `27562.45`/`27098.18`) |
-| `E3_sysbench_wo` (8/12s) | 1232.97 | 6.48 / 0 / 12.75 | 14804 (163) | 370.71 | 21.56/0/49.21 | 4453(51) | `PASS` (QPS `7452.14`/`2241.22`) |
-| `E4_point_sel` (16/12s) | 117421.55 | 0.14 / 0 / 0.31 | 1410375 (0) | 124105.25 | 0.13/0/0.32 | 1490530(0) | `PASS` (`QPS = TPS`) |
-| `H_append_only` (8/12s) | 2273.61 | 3.493 / 4.88 / 4.563 | 27236 (0) | 1301.45 | 6.126/5.016/8.61 | 15573(0) | `PASS_SINGLE_PRIMARY` |
+| `E2_sysbench_ro` (8/12s) | 1722.65 | 4.64 / 0 / 5.28 | 20685 (0) | 1543.31 | 5.18/0/6.55 | 18533(0) | `PASS` (QPS `27562.45`/`24693.02`) |
+| `E3_sysbench_wo` (8/12s) | 1232.97 | 6.48 / 0 / 12.75 | 14804 (163) | 926.85 | 8.62/0/16.12 | 11196(116) | `PASS` (QPS `7452.14`/`5599.5`) |
+| `E4_point_sel` (16/12s) | 117421.55 | 0.14 / 0 / 0.31 | 1410375 (0) | 105757.24 | 0.15/0/0.35 | 1270555(0) | `PASS` (`QPS = TPS`) |
+| `H_append_only` (8/12s) | 2273.61 | 3.493 / 4.88 / 4.563 | 27236 (0) | 1207.38 | 6.612/7.695/12.917 | 14461(0) | `PASS_SINGLE_PRIMARY` |
 | `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 60.05 | 132.38 / 93.374 / 330.722 | 910 (0) | `PASS_NETEM_25MS` |
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
