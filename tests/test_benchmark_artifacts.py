@@ -103,6 +103,7 @@ EXPECTED_DASH_FILES = (
     "data_bench.js",
     "data_bench_2.js",
     "data_bench_3.js",
+    "data_bench_pg18_2.js",
     "data_bench_pg18.js",
     "data_bench_yt.js",
     "data_bench_opt_1.js",
@@ -190,6 +191,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "data_bench.js",
             "data_bench_2.js",
             "data_bench_3.js",
+            "data_bench_pg18_2.js",
             "data_bench_pg18.js",
             "data_bench_yt.js",
             "data_bench_opt_1.js",
@@ -242,9 +244,15 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertEqual(len(bench_shards), meta["row_count"])
 
         pg18_js = (DASH / "data_bench_pg18.js").read_text(encoding="utf-8")
-        m18 = re.search(r"window\.LP_BENCH_ROWS_PG18=(\[.*\]);", pg18_js)
+        m18 = re.search(r"window\.LP_BENCH_ROWS_PG18=(\[.*\])(?:\.concat\(window\.LP_BENCH_ROWS_PG18_P2\|\|\[\]\))?;", pg18_js)
         self.assertIsNotNone(m18, "Missing LP_BENCH_ROWS_PG18 in data_bench_pg18.js")
-        self.assertEqual(len(json.loads(m18.group(1))), 87)
+        pg18_rows = json.loads(m18.group(1))
+        if ".concat(window.LP_BENCH_ROWS_PG18_P2||[])" in pg18_js:
+            pg18_2_js = (DASH / "data_bench_pg18_2.js").read_text(encoding="utf-8")
+            m18_2 = re.search(r"window\.LP_BENCH_ROWS_PG18_P2=(\[.*\]);", pg18_2_js)
+            self.assertIsNotNone(m18_2, "Missing LP_BENCH_ROWS_PG18_P2 in data_bench_pg18_2.js")
+            pg18_rows.extend(json.loads(m18_2.group(1)))
+        self.assertEqual(len(pg18_rows), 87)
 
         yt_js = (DASH / "data_bench_yt.js").read_text(encoding="utf-8")
         myt_b = re.search(r"window\.LP_BENCH_ROWS_YT=(\[.*?\]);", yt_js)
