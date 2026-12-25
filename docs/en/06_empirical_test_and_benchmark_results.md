@@ -35,7 +35,7 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 
 ### Key Insights from Suites A–C
 
-1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`48.1%`** (`788.23 -> 409.48 TPS`). It also doubles `p95` latency (`24.45 -> 50.31 ms`), showing the `fsync` + network floor.
+1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
 2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`820.09 TPS`), `pgedge` (`346.95 TPS`), and `bucardo` (`1,078.90 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,228.60` / `818.65` / `1,267.77 TPS`) because async writers skipped locks. That corrupted balances by `-4,567`, `-66,328`, and `+123,679` units! Notably, `pg-birep` did not even converge (`node1: -193,944` vs `node2: -208,996` vs expected `-189,377`).
 3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `38,179–54,483 TPS` at `<= 0.40 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`21,324.70 TPS`), YugabyteDB (`17,150.58 TPS`), and CockroachDB (`13,185.54 TPS`).
 4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`4.1x`** on Suite A (`173.64` vs `42.08 TPS`). CockroachDB logged `44` (`A`), `87` (`B1`), and `96` (`B2`) serialization retries (`p95 = 625.04 ms` in Suite A).
@@ -87,7 +87,7 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 
 1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2. By contrast, stock `sysbench` lacks `40001` retries and suffered **`685` errors alongside `902` commits (`43.2%` exposure)** at `502.20 ms` `p95`. Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`0` errors** (`128.24 TPS`).
 2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
-   - `pg17-sync-streaming` collapsed by `-86.1%` (`57.00 TPS`, `avg = 139.56 ms`).
+   - `pg17-sync-streaming` collapsed by `-88.2%` (`57.00 TPS`, `avg = 139.56 ms`).
    - `citus` collapsed by `-93.0%` (`21.67 TPS`, `avg = 364.81 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
    - `yugabyte` (`5.78 TPS`, `avg = 1,327.30 ms`, `p95 = 3,401.33 ms`) and `cockroach` (`10.06 TPS`, `avg = 715.77 ms`, `14` retries) dropped `-96.7%` and `-76.1%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
    - Asynchronous `PA/EL` systems (`pg-birep` `824.04 TPS`, `pgedge` `646.77 TPS`, `bucardo` `763.23 TPS`) committed locally without waiting for WAN round-trips.
