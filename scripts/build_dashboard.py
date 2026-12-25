@@ -230,11 +230,11 @@ def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 6) -> list[pa
     }
     non19 = [r for r in opt_rows if not str(r[0]).startswith("pg19-")]
     pg19 = [r for r in opt_rows if str(r[0]).startswith("pg19-")]
-    if len(non19) >= 220 and pg19 and n_shards == 6:
-        # Preserve (80,80,80,78)=318 non-PG19 bounds with sub-14.5KB diffs via 1_2/2_2, plus 87 PG19 in 5-6.
+    if len(non19) > 240 and pg19 and n_shards == 6:
+        # Preserve (80,80,80,78)=318 non-PG19 bounds with sub-14.5KB diffs via 1_2 (26+54) and 2_2, plus 87 PG19 in 5-6.
         mid19 = (len(pg19) + 1) // 2
         named = [
-            ("1", non19[:40]), ("1_2", non19[40:80]), ("2", non19[80:120]), ("2_2", non19[120:160]),
+            ("1", non19[:26]), ("1_2", non19[26:80]), ("2", non19[80:120]), ("2_2", non19[120:160]),
             ("3", non19[160:240]), ("4", non19[240:]), ("5", pg19[:mid19]), ("6", pg19[mid19:]),
         ]
     else:
