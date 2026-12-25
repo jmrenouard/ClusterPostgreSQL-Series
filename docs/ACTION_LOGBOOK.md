@@ -22,6 +22,7 @@
 | **Phase 13** | Diataxis Portal, Repo-Wide STE Remediation, Hygiene Gate & Submodule `v2.6.3` (`#565-#681`) | Refactored `README*`, `stacks/README.md`, Ch. `01`-`13` EN/FR, and all `38` solution sheets to 0 STE errors/weak modals/prose `via`; added `docs/index.md` + `tests/test_docs_hygiene.py`; synced submodule `v2.6.3` | Complete | `make test && make lint && make check-math && make check-security && make pages-check` |
 | **Phase 14** | MkDocs Material Portal & IONOS Automated Publishing (`#683-#689`) | Configured MkDocs Material, KaTeX, Mermaid, hooks, `.htaccess` builder/verifier, `Makefile` targets, unit tests, and GitHub Actions SFTP deploy to `postgresql-cluster.lightpath.fr` | Complete | `make docs-check`, `unittest`, live HTTPS |
 | **Phase 15** | Transparent Data Encryption (TDE) Series Integration & Submodule `v2.6.4` (`#691-#711`) | Added EN/FR Ch. 14 (`KEK`/`DEK`, threat model, `pg_tde` 2.1, KMS matrix), Matrix F (`40` criteria) in Ch. 04, Ch. 07 KMS guardrails, 38 TDE sheet rows, Diataxis/MkDocs nav, `README*`, and submodule `v2.6.4` | Complete | `make test && make lint && make docs-check` |
+| **Phase 16** | PostgreSQL 19 & Upgraded Ecosystem (`M6a`) | Submodule `43cf9d5` (`PG 19`, `Spock 5.0.15`, `Citus 15`, `YB 2026.1.3.3-b3`, `CRDB v26.4.3`, `YT 1.21.23`), 16-stack `Makefile`, `stacks/README.md` | In Progress | `make test` |
 
 ## 1. Ongoing Actions (`IN PROGRESS`)
 
@@ -30,6 +31,10 @@
 | *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-281 - Sync Submodule 43cf9d5 (PG 19 + Upgraded Products) and 16-Stack Makefile (`#735`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#735` (`feat/issue-735-submodule-pg19-makefile`)
+- **Request / Changes / Result**: Advanced `env/multi-db-docker-env` to `43cf9d5`, expanded `Makefile` to 16 `PG_STACKS` (`pg19-*`), added `bench-pg19`/`clean-pg19` and PKI guards, updated `stacks/README.md` (`23` topologies / `16` stacks), and logged `Phase 16` + `APP-018`; `45/45` unit tests and strict MkDocs pass (`< 15,000`-char diff).
 
 ### ACT-280 - Add Cloudflare Web Analytics Beacon (`#733`)
 - **Date**: `2026-12-21` | **Status**: `COMPLETED` | **Issue / Branch**: `#733` (`feat/issue-733-cloudflare-beacon`)
