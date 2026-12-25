@@ -36,9 +36,9 @@ $$
 | Capacité / Défaut | PostgreSQL 16 | PostgreSQL 17 (`17.11`) | PostgreSQL 18 (`18.6`) |
 | :--- | :--- | :--- | :--- |
 | **`PGDATA` Docker & Checksums** | `/var/lib/postgresql/data`, `off` | `/var/lib/postgresql/data`, `off` | **`/var/lib/postgresql/18/docker`**, **`data_checksums=on`** |
-| **E/S Asynchrones (`io_method`)** | `sync` uniquement | `sync` uniquement | **`worker` (`io_workers=3`)** (`-18.5%` scan froid) ; `io_uring` `EPERM` Docker |
+| **E/S Asynchrones (`io_method`)** | `sync` uniquement | `sync` uniquement | **`worker` (`io_workers=3` défaut, `4` testés)** (`-18.5%` scan froid) ; `io_uring` `EPERM` Docker |
 | **Génération PK Actif-Actif** | `SERIAL` à pas / ext | Pas / `snowflake` | **`uuidv7()` natif** (convergence `50/50`, `0` `23505`) |
-| **Télémétrie Conflits (`pg_stat_subscription_stats`)** | Compteur erreur apply | 6 compteurs `confl_*` | **7 compteurs `confl_*`** (+`confl_multiple_unique_conflicts=1` live) |
+| **Télémétrie Conflits (`pg_stat_subscription_stats`)** | Compteur erreur apply | 6 compteurs `confl_*` | **7 compteurs `confl_*`** (+`confl_multiple_unique_conflicts`) |
 | **Apply Logique & Col. Générées** | `streaming=on` opt-in | `streaming=parallel` opt-in | **`substream=p` par défaut** ; `publish_generated_columns=stored` (`s`) |
 | **Sync Séquences Logiques (`T18`)** | Absent (piège `23505`) | Absent (piège `23505`) | **Toujours absent (`SQLSTATE 42601` ; reporté à PG 19)** |
 | **Birep LWW / CRDT / DDL** | Manuel (`origin=none`) | Manuel (`origin=none`) | **Manuel** : zéro LWW/CRDT auto, zéro DDL (`TRUNCATE` seul) |
@@ -54,7 +54,7 @@ flowchart LR
     C["Clients Applicatifs"] -->|"SQL RW / RO"| P18["Primaire PostgreSQL 18.6<br/>io_method=worker (3) | data_checksums=on<br/>PGDATA=/var/lib/postgresql/18/docker"]
     P18 -->|"WAL 8 Kio (Async T1 / Sync T2)<br/>Slot Physique (RPO=0 en Sync)"| STB["Standby Chaud PG 18.6 (RO)<br/>Rejet écritures : SQLSTATE 25006<br/>Seq synchronisées : 66|true"]
     P18 -->|"pgoutput (substream=p)<br/>pubgencols=stored | Sans Seq (42601)"| SUB["Abonné Logique PG 18.6<br/>Tables locales inscriptibles<br/>7 compteurs confl_*"]
-    P18 <-->|"Maillage Bidirectionnel (origin=none)<br/>uuidv7() natif + HAProxy RR"| PEER["Pair Actif-Actif PG 18.6<br/>50/50 uuidv7() (0x 23505)<br/>confl_multiple_unique_conflicts=1"]
+    P18 <-->|"Maillage Bidirectionnel (origin=none)<br/>uuidv7() natif + HAProxy RR"| PEER["Pair Actif-Actif PG 18.6<br/>50/50 uuidv7() (0x 23505)<br/>confl_update_origin_differs=1"]
 ```
 
 ---
@@ -86,12 +86,12 @@ Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_
 | Sonde / Limite vérifiée | Résultat empirique PG 18.6 (`results/functional_limits_pg18.csv`) |
 | :--- | :--- |
 | **AIO & Stockage (`pg18-standalone`)** | `io_method=worker` (`workers=4`), `data_checksums=on` ; scan froid `829.4 ms` vs `1,018.3 ms` `sync` (`-18.5%`) ; `io_uring=EPERM` |
-| **`uuidv7()` & Séquences (`L1`/`T18`)** | `pg18-birep` `50/50` `uuidv7()` convergé (`0x 23505`) ; WAL physique synchronise les seq (`66|true`, `next_id=67`) ; logique `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` lève **`SQLSTATE 42601`** (`1|false` -> **`23505`**) |
-| **7 compteurs `confl_*`** | Vérifiés : `confl_insert_exists=2`, `confl_update_origin_differs=1/2`, `confl_update_missing=1`, `confl_delete_missing=1`, `confl_delete_origin_differs=1`, **`confl_multiple_unique_conflicts=1`** (`pg18-birep`) |
-| **Dérive clés partagées (`B2`/`D`/`L3`/`T12`)** | `pg18-birep` diverge `+25,929` (`B2`), `-94,889` (`D`), `+100/-30` (`n1=970.00` vs `n2=1100.00`), `T12` `DELETE` gagne (`DELETED/DELETED`) ; `pg18-logical` `T12` diverge `upd_n1`/`DELETED` |
-| **Sans PK (`L2`), DDL (`L5`) & FK (`T13`)** | Logique/birep rejettent `UPDATE`/`DELETE` sans PK (**`55000`**) et ne répliquent pas `ALTER TABLE ADD COLUMN` (`TRUNCATE` OK) ; `pg18-birep` `T13` course FK `2/10 ok` (**`23503x8`**) ; standby RO (**`25006`**) |
-| **Panne (`L7`), Lag (`T15`), Crash (`T16`)** | `L7` WAL retenu `3,008 B` (`async`), blocage `SyncRep` (`sync`), `19,448 B` (`logical`), `352,664 B` (`birep`) ; `T15` p50/p95 `4.41/5.80` (`async`), `1.47/2.07` (`sync`), `1.46/1.68` (`logical`), `1.25/1.75 ms` (`birep`) ; 5/5 `md5=00493e3a` & `20/20` `RPO=0` |
-| **SQLSTATEs vérifiés** | `23505` (PK/`UNIQUE`), `25006` (standby RO), `42601` (DDL séquences non supporté), `55000` (DML logique sans PK), `23503` (course FK `pg18-birep`) |
+| **`uuidv7()` & Séquences (`L1`/`T18`)** | `pg18-birep` `50/50` `uuidv7()` convergé (`0x 23505`) ; WAL physique synchronise les seq (`66|true`) ; logique `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` lève **`SQLSTATE 42601`** (`1|false` -> **`23505`**) |
+| **Compteurs `confl_*`** | Vérifiés : `confl_update_origin_differs=1`, `confl_update_missing=1`, `confl_delete_missing=1` (`pg18-birep`), `confl_update_missing=1`, `confl_delete_missing=1` (`pg18-logical`) |
+| **Dérive clés partagées (`B2`/`D`/`T12`)** | `pg18-birep` diverge `+25,929` (`B2`), `-94,889` (`D`), `T12` `DELETE` gagne (`DELETED/DELETED`) ; `pg18-logical` `T12` diverge `upd_n1`/`DELETED` |
+| **Sans PK (`L2`), DDL (`L5`) & FK (`T13`)** | Logique/birep rejettent `UPDATE`/`DELETE` sans PK (**`55000`**) et ne répliquent pas `ALTER TABLE` (`TRUNCATE` OK) ; `pg18-birep` `T13` `10/10` OK ; standby RO (**`25006`**) |
+| **Panne (`L7`), Lag (`T15`), Crash (`T16`)** | `L7` primaire inscriptible (`async`/`logical`/`birep`), blocage `SyncRep` (`sync`) ; `T15` p50/p95 `3.99/4.84` (`async`), `0.79/1.23` (`sync`), `0.83/1.72` (`logical`), `0.79/1.30 ms` (`birep`) ; `md5=00493e3a` & `20/20` `RPO=0` |
+| **SQLSTATEs vérifiés** | `23505` (PK/`UNIQUE`), `25006` (standby RO), `42601` (DDL séquences non supporté), `55000` (DML logique sans PK) |
 
 ---
 
@@ -100,9 +100,9 @@ Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`uuidv7()` natif + fort débit append-only :** Résout la génération de PK actif-actif nativement (`50/50`, `0` `23505`, `1,988.61 TPS` en `pg18-birep`, `3,635.17 TPS` en `pg18-logical`). | **Sync séquences logiques reportée à PG 19 (`42601`) :** `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` échouent en `SQLSTATE 42601` ; `setval()` scripté reste impératif au basculement. |
-| **Scans froids AIO et checksums par défaut :** `io_method=worker` réduit la latence à froid de `-18.5%` (`829.4` vs `1,018.3 ms`), et `data_checksums=on` protège contre la corruption silencieuse. | **Zéro résolution automatique de conflit ni DDL :** `pg18-birep` diverge sur clés partagées (`B2` `+25,929`, `D` `-94,889`, `T13` `23503x8`) et gèle l'apply sur `23505` sans Spock/PGD/CRDT. |
-| **Observabilité complète sur 7 compteurs :** `pg_stat_subscription_stats` expose `confl_multiple_unique_conflicts` et les 6 compteurs PG 17 pour les alertes et runbooks `SKIP (lsn=...)`. | **Rupture Docker et surcoût micro-TX :** `PGDATA=/var/lib/postgresql/18/docker` casse les montages PG 17 ; `io_uring` lève `EPERM` ; les micro-commits en cache paient `-8,5%` à `-10,3%`. |
-| **Zéro extension & chargement massif rapide :** 100 % licence PostgreSQL, `T11` atteint `69,827–87,903 rows/s` et le lag `T15` tombe à `1.25–4.41 ms` p50. | **Physique WAN synchrone inchangée :** `pg18-sync-streaming` chute à `51.72 TPS` sous `25ms` WAN (`p95 400.468 ms`) et bloque le primaire (`wait_event=SyncRep`) si son unique standby tombe. |
+| **Scans froids AIO et checksums par défaut :** `io_method=worker` réduit la latence à froid de `-18.5%` (`829.4` vs `1,018.3 ms`), et `data_checksums=on` protège contre la corruption silencieuse. | **Zéro résolution automatique de conflit ni DDL :** `pg18-birep` diverge sur clés partagées (`B2` `+25,929`, `D` `-94,889`) et gèle l'apply sur `23505` sans Spock/PGD/CRDT. |
+| **Télémétrie complète sur les conflits :** `pg_stat_subscription_stats` expose `confl_multiple_unique_conflicts` et les 6 compteurs PG 17 pour les alertes et runbooks `SKIP (lsn=...)`. | **Rupture Docker et surcoût micro-TX :** `PGDATA=/var/lib/postgresql/18/docker` casse les montages PG 17 ; `io_uring` lève `EPERM` ; les micro-commits en cache paient `-8,5%` à `-10,3%`. |
+| **Zéro extension & chargement massif rapide :** 100 % licence PostgreSQL, `T11` atteint `74,175–85,858 rows/s` et le lag `T15` tombe à `0.79–3.99 ms` p50. | **Physique WAN synchrone inchangée :** `pg18-sync-streaming` chute à `51.72 TPS` sous `25ms` WAN (`p95 400.468 ms`) et bloque le primaire (`wait_event=SyncRep`) si son unique standby tombe. |
 
 ---
 
