@@ -96,8 +96,8 @@ Dans notre base empirique (`results/benchmark_summary.csv`, `results/functional_
 | **Consensus / Écrivains** | Multi-Paxos + TrueTime (Actif-Actif) | Primaire unique + LPS + Read Pools | Raft par plage (`RF=3`) + HLC | Raft par tablette (`RF=3`) + HLC | 1 Primaire + Standby Sync (`25006`) |
 | **Parité PG / Extensions** | ~65 % (`PGAdapter`, zéro ext. C) | Haute parité PG + Colonnaire | ~75 % Go `pgwire` (zéro ext. C) | ~98 % Fork `PG 15` (`vector`) | **Cœur `PG 17.11` (`100 %`)** |
 | **Sans PK / `LISTEN`** | PK requise / Change Streams | PG complet / Local au nœud | `rowid` caché / `42601` | `rowid` caché / `0A000` | PG complet / Local au primaire |
-| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`APP-005`) | Non benchmarké (`APP-005`) | `42.08 TPS` (`44` reprises `40001`) | `173.64 TPS` (`0` reprise) | `409.48 TPS` (`50.307 ms` `p95`) |
-| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (`2*eps` + RTT Paxos) | Non benchmarké (1 primaire) | `10.06 TPS` (`-76,1 %` Raft WAN) | `5.78 TPS` (`-96,7 %` Raft WAN) | `57.00 TPS` (`-86,1 %` WAL WAN) |
+| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`APP-005`) | Non benchmarké (`APP-005`) | `145.25 TPS` (`167` reprises `40001`) | `172.04 TPS` (`0` reprise) | `482.52 TPS` (`42.646 ms` `p95`) |
+| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (`2*eps` + RTT Paxos) | Non benchmarké (1 primaire) | `21.24 TPS` (`-85,4 %` Raft WAN) | `6.85 TPS` (`-96,0 %` Raft WAN) | `60.05 TPS` (`-87,6 %` WAL WAN) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

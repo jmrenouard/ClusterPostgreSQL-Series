@@ -93,9 +93,9 @@ Instead, these legacy trigger architectures map cleanly onto the live-benchmarke
 | Capability / Baseline | **Legacy Triggers** *(Arch. Ref., EOL)* | `#9 Bucardo 5` *(PoC Trigger Baseline)* | `pg17-logical` *(PoC `T3` Replacement)* | `#1 pg-birep` *(PoC `T4` Native)* | `#15a pg17-standalone` *(Control)* |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Capture Mechanism** | In-DB SQL/C triggers + queue tables | PL/Perl triggers (`bucardo_delta`) | WAL `pgoutput` decoding (no triggers) | WAL `pgoutput` (`origin=none`) | Single primary (`CA`) |
-| **Multi-Master Support** | No (`Slony`/`Londiste`); fragile (`RubyRep`) | Yes (`bucardo_latest` `-531,620` drift) | No (Uni-directional `Pub -> Sub`) | Yes (halts `23505`, `-71,063` drift) | Single writer (`0` drift) |
+| **Multi-Master Support** | No (`Slony`/`Londiste`), fragile (`RubyRep`) | Yes (`bucardo_latest` `-366,798` drift) | No (Uni-directional `Pub -> Sub`) | Yes (halts `23505`, `-107,336` drift) | Single writer (`0` drift) |
 | **Keyless / FK / DDL** | PK req / FK race / Manual DDL | PK req / **`23503` `0/10`** / Manual DDL | `55000` keyless / `10/10` FK / Manual | `55000` keyless / `10/10` FK / Manual | Full native PG 17 |
-| **Reference Anchor (`A` / `T15` Lag)** | Not benchmarked (EOL reference) | `735.38 TPS` (`A`) / `548.74 ms` `p50` | `532.38 TPS` (`A`) / `1.68 ms` `p50` | `875.91 TPS` (`A`) / `1.47 ms` `p50` | `866.82 TPS` (`A`, `23.958 ms` `p95`) |
+| **Reference Anchor (`A` / `T15` Lag)** | Not benchmarked (EOL reference) | `642.69 TPS` (`A`) / `544.63 ms` `p50` | `687.72 TPS` (`A`) / `0.91 ms` `p50` | `695.30 TPS` (`A`) / `0.81 ms` `p50` | `788.23 TPS` (`A`, `24.454 ms` `p95`) |
 | **Migration Target Today** | Replace with `T1–T4` / `#10 SymmetricDS` | Low-vol Perl hooks only | **Native `PG 17` upgrades & subsets** | Disjoint active-active (`T4`) | Default `80%+` OLTP (`#15`) |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
