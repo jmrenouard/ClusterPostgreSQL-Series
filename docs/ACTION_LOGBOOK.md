@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-282 - Add English Study Syllabus and Technical Glossary (`#737`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#737` (`docs/issue-737-study-syllabus-glossary-en`)
+- **Request / Changes / Result**: Added `docs/en/00_study_syllabus_and_glossary.md` (4-module curriculum `Ch. 01-15`/`#1-#19`, Docker lab sequence, outcomes, distributed/PG 18/19 glossary, 16 `SQLSTATE` codes) and wired `mkdocs.yml` nav; `45/45` tests pass (`< 15,000`-char diff).
+
 ### ACT-281 - Sync Submodule 43cf9d5 (PG 19 + Upgraded Products) and 16-Stack Makefile (`#735`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#735` (`feat/issue-735-submodule-pg19-makefile`)
 - **Request / Changes / Result**: Advanced `env/multi-db-docker-env` to `43cf9d5`, expanded `Makefile` to 16 `PG_STACKS` (`pg19-*`), added `bench-pg19`/`clean-pg19` and PKI guards, updated `stacks/README.md` (`23` topologies / `16` stacks), and logged `Phase 16` + `APP-018`; `45/45` unit tests and strict MkDocs pass (`< 15,000`-char diff).
