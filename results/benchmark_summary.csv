@@ -60,7 +60,7 @@ pg17-async-streaming,B1_disjoint_rw,2,8,20,546.05,N/A,14.621,17.232,27.852,10950
 pg17-async-streaming,B2_overlap_rw,2,8,20,546.39,N/A,14.623,18.217,35.791,10926,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-130216 pg_stream_primary:acc=-130216/br=-130216/hist=10926 pg_stream_standby:acc=-130216/br=-130216/hist=10926
 pg17-async-streaming,C_multinode_ro,2,16,20,38179.27,N/A,0.398,0.169,0.663,762502,0,0,PASS,0,select_only 16 clients
 pg17-async-streaming,D_hot_conflict,2,8,15,2122.43,N/A,3.749,3.932,5.813,31786,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1607298 pg_stream_primary:acc=1607298/br=0/hist=31786 pg_stream_standby:acc=1607298/br=0/hist=31786
-pg17-async-streaming,E_sysbench_oltp_rw,2,8,20,962.84,19353.12,8.3,0,10.27,19268,107,0,PASS,0,oltp_read_write tables=4 size=10000
+pg17-async-streaming,E_sysbench_oltp_rw,2,8,20,849.55,17060.14,9.41,0,11.87,17014,77,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-async-streaming,F_wan_netem_25ms,2,8,15,599.61,N/A,13.317,10.473,34.381,8991,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
 pg17-logical,A_single_rw,2,8,20,532.38,N/A,14.994,14.472,39.319,10658,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=135941 pg_logical_pub:acc=135941/br=135941/hist=10658 pg_logical_sub:acc=135941/br=135941/hist=10658
 pg17-logical,B1_disjoint_rw,2,8,20,251.63,N/A,31.747,28.543,78.407,5038,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=-8919 pg_logical_pub:acc=-8919/br=-8919/hist=5038 pg_logical_sub:acc=-8919/br=-8919/hist=5038
