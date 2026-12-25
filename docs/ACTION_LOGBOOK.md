@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-297 - Interactive Dashboard PG 19.0 Integration, Split Shards, and PACELC Catalog (`#947`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#947` (`feat/issue-947-ui-polish-logbook`)
+- **Request / Changes / Result**: Updated `scripts/pacelc_catalog.py` (`22` base + `2` variants = `24` rows, `192` sweep combinations) and `scripts/build_dashboard.py` (PG 19.0 bundles plus sub-14.5 KB split shards `data_bench_pg18_2.js`, `data_matrix_pg18_2.js`, `data_bench_opt_1_2.js`, and `data_bench_opt_2_2.js`), extracted `dashboard/charts_meta.js`, updated `dashboard/{charts,app,matrix,opt,pacelc_engine,pacelc_ui}.js`, `dashboard/index.html` (`388` baseline / `405` optimized / `22` solutions / `PG 19.0 Limits (5)` matrix tab), all `dashboard/data_*.js` bundles, and `tests/{test_benchmark_artifacts,test_pacelc_selector}.py` across PRs `#960`, `#962`, `#964`, `#966`, `#968`, `#970`, `#972`, `#974`, `#976`-`#978`, `#980`, `#982`, `#984`, `#986`, `#988`, `#990`, `#992`, `#993`, `#995`, `#998`, `#999`, `#1001`, `#1003`, `#1005`, `#1007`, `#1010`, and this closing PR; `node --check`, full Node VM boot (`388` baseline, `405` opt, `5` PG 19 matrix), and `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-296 - Regenerate All 14 Log10 Charts and Metadata Scripts (`#946`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#946` (`feat/issue-946-charts-pngs`)
 - **Request / Changes / Result**: Updated `scripts/chart_meta.py` (22 baseline / 24 catalog topologies), extracted `scripts/chart_opt_meta.py`, added `scripts/generate_charts_v6.py` (`chart_14`), updated `generate_charts.py`, `generate_charts_v3.py`, `generate_charts_v4.py`, `generate_charts_v5.py`, and `Makefile` across PRs `#950`, `#953`, `#954`, and `#956`, regenerated all 14 Log10 PNG charts (`assets/charts/chart_01..chart_14.png`), and expanded `tests/test_benchmark_artifacts.py` (`EXPECTED_CHARTS` 14 + `v5._pill_badge` unit checks); `45/45` unit tests pass (`< 14,500`-byte diff).
