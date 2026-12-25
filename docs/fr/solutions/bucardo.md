@@ -44,7 +44,7 @@ Les tables sans clé primaire sont refusées d'emblée par `bucardo add sync` (`
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Capture par trigger et boucle démon :** Les écritures locales déclenchent `bucardo_delta*` (`5/5` en `F1`), insérant les PK modifiées dans `bucardo.delta_public_*`. `bucardo_daemon` réagit à `NOTIFY` (`Autokick = Yes`) ou au polling (`T15` `p50=548.74 ms`, `p95=1275.25 ms`, max `1282.96 ms`).
+1. **Capture par trigger et boucle démon :** Les écritures locales déclenchent `bucardo_delta*` (`5/5` en `F1`), insérant les PK modifiées dans `bucardo.delta_public_*`. `bucardo_daemon` réagit à `NOTIFY` (`Autokick = Yes`) ou au polling (`T15` `p50=544.63 ms`, `p95=1267.87 ms`, max `1286.92 ms`).
 2. **Modèle de latence de commit :**
 
 $$
@@ -68,8 +68,8 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **Écritures locales rapides (disjoint & `sysbench`) :** `1078.9 TPS` (`B1`), `1232.84 TPS` (`E`), `1607.89 TPS` (`E3`), `53731.92 TPS` (`C`) et `0` dérive sur `B1`/`E`/`H`. | **Dérive massive à chaud (`D`/`B2`/`L3`) :** `D_hot_conflict` perd `-531620` (`50,8 %` de `1046798`) ; `B2` dérive `+123679` ; `L3` perd `+100` (`970.00`). |
-| **Portabilité inter-versions PG :** Opère en `PL/pgSQL` + `plperlu` sans slots de décodage WAL ni `pgoutput` (`wal_level` indifférent). | **Lag de polling (`T15`) & échec course FK (`T13`) :** `p50=548.74 ms` / `p95=1275.25 ms` (300x–500x plus lent que WAL) cause `0/10` (`23503x10`) en `T13`. |
-| **Résilience WAN et débit bulk :** `763.23 TPS` à `25 ms` WAN (`612.56` à `50 ms`), `42536 rows/s` (`T11`, `139.1 ms`) et rattrapage panne `5/5` (`L7`). | **SPOF métadonnées (`T16`) & arrêt sync (`L4`) :** Base `bucardo` sur `node1` (`SIGKILL` finit `20/21`) ; `L4` `23505` bloque `sync_mm` (`Bad`, `Error=7`). |
+| **Portabilité inter-versions PG :** Opère en `PL/pgSQL` + `plperlu` sans slots de décodage WAL ni `pgoutput` (`wal_level` indifférent). | **Lag de polling (`T15`) & échec course FK (`T13`) :** `p50=544.63 ms` / `p95=1267.87 ms` (300x–500x plus lent que WAL) cause `0/10` (`23503x10`) en `T13`. |
+| **Résilience WAN et débit bulk :** `763.23 TPS` à `25 ms` WAN (`612.56` à `50 ms`), `50404 rows/s` (`T11`, `94.6 ms`) et rattrapage panne `5/5` (`L7`). | **SPOF métadonnées (`T16`) & arrêt sync (`L4`) :** Base `bucardo` sur `node1` (`SIGKILL` finit `20/21`) ; `L4` `23505` bloque `sync_mm` (`Bad`, `Error=7`). |
 | **Garde-fou PK strict (`L2`) :** `validate_sync` refuse les tables sans PK au lieu d'ignorer silencieusement `UPDATE`/`DELETE` comme Spock. | **Zéro Auto-DDL (`L5`), amplification I/O & bruit `E` :** `ALTER TABLE` non propagé ; tables delta chargent `VACUUM` ; `112` (`E`)/`193` (`E3`) = bruit Lua. |
 
 ---
@@ -122,13 +122,13 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `L6` Fonctions PG | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Panne nœud | `PASS: 8 delta rows queued in bucardo.delta_public_accounts; caught up 5/5` |
 | `L8` Quorum | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 42536 rows/s (235ms); peer_catchup=139.1ms` |
+| `T11` Bulk 10k | `PASS: 50404 rows/s (198ms); peer_catchup=94.6ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: bucardo_latest race n1=DELETED n2=DELETED` |
 | `T13` Course FK | `EXPECTED_LIMITATION: 0/10 ok; failures=23503x10 (polling lag outraces child insert)` |
 | `T14` MD5 riche | `PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Lag visibilité | `p50=548.74ms p95=1275.25ms max=1282.96ms (n=30)` |
+| `T15` Lag visibilité | `p50=544.63ms p95=1267.87ms max=1286.92ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=20/21 (node1 metadata SPOF)` |
-| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(112ms); post_commit_vis=110ms` |
+| `T17` Tx longue | `PASS: NO_DIRTY_READ; side_tx_unblocked(105ms); post_commit_vis=98ms (ok=True)` |
 | `T18` Seq (50) | `EXPECTED_LIMITATION: std seq 1\|false -> SQLSTATE 23505 (use stepped +2)` |
 | **SQLSTATEs** | `L1–L8: 23505` \| `T11–T18: 23503;23505` |
 

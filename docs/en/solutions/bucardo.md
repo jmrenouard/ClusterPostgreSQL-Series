@@ -44,7 +44,7 @@ Keyless tables are rejected upfront by `bucardo add sync` (`validate_sync`), enf
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Trigger Capture & Daemon Loop:** Local writes fire `bucardo_delta*` triggers (`5/5` verified in `F1`), inserting changed PKs into `bucardo.delta_public_*` tables. `bucardo_daemon` wakes on `NOTIFY` (`Autokick = Yes`) or polling (`T15` `p50=548.74 ms`, `p95=1,275.25 ms`, max `1,282.96 ms`).
+1. **Trigger Capture & Daemon Loop:** Local writes fire `bucardo_delta*` triggers (`5/5` verified in `F1`), inserting changed PKs into `bucardo.delta_public_*` tables. `bucardo_daemon` wakes on `NOTIFY` (`Autokick = Yes`) or polling (`T15` `p50=544.63 ms`, `p95=1,267.87 ms`, max `1,286.92 ms`).
 2. **Commit Latency Model:**
 
 $$
@@ -68,8 +68,8 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Fast Disjoint & `sysbench` Local Writes:** `1,078.9 TPS` (`B1`), `1,232.84 TPS` (`E`), `1,607.89 TPS` (`E3`), `53,731.92 TPS` (`C`), and `0` drift on `B1`/`E`/`H`. | **Extreme Hot-Row Drift (`D`/`B2`/`L3`):** `D_hot_conflict` loses `-531,620` (`50.8%` of `1,046,798`); `B2` drifts `+123,679`; `L3` loses `+100` (`970.00`). |
-| **Trigger Portability Across PG Versions:** Works with `PL/pgSQL` + `plperlu` without WAL decoding slots or core `pgoutput` (`wal_level` independent). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=548.74 ms` / `p95=1,275.25 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
-| **WAN-Resilient Commits & Bulk Speed:** Holds `763.23 TPS` at `25 ms` WAN (`612.56` at `50 ms`), `42,536 rows/s` bulk (`T11`, `139.1 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
+| **Trigger Portability Across PG Versions:** Works with `PL/pgSQL` + `plperlu` without WAL decoding slots or core `pgoutput` (`wal_level` independent). | **Polling Lag (`T15`) & FK Race Failure (`T13`):** `p50=544.63 ms` / `p95=1,267.87 ms` (300x–500x slower than WAL) causes `0/10` (`23503x10`) in `T13`. |
+| **WAN-Resilient Commits & Bulk Speed:** Holds `763.23 TPS` at `25 ms` WAN (`612.56` at `50 ms`), `50,404 rows/s` bulk (`T11`, `94.6 ms`), and `5/5` outage catch-up (`L7`). | **Metadata SPOF (`T16`) & Sync Stall (`L4`):** `bucardo` DB lives on `node1` (`SIGKILL` ends `post_restart=20/21`); `L4` `23505` stalls `sync_mm` to `Bad (Error=7)`. |
 | **Strict Pre-Sync PK Guard (`L2`):** `validate_sync` refuses keyless tables immediately instead of silently skipping `UPDATE`/`DELETE` like Spock. | **No Auto-DDL (`L5`), Write Amp & `E` Noise:** `ALTER TABLE` does not propagate; delta tables inflate `VACUUM`; `sysbench` `112` (`E`) / `193` (`E3`) = Lua collision noise. |
 
 ---
@@ -122,13 +122,13 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `L6` PG Features | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Node Outage | `PASS: 8 delta rows queued in bucardo.delta_public_accounts; caught up 5/5` |
 | `L8` Quorum Loss | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 42536 rows/s (235ms); peer_catchup=139.1ms` |
+| `T11` Bulk 10k | `PASS: 50404 rows/s (198ms); peer_catchup=94.6ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: bucardo_latest race n1=DELETED n2=DELETED` |
 | `T13` FK Race | `EXPECTED_LIMITATION: 0/10 ok; failures=23503x10 (polling lag outraces child insert)` |
 | `T14` Rich MD5 | `PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Vis. Lag | `p50=548.74ms p95=1275.25ms max=1282.96ms (n=30)` |
+| `T15` Vis. Lag | `p50=544.63ms p95=1267.87ms max=1286.92ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=20/21 (node1 metadata SPOF)` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(112ms); post_commit_vis=110ms` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(105ms); post_commit_vis=98ms (ok=True)` |
 | `T18` Seq Sync (50) | `EXPECTED_LIMITATION: std seq 1\|false -> SQLSTATE 23505 (use stepped +2)` |
 | **Verified SQLSTATEs** | `L1–L8: 23505` \| `T11–T18: 23503;23505` |
 
