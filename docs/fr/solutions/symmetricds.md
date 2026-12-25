@@ -70,7 +70,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **Référence hétérogène et Edge hors-ligne :** Synchronise PostgreSQL <-> MySQL, Oracle, SQL Server et SQLite sur HTTP/HTTPS, survivant à des coupures multi-jours sans saturer les slots WAL (`L7`). | **Amplification d'écriture et latence :** Chaque `INSERT`/`UPDATE`/`DELETE` écrit dans `sym_data` (surcoût `VACUUM`) et paie la sérialisation JVM/HTTP impropre à l'OLTP intensif. |
-| **Politiques de conflit par colonne :** `USE_CHANGED_DATA`, `USE_VERSION` et mise en quarantaine `MANUAL` affinent la résolution au-delà de `#1 pg-birep` (`23505`) ou `#9 Bucardo` (`bucardo_latest`). | **Zéro CRDT Delta-Apply (*Lost Updates*) :** Les incréments concurrents (`balance = balance + delta`) sous `NEWER_WINS` ou `FALLBACK` perdent des mises à jour comme `#9 Bucardo` (`-531 620`) et `#2 pgEdge LWW` (`-278 698`). |
+| **Politiques de conflit par colonne :** `USE_CHANGED_DATA`, `USE_VERSION` et mise en quarantaine `MANUAL` affinent la résolution au-delà de `#1 pg-birep` (`23505`) ou `#9 Bucardo` (`bucardo_latest`). | **Zéro CRDT Delta-Apply (*Lost Updates*) :** Les incréments concurrents (`balance = balance + delta`) sous `NEWER_WINS` ou `FALLBACK` perdent des mises à jour comme `#9 Bucardo` (`-366 798`) et `#2 pgEdge LWW` (`-247 809`). |
 | **Indépendant des slots WAL et du noyau :** Opère sur diverses versions PostgreSQL ou instances cloud managées restreignant `wal_level = logical` ou extensions C (`Spock`). | **Empreinte JVM et exploitation :** Exige l'exploitation d'agents JVM (`sym`), la purge de `sym_data` et l'orchestration manuelle `symadmin send-schema`. |
 | **100 % d'extensions PostgreSQL locales :** Préserve stockage heap, `PostGIS`, `pgvector` et triggers locaux (par garde de session) sur chaque pair PostgreSQL. | **Pièges sans PK et ordre des FK :** Requiert une PK (`USE_PK_DATA`) pour les mises à jour et un regroupement strict dans `sym_channel` contre les erreurs FK (`23503`). |
 
@@ -87,8 +87,8 @@ La physique Famille 5 de SymmetricDS (`PA/EL`, amplification par triggers, laten
 | **Capture & Transport** | Triggers SQL (`sym_data`) + HTTP/HTTPS Java | Triggers `PL/pgSQL` (`bucardo_delta`) + Perl | Flux WAL logique `spock_output` | WAL `pgoutput` (`origin=none`) |
 | **Bases hétérogènes** | **Oui (PG/MySQL/Oracle/MSSQL/SQLite)** | Non (PG-vers-PG `source:source`) | Non (PG-vers-PG uniquement) | Non (PG-vers-PG uniquement) |
 | **Impact panne prolongée** | Tampon `sym_data` (**zéro rétention WAL**) | Tampon `bucardo_delta` (zéro WAL) | Rétention slot WAL (`309 560 o` en `L7`) | Rétention slot WAL (`54 432 o` en `L7`) |
-| **Protection *Lost Update*** | Aucune (`NEWER_WINS`/`FALLBACK` perd `+delta`) | Aucune (`-531 620` dérive en `D`) | **`spock.delta_apply` (`0` dérive, `1837.64 TPS`)** | Aucune (`-71 063` dérive en `D`) |
-| **Ancre réf. (`A` / Lag `T15`)** | Non benchmarké (triggers + lots HTTP) | `735.38 TPS` (`A`), `p50=548.74 ms` (`T15`) | `556.06 TPS` (`A`), `p50=1.16 ms` (`T15`) | `875.91 TPS` (`A`), `p50=1.47 ms` (`T15`) |
+| **Protection *Lost Update*** | Aucune (`NEWER_WINS`/`FALLBACK` perd `+delta`) | Aucune (`-366 798` dérive en `D`) | **`spock.delta_apply` (`0` dérive, `2050.63 TPS`)** | Aucune (`-107 336` dérive en `D`) |
+| **Ancre réf. (`A` / Lag `T15`)** | Non benchmarké (triggers + lots HTTP) | `642.69 TPS` (`A`), `p50=544.63 ms` (`T15`) | `665.73 TPS` (`A`), `p50=0.85 ms` (`T15`) | `695.30 TPS` (`A`), `p50=0.81 ms` (`T15`) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

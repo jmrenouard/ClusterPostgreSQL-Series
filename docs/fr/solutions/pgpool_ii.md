@@ -85,10 +85,10 @@ Les profils Streaming vs écriture multi-nœuds de PgPool-II s'ancrent directeme
 | Capacité / Référence | `#11 PgPool-II` *(Réf. Arch. / PoC Streaming)* | `#15b pg17-async-streaming` *(PoC)* | `#15b pg17-sync-streaming` *(PoC)* | `#1 pg-birep` *(PoC Multi-Écrivains)* |
 | :--- | :--- | :--- | :--- | :--- |
 | **Autorité d'écriture** | Streaming : `1` Primaire \| Diffusion : `N` nœuds | `1` Primaire (standby RO `25006`) | `1` Primaire (standby RO `25006`) | `N` Écrivains actifs (`origin=none`) |
-| **Risque conflit / dérive** | Streaming : `0` \| Diffusion : **Forte dérive SQL** | `0` (mono-primaire) | `0` (mono-primaire) | Arrêt `23505` ; dérive `-71 063` (`D`) |
+| **Risque conflit / dérive** | Streaming : `0` \| Diffusion : **Forte dérive SQL** | `0` (mono-primaire) | `0` (mono-primaire) | Arrêt `23505`, dérive `-107 336` (`D`) |
 | **Pooling & Split R/W** | Parseur SQL natif (pool `32 x 4`, `:9999`) | Externe (`HAProxy` + `Patroni` `:5000/:5001`) | Externe (`HAProxy` + `Patroni`) | `HAProxy` round-robin (`:5000`) |
-| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`25/25` contrôles d'exécution ; `24` documentés) | `610.15 TPS` (`p95=33.928 ms`) | `409.48 TPS` (`p95=50.307 ms`) | `875.91 TPS` (`0` dérive sur `A`) |
-| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (diffusion sync sensible WAN) | `599.61 TPS` (`-1,7 %` vs LAN) | `57.0 TPS` (`-86,1 %`, `p95=353.493 ms`) | `824.04 TPS` (`-5,9 %` vs LAN) |
+| **Ancre réf. (`A_single_rw`)** | Non benchmarké (`25/25` contrôles d'exécution ; `24` documentés) | `542.93 TPS` (`p95=37.536 ms`) | `482.52 TPS` (`p95=42.646 ms`) | `695.30 TPS` (`0` dérive sur `A`) |
+| **Ancre réf. (`F_wan_netem_25ms`)** | Non benchmarké (diffusion sync sensible WAN) | `567.81 TPS` (`+4,6 %` vs LAN) | `60.05 TPS` (`-87,6 %`, `p95=330.722 ms`) | `617.50 TPS` (`-11,2 %` vs LAN) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 

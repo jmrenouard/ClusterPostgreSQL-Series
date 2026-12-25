@@ -70,7 +70,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Unmatched Heterogeneous & Offline Edge Support:** Replicates PostgreSQL <-> MySQL, Oracle, SQL Server, and SQLite over firewall-friendly HTTP/HTTPS, surviving multi-day disconnects without WAL slot exhaustion (`L7`). | **Trigger Write Amplification & Lag:** Every `INSERT`/`UPDATE`/`DELETE` writes extra `sym_data` rows (increasing `VACUUM` load) and incurs JVM batch/HTTP sync latency unsuitable for low-latency OLTP. |
-| **Flexible Column-Level Conflict Policies:** `USE_CHANGED_DATA` + `USE_VERSION` + `MANUAL` quarantine offer richer per-table conflict tuning than `#1 pg-birep` (`23505` halt) or `#9 Bucardo` (`bucardo_latest`). | **No CRDT Delta-Apply (Lost Updates):** Concurrent arithmetic (`balance = balance + delta`) under `NEWER_WINS` or `FALLBACK` loses updates just like `#9 Bucardo` (`-531,620`) and `#2 pgEdge LWW` (`-278,698`). |
+| **Flexible Column-Level Conflict Policies:** `USE_CHANGED_DATA` + `USE_VERSION` + `MANUAL` quarantine offer richer per-table conflict tuning than `#1 pg-birep` (`23505` halt) or `#9 Bucardo` (`bucardo_latest`). | **No CRDT Delta-Apply (Lost Updates):** Concurrent arithmetic (`balance = balance + delta`) under `NEWER_WINS` or `FALLBACK` loses updates just like `#9 Bucardo` (`-366,798`) and `#2 pgEdge LWW` (`-247,809`). |
 | **Zero WAL Slot & PG Kernel Coupling:** Works across PostgreSQL versions and managed RDS/Cloud instances where `wal_level = logical` or custom C extensions (`Spock`) are restricted. | **JVM Memory Footprint & Ops Overhead:** Requires operating JVM agents (`sym`), `sym_data` purge retention, and manual `symadmin send-schema` DDL orchestration. |
 | **100% Node-Local PostgreSQL Extensions:** Preserves full PostgreSQL heap storage, `PostGIS`, `pgvector`, and triggers (with session loop guards) on each PostgreSQL peer. | **Keyless Table & FK Ordering Traps:** Requires PK (`USE_PK_DATA`) for safe updates and careful `sym_channel` table grouping to avoid async FK races (`23503`). |
 
@@ -87,8 +87,8 @@ Instead, SymmetricDS's Family 5 trigger-daemon physics (`PA/EL`, trigger write a
 | **Capture & Transport** | SQL triggers (`sym_data`) + Java HTTP/HTTPS | `PL/pgSQL` triggers (`bucardo_delta`) + Perl | `spock_output` WAL logical stream | `pgoutput` WAL (`origin=none`) |
 | **Heterogeneous DBs** | **Yes (PG/MySQL/Oracle/MSSQL/SQLite)** | No (PG-to-PG `source:source`) | No (PG-to-PG only) | No (PG-to-PG only) |
 | **Offline Outage Impact** | Queues in `sym_data` (**zero WAL bloat**) | Queues in `bucardo_delta` (no WAL bloat) | Retains WAL slot (`309,560 B` in `L7`) | Retains WAL slot (`54,432 B` in `L7`) |
-| **CRDT Lost-Update Fix** | None (`NEWER_WINS`/`FALLBACK` loses `+delta`) | None (`-531,620` drift in `D`) | **`spock.delta_apply` (`0` drift, `1,837.64 TPS`)** | None (`-71,063` drift in `D`) |
-| **Reference Anchor (`A` / `T15` Lag)** | Not benchmarked (trigger + HTTP batch) | `735.38 TPS` (`A`), `p50=548.74 ms` (`T15`) | `556.06 TPS` (`A`), `p50=1.16 ms` (`T15`) | `875.91 TPS` (`A`), `p50=1.47 ms` (`T15`) |
+| **CRDT Lost-Update Fix** | None (`NEWER_WINS`/`FALLBACK` loses `+delta`) | None (`-366,798` drift in `D`) | **`spock.delta_apply` (`0` drift, `2,050.63 TPS`)** | None (`-107,336` drift in `D`) |
+| **Reference Anchor (`A` / `T15` Lag)** | Not benchmarked (trigger + HTTP batch) | `642.69 TPS` (`A`), `p50=544.63 ms` (`T15`) | `665.73 TPS` (`A`), `p50=0.85 ms` (`T15`) | `695.30 TPS` (`A`), `p50=0.81 ms` (`T15`) |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
