@@ -61,7 +61,7 @@ $$
 | Mode / Parameter | Scope | Commit Path | RPO / Stall Behavior | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
 | **`pg17-async-streaming`** (`T1`, PoC) | `synchronous_standby_names=''` | Local WAL flush; ships async | `RPO > 0`; zero primary stall | `542.93 TPS` (`A`); immune to `25ms` WAN (`567.81`) |
-| **`pg17-sync-streaming`** (`T2`, PoC) | `synchronous_commit=on` | Primary + standby disk flush | **`RPO = 0`**; sole standby loss **stalls primary** | `482.52 TPS` (`-38.8%` vs standalone); `57.0 TPS` (`25ms`) |
+| **`pg17-sync-streaming`** (`T2`, PoC) | `synchronous_commit=on` | Primary + standby disk flush | **`RPO = 0`**; sole standby loss **stalls primary** | `482.52 TPS` (`-38.8%` vs standalone); `60.05 TPS` (`25ms`) |
 | **`remote_write`** | Session / global *(Arch.)* | Standby OS `write()` (no `fsync`) | Survives PG crash; `RPO > 0` on power loss | Lower latency than `on` |
 | **`remote_apply`** | Session / global *(Arch.)* | Standby replays WAL before `COMMIT` | **`RPO = 0`** + strict RO read-after-write | Highest sync latency |
 | **`off` / `local`** | Session *(Arch.)* | `off`: async local; `local`: local flush only | Relaxes remote sync per tx | Non-critical write fast-path |
@@ -74,7 +74,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `57.0 TPS` (`-88.2%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
+| **100% PG Parity:** Keyless DML (`L2`), DDL/`SAVEPOINT` (`L5`), seqs (`T18`: `66\|true`, `next_id=67`), `pg_largeobject`, exts (`L6`). | **Sync WAN & Stall (`T2`):** `25ms` WAN -> `60.05 TPS` (`-87.6%` vs LAN), `50ms` -> `25.79`; sole sync loss stalls (`L7`/`L8`). |
 | **Zero Drift (`0`):** No `A`–`D` conflicts; zero `40001`; `RPO = 0` on `SIGKILL` (`T16`: `20/20`). | **Single-Writer:** Standby writes fail (`25006`, `T12`, `T13`); write scale needs sharding (`#7`) or MM. |
 | **High Read Scale:** `38179.27` (async) / `34744.97 TPS` (sync) on `C`; `117421.55` / `124105.25 TPS` on `E4`. | **Binary Lockstep:** Requires identical major PG version, CPU arch, and `glibc` (cannot cross PG 15 -> 17). |
 | **Fenced HA (Patroni):** `etcd` Raft election + HAProxy drop without app logic. | **Slot WAL Bloat (`L7`):** Offline slots keep WAL (`3088B` in test) without `max_slot_wal_keep_size`. |
@@ -99,7 +99,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 | `E3_sysbench_wo` (8/12s) | 1232.97 | 6.48 / 0 / 12.75 | 14804 (163) | 370.71 | 21.56/0/49.21 | 4453(51) | `PASS` (QPS `7452.14`/`2241.22`) |
 | `E4_point_sel` (16/12s) | 117421.55 | 0.14 / 0 / 0.31 | 1410375 (0) | 124105.25 | 0.13/0/0.32 | 1490530(0) | `PASS` (`QPS = TPS`) |
 | `H_append_only` (8/12s) | 2273.61 | 3.493 / 4.88 / 4.563 | 27236 (0) | 1301.45 | 6.126/5.016/8.61 | 15573(0) | `PASS_SINGLE_PRIMARY` |
-| `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 57.0 | 139.564/98.831/353.493 | 866(0) | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` (8/15s) | 567.81 | 14.069 / 16.434 / 35.27 | 8510 (0) | 60.05 | 132.38 / 93.374 / 330.722 | 910 (0) | `PASS_NETEM_25MS` |
 
 ### Table B — Concurrency & WAN Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
@@ -111,7 +111,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `S
 | `G_conc_c16` (8s) | 16 cl | 622.56 | 25.637 / 28.548 / 73.661 | 4971 | 424.67 | 37.536/35.542/106.896 | 3387 | `PASS` |
 | `G_conc_c32` (8s) | 32 cl | 539.28 | 58.608 / 70.977 / 196.517 | 4443 | 424.98 | 74.902/89.331/227.512 | 3390 | `PASS` |
 | `F_wan_netem_10ms` (12s) | 10 ms | 541.19 | 14.761 / 16.926 / 37.204 | 6487 | 121.75 | 65.492/47.958/162.898 | 1466 | `PASS_NETEM_10MS` |
-| `F_wan_netem_25ms` (15s) | 25 ms | 567.81 | 14.069 / 16.434 / 35.27 | 8510 | 57.0 | 139.564/98.831/353.493 | 866 | `PASS_NETEM_25MS` |
+| `F_wan_netem_25ms` (15s) | 25 ms | 567.81 | 14.069 / 16.434 / 35.27 | 8510 | 60.05 | 132.38 / 93.374 / 330.722 | 910 | `PASS_NETEM_25MS` |
 | `F_wan_netem_50ms` (12s) | 50 ms | 462.79 | 17.265 / 23.968 / 49.879 | 5549 | 25.79 | 302.966/255.796/779.848 | 323 | `PASS_NETEM_50MS` |
 
 ### Table C — Limits (`F1`, `L1–L8`) & Probes (`T11–T18`)
