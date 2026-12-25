@@ -93,9 +93,9 @@ $$
 | Capacité / Référence | **Triggers historiques** *(Réf. Arch., EOL)* | `#9 Bucardo 5` *(PoC Témoin Triggers)* | `pg17-logical` *(PoC `N3` Remplaçant)* | `#1 pg-birep` *(PoC `N4` Natif)* | `#15a pg17-standalone` *(Témoin)* |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Mécanisme de capture** | Triggers SQL/C en base + tables files | Triggers PL/Perl (`bucardo_delta`) | Décodage WAL `pgoutput` (sans triggers) | WAL `pgoutput` (`origin=none`) | Primaire unique (`CA`) |
-| **Support multi-maîtres** | Non (`Slony`/`Londiste`) ; fragile (`RubyRep`) | Oui (`bucardo_latest` `-531 620` dérive) | Non (Unidirectionnel `Pub -> Sub`) | Oui (arrêt `23505`, `-71 063` dérive) | Écrivain unique (`0` dérive) |
+| **Support multi-maîtres** | Non (`Slony`/`Londiste`), fragile (`RubyRep`) | Oui (`bucardo_latest` `-366 798` dérive) | Non (Unidirectionnel `Pub -> Sub`) | Oui (arrêt `23505`, `-107 336` dérive) | Écrivain unique (`0` dérive) |
 | **Sans PK / FK / DDL** | PK req. / Course FK / DDL manuel | PK req. / **`23503` `0/10`** / DDL manuel | `55000` sans PK / `10/10` FK / Manuel | `55000` sans PK / `10/10` FK / Manuel | PG 17 complet natif |
-| **Ancre réf. (`A` / Lag `T15`)** | Non benchmarké (référence EOL) | `735.38 TPS` (`A`) / `548.74 ms` `p50` | `532.38 TPS` (`A`) / `1.68 ms` `p50` | `875.91 TPS` (`A`) / `1.47 ms` `p50` | `866.82 TPS` (`A`, `23.958 ms` `p95`) |
+| **Ancre réf. (`A` / Lag `T15`)** | Non benchmarké (référence EOL) | `642.69 TPS` (`A`) / `544.63 ms` `p50` | `687.72 TPS` (`A`) / `0.91 ms` `p50` | `695.30 TPS` (`A`) / `0.81 ms` `p50` | `788.23 TPS` (`A`, `24.454 ms` `p95`) |
 | **Cible de migration actuelle** | Remplacer par `N1–N4` / `#10 SymmetricDS` | Hooks Perl faible volume uniquement | **Upgrades natifs `PG 17` et sous-ensembles** | Actif-actif clé disjointe (`N4`) | Standard `80 %+` OLTP (`#15`) |
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
