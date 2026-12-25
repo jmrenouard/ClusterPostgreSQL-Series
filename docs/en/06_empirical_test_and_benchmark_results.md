@@ -100,7 +100,7 @@ Expanded 10-topology sweeps (`187` rows total) confirm those trends. See [Chapte
 
 - **`sysbench` `E2–E4` & `H`:** Native PG reached `1,235–1,723` (`E2`), `927–2,167` (`E3`, `pg17-sync` `926.85`), and `91.7k–120.5k TPS` (`E4`) vs distributed `66–650` (`E2`), `344–612` (`E3`), `9.7k–15.5k` (`E4`). Append-only `H` hit `3,345` (`standalone`), `3,098` (`yugabyte`), and `2,257` (`pg-birep`).
 - **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `657->515->684`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `43.9->18.8->10.3`, `cockroach` `40.8->21.2->7.4`, `yugabyte` `16.1->6.9->3.4 TPS`, `p95=4,963 ms`).
-- **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`). `cockroach` peaked at `c=4` (`74.1`) then fell to `40.3` (`88` retries, `p95=3,400 ms`) at `c=32`.
+- **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`). `cockroach` peaked at `c=16` (`165.0`) then fell to `127.7` (`300` retries, `p95=1,203 ms`) at `c=32`.
 
 ![Log10 Throughput All Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
 ![Log10 Latency All Suites](../../assets/charts/chart_02_latency_log_all_suites.png)
@@ -127,7 +127,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
 | **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `115.72` | `381.18` | `12,080.84` | **`3,098.21`** | `16.05->6.85->3.36` | `83.08->174.11->102.56` |
-| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `102.99` | `343.83` | `9,731.32` | `654.63` | `40.76->21.24->7.36` | `36.07->74.11->40.25` |
+| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `102.99` | `343.83` | `9,731.32` | `654.63` | `40.76->21.24->7.36` | `75.12->150.01->127.66` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
@@ -153,12 +153,12 @@ In `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner.s
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` faster), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (1-shard colocation; `4x25k` scan `+5.8%`) |
 | **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `102.56` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.75x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
-| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`9.08x`** using HAProxy `:15480` |
+| **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `145.25` (`v24.3`) / `127.66` | **`307.95`** (`rt=0`) / **`365.47`** | **`2.12x`** (`p95 203.447->51.183ms`), **`2.86x`** using HAProxy `:15480` |
 | **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `102.99` (`fl=1715`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`1.49x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` `40001` retries) |
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` avg / `0.21ms` `p95` (`E4`) |
 
 ### Key Takeaways from the `PG_SCALE=20` Campaign
 1. **Prepared + HOT + `lz4` Dominate Native PG:** Removing parse overhead and enabling HOT lifts PG 17/18 + Spock `A` to `1276.91–1948.84 TPS` (`2.1x–5.9x`). Concurrency `c=32` hits `2891.42–4163.31 TPS` despite a `10x` larger dataset (`2M` accounts).
 2. **`delta_apply` Fixes Async Arithmetic While LWW Still Breaks:** At `2125.19 TPS` on `D_hot_conflict`, `pgedge` holds **`0` drift** (`B2` and `D`). By contrast, `pg-birep` (`-94514`), `pg18-birep` (`-95989`), and `bucardo` (`-303741`) lose hot increments.
-3. **HAProxy + RC Unlock Distributed SQL (`2.5x–9.1x`), Except Heavy `4x25k` Scans:** CockroachDB `v25.4` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`). Larger `2.5x` `sysbench` tables (`100k` rows) slow range scans on `citus` (`76.76 TPS`) and `yugabyte` (`68.85 TPS`).
+3. **HAProxy + RC Unlock Distributed SQL (`1.5x–5.8x`), Except Heavy `4x25k` Scans:** CockroachDB `v25.4` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`). Larger `2.5x` `sysbench` tables (`100k` rows) keep range scans bounded on `citus` (`76.76 TPS`) and `yugabyte` (`68.85 TPS`).
 4. **Full Dual-Dataset Lineage (`628` Total Raw Rows):** Compare Baseline (`310` rows / `301` dedup) vs Tuned (`318` rows across `18` topologies) interactively in [**`dashboard/index.html`**](../../dashboard/index.html) and inspect all recipes in [**Chapter 13**](13_production_tuning_and_realistic_benchmarks.md) and [**Chapter 09**](09_benchmarks_methodology_and_charts.md).
