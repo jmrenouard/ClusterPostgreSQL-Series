@@ -118,8 +118,8 @@
     if (thead && !baseTheadHtml) baseTheadHtml = thead.innerHTML;
     if (mode !== "compare" && thead && baseTheadHtml && thead.querySelector("th[data-csort]")) thead.innerHTML = baseTheadHtml;
     const allBtn = document.querySelector('[data-preset="all"]'), solLbl = $("sol-count-label");
-    if (allBtn) allBtn.textContent = isB ? (fr ? "Toutes (17)" : "All 17") : (fr ? "Toutes (18 topologies)" : "All 18 Topologies");
-    if (solLbl) solLbl.textContent = isB ? (fr ? "Solutions (17 topologies)" : "Solutions (17 Topologies)") : (fr ? "Solutions (18 topologies)" : "Solutions (18 Topologies)");
+    if (allBtn) allBtn.textContent = isB ? (fr ? "Toutes (22)" : "All 22") : (fr ? "Toutes (23 topologies)" : "All 23 Topologies");
+    if (solLbl) solLbl.textContent = isB ? (fr ? "Solutions (22 topologies)" : "Solutions (22 Topologies)") : (fr ? "Solutions (23 topologies)" : "Solutions (23 Topologies)");
   }
 
   function exportCompareCSV(baseIdx, st, allTopos, e1Suite) {
