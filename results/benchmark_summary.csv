@@ -67,5 +67,5 @@ pg17-logical,B1_disjoint_rw,2,8,20,520.57,N/A,15.343,14.109,39.218,10419,0,0,PAS
 pg17-logical,B2_overlap_rw,2,8,20,546.61,N/A,14.618,17.043,41.08,10928,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=235638 pg_logical_pub:acc=235638/br=235638/hist=10928 pg_logical_sub:acc=235638/br=235638/hist=10928
 pg17-logical,C_multinode_ro,2,16,20,35414.57,N/A,0.425,0.225,0.738,707307,0,0,PASS,0,select_only 16 clients
 pg17-logical,D_hot_conflict,2,8,15,2339.61,N/A,3.392,2.206,5.109,35150,0,0,PASS_SINGLE_PRIMARY,0,exp_delta=1772514 pg_logical_pub:acc=1772514/br=0/hist=35150 pg_logical_sub:acc=1772514/br=0/hist=35150
-pg17-logical,E_sysbench_oltp_rw,2,8,20,595.81,11974.58,13.42,0,23.95,11926,65,0,PASS,0,oltp_read_write tables=4 size=10000
+pg17-logical,E_sysbench_oltp_rw,2,8,20,858.97,17239.6,9.31,0,10.65,17189,67,0,PASS,0,oltp_read_write tables=4 size=10000
 pg17-logical,F_wan_netem_25ms,2,8,15,654.11,N/A,12.207,9.064,30.581,9806,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_logical_sub)
