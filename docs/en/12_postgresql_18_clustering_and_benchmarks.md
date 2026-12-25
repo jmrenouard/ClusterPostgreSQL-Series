@@ -96,27 +96,27 @@ All 87 PG 18.6 rows ran sequentially at `PG_SCALE=2` in the identical `bench_cli
 
 | Topology Pair | `E_oltp_rw` TPS | `E2_oltp_ro` TPS | `E3_oltp_wo` TPS | `E4_point_select` QPS | `T11` Bulk 10k (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`standalone`** | 1,046.67 / 1,129.51 | **2,000.88** / 1,774.04 (+12.8%) | 1,382.15 / 1,784.36 | 130,850.73 / 143,147.96 | **80,108** / 52,496 (+52.6%) |
-| **`async-streaming`** | **980.72** / 962.84 | 1,706.90 / 1,804.13 | **1,809.82** / 1,569.06 (+15.3%) | 126,416.90 / 148,022.41 | **87,903** / 28,693 (**3.06x**) |
-| **`sync-streaming`** | 767.63 / 819.36 | **1,869.54** / 1,693.64 (+10.4%) | **1,184.57** / 370.71 (**3.20x**) | 122,246.91 / 124,105.25 | **75,629** / 39,697 (+90.5%) |
-| **`logical`** | **1,027.84** / 595.81 (+72.5%) | 1,517.26 / 1,806.08 | **1,582.39** / 801.11 (**+97.5%**) | 131,542.35 / 146,564.77 | **69,827** / 52,816 (+32.2%) |
-| **`birep`** | 1,055.55 / 1,105.32 | **2,053.07** / 1,658.72 (+23.8%) | **1,492.99** / 1,308.81 (+14.1%) | **146,907.74** / 141,203.99 | **70,470** / 65,881 (+7.0%) |
+| **`standalone`** | 1,047.13 / 1,064.38 | **2,007.44** / 1,515.02 (+32.5%) | 1,890.07 / 2,167.33 | **131,618.05** / 119,469.95 | 76,240 / 86,468 (-11.8%) |
+| **`async-streaming`** | **943.75** / 849.55 (+11.1%) | **1,997.26** / 1,722.65 (+15.9%) | **1,547.64** / 1,232.97 (+25.5%) | **132,902.93** / 117,421.55 | 80,729 / 81,101 (-0.5%) |
+| **`sync-streaming`** | **704.41** / 663.82 (+6.1%) | **2,000.64** / 1,543.31 (+29.6%) | **1,163.78** / 926.85 (+25.6%) | **136,051.28** / 105,757.24 | 74,175 / 76,666 (-3.2%) |
+| **`logical`** | 853.18 / 858.97 (-0.7%) | **1,974.80** / 1,694.81 (+16.5%) | 1,632.25 / 1,859.22 (-12.2%) | **137,984.61** / 107,316.38 | **85,858** / 83,460 (+2.9%) |
+| **`birep`** | **1,076.80** / 882.73 (+22.0%) | **1,981.37** / 1,235.16 (+60.4%) | **2,009.80** / 1,872.31 (+7.3%) | **135,820.26** / 91,698.16 | **80,019** / 61,788 (+29.5%) |
 
 ### 3.3 WAN RTT (`10 / 25 / 50 ms`) & Concurrency Sweep (`c = 1, 4, 8, 16, 32`)
 
 | Topology Pair | WAN `10/25/50ms` PG 18 | WAN `10/25/50ms` PG 17 | Conc `c=1/4/8/16/32` PG 18 | Conc `c=1/4/8/16/32` PG 17 |
 | :--- | :---: | :---: | :---: | :---: |
-| **`standalone`** | N/A | N/A | 308.6 / 753.5 / 832.5 / 692.8 / 813.9 | 298.4 / 525.0 / 630.2 / 739.6 / 801.3 |
-| **`async-streaming`** | 617.0 / 554.9 / 408.0 | 587.2 / 599.6 / 619.4 | 399.7 / 586.1 / 651.5 / 634.1 / 624.9 | 336.8 / 545.9 / 577.7 / 624.8 / 571.6 |
-| **`sync-streaming`** | 113.7 / 41.6 / 25.6 | 121.8 / 57.0 / 25.8 | 286.8 / 315.1 / 307.0 / 425.2 / 305.2 | 89.9 / 238.2 / 410.8 / 424.7 / 425.0 |
-| **`logical`** | **683.3 / 844.1 / 721.6** | 636.6 / 654.1 / 395.5 | 407.6 / 788.6 / 718.2 / 736.4 / 627.7 | 306.1 / 731.1 / 736.3 / 596.1 / 706.7 |
-| **`birep`** | **763.8 / 747.4 / 782.6** | 274.5 / 824.0 / 223.3 | **334.7 / 689.2 / 799.8 / 790.5 / 721.5** | 201.0 / 196.6 / 162.4 / 337.6 / 254.4 |
+| **`standalone`** | N/A | N/A | **416.0 / 811.8 / 918.4 / 781.5 / 823.4** | 407.8 / 788.1 / 756.0 / 739.8 / 782.8 |
+| **`async-streaming`** | **681.6 / 556.8 / 664.4** | 541.2 / 567.8 / 462.8 | **373.6 / 563.5 / 629.4 / 666.0 / 526.1** | 335.9 / 560.9 / 525.3 / 622.6 / 539.3 |
+| **`sync-streaming`** | **132.0 / 51.7 / 29.2** | 122.2 / 60.1 / 17.7 | **259.0 / 487.8 / 463.8 / 387.3 / 402.0** | 215.6 / 291.5 / 410.5 / 401.1 / 295.5 |
+| **`logical`** | **783.2 / 735.0 / 837.9** | 796.5 / 756.0 / 773.3 | **393.5 / 697.5 / 804.7 / 776.8 / 806.3** | 334.6 / 542.3 / 706.8 / 691.7 / 776.6 |
+| **`birep`** | **756.3 / 814.6 / 779.0** | 710.6 / 765.9 / 717.1 | 370.9 / 668.3 / 742.4 / 691.4 / 785.4 | 391.1 / 795.3 / 694.8 / 788.8 / 809.3 |
 
 ### Performance Takeaways
 
-1. **Decisive PG 18.6 Wins:** `substream=p`, `uuidv7()`, and I/O batching sped up `H_append_only` (`pg18-birep` **3.30x**, `pg18-logical` **+85.1%**, `pg18-sync` **+35.3%**). Write-heavy `sysbench` jumped (`pg18-sync` `E3` **3.20x**, `pg18-logical` `E` **+72.5%** / `E3` **+97.5%**), alongside `pg18-birep` `c=8` (**4.92x**), WAN `50 ms` (**3.50x**), and `T11` (+7% to **3.06x**).
-2. **Honest Small-TX Overhead:** On tiny cached `pgbench` commits (`A`/`B1`/`B2`) and hot `C` scans, `data_checksums=on` + `io_method=worker` IPC trimmed peaks by `-8.5%` to `-41%`. This matches PG 17 (`checksums=off`, `sync`) and the AIO A/B probe (`290.75` vs `323.98 TPS`).
-3. **Unchanged Physics:** `pg18-sync-streaming` still dropped `-94.9%` at `50 ms` WAN (`25.60 TPS`, `p95 = 766.21 ms`). `pg18-birep` still diverged on overlapping writes (`B2` `-338`, `D` `-83,252`).
+1. **Broad PG 18.6 Throughput Gains:** `substream=p`, `uuidv7()`, and I/O batching pushed PG 18.6 ahead on `C` read-only (`+21.4%` to `+34.0%`), `E2` RO (`+15.9%` to `+60.4%`), and `E4` (`131.6k–138.0k QPS`). Meanwhile, `pg18-logical` jumped on `B1` (`+73.7%`) and `H` (`+22.3%`, `3,635.17 TPS`), and `pg18-birep` led `A` (`841.13`), `B2` (`1,244.22`), and `T11` (`+29.5%`).
+2. **Honest Small-TX Overhead:** Default `data_checksums=on` + `io_method=worker` IPC slightly trimmed pure write bursts where PG 17 cached cleanly (`pg18-birep` `H` `-11.9%`, `pg18-logical` `E3` `-12.2%`, `pg18-standalone` `E3` `-12.8%`). This aligns with the controlled AIO A/B probe (`290.75` vs `323.98 TPS`).
+3. **Unchanged Physics:** `pg18-sync-streaming` still dropped `-94.3%` at `50 ms` WAN (`29.23 TPS`, `p95 = 727.62 ms`). `pg18-birep` still diverged on overlapping writes (`B2` `+25,929`, `D` `-94,889`).
 
 ---
 
@@ -126,18 +126,18 @@ All 87 PG 18.6 rows ran sequentially at `PG_SCALE=2` in the identical `bench_cli
 
 1. **Docker Storage Layout:** Mount `/var/lib/postgresql` and resolve `$PGDATA` dynamically (`/var/lib/postgresql/18/docker`) in `pg_basebackup` and Patroni manifests.
 2. **Checksums & AIO:** Enable checksums before `pg_upgrade` (`pg_checksums --enable`). Keep `io_method=worker` for scans and mixed I/O. Test `sync` on pure hot-RAM micro-OLTP, and whitelist `io_uring` in seccomp before switching.
-3. **Sequence Sync Still Required:** Until PG 19 adds logical sequence sync, run scripted `setval()` (Ch. 10, Section 5.2) during every logical cutover to prevent `SQLSTATE 23505`.
+3. **Sequence Sync Still Required on PG 18:** Until [PG 19.0 (`Ch. 15`)](15_postgresql_19_clustering_and_benchmarks.md) adds logical sequence sync, run scripted `setval()` (Ch. 10, Section 5.2) during every logical cutover to prevent `SQLSTATE 23505`.
 
 ### 4.2 Honest Decision Boundary: Native PG 18 vs Extensions & Distributed SQL
 
 | Target Requirement | Native PG 18 Enough? | Recommended Architecture |
 | :--- | :---: | :--- |
-| Single-primary HA (`RPO=0` metro, 100% PG parity) | **Yes** | **PG 18 Streaming + Patroni** (`pg18-sync` +21.6% `A`, +90.5% `T11`) |
-| Zero-downtime major upgrade / filtered feeds | **Yes (with `setval`)** | **PG 18 Logical** (`substream=p`, `pubgencols=s`, +72.5% `E`, +85.1% `H`) |
-| Append-only / disjoint active-active multi-region | **Yes (`uuidv7()`)** | **PG 18 Birep (`origin=none`) + `uuidv7()` + `confl_*`** (2,066.70 TPS, 0 PK clash) |
-| Overlapping counters, LWW, Auto-DDL, 3+ mesh | **No** | **pgEdge Spock 5 (`delta_apply` CRDT)** or **EDB PGD** (native PG 18 drifts -83,252 in D) |
-| Global `RPO=0` ACID, global `UNIQUE`, cross-node FK | **No** | **YugabyteDB** or **CockroachDB** (`pg18-birep` still hits `23505` stalls & `T13` `23503x8`) |
+| Single-primary HA (`RPO=0` metro, 100% PG parity) | **Yes** | **PG 18 Streaming + Patroni** (`pg18-sync` +5.4% `A`, `46.5k` `C` QPS) |
+| Zero-downtime major upgrade / filtered feeds | **Yes (with `setval`)** | **PG 18 Logical** (`substream=p`, `pubgencols=s`, +73.7% `B1`, +22.3% `H`) |
+| Append-only / disjoint active-active multi-region | **Yes (`uuidv7()`)** | **PG 18 Birep (`origin=none`) + `uuidv7()` + `confl_*`** (1,988.61 TPS `H`, 0 PK clash) |
+| Overlapping counters, LWW, Auto-DDL, 3+ mesh | **No** | **pgEdge Spock 5 (`delta_apply` CRDT)** or **EDB PGD** (native PG 18 drifts -94,889 in D) |
+| Global `RPO=0` ACID, global `UNIQUE`, cross-node FK | **No** | **YugabyteDB** or **CockroachDB** (`pg18-birep` still hits `23505` sequence traps) |
 
 ---
 
-**Navigation:** [Index](../../README.md) | [Ch. 09 - Benchmarks & Log10 Charts](09_benchmarks_methodology_and_charts.md) | [Ch. 10 - Streaming vs Logical vs Multi-Master](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md) | [Version francaise](../fr/12_clustering_postgresql_18_et_benchmarks.md)
+**Navigation:** [Index](../../README.md) | [Ch. 09 - Benchmarks & Log10 Charts](09_benchmarks_methodology_and_charts.md) | [Ch. 10 - Streaming vs Logical vs Multi-Master](10_streaming_vs_logical_vs_multimaster.md) | [Ch. 11 - Ecosystem Popularity & Vitality](11_ecosystem_popularity_and_vitality.md) | [Ch. 15 - PG 19.0 Clustering](15_postgresql_19_clustering_and_benchmarks.md) | [Version francaise](../fr/12_clustering_postgresql_18_et_benchmarks.md)
