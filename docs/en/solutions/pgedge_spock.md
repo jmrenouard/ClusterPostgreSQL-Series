@@ -92,7 +92,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `B2_overlap_rw` | 8 / 20s | 1017.54 | N/A | 7.847 / 7.115 / 14.608 | 20332 (0) | -41154 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `C_multinode_ro` | 16 / 20s | 40672.59 | N/A | 0.372 / 0.119 / 0.585 | 812471 (0) | 0 | `PASS` |
 | `D_hot_conflict` *(LWW)* | 8 / 15s | 1989.65 | N/A | 4.001 / 4.295 / 6.045 | 29808 (0) | -247809 | `EXPECTED_LIMITATION_LOST_UPDATE` |
-| `D_hot_conflict` *(`pgedge-delta-apply`)* | 8 / 15s | 1837.64 | N/A | 4.336 / 4.186 / 9.347 | 27545 (0) | 0 | `PASS_CONVERGED` |
+| `D_hot_conflict` *(`pgedge-delta-apply`)* | 8 / 15s | 2050.63 | N/A | 3.882 / 3.33 / 5.711 | 30728 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 888.56 | 17873.46 | 8.99 / 0 / 15.27 | 17834 (114) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1754.57 | 28073.19 | 4.55 / 0 / 6.09 | 21068 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1279.51 | 7729.6 | 6.24 / 0 / 7.7 | 15492 (160) | 0 | `PASS` |

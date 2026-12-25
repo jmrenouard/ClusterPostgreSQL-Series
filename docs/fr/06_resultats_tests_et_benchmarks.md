@@ -42,7 +42,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`pg17-logical`** | 2 339,61 | 3,392 | 5,109 | 35 150 | 1 772 514 | 1 772 514 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pg17-async-streaming`** | 2 122,43 | 3,749 | 5,813 | 31 786 | 1 607 298 | 1 607 298 | **0** | `PASS_SINGLE_PRIMARY` |
 | **`pgedge` (LWW défaut)** | 1 989,65 | 4,001 | 6,045 | 29 808 | 1 507 909 | 1 260 100 | **-247 809** | `LOST_UPDATE` (-16,4 %) |
-| **`pgedge-delta-apply`** | **1 837,64** | 4,336 | 9,347 | 27 545 | **1 391 780** | **1 391 780 (x3)** | **0** | **`PASS_CONVERGED`** |
+| **`pgedge-delta-apply`** | **2 050,63** | 3,882 | 5,711 | 30 728 | **1 557 577** | **1 557 577 (x3)** | **0** | **`PASS_CONVERGED`** |
 | **`citus`** | 1 691,45 | 4,716 | 6,722 | 25 354 | 1 283 370 | 1 283 370 | **0** | `PASS_CONVERGED` |
 | **`bucardo`** | 1 378,79 | 5,794 | 8,033 | 20 671 | 1 046 798 | 515 178 | **-531 620** | `LOST_UPDATE` (-50,8 %) |
 | **`pg17-sync-streaming`** | 1 274,59 | 6,263 | 9,656 | 19 103 | 960 772 | 960 772 | **0** | `PASS_SINGLE_PRIMARY` |
@@ -51,7 +51,7 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`cockroach`** | 471,61 | 16,913 | 34,165 | 7 091 | 359 402 | 359 402 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
-Sous LWW, `bucardo_latest` perd **50,8 %** (`-531 620` sur `1 046 798`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 1 837,64 TPS (-7,6 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 391 780` partout).
+Sous LWW, `bucardo_latest` perd **50,8 %** (`-531 620` sur `1 046 798`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 2 050,63 TPS (+3,1 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 557 577` partout).
 
 ---
 
