@@ -81,11 +81,11 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 | **`bucardo`** | `874.65` | `17,548.76` (`11.45`) | `62` | `642.69` | **`514.83`** (`43.33`) | `-19.9%` |
 | **`citus`** | `72.58` | `1,456.92` (`132.49`) | `6` (of `1,466`; `1,460` comm.) | `292.14` | **`18.84`** (`863.51`) | **`-93.6%`** |
 | **`yugabyte`** | `115.72` | `2,315.19` (`90.78`) | **`1`** (of `2,326`; `2,325` comm.) | `172.04` | **`6.85`** (`2,984.07`) | **`-96.0%`** |
-| **`cockroach`** | `44.84` | `1,531.47` (`502.20`) | **`685`** (of `1,587`; `902` comm.) | `145.25` | **`10.06`** (`2,930.54`) | **`-93.1%`** |
+| **`cockroach`** | `102.99` | `3,677.03` (`204.11`) | **`1,715`** (of `3,782`; `2,067` comm.) | `145.25` | **`10.06`** (`2,930.54`) | **`-93.1%`** |
 
 ### Two Critical Production Realities Exposed by Suites E & F
 
-1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2. By contrast, stock `sysbench` lacks `40001` retries and suffered **`685` errors alongside `902` commits (`43.2%` exposure)** at `502.20 ms` `p95`. Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`1` ignored error** (`115.72 TPS`, `2,325` commits).
+1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2. By contrast, stock `sysbench` lacks `40001` retries and suffered **`1,715` errors alongside `2,067` commits (`45.3%` exposure)** at `204.11 ms` `p95`. Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`1` ignored error** (`115.72 TPS`, `2,325` commits).
 2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.6%` (`18.84 TPS`, `avg = 420.52 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
@@ -127,7 +127,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
 | **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `115.72` | `381.18` | `12,080.84` | **`3,098.21`** | `16.05->6.85->3.36` | `83.08->174.11->102.56` |
-| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
+| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `102.99` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 

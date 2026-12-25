@@ -70,11 +70,11 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | **`bucardo` (`#9`)** | 874,65 | 17 548,76 | 9,14 / 11,45 ms | 62 | **514,83** | 15,52 / 43,33 ms | -19,9 % |
 | **`citus` (`#7`)** | 72,58 | 1 456,92 | 110,05 / 132,49 ms | 6 (sur 1 466 ; 1 460 val.) | **18,84** | 420,52 / 863,51 ms | **-93,6 %** |
 | **`yugabyte` (`#5`)** | 115,72 | 2 315,19 | 68,96 / 90,78 ms | **1** (sur 2 326 ; 2 325 val.) | **6,85** | 1 131,76 / 2 984,07 ms | **-96,0 %** |
-| **`cockroach` (`#6`)** | 44,84 | 1 531,47 | 177,91 / 502,20 ms | **685** (sur 1 587 ; 902 val.) | **10,06** | 715,77 / 2 930,54 ms | **-93,1 %** (14 retries) |
+| **`cockroach` (`#6`)** | 102,99 | 3 677,03 | 77,53 / 204,11 ms | **1 715** (sur 3 782 ; 2 067 val.) | **10,06** | 715,77 / 2 930,54 ms | **-93,1 %** (14 retries) |
 
 ### Analyse de l'effondrement WAN et du comportement `sysbench`
 1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 172,04 -> **6,85 TPS**, `-96,0 %`, `p95` `2,98 s`). `cockroach` tombe à **10,06 TPS** (`p95` `2,93 s`), `citus` à **18,84 TPS** (`p95` `863,51 ms`) et `pg17-sync-streaming` à **60,05 TPS**. À l'opposé, les architectures **PA/EL** (`pg17-logical` 755,98 TPS, `pgedge` 713,82 TPS, `pg-birep` 617,50 TPS, `bucardo` 514,83 TPS) conservent une latence locale sous 16 ms.
-2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB. À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **685 erreurs** (`tx_failed`), limitant le débit à 44,84 TPS (`p95` `502,20 ms`). Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **1 seule erreur ignorée** (`2 325` val.), au prix d'une latence moyenne de 68,96 ms.
+2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB. À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **1 715 erreurs** (`tx_failed`), limitant le débit à 102,99 TPS (`p95` `204,11 ms`). Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **1 seule erreur ignorée** (`2 325` val.), au prix d'une latence moyenne de 68,96 ms.
 3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers. Ce coût d'orchestration limite le débit local à 292,14 TPS (`A`) et 72,58 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
 
 ---
@@ -120,7 +120,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
 | **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `381,18` | `12 080,84` | **`3 098,21`** | `16,05->6,85->3,36` | `83,08->174,11->102,56` |
-| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `371,27` (`0`) | `9 187,31` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
+| **`cockroach`** (`Pebble Raft`) | `145,25` | `143,35` | `139,50` (`0`) | `371,27` (`0`) | `9 187,31` | `102,99` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 

@@ -101,17 +101,17 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
             raw = doc.read_text(encoding="utf-8")
             norm = _norm(raw)
             rel_d = BASE.rel_path(doc)
-            if rs(r"\b685\s*\(?\s*(?:of|sur)\s*902\b", norm, re.I):
-                e.append(f"{rel_d}: stale 685 of 902 denominator")
+            if rs(r"\b(?:685\s*\(?\s*(?:of|sur)\s*902|1,?715\s*\(?\s*(?:of|sur)\s*2,?067)\b", norm, re.I):
+                e.append(f"{rel_d}: stale cockroach failed/committed denominator")
             for topo, tps in anchors:
                 if not PARITY.has_csv_number(norm, tps):
                     e.append(f"{rel_d}: missing headline TPS {topo}={tps}")
             if doc != ROOT / "README.fr.md":
-                for num in ("685", "1587"):
+                for num in ("1715", "3782"):
                     if not PARITY.has_csv_number(norm, num):
                         e.append(f"{rel_d}: missing cockroach Suite E {num}")
             if doc in (c06_en, c06_fr):
-                for num in ("902", "6", "1466", "2325"):
+                for num in ("2067", "6", "1466", "2325"):
                     if not PARITY.has_csv_number(norm, num):
                         e.append(f"{rel_d}: missing Suite E denominator/count {num}")
         self.assertEqual(e, [], "\n".join(e))
