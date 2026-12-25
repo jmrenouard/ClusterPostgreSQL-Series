@@ -4,7 +4,7 @@
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
 **Copyright:** Copyright (c) 2026 Jean-Marie Renouard  
 **License:** MIT License  
-**Links:** [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md)
+**Links:** [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md)
 
 ---
 
@@ -113,4 +113,4 @@ All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness
 
 ---
 
-**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md)
+**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md)
