@@ -51,14 +51,14 @@ All `pgbench` runs use `-n -r --max-tries=100 --failures-detailed -l` to count c
 | **`B2_overlap_rw`** | Full overlapping keyspace on `2` writers | `8` (`2x4`, `-j 2`) | `15–20 s` | `32.36` (`yt-cluster`, `0` drift) to `1,244.22 TPS` (`pg18-birep`, `+25,929`) |
 | **`C_multinode_ro`** | `pgbench -S` Select-Only lookups | `16` (`2x8`/`1x16`) | `15–20 s` | `9,187.31` (`cockroach`) to `49,675.45 TPS` (`pg19-standalone`) |
 | **`D_hot_conflict`** | `50` hot rows (`aid 1..50`, `delta 1..100`) | `8` (`2x4`/`1x8`) | `12–15 s` | `50.69` (`yt-cluster`, `0` drift) to `2,945.63 TPS`, CRDT `2,050.63` (`0` drift) |
-| **`G_conc_c1..c32`** | Concurrency sweep ($c \in \{1, 4, 8, 16, 32\}$) | `1..32` | `8 s` | `17.37` (`yt-async c=32`) to `827.24 TPS` (`pgedge`, `pg18-standalone` `823.41`) |
+| **`G_conc_c1..c32`** | Concurrency sweep ($c \in \{1, 4, 8, 16, 32\}$) | `1..32` | `8 s` | `17.37` (`yt-async c=32`) to `918.44 TPS` (`pg18-standalone c=8`, `c=32`: `827.24` `pgedge`, `823.41` `pg18-standalone`) |
 | **`H_append_only_insert`** | Pure `INSERT INTO bench_append_events` | `8` (`2x4`/`1x8`) | `12 s` | `58.07` (`yt-cluster`) to `3,635.17 TPS` (`pg18-logical`), `yb=3,098.21` |
 
 ### 3.2 `sysbench` OLTP Suites (`E1–E4`, `--db-driver=pgsql`)
 
 Cross-validation runs `sysbench --db-driver=pgsql --tables=4 --table-size=10000` across four Lua workloads: **`E_sysbench_oltp_rw`** (`oltp_read_write`, `8` threads, `15–20 s`), **`E2_sysbench_oltp_ro`** (`oltp_read_only`, `8` threads, `12 s`), **`E3_sysbench_oltp_wo`** (`oltp_write_only`, `8` threads, `12 s`), and **`E4_sysbench_point_select`** (`oltp_point_select`, `16` threads, `12 s`).
 
-- **Critical `40001` & Async `55000` Handling:** Unlike MySQL runs using `--mysql-ignore-errors=all`, stock `sysbench --db-driver=pgsql` lacks `SQLSTATE 40001` retry loops (`1,715` errors alongside `2,067` commits on CockroachDB `E`, vs `1` error on YugabyteDB `READ COMMITTED` `115.72 TPS`). On unpatched `yt-cluster*`, shared `sbtest` tables triggered `SQLSTATE 0A000` on `E` and `E3` (`28.45 TPS` `async` `E3`). Point-select (`E4`) peaked at **`137,984.61 TPS`** (`0.12 ms` avg) on `pg18-logical` and **`134,188.19 TPS`** on `pg19-async-streaming` vs `9,731–15,496 TPS` on distributed engines.
+- **Critical `40001` & Async `55000` Handling:** Unlike MySQL runs using `--mysql-ignore-errors=all`, stock `sysbench --db-driver=pgsql` lacks `SQLSTATE 40001` retry loops (`1,715` errors alongside `2,067` commits on CockroachDB `E`, vs `1` error on YugabyteDB `READ COMMITTED` `115.72 TPS`). On unpatched `yt-cluster*`, `sysbench` `SAVEPOINT` rollbacks triggered `SQLSTATE 0A000` on `E` and sync `E3` (`28.45 TPS` async `E3` after isolated `prep_sb()` avoided `55000` `recon` locks). Point-select (`E4`) peaked at **`137,984.61 TPS`** (`0.12 ms` avg) on `pg18-logical` and **`134,188.19 TPS`** on `pg19-async-streaming` vs `9,731–15,496 TPS` on distributed engines.
 
 ### 3.3 WAN Latency Injection (`F_wan_netem_10ms / 25ms / 50ms`)
 
