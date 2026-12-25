@@ -69,7 +69,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Zero-Extension Native Active-Active:** Uses core `postgres:17` `pgoutput` (`origin = none`), maintaining full extension and OS portability (`L6`). | **Guaranteed Divergence on Shared Keys (`L3`, `B2`, `D`):** `+100/-30` diverged (`n1=970.00` vs `n2=1100.00`, exp `1070.00`); `D_hot_conflict` drifted `-71,063` (`851810` vs `851747`); `B2` drifted `-4,567`. |
-| **WAN-Resilient Local Throughput:** `875.91 TPS` (`A`), `824.04 TPS` at `25ms` WAN (`-5.9%`), `53,072.52 TPS` (`C`), `65,881 rows/s` (`T11`), `1.47 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
+| **WAN-Resilient Local Throughput:** `875.91 TPS` (`A`), `824.04 TPS` at `25ms` WAN (`-5.9%`), `53,072.52 TPS` (`C`), `61,788 rows/s` (`T11`), `0.81 ms` p50 lag (`T15`). | **Silent Apply Halt (`23505`):** Concurrent `UNIQUE(email)` or `SERIAL` inserts increment `apply_error_count` (`0->1->2`) and freeze replication until `SKIP (lsn=...)` (`L1`, `L4`). |
 | **Disjoint Workload Convergence:** `0` drift on `B1_disjoint_rw` (`820.09 TPS`), `E` (`1,105.32 TPS`), and `H_append_only_insert` (`627.13 TPS`). | **Keyless DML (`55000`), No Auto-DDL (`L2`/`L5`) & Seq Trap (`T18`):** `ALTER TABLE` does not replicate; `T12` `DELETE` won silently (`DELETED/DELETED`); `T18` seq `1\|false` -> `23505`. |
 | **Clean Peer Outage Catchup (`L7`/`T16`):** `node1` remained writable during `node2` outage (`54,432 B` WAL retained; `5/5` catchup; `20/20` SIGKILL RPO=0). | **No Quorum / Slot Bloat (`L7`/`L8`):** Long outages risk unbounded WAL retention without `max_slot_wal_keep_size` and `idle_in_transaction` timeouts. |
 
@@ -123,13 +123,13 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `L6` PG Features | `EXPECTED_LIMITATION: advisory_lock & LISTEN/NOTIFY node-local; TEMP session-local` |
 | `L7` Node Outage | `PASS: node1 writable; slot active=false WAL retained=54432B; caught up 5/5` |
 | `L8` Quorum Loss | `N/A: AP async continues without quorum` |
-| `T11` Bulk 10k | `PASS: 65881 rows/s (152ms); peer_catchup=336.3ms` |
+| `T11` Bulk 10k | `PASS: 61788 rows/s (162ms); peer_catchup=281.3ms` |
 | `T12` Upd vs Del | `EXPECTED_LIMITATION: DELETE won silently n1=DELETED n2=DELETED` |
 | `T13` FK Race | `PASS: 10/10 immediate cross-node child inserts consistent (0 FK errors)` |
 | `T14` Rich MD5 | `PASS: 2/2 identical md5=00493e3a (BYTEA=65536B JSONB/NULL/TS/UTF8)` |
-| `T15` Vis. Lag | `p50=1.47ms p95=2.28ms max=2.31ms (n=30)` |
+| `T15` Vis. Lag | `p50=0.81ms p95=1.08ms max=1.31ms (n=30)` |
 | `T16` SIGKILL RPO | `PASS: peer_surv=20/20 RPO=0 peer_write_OK; post_restart=21/21` |
-| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(122ms); post_commit_vis=201ms (ok=True)` |
+| `T17` Long Open TX | `PASS: NO_DIRTY_READ; side_tx_unblocked(95ms); post_commit_vis=93ms (ok=True)` |
 | `T18` Seq Sync (50) | `EXPECTED_LIMITATION: peer seq stuck at 1\|false -> insert hit SQLSTATE 23505` |
 | **Verified SQLSTATEs** | `L1–L8: 23505;55000` \| `T11–T18: 23505` |
 
