@@ -81,7 +81,7 @@ $$
 **Why `pglogical 2` Is Not Live-Benchmarked:** The Docker PoC (`env/multi-db-docker-env/`) targets **PostgreSQL 17**. On PG 17, `pglogical 2` is in maintenance mode and superseded across every role:
 1. **Uni-directional & upgrade role:** Native PG 17 `pgoutput` (`#16 pg17-logical`) replaces this role. It includes `WHERE` filters, column lists, `pg_createsubscriber`, and `failover=true` slots without external extensions.
 2. **Zero-extension bidirectional role:** Replaced by native PG 16+ `origin = none` (`#1 pg-birep`).
-3. **Extension-enhanced multi-master role:** Replaced by its direct open-source fork **`#2 pgEdge / Spock 5`** (`pgedge` / `pgedge-delta-apply`), which adds `spock.delta_apply` CRDTs (`0` drift vs `-278,698` in Suite D), `snowflake` 64-bit IDs, and automatic DDL replication.
+3. **Extension-enhanced multi-master role:** Replaced by its direct open-source fork **`#2 pgEdge / Spock 5`** (`pgedge` / `pgedge-delta-apply`), which adds `spock.delta_apply` CRDTs (`0` drift vs `-247,809` in Suite D), `snowflake` 64-bit IDs, and automatic DDL replication.
 
 `pglogical 2` shares the same PG 17 heap, `wal_level = logical`, and `track_commit_timestamp = on` engine. Therefore, its behavior maps directly onto the live Tier 3/4 baselines below:
 
@@ -89,10 +89,10 @@ $$
 | :--- | :--- | :--- | :--- | :--- |
 | **PG Version Span** | `PG 9.4–16/17` (upgrade bridge) | `PG 10–18` (`17.11` in PoC) | `PG 16–18` (`17.11` in PoC) | `PG 15–17` (`17.12`, Spock `5.0.14`) |
 | **Conflict Handling** | `error` / `apply_remote` / `keep_local` / `LWW` / `FUW` | Apply halt (`23505` / `55000`) | Apply halt (`23505`, `L1`/`L4`) | `LWW` + `transdiscard` \| **`spock.delta_apply` CRDT** |
-| **CRDT Lost-Update Fix** | None (shares LWW drift risk) | Single writer (`0` drift) | None (`-71,063` drift in `D`) | **`0` drift in `D` (`1,837.64 TPS`)** |
+| **CRDT Lost-Update Fix** | None (shares LWW drift risk) | Single writer (`0` drift) | None (`-107,336` drift in `D`) | **`0` drift in `D` (`2,050.63 TPS`)** |
 | **DDL Replication** | Manual `replicate_ddl_command()` | None (`L5` fails `ALTER TABLE`) | None (`L5` fails `ALTER TABLE`) | **Automatic (`enable_ddl_replication=on`)** |
 | **Time-Delayed Replica** | Native `apply_delay` parameter | PG 16+ `min_apply_delay` | PG 16+ `min_apply_delay` | PG 16+ `min_apply_delay` |
-| **Reference Empirical Anchor** | Not benchmarked (maintenance) | `532.38 TPS` (`A`), `1.68 ms` lag (`T15`) | `875.91 TPS` (`A`), `1.47 ms` lag (`T15`) | `556.06 TPS` (`A`), `1.16 ms` lag (`T15`) |
+| **Reference Empirical Anchor** | Not benchmarked (maintenance) | `687.72 TPS` (`A`), `0.91 ms` lag (`T15`) | `695.30 TPS` (`A`), `0.81 ms` lag (`T15`) | `665.73 TPS` (`A`), `0.85 ms` lag (`T15`) |
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
