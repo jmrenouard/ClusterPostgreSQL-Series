@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **Cross-Version & Cross-OS Upgrades:** Bridges `PG 15 -> 17 -> 18` and differing CPU/OS/`glibc` with near-zero cutover downtime. | **Sequence Non-Sync Trap (`L1`/`T18`):** `sub_seq` stays `1\|false` after `50` publisher inserts (`pub=50\|true`), immediately hitting `SQLSTATE 23505` on promotion without `setval()`. |
 | **Granular Filtering & Writable Target:** Supports `WHERE` row filters, column projections, and writable local analytics/reporting tables on subscriber. | **Keyless DML (`55000`) & No Auto-DDL (`L2`/`L5`):** `UPDATE`/`DELETE` fails (`55000`) without PK/`REPLICA IDENTITY FULL`; `ALTER TABLE ADD COLUMN` halts apply if missing on subscriber. |
-| **WAN-Resilient Async Commits:** `755.98 TPS` at `25ms` WAN (`+9.9%` vs `A_single_rw` `687.72`); `35,414.57 TPS` on `C_multinode_ro` and `146,564.77 TPS` on `E4`. | **Silent Divergence & Apply Halt (`L3`/`L4`/`T12`):** Local subscriber writes diverge silently or halt the apply worker (`errors 0->2`, `23505`); missing-row `UPDATE` diverges (`T12`). |
+| **WAN-Resilient Async Commits:** `755.98 TPS` at `25ms` WAN (`+9.9%` vs `A_single_rw` `687.72`); `35,414.57 TPS` on `C_multinode_ro` and `107,316.38 TPS` on `E4`. | **Silent Divergence & Apply Halt (`L3`/`L4`/`T12`):** Local subscriber writes diverge silently or halt the apply worker (`errors 0->2`, `23505`); missing-row `UPDATE` diverges (`T12`). |
 | **No `pg_largeobject` / Extension Lock:** Preserves all publisher extensions (`L6`); `TRUNCATE` propagates cleanly (`L5`). | **Logical Slot WAL Retention (`L7`):** Offline subscriber retained `27,320 B` in `sub_logical` (unbounded in prod without `max_slot_wal_keep_size`). |
 
 ---
@@ -90,10 +90,10 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only
 | `C_multinode_ro` | 16 / 20s | 35414.57 | N/A | 0.425 / 0.225 / 0.738 | 707307 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 2339.61 | N/A | 3.392 / 2.206 / 5.109 | 35150 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 858.97 | 17239.6 | 9.31 / 0 / 10.65 | 17189 (67) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 1806.08 | 28897.23 | 4.42 / 0 / 5.77 | 21690 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 801.11 | 4830.94 | 9.97 / 0 / 21.5 | 9627 (73) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 146564.77 | 146564.77 | 0.11 / 0 / 0.27 | 1760391 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 1901.2 | N/A | 4.181 / 3.298 / 8.348 | 22778 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 1694.81 | 27116.97 | 4.72 / 0 / 5.57 | 20349 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 1859.22 | 11230.77 | 4.3 / 0 / 5.88 | 22323 (227) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 107316.38 | 107316.38 | 0.15 / 0 / 0.35 | 1288991 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 2971.58 | N/A | 2.671 / 2.546 / 3.528 | 35608 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `F_wan_netem_25ms` | 8 / 15s | 755.98 | N/A | 10.565 / 10.08 / 26.204 | 11335 (0) | 0 | `PASS_NETEM_25MS` |
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
