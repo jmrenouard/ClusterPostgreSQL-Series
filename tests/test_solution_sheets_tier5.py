@@ -111,7 +111,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
                     if not PARITY.has_csv_number(norm, num):
                         e.append(f"{rel_d}: missing cockroach Suite E {num}")
             if doc in (c06_en, c06_fr):
-                for num in ("902", "9", "3806", "2574"):
+                for num in ("902", "6", "1466", "2574"):
                     if not PARITY.has_csv_number(norm, num):
                         e.append(f"{rel_d}: missing Suite E denominator/count {num}")
         self.assertEqual(e, [], "\n".join(e))
