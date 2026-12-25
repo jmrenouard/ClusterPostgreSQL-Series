@@ -41,7 +41,7 @@ flowchart TB
     N1 <-->|"Multi-Raft 64 MiB + HLC + 2PC"| N3
 ```
 
-En `V5`, `haproxy_cockroach` (`:15480`) sert `A`/`E*`/`F*`/`G*`, tandis que `B1`–`D` et `H` ciblent `crdb_node1`/`node2` (`V2` sans HAProxy, `node3` au quorum Raft, `conv_chk` vérifie les 3).
+En `V5`, `:15480` (`haproxy_cockroach`) sert `A`/`E*`/`G*`, `F*` cible `crdb_node1`, et `B1`–`D`/`H` ciblent `crdb_node1`/`node2` (`V2` sans HAProxy, `node3` en quorum, `conv_chk` vérifie les 3).
 
 ---
 
