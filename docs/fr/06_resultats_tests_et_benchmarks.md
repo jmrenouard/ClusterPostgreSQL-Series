@@ -17,7 +17,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 | **`pg17-sync-streaming`** | 482,52 / 16,56 ms | 515,60 / 15,49 ms | 489,56 / 16,32 ms | **0** (Sync) | 34 744,97 / 0,44 ms |
 | **`pg17-logical` (`#16`)** | 687,72 / 11,62 ms | 520,57 / 15,34 ms | 546,61 / 14,62 ms | **0** (Logique) | 35 414,57 / 0,43 ms |
 | **`pg-birep` (`#1`)** | 695,30 / 11,49 ms | 903,34 / 8,84 ms | 1 004,79 / 7,95 ms | **+44 992 (Diverge)** | 36 037,71 / 0,42 ms |
-| **`pgedge` LWW (`#2`)** | 665,73 / 12,00 ms | 907,42 / 8,80 ms | 818,65 / 9,76 ms | **-66 328 (Lost Upd.)** | 54 124,99 / 0,27 ms |
+| **`pgedge` LWW (`#2`)** | 665,73 / 12,00 ms | 907,42 / 8,80 ms | 1 017,54 / 7,85 ms | **-41 154 (Lost Upd.)** | 54 124,99 / 0,27 ms |
 | **`bucardo` (`#9`)** | 735,38 / 10,86 ms | 1 078,90 / 7,40 ms | 1 267,77 / 6,30 ms | **+123 679 (Lost Upd.)** | 53 731,92 / 0,27 ms |
 | **`citus` (`#7`)** | 309,04 / 25,85 ms | 265,29 / 30,12 ms | 312,98 / 25,53 ms | **0** (Converge) | 21 324,70 / 0,72 ms |
 | **`yugabyte` (`#5`)** | 173,64 / 45,88 ms | 194,75 / 41,04 ms | 170,19 / 46,96 ms | **0** (Converge) | 17 150,58 / 0,92 ms |
@@ -26,7 +26,7 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 *Désambiguïsation des ID : `#16` (`N3`) désigne `pg17-logical` (le fichier historique `results/functional_limits_matrix.csv` mentionne `#14 Baseline`), tandis que `#14` est réservé aux systèmes historiques à triggers (`Slony-I / Londiste / RubyRep`).*
 
 ### Enseignements majeurs des suites A à C
-1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `bucardo` (1 267,77 TPS) et `pg-birep` (1 004,79 TPS) affichent les débits bruts les plus élevés sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `+123 679` (`acc=786206` vs `exp_delta=662527`), `pgedge` LWW de `-66 328` (`-144853` vs `-78525`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
+1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `bucardo` (1 267,77 TPS) et `pg-birep` (1 004,79 TPS) affichent les débits bruts les plus élevés sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `+123 679` (`acc=786206` vs `exp_delta=662527`), `pgedge` LWW de `-41 154` (`1061503` vs `1102657`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
 2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 44 (`A`), 87 (`B1`) et 96 (`B2`) ré-essais `SQLSTATE 40001`.
 3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 34 745 TPS en lecture seule (`C`).
 
@@ -118,7 +118,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`yt-cluster`** (`cc=half`) | `20,63` | `36,14` | `10,69` (`0`) | `67,76` (`0`) | `48 787,74` | `28,48` | `26,43` | `165 472,75` | `110,53` | `4,81->2,25->1,41` | `28,07->27,47->4,60` |
 | **`yt-cluster-async`** (`nodes>=0`) | **`41,45`** | **`88,19`** | **`55,03`** (`0`) | **`163,01`** (`0`) | `40 774,49` | **`124,05`** | **`133,55`** | **`177 442,88`** | **`224,93`** | `8,47->4,78->2,90` | `53,94->91,68->44,20` |
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
-| **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `818,65` (`-66 328`) | `2 280,11` (**`-278 698`**) | **`54 124,99`** | `888,56` | `1 279,51` | `140 124,63` | `2 206,60` | `644,63->646,77->687,00` | `312,94->616,09->575,54` |
+| **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `2 280,11` (**`-278 698`**) | **`54 124,99`** | `888,56` | `1 279,51` | `140 124,63` | `2 206,60` | `644,63->646,77->687,00` | `312,94->616,09->575,54` |
 | **`yugabyte`** (`DocDB Raft`) | `173,64` | `194,75` | `170,19` (`0`) | `832,65` (`0`) | `17 150,58` | `128,24` | `360,02` | `11 557,45` | **`2 987,24`** | `15,38->5,78->3,06` | `68,14->111,55->99,49` |
 | **`cockroach`** (`Pebble Raft`) | `42,08` | `60,35` | `74,17` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
