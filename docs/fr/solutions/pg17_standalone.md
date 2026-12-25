@@ -22,7 +22,7 @@
 
 **PostgreSQL 17 Standalone** (`pg17-standalone`) est un serveur relationnel mono-instance dépourvu de standby physique, d'abonné logique, de coordinateur externe ou de consensus par quorum. Dans cette étude, il sert de **ligne de base empirique sans réplication** pour l'ensemble des comparatifs multi-nœuds.
 
-En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne. Les pénalités de réplication sur la Suite A partent de cette référence (`-38,8 %` en streaming synchrone LAN à `482.52 TPS`). En synchrone WAN `25 ms` (`57.0 TPS`), le débit chute de `-92,8 %` vs standalone (`788.23 TPS`, soit `-88,2 %` vs LAN).
+En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne. Les pénalités de réplication sur la Suite A partent de cette référence (`-38,8 %` en streaming synchrone LAN à `482.52 TPS`). En synchrone WAN `25 ms` (`60.05 TPS`), le débit chute de `-92,4 %` vs standalone (`788.23 TPS`, soit `-87,6 %` vs LAN).
 
 ---
 
