@@ -101,15 +101,15 @@ Dans notre base empirique (`results/benchmark_summary.csv`, `results/functional_
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Google Cloud Spanner & AlloyDB (#13)** | `Partial (PGAdapter only; engine proprietary)` -- `Proprietary (Managed Cloud)` | N/A (Propriétaire) | N/A / N/A / N/A | N/A / N/A | N/A / N/A | N/A / Proprietary | N/A / N/A |
-| **Cloud Spanner PGAdapter (#13a)** | `Partial (Proxy only)` -- `Primary (Client Proxy; Engine Proprietary)` | [`GoogleCloudPlatform/pgadapter`](https://github.com/GoogleCloudPlatform/pgadapter) (`Org / 1545`) | 94 / 36 / 26 | 4040 / 934 | 22 / 74 | Java / `Apache-2.0` | `v0.56.4` / `2026-11-20T11:30:29Z` |
+| **Cloud Spanner PGAdapter (#13a)** | `Partial (Proxy only)` -- `Primary (Client Proxy; Engine Proprietary)` | [`GoogleCloudPlatform/pgadapter`](https://github.com/GoogleCloudPlatform/pgadapter) (`Org / 1562`) | 95 / 37 / 26 | 4179 / 1036 | 22 / 78 | Java / `Apache-2.0` | `v0.57.3` / `2026-12-24T15:02:28Z` |
 
-- **Niveau de maintenance :** **Fermé / Cloud Managé (+ Proxy OSS)** -- Les moteurs Spanner et AlloyDB sont fermés (`N/A`). Le proxy OSS `GoogleCloudPlatform/pgadapter` totalise `934` commits/12m (`4 040` total, `22` contributeurs, `94` stars, `74` issues).
-- **Fraîcheur / Actualité :** **Moteur opaque + Proxy actif** -- Le push moteur est `N/A`. PGAdapter a reçu un push le `2026-11-20T11:30:29Z` (`934` commits/12m, tag `v0.56.4`).
+- **Niveau de maintenance :** **Fermé / Cloud Managé (+ Proxy OSS)** -- Les moteurs Spanner et AlloyDB sont fermés (`N/A`). Le proxy OSS `GoogleCloudPlatform/pgadapter` totalise `1 036` commits/12m (`4 179` total, `22` contributeurs, `95` stars, `78` issues).
+- **Fraîcheur / Actualité :** **Moteur opaque + Proxy actif** -- Le push moteur est `N/A`. PGAdapter a reçu un push le `2026-12-24T15:02:28Z` (`1 036` commits/12m, tag `v0.57.3`).
 - **Maintenabilité opérationnelle :** **Verrouillage éditeur** -- Dépend des services managés GCP Spanner/AlloyDB (ou licence `AlloyDB Omni`), du sidecar `PGAdapter` et des limites du dialecte Spanner.
 
 ---
