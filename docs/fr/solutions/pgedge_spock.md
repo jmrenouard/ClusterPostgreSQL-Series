@@ -74,8 +74,8 @@ $$
 | :--- | :--- |
 | **CRDT à dérive nulle (`pgedge-delta-apply`) :** Supprime `-247809` (`16,4 %`) de perte sur `D_hot_conflict` (`2050.63 TPS`, dérive `0` x3) et converge `L3` (`1070.00` x3). | **Pertes LWW & `transdiscard` (`B2`/`D`/`L4`) :** LWW perd `-41154` (`B2`) et `-247809` (`D`) ; `L4` écrit `23505` dans `spock.exception_log=1` et diverge (`n1=u1` vs `n2=u2`). |
 | **Maillage résilient WAN & Auto-DDL :** Stable à `10/25/50 ms` WAN (`765.71`/`713.82`/`641.94 TPS`), `T15` `p50=0.85 ms`, `T13` FK `10/10`, `L5` auto-DDL + `TRUNCATE`. | **DML sans PK (`L2`) & `SQL_ASCII` (`T14`) :** Tables sans PK en `default_insert_only` (`UPDATE`/`DELETE` non répliqués) ; `SQL_ASCII` UBI lève `54000` sur `chr(20013)`. |
-| **IDs globaux & reprise panne :** `snowflake.nextval` évite `T18` `23505` ; `L7` retient `309560 B` WAL (`5/5`) ; `T16` SIGKILL garde `20/20` RPO=0 (`21/21` post-redémarrage). | **`output_plugin_libraries` & `lolor` absent :** UBI omet `spock_output` (`42501`) ; `lolor` absent du PoC ; `ignored errors` `sysbench` (`81` `E`/`160` `E3`) = bruit Lua standalone (`103` `E`/`192` `E3`). |
-| **Débit lecture/insertion :** `40672.59 TPS` (`C`), `140124.63 TPS` (`E4`), `2206.6 TPS` (`H` x3) et `81118 rows/s` (`T11`, `519.3 ms` rattrapage). | **Verrous locaux & zéro quorum (`L6`/`L8`) :** `advisory_lock`/`LISTEN` locaux, `TEMP` local ; `transdiscard` masque la divergence sans suivi de `spock.exception_log`. |
+| **IDs globaux & reprise panne :** `snowflake.nextval` évite `T18` `23505` ; `L7` retient `309560 B` WAL (`5/5`) ; `T16` SIGKILL garde `20/20` RPO=0 (`21/21` post-redémarrage). | **`output_plugin_libraries` & `lolor` absent :** UBI omet `spock_output` (`42501`) ; `lolor` absent du PoC ; `ignored errors` `sysbench` (`81` `E`/`217` `E3`) = bruit Lua standalone (`103` `E`/`267` `E3`). |
+| **Débit lecture/insertion :** `40672.59 TPS` (`C`), `120460.48 TPS` (`E4`), `2084.29 TPS` (`H` x3) et `81118 rows/s` (`T11`, `519.3 ms` rattrapage). | **Verrous locaux & zéro quorum (`L6`/`L8`) :** `advisory_lock`/`LISTEN` locaux, `TEMP` local ; `transdiscard` masque la divergence sans suivi de `spock.exception_log`. |
 
 ---
 
@@ -94,10 +94,10 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour 
 | `D_hot_conflict` *(LWW)* | 8 / 15s | 1989.65 | N/A | 4.001 / 4.295 / 6.045 | 29808 (0) | -247809 | `EXPECTED_LIMITATION_LOST_UPDATE` |
 | `D_hot_conflict` *(`pgedge-delta-apply`)* | 8 / 15s | 2050.63 | N/A | 3.882 / 3.33 / 5.711 | 30728 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 961.57 | 19304.29 | 8.31 / 0 / 10.09 | 19240 (81) | 0 | `PASS` |
-| `E2_sysbench_oltp_ro` | 8 / 12s | 1754.57 | 28073.19 | 4.55 / 0 / 6.09 | 21068 (0) | 0 | `PASS` |
-| `E3_sysbench_oltp_wo` | 8 / 12s | 1279.51 | 7729.6 | 6.24 / 0 / 7.7 | 15492 (160) | 0 | `PASS` |
-| `E4_sysbench_point_select` | 16 / 12s | 140124.63 | 140124.63 | 0.11 / 0 / 0.28 | 1682576 (0) | 0 | `PASS` |
-| `H_append_only_insert` | 8 / 12s | 2206.6 | N/A | 3.607 / 1.848 / 5.074 | 26449 (0) | 0 | `PASS_CONVERGED` |
+| `E2_sysbench_oltp_ro` | 8 / 12s | 1473.77 | 23580.34 | 5.42 / 0 / 6.43 | 17697 (0) | 0 | `PASS` |
+| `E3_sysbench_oltp_wo` | 8 / 12s | 1626.68 | 9832.29 | 4.91 / 0 / 6.55 | 19528 (217) | 0 | `PASS` |
+| `E4_sysbench_point_select` | 16 / 12s | 120460.48 | 120460.48 | 0.13 / 0 / 0.3 | 1446677 (0) | 0 | `PASS` |
+| `H_append_only_insert` | 8 / 12s | 2084.29 | N/A | 3.828 / 5.254 / 4.752 | 24980 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 713.82 | N/A | 11.191 / 10.416 / 26.803 | 10694 (0) | 0 | `PASS_NETEM_25MS` |
 
 *(Détails dérive : `B2` `exp=1102657`, `n1/n2/n3=1061503`. `D` LWW `exp=1507909`, `n1/n2/n3=1260100`. `D` CRDT `exp=1557577`, `n1/n2/n3=1557577`.)*
