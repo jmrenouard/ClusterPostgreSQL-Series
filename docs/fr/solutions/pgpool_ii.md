@@ -92,14 +92,14 @@ Les profils Streaming vs écriture multi-nœuds de PgPool-II s'ancrent directeme
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **PgPool-II (#11)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`pgpool/pgpool2`](https://github.com/pgpool/pgpool2) (`Org / 8`) | 448 / 102 / 25 | 4627 / 140 | 35 / 89 | C / `NOASSERTION` | `V4_7_3` / `2026-11-18T04:00:10Z` |
+| **PgPool-II (#11)** | `Yes (Mirror)` -- `Mirror (canonical: git.postgresql.org)` | [`pgpool/pgpool2`](https://github.com/pgpool/pgpool2) (`Org / 8`) | 449 / 104 / 23 | 4653 / 146 | 35 / 102 | C / `NOASSERTION` | `V4_8_0` / `2026-12-22T10:00:15Z` |
 
-- **Niveau de maintenance :** **Niveau B (Niche)** -- Le miroir `pgpool/pgpool2` enregistre `140` commits/12m (`4 627` total, `35` committeurs miroir selon `APP-007`, `448` stars, `89` issues).
-- **Fraîcheur / Actualité :** **À jour -- Régulier** -- Dernier push `2026-11-18T04:00:10Z`, `140` commits/12m, dernière version `V4_7_3`.
+- **Niveau de maintenance :** **Niveau B (Niche)** -- Le miroir `pgpool/pgpool2` enregistre `146` commits/12m (`4 653` total, `35` committeurs miroir selon `APP-007`, `449` stars, `102` issues).
+- **Fraîcheur / Actualité :** **À jour -- Régulier** -- Dernier push `2026-12-22T10:00:15Z`, `146` commits/12m, dernière version `V4_8_0`.
 - **Maintenabilité opérationnelle :** **Modéré** -- Proxy C régulier (licence Pgpool, SPDX `NOASSERTION`). Utiliser le mode streaming avec Watchdog et proscrire la diffusion SQL.
 
 ---

@@ -102,14 +102,14 @@ Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **YT Cluster Lite (MIT Core) (`#18`)** | `Yes (MIT Core; ytserv dual-licensed)` -- `Primary (MIT leaf/ext; ytserv PolyForm Noncommercial/Commercial)` | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) (`Org / 10`) | 15 / 0 / 1 | 21 / 21 | 2 / 0 | Rust / `MIT` | `v1.21` / `2026-11-20T00:05:13Z` |
+| **YT Cluster Lite (MIT Core) (`#18`)** | `Yes (MIT Core; ytserv dual-licensed)` -- `Primary (MIT leaf/ext; ytserv PolyForm Noncommercial/Commercial)` | [`DBinvent/yt-cluster-lite`](https://github.com/DBinvent/yt-cluster-lite) (`Org / 10`) | 15 / 0 / 1 | 60 / 60 | 2 / 0 | Shell / `MIT` | `v1.21.17` / `2026-12-24T06:07:51Z` |
 
-- **Niveau de maintenance :** **Niveau C (Fragile / Jeune)** -- Dépôt créé le `2026-11-13` (`15` stars, `0` fork, `21` commits total / `21` sur 12m, `0` issue ouverte, `2` contributeurs : auteur unique `vkrinitsyn` + bot).
-- **Fraîcheur / Actualité :** **À jour -- Jeune** -- Dernier push `2026-11-20T00:05:13Z`, `21` commits/12m, dernière version `v1.21`.
+- **Niveau de maintenance :** **Niveau C (Fragile / Jeune)** -- Dépôt créé le `2026-11-13` (`15` stars, `0` fork, `60` commits total / `60` sur 12m, `0` issue ouverte, `2` contributeurs : auteur unique `vkrinitsyn` + bot).
+- **Fraîcheur / Actualité :** **À jour -- Jeune** -- Dernier push `2026-12-24T06:07:51Z`, `60` commits/12m, dernière version `v1.21.17`.
 - **Maintenabilité opérationnelle :** **Risque élevé** -- Extension réversible, mais double licence fermée `ytserv`, bus factor = 1, plafond `20,6-41,5 TPS` et limite `0A000` restreignent l'adoption en production.
 
 ---
