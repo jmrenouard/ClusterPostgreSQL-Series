@@ -91,14 +91,14 @@ All tests ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0`
 | `B1_disjoint_rw` | 8 / 20s | 877.26 | N/A | 9.101 / 5.981 / 17.369 | 17536 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` | 8 / 20s | 770.22 | N/A | 10.371 / 10.785 / 25.802 | 15398 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `C_multinode_ro` | 16 / 20s | 40865.51 | N/A | 0.356 / 0.09 / 0.51 | 815784 (0) | 0 | `PASS` |
-| `D_hot_conflict` | 8 / 15s | 3128.63 | N/A | 2.541 / 0.965 / 3.946 | 46888 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `E_sysbench_oltp_rw` | 8 / 20s | 1129.51 | 22687.48 | 7.05 / 0 / 7.56 | 23387 (112) | 0 | `PASS` |
+| `D_hot_conflict` | 8 / 15s | 2500.76 | N/A | 3.18 / 3.181 / 4.647 | 37473 (0) | 0 | `PASS_SINGLE_PRIMARY` |
+| `E_sysbench_oltp_rw` | 8 / 20s | 1064.38 | 21380.22 | 7.51 / 0 / 8.9 | 21299 (103) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1774.04 | 28384.66 | 4.5 / 0 / 6.09 | 21300 (0) | 0 | `PASS` |
 | `E3_sysbench_oltp_wo` | 8 / 12s | 1784.36 | 10770.03 | 4.48 / 0 / 6.79 | 21424 (192) | 0 | `PASS` |
 | `E4_sysbench_point_select` | 16 / 12s | 143147.96 | 143147.96 | 0.11 / 0 / 0.27 | 1718999 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 3108.22 | N/A | 2.556 / 0.768 / 3.481 | 37246 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 
-*(Sysbench `tx_failed` = `112` in `E`, `192` in `E3` are `ignored errors`. Zero `SQLSTATE` aborts occurred in `pgbench`.)*
+*(Sysbench `tx_failed` = `103` in `E`, `192` in `E3` are `ignored errors`. Zero `SQLSTATE` aborts occurred in `pgbench`.)*
 
 ### Table B — Concurrency Sweep (`results/benchmark_concurrency_sweep.csv`, `8s` RW)
 
