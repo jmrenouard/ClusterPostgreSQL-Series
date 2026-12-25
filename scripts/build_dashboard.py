@@ -192,6 +192,7 @@ def emit_bench_bundles(
     p2 = DASH / "data_bench_2.js"
     p3 = DASH / "data_bench_3.js"
     p18 = DASH / "data_bench_pg18.js"
+    p18_2 = DASH / "data_bench_pg18_2.js"
     p19 = DASH / "data_bench_pg19.js"
     pyt = DASH / "data_bench_yt.js"
 
@@ -202,22 +203,21 @@ def emit_bench_bundles(
     )
     p2_txt = dump_js_chunk("LP_BENCH_ROWS_2", shards[1], "Benchmark shard 2 (build_dashboard.py)")
     p3_txt = dump_js_chunk("LP_BENCH_ROWS_3", shards[2], "Benchmark shard 3 (build_dashboard.py)")
-    p18_txt = dump_js_chunk("LP_BENCH_ROWS_PG18", pg18_rows, "PostgreSQL 18.6 benchmark rows (87 rows)")
+    mid18 = (len(pg18_rows) + 1) // 2
+    p18_p1 = json.dumps(pg18_rows[:mid18], ensure_ascii=True, separators=(",", ":"))
+    p18_txt = "/* PG 18.6 bench part 1/2 (87 rows) */\n" + f"window.LP_BENCH_ROWS_PG18={p18_p1}.concat(window.LP_BENCH_ROWS_PG18_P2||[]);\n"
+    p18_2_txt = dump_js_chunk("LP_BENCH_ROWS_PG18_P2", pg18_rows[mid18:], "PG 18.6 bench part 2/2")
     p19_txt = dump_js_chunk("LP_BENCH_ROWS_PG19", pg19_rows, "PostgreSQL 19.0 benchmark rows (87 rows)")
     yt_mat_json = json.dumps(pack_matrix(yt_matrix), ensure_ascii=True, separators=(",", ":"))
-    pyt_txt = (
-        dump_js_chunk("LP_BENCH_ROWS_YT", yt_rows, "YT Cluster 1.21.23 benchmark & limits bundle")
-        + "\n\n\n\n"
-        + f"window.LP_MATRIX_YT={yt_mat_json};\n"
-    )
+    pyt_txt = dump_js_chunk("LP_BENCH_ROWS_YT", yt_rows, "YT Cluster 1.21.23 benchmark & limits bundle") + "\n\n\n\n" + f"window.LP_MATRIX_YT={yt_mat_json};\n"
 
-    for p, txt in ((p1, p1_txt), (p2, p2_txt), (p3, p3_txt), (p18, p18_txt), (p19, p19_txt), (pyt, pyt_txt)):
+    for p, txt in ((p1, p1_txt), (p2, p2_txt), (p3, p3_txt), (p18, p18_txt), (p18_2, p18_2_txt), (p19, p19_txt), (pyt, pyt_txt)):
         p.write_text(txt, encoding="utf-8", newline="\n")
-    return [p1, p2, p3, p18, p19, pyt]
+    return [p1, p2, p3, p18, p18_2, p19, pyt]
 
 
 def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 6) -> list[pathlib.Path]:
-    """Emit Production-Tuned PG_SCALE=20 benchmark rows across 6 balanced JS shards (< 13.5 KB each)."""
+    """Emit Production-Tuned PG_SCALE=20 rows: 318 non-PG19 in shards 1-4, 87 PG19 in shards 5-6."""
     topos = sorted({str(r[0]) for r in opt_rows})
     suites = sorted({str(r[1]) for r in opt_rows})
     meta = {
@@ -228,19 +228,26 @@ def emit_opt_bundles(opt_rows: list[list[object]], n_shards: int = 6) -> list[pa
         "topology_count": len(topos),
         "suite_count": len(suites),
     }
-    step = max(1, (len(opt_rows) + n_shards - 1) // n_shards)
-    chunks = [opt_rows[i * step : (i + 1) * step] for i in range(n_shards)]
+    non19 = [r for r in opt_rows if not str(r[0]).startswith("pg19-")]
+    pg19 = [r for r in opt_rows if str(r[0]).startswith("pg19-")]
+    if len(non19) >= 220 and pg19 and n_shards == 6:
+        # Keep non-PG19 in shards 1-4 (64/77/89/88) and PG19 in shards 5-6.
+        n1 = min(64, max(1, (len(non19) + 4) // 5))
+        n2 = min(77, max(1, (len(non19) - n1) // 3))
+        n3 = (len(non19) - n1 - n2 + 1) // 2
+        mid19 = (len(pg19) + 1) // 2
+        chunks = [non19[:n1], non19[n1 : n1 + n2], non19[n1 + n2 : n1 + n2 + n3], non19[n1 + n2 + n3 :], pg19[:mid19], pg19[mid19:]]
+    else:
+        step = max(1, (len(opt_rows) + n_shards - 1) // n_shards)
+        chunks = [opt_rows[i * step : (i + 1) * step] for i in range(n_shards)]
     out: list[pathlib.Path] = []
     for idx, chunk in enumerate(chunks, 1):
         p = DASH / f"data_bench_opt_{idx}.js"
         arr = json.dumps(chunk, ensure_ascii=True, separators=(",", ":"))
         if idx == 1:
-            txt = (
-                dump_js_chunk("LP_BENCH_OPT_META", meta, f"Production-tuned shard {idx}/{n_shards} (build_dashboard.py)")
-                + f"window.LP_BENCH_OPT_ROWS={arr};\n"
-            )
+            txt = dump_js_chunk("LP_BENCH_OPT_META", meta, f"Opt shard {idx}/{n_shards}") + f"window.LP_BENCH_OPT_ROWS={arr};\n"
         else:
-            txt = f"/* Production-tuned shard {idx}/{n_shards} (build_dashboard.py) */\nwindow.LP_BENCH_OPT_ROWS=(window.LP_BENCH_OPT_ROWS||[]).concat({arr});\n"
+            txt = f"/* Opt shard {idx}/{n_shards} */\nwindow.LP_BENCH_OPT_ROWS=(window.LP_BENCH_OPT_ROWS||[]).concat({arr});\n"
         p.write_text(txt, encoding="utf-8", newline="\n")
         out.append(p)
     return out
@@ -263,15 +270,26 @@ def emit_matrix_and_pop_bundles(
     pg19_rows: list[dict[str, str]],
     pop_rows: list[dict[str, str]],
 ) -> list[pathlib.Path]:
-    """Emit L1-L8, T11-T18, PG 18.6, PG 19.0 matrix, and GitHub ecosystem popularity bundles."""
+    """Emit L1-L8, T11-T18, PG 18.6, PG 19.0 matrix, and popularity bundles."""
+    p18_pack = pack_matrix(pg18_rows)
+    p18_p1 = json.dumps({"cols": p18_pack["cols"], "rows": p18_pack["rows"][:3]}, ensure_ascii=True, separators=(",", ":"))
+    p18_p2 = {"cols": p18_pack["cols"], "rows": p18_pack["rows"][3:]}
+    p18_1 = DASH / "data_matrix_pg18.js"
+    p18_1.write_text(
+        "/* PG 18.6 matrix part 1/2 */\n"
+        + f"window.LP_MATRIX_PG18=(function(m){{m.rows=m.rows.concat((window.LP_MATRIX_PG18_P2&&window.LP_MATRIX_PG18_P2.rows)||[]);return m;}})({p18_p1});\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    p18_2 = DASH / "data_matrix_pg18_2.js"
+    p18_2.write_text(dump_js_chunk("LP_MATRIX_PG18_P2", p18_p2, "PG 18.6 matrix part 2/2"), encoding="utf-8", newline="\n")
     specs = (
         (DASH / "data_matrix.js", "LP_MATRIX_CORE", pack_matrix(core_rows), "Functional limits matrix (L1-L8)"),
         (DASH / "data_matrix_ext.js", "LP_MATRIX_EXT", pack_matrix(ext_rows), "Extended resilience matrix (T11-T18)"),
-        (DASH / "data_matrix_pg18.js", "LP_MATRIX_PG18", pack_matrix(pg18_rows), "PostgreSQL 18.6 capabilities & limits matrix"),
         (DASH / "data_matrix_pg19.js", "LP_MATRIX_PG19", pack_matrix(pg19_rows), "PostgreSQL 19.0 capabilities & limits matrix"),
         (DASH / "data_popularity.js", "LP_POPULARITY", pack_matrix(pop_rows, POP_NUM_COLS), "GitHub ecosystem popularity & vitality telemetry"),
     )
-    out: list[pathlib.Path] = []
+    out: list[pathlib.Path] = [p18_1, p18_2]
     for path, var, payload, header in specs:
         path.write_text(dump_js_chunk(var, payload, header), encoding="utf-8", newline="\n")
         out.append(path)
