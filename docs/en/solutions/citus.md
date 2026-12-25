@@ -67,7 +67,7 @@ $$
 
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
-| **Fast Colocated & Append Scaling:** Reaches `1,691.45 TPS` (`D`, `0` drift), `2,040.36 TPS` (`H`), `21,324.7 TPS` (`C`), `19,831.34 TPS` (`E4`), and `22,654 rows/s` bulk (`T11`). | **Cross-Shard 2PC & Concurrency Ceiling:** Multi-key TPC-B drops `-62.9%` vs standalone (`292.14` vs `788.23 TPS`); `G_conc` plateaus at `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
+| **Fast Colocated & Append Scaling:** Reaches `1,691.45 TPS` (`D`, `0` drift), `2,040.36 TPS` (`H`), `15,924.95 TPS` (`C`), `19,831.34 TPS` (`E4`), and `22,654 rows/s` bulk (`T11`). | **Cross-Shard 2PC & Concurrency Ceiling:** Multi-key TPC-B drops `-62.9%` vs standalone (`292.14` vs `788.23 TPS`); `G_conc` plateaus at `268.71` (`c=8`) -> `260.76 TPS` (`c=32`, `p95=343.094 ms`). |
 | **100% Core PG 17 Isolation & `0` Drift:** `0` `40001` retries in `A`–`H`, `L3` `READ COMMITTED` serializes (`1100`), `L5` auto-propagates `ALTER TABLE` + `SAVEPOINT`, `T13` FK `10/10`. | **Severe 2PC WAN Collapse (`Suite F`):** Drops `-92.6%` at `25 ms` WAN (`21.67 TPS`, `p95=633.963 ms`) and to `8.84 TPS` at `50 ms` (`p95=1,486.044 ms`). |
 | **Rich PG Compatibility & Single Sequence:** `pg_trgm`, `uuid-ossp`, `TEMP TABLE`, `LISTEN/NOTIFY` & `pg_try_advisory_lock(42)` on coord pass (`L6`); `L1` `1.62 ms`, `T18` `next_id=51`. | **Strict `0A000` Schema Traps (`L2`/`L4`/`L6`):** Post-distribution `ADD PRIMARY KEY`/`serial` and non-dist `UNIQUE` fail `0A000`; `vector` returns `ERR(0A000)` in stock `citus:14.2.0-pg17`. |
 | **Deterministic 2PC & Reference Reads (`L7`):** Guarantees `0` balance drift (`A`/`B1`/`B2`/`D`) and keeps reference + `worker1` reads online when `worker2` stops (`L7`). | **No Built-In Worker/Coord HA (`L8`/`T16`):** Coordinator outage halts queries (`L8`); `SIGKILL` `worker2` raises `08006` (`T16`, `21/21` post-restart); `E`/`E3` `9`/`68` vs `112`/`192` noise. |
@@ -85,7 +85,7 @@ Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysb
 | `A_single_rw` | 8 / 20s | 292.14 | N/A | 27.345 / 26.087 / 62.475 | 5847 (0) | 0 | `PASS_CONVERGED` |
 | `B1_disjoint_rw` | 8 / 20s | 279.05 | N/A | 28.628 / 25.621 / 52.893 | 5602 (0) | 0 | `PASS_CONVERGED` |
 | `B2_overlap_rw` | 8 / 20s | 285.81 | N/A | 27.959 / 30.461 / 66.962 | 5719 (0) | 0 | `PASS_CONVERGED` |
-| `C_multinode_ro` | 16 / 20s | 21324.7 | N/A | 0.724 / 0.242 / 1.04 | 425845 (0) | 0 | `PASS` |
+| `C_multinode_ro` | 16 / 20s | 15924.95 | N/A | 0.978 / 0.275 / 1.473 | 317959 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 1691.45 | N/A | 4.716 / 1.265 / 6.722 | 25354 (0) | 0 | `PASS_CONVERGED` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 189.44 | 3796.81 | 42.17 / 0 / 50.11 | 3797 (9) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 180.33 | 2885.34 | 44.26 / 0 / 58.92 | 2173 (0) | 0 | `PASS` |
