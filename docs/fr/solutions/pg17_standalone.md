@@ -145,14 +145,14 @@ Tests exécutés à `pg_scale = 2` (`retries_40001 = 0`). Seules les latences `A
 
 ## 6. Popularité GitHub, présence Git et vitalité de maintenance (`results/project_popularity.csv`)
 
-Télémétrie GitHub en direct (`2026-11-20T17:26:02Z`, `archived = false` sauf `N/A`) :
+Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf `N/A`) :
 
 | Projet | Présence / Rôle Git | Dépôt (`Compte / Dépôts`) | Stars / Forks / Watch | Commits (`Tot / 12m`) | Contrib / Issues | Lang / SPDX | Tag / Dernier Push |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **PostgreSQL Core** | `Yes (Mirror)` -- Miroir (`git.postgresql.org`) | [`postgres/postgres`](https://github.com/postgres/postgres) (`Org / 6`) | 22894 / 6123 / 589 | 66091 / 3446 | 58 / 0 | C / `NOASSERTION` | `REL_19_0` / `2026-11-20T16:52:40Z` |
+| **PostgreSQL Core** | `Yes (Mirror)` -- Miroir (`git.postgresql.org`) | [`postgres/postgres`](https://github.com/postgres/postgres) (`Org / 6`) | 23329 / 6121 / 635 | 66389 / 3442 | 58 / 0 | C / `NOASSERTION` | `REL_19_0` / `2026-12-24T16:16:28Z` |
 
-- **Niveau de maintenance :** **Niveau S (Cœur)** -- `postgres/postgres` (`3446` commits/12m, `22894` stars, `6123` forks, `58` committeurs miroir).
-- **Fraîcheur / Actualité :** **Actuel -- Actif au quotidien** -- Dernier push `2026-11-20T16:52:40Z`, `3446` commits/12m, dernière version `REL_19_0`.
+- **Niveau de maintenance :** **Niveau S (Cœur)** -- `postgres/postgres` (`3442` commits/12m, `23329` stars, `6121` forks, `58` committeurs miroir).
+- **Fraîcheur / Actualité :** **Actuel -- Actif au quotidien** -- Dernier push `2026-12-24T16:16:28Z`, `3442` commits/12m, dernière version `REL_19_0`.
 - **Maintenabilité opérationnelle :** **Risque faible** -- Gouvernance cœur multi-éditeurs, où le `SPOF` mono-nœud reste structurel.
 
 ---
