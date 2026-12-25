@@ -1,6 +1,6 @@
 topology,suite,pg_scale,clients,duration_s,tps,qps,lat_avg_ms,lat_stddev_ms,lat_p95_ms,tx_committed,tx_failed,retries_40001,convergence_status,balance_drift,notes
 pg17-async-streaming,F_wan_netem_10ms,2,8,12,587.16,N/A,13.603,10.678,35.753,7044,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg_stream_standby)
-pg17-async-streaming,F_wan_netem_25ms,2,8,15,599.61,N/A,13.317,10.473,34.381,8991,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
+pg17-async-streaming,F_wan_netem_25ms,2,8,15,567.81,N/A,14.069,16.434,35.27,8510,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg_stream_standby)
 pg17-async-streaming,F_wan_netem_50ms,2,8,12,619.37,N/A,12.897,9.903,33.368,7421,0,0,PASS_NETEM_50MS,0,tc netem 50ms (pg_stream_standby)
 pg17-sync-streaming,F_wan_netem_10ms,2,8,12,121.75,N/A,65.492,47.958,162.898,1466,0,0,PASS_NETEM_10MS,0,tc netem 10ms (pg17_sync_standby)
 pg17-sync-streaming,F_wan_netem_25ms,2,8,15,57.0,N/A,139.564,98.831,353.493,866,0,0,PASS_NETEM_25MS,0,tc netem 25ms (pg17_sync_standby)
