@@ -135,7 +135,7 @@ for (const [tp, dr] of [["pg-birep", -107336], ["pgedge", -247809], ["bucardo", 
 const s4wb = eng.rank({ rpo: "zero", wanRttMs: 25, conflictRate: "high_contention", tco: "high", dataset: "baseline" }, ctx);
 a.strictEqual(s4wb.top.topology, "cockroach"); a.strictEqual(s4wb.top.balance_drift, 0); a(s4wb.top.caveats.some((c) => c.includes("40001")));
 const s4wo = eng.rank({ rpo: "zero", wanRttMs: 25, conflictRate: "high_contention", tco: "high", dataset: "optimized" }, ctx);
-a.strictEqual(s4wo.top.topology, "cockroach-rc"); a.strictEqual(s4wo.top.balance_drift, 0);
+a.strictEqual(s4wo.top.topology, "cockroach"); a.strictEqual(s4wo.top.balance_drift, 0);
 
 // Score transparency across all 32 input combinations + N/A resilience
 for (const rpo of ["zero", "async"]) for (const wanRttMs of [0, 10, 25, 50])
