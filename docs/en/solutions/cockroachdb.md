@@ -41,7 +41,7 @@ flowchart TB
     N1 <-->|"Multi-Raft 64 MiB Ranges + HLC + Parallel 2PC"| N3
 ```
 
-Multi-writer runs (`B1`–`D`, `H`) route through HAProxy across `crdb_node1..3` (`conv_chk` verifies all 3 nodes, `tc netem` delays `node2`/`node3`).
+In `V5`, `haproxy_cockroach` (`:15480`) fronts `A`/`E*`/`F*`/`G*`, while `B1`–`D` and `H` hit `crdb_node1`/`crdb_node2` directly (`V2` omits HAProxy, `node3` stays in Raft quorum, `conv_chk` checks all 3).
 
 ---
 
@@ -59,7 +59,7 @@ $$
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
 | **`SERIALIZABLE` + `40001` Retry** *(PoC Default)* | Global MVCC + intents | Optimistic concurrency (`T17` `2.3 s` intent wait); client retries `40001` | `167`/`240`/`148` retries (`A`/`B1`/`B2`); `1715` failed in retry-less `E` | Zero anomalies; collapses if client omits retry |
-| **`READ COMMITTED` (`cockroach-rc` V5)** | `sql.txn.read_committed_isolation.enabled` + role `bench` | Pessimistic locks via `ALTER ROLE bench` (off in V1/V2, on in V5) | Eliminates `40001` retries (`834->0` in `E`, `153.76 TPS`) | Relaxes serializability to read committed |
+| **`READ COMMITTED` (`cockroach-rc` V5)** | `sql.txn.read_committed_isolation.enabled` + `root` | `PGOPTIONS=-c default_transaction_isolation=read\ committed` (V5) | Zero `40001` retries (`834->0` in `E`, `153.76 TPS`) | Relaxes serializability to read committed |
 | **Follower Reads** *(Arch. — Not in PoC)* | `AS OF SYSTEM TIME follower_read_timestamp()` | Serves historical reads from closest non-leaseholder Raft replica | Offloads cross-region read RTT to local DC | Bounded staleness (~`4.8 s` behind current HLC) |
 | **Multi-Region Survival & Localities** *(Arch.)* | `SURVIVE ZONE \| REGION`, `REGIONAL BY ROW`, `GLOBAL` | Pins range leaseholders/voters or replicates read-mostly `GLOBAL` tables | Automates geo-placement and regional failover | Higher write RTT for `SURVIVE REGION` quorum |
 | **`unique_rowid()` vs. `SEQUENCE CACHE 1`** *(PoC `L1`/`T18`)* | `INT8 DEFAULT unique_rowid()` (`17.72 ms`) | 64-bit timestamp+node ID avoids hot index tail (`L2` hidden `rowid`) | Zero `23505`; `SEQUENCE CACHE 1` takes `46.07 ms` (`T18` `next=51`) | `unique_rowid()` is non-monotonic; `CACHE 1` slow |
@@ -79,7 +79,7 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-`V1/V2` ran at `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20` reaches `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1,407.46` `H`, and `cockroach-rc` `153.76` `E` `rt=0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (99th-percentile latency is not recorded in `results/`).
+`V1/V2` ran at `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20`: `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1,407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`). Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -144,9 +144,9 @@ $$
 | **Compose & Scripts** | `docker-compose-cockroach.yml` + `scripts/cockroach/setup_cockroach.sh` + `conf/haproxy/cockroach.cfg` + `tests/test_cockroach.sh` |
 | **Nodes & HAProxy** | `crdb_node1..3` (`:15481..15483:26257`, UI `18081:8080`), `haproxy_cockroach` (`:15480:26257` `httpchk :8080`, stats `:15489:8404`) |
 | **Image & Resources** | `cockroachdb/cockroach:latest-v26.4` (`v26.4.3`, `3072m`), `--cache=1GiB --max-sql-memory=1GiB`, `haproxy:lts-alpine`, `crdb_net` |
-| **Key Flags & Setup** | `--certs-dir=/cockroach/certs --join=crdb_node1..3:26257`, `cockroach init`, `_sql_seed` (`COPY FREEZE` fix), `bench` RC role (`V5`). |
+| **Key Flags & Setup** | `--certs-dir=/cockroach/certs --join=crdb_node1..3:26257`, `cockroach init`, `_sql_seed` (`COPY FREEZE`), `root` + `PGOPTIONS` RC (`V5`). |
 
-> **V5 Tuning (`v26.4.3` / `cockroach-rc`):** `v26.4.3` + HAProxy `:15480` + role `bench` RC (Ch. 13, `RCA-036`).
+> **V5 (`v26.4.3` / `cockroach-rc`):** `v26.4.3` + HAProxy `:15480` + `root` `PGOPTIONS` (`read committed`, Ch. 13, `RCA-036`).
 
 ## 6. GitHub Popularity, Git Presence & Maintenance Vitality (`results/project_popularity.csv`)
 
@@ -158,7 +158,7 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier A (Active OSS)** -- `cockroachdb/cockroach` logs `6,437` commits/12m (`119,001` total, `1,124` contributors, `32,747` stars, `7,697` open issues).
 - **Currency / Freshness:** **Current -- High Velocity** -- Last push `2026-12-17T19:10:53Z`, `6,437` commits/12m, latest release `v25.4.24`.
-- **Operational Manageability:** **Moderate** -- High Go engineering velocity (`BSL 1.1`, `NOASSERTION` SPDX) requires `40001` retry logic and lacks PG C extensions.
+- **Operational Manageability:** **Moderate** -- High Go velocity (`BSL 1.1`, `NOASSERTION` SPDX) needs `40001` retries and lacks PG C extensions.
 
 ---
 
