@@ -18,7 +18,7 @@ This portal maps all English documents across the four Diataxis quadrants. Use t
 | :--- | :--- | :--- |
 | **01 Benchmarks** | [Run Topology Benchmarks](en/02-how-to-guides/01-run-topology-benchmarks.md) | Execute benchmark runners and rebuild assets |
 | **02 Hygiene Gates** | [Verify Limits & Hygiene](en/02-how-to-guides/02-verify-limits-and-hygiene.md) | Lint Compose, verify math, build EN/FR sites |
-| **Overview** | [How-To Guides Index](en/02-how-to-guides/index.md) | [Catalog](../README.md#solutions-catalog--architecture-sheets-19-en--fr-deep-dives) |
+| **Overview** | [How-To Guides Index](en/02-how-to-guides/index.md) | [Catalog](../README.md#solutions-catalog--architecture-sheets-20-en--fr-deep-dives) |
 
 ## 3. Reference
 

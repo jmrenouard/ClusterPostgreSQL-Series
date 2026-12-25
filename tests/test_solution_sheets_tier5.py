@@ -235,6 +235,7 @@ class TestTier5AdversarialCoverage(unittest.TestCase):
             "pg17_standalone": ("postgres-core",), "pg17_physical_streaming_patroni": ("postgres-core", "patroni"),
             "pg17_logical_unidirectional": ("postgres-core",), "pg17_bidirectional_logical": ("postgres-core",),
             "pg18_native_clustering": ("postgres-core", "patroni"),
+            "pg19_native_clustering": ("postgres-core", "patroni"),
             "pgedge_spock": ("pgedge-spock", "pgedge-snowflake", "pgedge-lolor"),
             "pglogical2": ("pglogical2",), "edb_pgd": ("edb-pgd",), "yugabytedb": ("yugabytedb",),
             "cockroachdb": ("cockroachdb",), "citus": ("citus",), "opentenbase_pgxl": ("opentenbase",),
