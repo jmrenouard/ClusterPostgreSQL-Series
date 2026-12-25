@@ -46,12 +46,12 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`citus`** | 1 691,45 | 4,716 | 6,722 | 25 354 | 1 283 370 | 1 283 370 | **0** | `PASS_CONVERGED` |
 | **`bucardo`** | 1 378,79 | 5,794 | 8,033 | 20 671 | 1 046 798 | 515 178 | **-531 620** | `LOST_UPDATE` (-50,8 %) |
 | **`pg17-sync-streaming`** | 1 274,59 | 6,263 | 9,656 | 19 103 | 960 772 | 960 772 | **0** | `PASS_SINGLE_PRIMARY` |
-| **`pg-birep`** | 1 231,15 | 6,476 | 13,007 | 18 469 | 922 873 | n1=851810 / n2=851747 | **-71 063** | `DIVERGED` |
+| **`pg-birep`** | 1 942,68 | 4,098 | 6,164 | 29 101 | 1 467 452 | n1=1360116 / n2=1360097 | **-107 336** | `DIVERGED` |
 | **`yugabyte`** | 832,65 | 9,591 | 15,138 | 12 457 | 624 295 | 624 295 | **0** | `PASS_CONVERGED` |
 | **`cockroach`** | 471,61 | 16,913 | 34,165 | 7 091 | 359 402 | 359 402 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
-Sous LWW standard, `bucardo_latest` perd **50,8 %** des incréments (`-531 620` sur `1 046 798`), `pgedge` LWW perd **16,0 %** (`-278 698`), et `pg-birep` laisse les deux nœuds dans des états incohérents (`851 810` vs `851 747`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 1 837,64 TPS (-19,4 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 391 780` partout).
+Sous LWW standard, `bucardo_latest` perd **50,8 %** des incréments (`-531 620` sur `1 046 798`), `pgedge` LWW perd **16,0 %** (`-278 698`), et `pg-birep` laisse les deux nœuds dans des états incohérents (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 1 837,64 TPS (-19,4 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 391 780` partout).
 
 ---
 

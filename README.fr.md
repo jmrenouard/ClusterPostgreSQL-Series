@@ -20,7 +20,7 @@ Nous avons exécuté les tests séquentiellement sur hôte Docker WSL2 (20 vCPU,
 | **`pg17-async-streaming`** | Stream Async (`#15`) | 542,93 | 546,39 | 2 122,43 | **0** | 849,55 | **567,81** | `25006` RO ; seq `66\|true` |
 | **`pg17-sync-streaming`** | Stream Sync (`#15`) | 482,52 | 489,56 | 1 274,59 | **0** | 663,82 | **60,05** (-88 %) | `23505`, `25006` |
 | **`pg17-logical`** | Logique Uni (`#16`) | 687,72 | 546,61 | 2 339,61 | **0** | 858,97 | **755,98** | `55000`, piège seq `23505` |
-| **`pg-birep`** | Logique natif (`#1`) | 695,30 | 1 004,79 | 1 231,15 | **-71 063** (Diverge) | 1 105,32 | **824,04** | `23505`, `55000` |
+| **`pg-birep`** | Logique natif (`#1`) | 695,30 | 1 004,79 | 1 942,68 | **-107 336** (Diverge) | 1 105,32 | **824,04** | `23505`, `55000` |
 | **`pgedge` (LWW)** | Extension (`#2`) | 556,06 | 818,65 | 2 280,11 | **-278 698** (Lost Upd.) | 888,56 | **646,77** | `23505` (`transdiscard`) |
 | **`pgedge-delta-apply`** | CRDT (`#2`) | - | - | **1 837,64** | **0** (Exact x3 nœuds) | - | - | Protège `+delta` |
 | **`bucardo`** | Triggers Perl (`#9`) | 735,38 | 1 267,77 | 1 378,79 | **-531 620** (Lost Upd.) | 1 232,84 | **763,23** | `23505`, rejet sans PK |
@@ -73,7 +73,7 @@ Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule 
 > **Synthèse V5 Optimisé (`PG_SCALE=20`, `318` lignes, `fsync=on`, `v2.6.1`) :** L'activation des réglages durables (`fillfactor=90`, `wal_compression=lz4`, PG 18/YT `io_method=worker`/`4`, `-M prepared`, chauffe `5s`, Spock `delta_apply`, Citus 1-shard, Yugabyte `RC + CACHE 1000` + HAProxy `:15470`, CockroachDB `v25.4` HAProxy `:15480` + rôle `bench` `cockroach-rc`, YT `YT_MAX_PREPARED=300` + `ytctl` parallèle + affinité Leader + hook Lua `55409`) propulse `pg18-birep` `G_c32` à `4 163,31 TPS`, maintient `pgedge` à **`0` dérive** (`2 125,19 TPS` `D`), accélère CockroachDB `v25.4` de **`7,32x`** en `A` (`307,95 TPS`) avec `0` retry `40001` pour `cockroach-rc` en `sysbench` (`153,70 TPS`), et porte `yt-cluster-async` `E4` à **`189 286,48 TPS`** (`0` dérive) — voir [Chapitre 13](docs/fr/13_optimisation_production_et_benchmarks_realistes.md).
 
 ### Trois conclusions clés
-1. **L'illusion de la performance asynchrone** : En écriture concurrente (`B2` et `D`), les solutions LWW sans CRDT perdent jusqu'à **50,8 %** des mises à jour (`bucardo`: `-531 620`). Le mode natif `pg-birep` diverge aussi (`-71 063`). Seul **`spock.delta_apply`** (`#2`) préserve une dérive `0` à 1 837,64 TPS sur compteurs numériques.
+1. **L'illusion de la performance asynchrone** : En écriture concurrente (`B2` et `D`), les solutions LWW sans CRDT perdent jusqu'à **50,8 %** des mises à jour (`bucardo`: `-531 620`). Le mode natif `pg-birep` diverge aussi (`-107 336`). Seul **`spock.delta_apply`** (`#2`) préserve une dérive `0` à 1 837,64 TPS sur compteurs numériques.
 2. **Le mur physique de la latence WAN** : L'injection de 25 ms de latence (`Suite F`) effondre les moteurs **PC/EC** (`yugabyte` à 5,78 TPS, `cockroach` à 10,06 TPS). `citus` chute à 21,67 TPS et `pg17-sync-streaming` à 60,05 TPS. À l'inverse, les piles asynchrones **PA/EL** restent entre 646 et 824 TPS localement.
 3. **La robustesse du mono-primaire** : Hors besoin impératif d'écriture multi-régions ou de sharding massif, **Patroni + etcd + HAProxy (`#15`)** reste optimal. Il garantit 100 % de compatibilité PostgreSQL (`PostGIS`, `pgvector`, `SERIAL`, `LISTEN/NOTIFY`, `pg_advisory_lock`, PITR `pgBackRest`) sans conflit Write-Write.
 
