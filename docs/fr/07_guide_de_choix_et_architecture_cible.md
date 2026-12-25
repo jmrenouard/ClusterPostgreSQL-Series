@@ -1,6 +1,6 @@
 # Guide de choix, anti-patterns et architecture cible
 
-> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
+> **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/07_decision_framework_and_production_guide.md)
 
 Ce guide synthétise les critères pour choisir, dimensionner et sécuriser une architecture PostgreSQL selon vos besoins de cohérence, de latence et de résilience. Voir les chapitres [05](05_architectures_poc_et_protocole_de_test.md), [06](06_resultats_tests_et_benchmarks.md) et [13](13_optimisation_production_et_benchmarks_realistes.md).
 
@@ -40,7 +40,7 @@ flowchart TD
 | **Applications géo-distribuées utilisateur** | Écritures locales $< 10\text{ ms}$, affinité par région | **#2 pgEdge / Spock 5** (ou **#4 EDB PGD** si budget) | CockroachDB sur liens transocéaniques sans tuning |
 | **Ledger financier / Inventaire strict** | Zéro *Lost Update*, linéarisabilité globale | **#5 YugabyteDB** / **#6 CockroachDB** / **#13 Spanner** | Tout LWW asynchrone (`#1`, `#3`, `#9`) |
 | **Synchronisation Edge / Hétérogène** | PG $\leftrightarrow$ MySQL/Oracle, coupures réseau longues | **#10 SymmetricDS** | PG natif, Citus, Raft |
-| **Migration sans arrêt entre versions** | Transition PG 14 $\rightarrow$ 17 avec bascule contrôlée | **#1 PG logique natif** (ou `#3 pglogical 2`) | Solutions à triggers lourds (`#9`, `#14`) |
+| **Migration sans arrêt entre versions** | Transition PG 14 $\rightarrow$ 19 avec bascule contrôlée | **#1 PG logique natif** (ou `#3 pglogical 2`) | Solutions à triggers lourds (`#9`, `#14`) |
 | **Conformité TDE & gestion de clés KMS** | Chiffrement heap/WAL/backups + séparation KMS (`PCI-DSS`, `HDS`) | **#4 EDB PGD** ou **#15 Patroni + `pg_tde`** (ou **#5/#12/#13**) | Couplage TDE natif + `KMIP`/`OpenBao`/KMS cloud ([Ch. 14](14_chiffrement_transparent_tde.md)) |
 
 ---
@@ -83,20 +83,20 @@ Dans une architecture **mono-primaire** (`#15`), `pgBackRest` fournit un **PITR 
 
 ---
 
-## 5. Choix de version cible en production : PostgreSQL 16 -> 17 -> 18.6
+## 5. Choix de version cible en production : PostgreSQL 16 -> 17 -> 18.6 -> 19.0
 
-Pour arbitrer entre **[#17 Clustering Natif PostgreSQL 18.6](solutions/pg18_native_clustering.md)** ([données empiriques Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), Patroni HA et les moteurs multi-maîtres spécialisés, appliquer la frontière vérifiée suivante :
+Pour arbitrer entre **[#17 Clustering Natif PG 18.6](solutions/pg18_native_clustering.md)** ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), **[#19 Clustering Natif PG 19.0](solutions/pg19_native_clustering.md)** ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) et les moteurs multi-maîtres, appliquer la frontière vérifiée suivante :
 
 | Besoin de production | Architecture cible recommandée | Justification et frontière empirique vérifiée |
 | :--- | :--- | :--- |
-| **80 %+ OLTP HA (`RPO=0` métro, parité PG 100 %)** | **#15 Patroni + etcd sur PG 18.6 (ou PG 17)** | Zéro conflit d'écriture ; `pg18-sync-streaming` gagne `+21,6 %` en `A_single_rw` (`497,94` vs `409,48 TPS`), `+90,5 %` en bulk `T11` (`75 629 lignes/s`), avec `data_checksums=on` et `io_method=worker` (`-18,5 %` sur scans froids). |
-| **Upgrades majeurs sans coupure & flux filtrés** | **#17 PG 18.6 Logique natif (`pg18-logical`)** | `substream=p` par défaut et `publish_generated_columns=stored` accélèrent `E_sysbench_oltp_rw` (`1 027,84 TPS`, `+72,5 %`) et `H_append_only` (`3 518,49 TPS`, `+85,1 %`). Conserver le script `setval()` (`FOR ALL SEQUENCES` lève encore `SQLSTATE 42601` avant PG 19). |
-| **Actif-actif append-only / clés disjointes (`PA/EL`)** | **#17 PG 18.6 Birep (`origin=none`) + `uuidv7()`** | `uuidv7()` RFC 9562 élimine les collisions PK actif-actif (`50/50` convergées, `0` `23505`, `2 066,70 TPS` = `3,30x` PG 17) avec 7 compteurs `confl_*` (`+confl_multiple_unique_conflicts`) pour l'alerte. |
-| **Compteurs chevauchants, LWW, Auto-DDL, 3+ nœuds** | **#2 pgEdge Spock 5 (`delta_apply`)** ou **#4 EDB PGD** | PG 18.6 natif reste dépourvu de LWW/CRDT et d'Auto-DDL (`pg18-birep` dérive de `-338` en `B2` et `-83 252` en `D`). |
-| **ACID global `RPO=0`, `UNIQUE` global, FK inter-nœuds** | **#5 YugabyteDB** ou **#6 CockroachDB** | L'apply logique PG 18.6 s'arrête toujours sur `23505` et subit la course FK `T13` (`23503x8`) ; recourir au consensus Raft avec boucle de retry `40001`. |
-| **Extension PG 18 réversible dérive zéro (faible débit)** | **[#18 YT Cluster](solutions/yt_cluster_lite.md)** *(lab / niche)* | Pertinent sur PG 18 standard exigeant dérive `0` (`55409`/`40001`), fortes lectures locales (`48,8K`/`165,5K`) et réversibilité `DROP EXTENSION` (`T_REVERT`). **Inadapté** à l'OLTP intensif : plafond écriture 2PC `20,63`-`41,45 TPS` (`2,25` à `25ms` WAN, `86 lignes/s` bulk), rollback `SAVEPOINT` `0A000`, Jepsen interne limité à `cursor-stability`, `ytserv` fermé (PolyForm/Commercial) et `bus factor = 1`. |
+| **80 %+ OLTP HA (`RPO=0` métro, parité PG 100 %)** | **#15 Patroni `5.0.0` + etcd sur PG 19.0 / 18.6** | Zéro conflit d'écriture : `pg19-sync-streaming` atteint `522,88 TPS` (`A`, `+8,4 %` vs PG 17), `WAIT FOR LSN` et `REPACK (CONCURRENTLY)` en ligne. |
+| **Upgrades majeurs sans coupure & flux filtrés** | **#19 PG 19.0 Logique natif (`pg19-logical`)** | `wal_level` dynamique évite le redémarrage primaire, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` synchronise `75\|true`, et le lag `T15` tombe à `0,82 ms` p50 (`3 855,53 TPS` `G_c32` V5 vs `697,64` baseline). |
+| **Actif-actif append-only / clés disjointes (`PA/EL`)** | **#17/#19 PG 18.6/19.0 Birep + `uuidv7()`** | `uuidv7()` RFC 9562 élimine les collisions PK actif-actif (`50/50` convergées, `0` `23505`, `2 335,14 TPS` `H` en PG 19) avec 7 compteurs `confl_*`. |
+| **Compteurs chevauchants, LWW, Auto-DDL, 3+ nœuds** | **#2 pgEdge Spock `5.0.15` (`delta_apply`)** ou **#4 EDB PGD** | PG 18.6/19.0 natif reste sans LWW/CRDT ni Auto-DDL (`pg19-birep` dérive de `+27 870` en `B2` et `-95 197` en `D`). |
+| **ACID global `RPO=0`, `UNIQUE` global, FK inter-nœuds** | **#5 YugabyteDB `2026.1.3.3`** ou **#6 CockroachDB `v26.4.3`** | L'apply logique PG 19.0 s'arrête sur `23505` et sans Auto-DDL. Recourir au consensus Raft avec retry `40001` (`Bucardo` échoue sur PG 19 `escape_string_warning`). |
+| **Extension PG 18.7 réversible dérive zéro (faible débit)** | **[#18 YT Cluster `1.21.23`](solutions/yt_cluster_lite.md)** *(lab / niche)* | Pertinent sur PG 18.7 exigeant dérive `0` (`55409`/`40001`), fortes lectures (`39,1K`/`125,3K`) et réversibilité `DROP EXTENSION` (`T_REVERT`). **Inadapté** à l'OLTP intensif : `24,65`-`25,67 TPS` 2PC (`2,02` à `25ms` WAN, `86 lignes/s` bulk), `SAVEPOINT` `0A000`, Jepsen `cursor-stability`, `ytserv` fermé et `facteur de bus = 1`. |
 
-**Garde-fous d'upgrade (`PG 16/17 -> 18.6`) :** Montez les volumes sur `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/18/docker`) et activez `pg_checksums --enable`. Testez `io_method=sync` vs `worker` en RAM (`-10,3 %` IPC) et autorisez `io_uring` dans seccomp.
+**Garde-fous d'upgrade (`PG 16/17 -> 18.6/19.0`) :** Montez `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/19/docker`), activez `pg_checksums` et réglez `io_method=worker` (`io_min_workers=2`, `io_max_workers=4`).
 
 ---
 
@@ -105,5 +105,5 @@ Pour arbitrer entre **[#17 Clustering Natif PostgreSQL 18.6](solutions/pg18_nati
 Appliquez cet arbre sur les mesures avec l'onglet **Sélecteur PACELC** de [`dashboard/index.html`](../../dashboard/index.html) (ou sur [GitHub Pages](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) dès l'activation du workflow `#506`) :
 
 - **4 critères empiriques :** `RPO` (`0` vs `>0`), `WAN RTT` (`0`/`10`/`25`/`50 ms`), `Conflits` (`Mono`, `UUIDv7`, `CRDT`, `Forte`) et `TCO` (`Bas`/`Moy`/`Haut`), synchronisés avec `Baseline (S=2)` / `V5 Optimisé (S=20)`.
-- **Preuves & commandes :** Classe les 17 topologies et variantes V5/CRDT (`0-100`), puis marque `INCOMPATIBLE` la dérive LWW (`-71K` à `-531K`). Affiche les codes `SQLSTATE` (`23505`, `40001`, `0A000`, `55409`), les commandes `make` / `./mdb` et les liens vers les fiches.
+- **Preuves & commandes :** Classe les 22 topologies de base (`24` profils, `0-100`), puis marque `INCOMPATIBLE` la dérive LWW (`-107K` à `-367K`). Affiche les codes `SQLSTATE` (`23505`, `40001`, `0A000`, `55409`), les commandes `make` / `./mdb` et les liens vers les fiches.
 - **Vérification statique :** Exécutez `make dashboard && make pages-build && make pages-check` pour construire et contrôler `_site/`.
