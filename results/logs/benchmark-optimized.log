@@ -1,3 +1,9 @@
+=== ARCHIVED v2.6.1 LOG (lines 7+) ===
+Preserved v2.6.1 (18-topology, 318-row) PG_SCALE=20 stdout trace.
+Superseded in v2.8.0 (23 topologies, 405 rows) by results/benchmark_optimized.csv,
+results/logs_optimized/{pg19-standalone,pg19-async-streaming,pg19-sync-streaming,pg19-logical,pg19-birep,yt-cluster,yt-cluster-async}.log,
+and v2.8.0 engine logs results/logs/{pgedge,bucardo,citus,yugabyte,cockroach,pg18-benchmark,pg19-benchmark,yt-cluster-benchmark}.log.
+===
 === [pg17-standalone] Start (PG_SCALE=20, SB=25000, WARM=5s) ===
 pgbench (17.11 (Debian 17.11-1.pgdg13+2))
 transaction type: <builtin: TPC-B (sort of)>
