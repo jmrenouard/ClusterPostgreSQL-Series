@@ -32,9 +32,10 @@ In `env/multi-db-docker-env/docker-compose-yugabyte.yml`, three `yugabyted` cont
 
 ```mermaid
 flowchart TB
-    C["Active-Active Clients"] -->|"HAProxy :15470->5433 (HTTP :9000 check)"| N1["yb_node1 / yb-node1 (zone1)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
-    C -->|"YSQL :15471..73->5433 | UI :17001"| N2["yb_node2 / yb-node2 (zone2)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
-    N3["yb_node3 / yb-node3 (zone3)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    C["Active-Active Clients"] -->|"YSQL :15470->5433"| HAP["haproxy_yugabyte<br/>HTTP :9000 /api/v1/health-check"]
+    HAP --> N1["yb_node1 (zone1)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N2["yb_node2 (zone2)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N3["yb_node3 (zone3)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
     N1 <-->|"Per-Tablet Raft RF=3 + HLC + 2PC"| N2
     N2 <-->|"Per-Tablet Raft RF=3 + HLC + 2PC"| N3
     N1 <-->|"Per-Tablet Raft RF=3 + HLC + 2PC"| N3
@@ -71,7 +72,7 @@ $$
 | Strengths | Weaknesses & Operational Traps |
 | :--- | :--- |
 | **Pessimistic `READ COMMITTED` (`0` Retries):** Delivers `1.2x` CockroachDB TPS in `A` (`172.04` vs `145.25`), `1` failed in `E` (`115.72 TPS`), and `0` drift across `A`/`B1`/`B2`/`D`/`H`. | **Severe WAN Consensus Collapse (`Suite F`):** Drops `-96.0%` at `25 ms` (`6.85 TPS`, `p95=2,984.066 ms`) and `3.36 TPS` at `50 ms` (`p95=4,962.905 ms`). |
-| **Strong Append, Read & Catch-Up Speed:** Hits `3,098.21 TPS` (`H`), `11,582.07 TPS` (`C`), `12,080.84 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `3072m` cap (`512 MiB` master + `1536 MiB` tserver); `G_conc` peaks `c=4` (`174.11 TPS`) -> `102.56` (`c=32`, `p95=707.159 ms`). |
+| **Strong Append, Read & Catch-Up Speed:** Hits `3,098.21 TPS` (`H`), `11,582.07 TPS` (`C`), `12,080.84 TPS` (`E4`), `37,327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms` / `p95=2.10 ms`. | **Heavy RAM Footprint & Saturation (`G_conc`):** Needs `3072m` cap (`512 MiB` master + `1536 MiB` tserver), `G_conc` peaks `c=4` (`174.11 TPS`) -> `102.56` (`c=32`, `p95=707.159 ms`). |
 | **Broad YSQL Extension Parity (`L6`):** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (single-node probed), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` keyless OK. | **`LISTEN/NOTIFY` Disabled & `E3`/`RR` Limits:** `LISTEN` fails `0A000`; `REPEATABLE READ` hits `8x` `40001` (`L3`, `33` retries); `E3` recorded `tx_failed=1`. |
 | **Zero-RPO Raft Resilience (`L7`/`T16`):** Survives `1/3` node stop (`L7` `bal=500`) and `SIGKILL` (`T16` `20/20` RPO=0, `21/21` post-restart), plus global `23505` (`L4`). | **Majority Quorum Halt (`L8`) & `T18` Cache Gaps:** Losing `2/3` nodes halts YSQL (`connection timeout`); default `CACHE 100` skips to `next_id=101` on `node2` (`T18`). |
 
@@ -79,7 +80,7 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0` across all benchmark CSVs). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (99th-percentile latency is not recorded in `results/`).
+V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) hits `296.80` (`A`), `3,117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`). Only `Avg`, `Stddev` (`0` sysbench), and `p95` are measured (`p99` latency not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 

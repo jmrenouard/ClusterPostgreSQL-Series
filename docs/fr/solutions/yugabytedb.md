@@ -28,13 +28,14 @@
 
 ## 2. Architecture et flux de données
 
-Dans `docker-compose-yugabyte.yml`, trois conteneurs `yugabyted` (`yb_node1..3`) couvrent `zone1..zone3` sur `yb_net` (`RF=3`, `ysql_num_shards_per_tserver=1`), frontés par `haproxy_yugabyte` (`:15470`, HTTP `:9000 /api/v1/health-check`) :
+Dans `env/multi-db-docker-env/docker-compose-yugabyte.yml`, trois conteneurs `yugabyted` (`yb_node1..3`) couvrent `zone1..zone3` sur `yb_net` (`RF=3`, `ysql_num_shards_per_tserver=1`), frontés par `haproxy_yugabyte` (`:15470`, HTTP `:9000 /api/v1/health-check`) :
 
 ```mermaid
 flowchart TB
-    C["Clients Actif-Actif"] -->|"HAProxy :15470->5433 (check HTTP :9000)"| N1["yb_node1 / yb-node1 (zone1)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
-    C -->|"YSQL :15471..73->5433 | UI :17001"| N2["yb_node2 / yb-node2 (zone2)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
-    N3["yb_node3 / yb-node3 (zone3)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    C["Clients Actif-Actif"] -->|"YSQL :15470->5433"| HAP["haproxy_yugabyte<br/>HTTP :9000 /api/v1/health-check"]
+    HAP --> N1["yb_node1 (zone1)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N2["yb_node2 (zone2)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
+    HAP --> N3["yb_node3 (zone3)<br/>YSQL 15.12-YB-2026.1.3.3-b0 | RF=3"]
     N1 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N2
     N2 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N3
     N1 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N3
@@ -71,7 +72,7 @@ $$
 | Forces | Faiblesses et pièges opérationnels |
 | :--- | :--- |
 | **`READ COMMITTED` pessimiste (`0` reprise) :** Surpasse CockroachDB de `1,2x` en Suite A (`172.04` vs `145.25 TPS`), `1` échec en `E` (`115.72 TPS`), dérive `0` (`A`–`H`). | **Effondrement consensus WAN (`Suite F`) :** Chute de `-96,0 %` à `25 ms` (`6.85 TPS`, `p95=2984.066 ms`) et `3.36 TPS` à `50 ms` (`p95=4962.905 ms`). |
-| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **RAM & saturation (`G_conc`) :** Plafond `3072m` (`512 MiB` master + `1536 MiB` tserver) ; `G_conc` culmine `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
+| **Débit ajout, lecture et rattrapage :** Atteint `3098.21 TPS` (`H`), `11582.07 TPS` (`C`), `12080.84 TPS` (`E4`), `37327 rows/s` (`T11`, `694.3 ms`), `T15` `p50=1.83 ms`. | **RAM & saturation (`G_conc`) :** Plafond `3072m` (`512 MiB` master + `1536 MiB` tserver), `G_conc` culmine `c=4` (`174.11 TPS`) -> `102.56` (`c=32`). |
 | **Large parité extensions YSQL (`L6`) :** `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, `vector`, `pg_try_advisory_lock(42)` (sur `node1`), `L5` DDL + `SAVEPOINT`, `T13` FK `10/10`, `L2` OK. | **`LISTEN/NOTIFY` coupé & limites `E3`/`RR` :** `LISTEN` échoue `0A000` ; `REPEATABLE READ` lève `8x` `40001` (`L3`, `33` reprises) ; `E3` note `tx_failed=1`. |
 | **Résilience Raft `RPO = 0` (`L7`/`T16`) :** Survit à l'arrêt `1/3` (`L7` `bal=500`) et `SIGKILL` (`T16` `20/20` RPO=0, `21/21` au redémarrage), `23505` global (`L4`). | **Arrêt sur perte de quorum (`L8`) & `T18` :** Perdre `2/3` nœuds bloque YSQL (`connection timeout`) ; `CACHE 100` saute à `next_id=101` sur `node2` (`T18`). |
 
@@ -79,7 +80,7 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0` sur tous les CSV). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence au 99e percentile n'est pas enregistrée dans `results/`).
+V1/V2 (`pg_scale = 2`, `retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) : `296.80` (`A`), `3117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`). `Avg`, `Stddev` (`0` sysbench) et `p95` seuls mesurés (`p99` non mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
