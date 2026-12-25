@@ -108,6 +108,7 @@ EXPECTED_DASH_FILES = (
     "data_bench_pg19.js",
     "data_bench_yt.js",
     "data_bench_opt_1.js",
+    "data_bench_opt_1_2.js",
     "data_bench_opt_2.js",
     "data_bench_opt_2_2.js",
     "data_bench_opt_3.js",
@@ -202,6 +203,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
             "data_bench_pg19.js",
             "data_bench_yt.js",
             "data_bench_opt_1.js",
+            "data_bench_opt_1_2.js",
             "data_bench_opt_2.js",
             "data_bench_opt_2_2.js",
             "data_bench_opt_3.js",
@@ -285,12 +287,12 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         m_opt_meta = re.search(r"window\.LP_BENCH_OPT_META=(\{.*?\});", opt1_js)
         self.assertIsNotNone(m_opt_meta, "Missing LP_BENCH_OPT_META in data_bench_opt_1.js")
         opt_meta = json.loads(m_opt_meta.group(1))
-        self.assertEqual(opt_meta["row_count"], 318)
-        self.assertEqual(opt_meta["topology_count"], 18)
+        self.assertEqual(opt_meta["row_count"], 405)
+        self.assertEqual(opt_meta["topology_count"], 23)
         self.assertEqual(opt_meta["pg_scale"], 20)
         self.assertEqual(opt_meta["suite_count"], 18)
         opt_rows: list[list[object]] = []
-        for suf in ("1", "2", "2_2", "3", "4", "5", "6"):
+        for suf in ("1", "1_2", "2", "2_2", "3", "4", "5", "6"):
             sh_txt = (DASH / f"data_bench_opt_{suf}.js").read_text(encoding="utf-8")
             m_sh = re.search(r"window\.LP_BENCH_OPT_ROWS=(?:\(window\.LP_BENCH_OPT_ROWS\|\|\[\]\)\.concat\()?(\[.*\])\)?;", sh_txt)
             self.assertIsNotNone(m_sh, f"Missing LP_BENCH_OPT_ROWS in data_bench_opt_{suf}.js")
