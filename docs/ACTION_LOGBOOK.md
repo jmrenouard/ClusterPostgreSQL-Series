@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-289 - Complete 405-Row PG_SCALE=20 Optimized Benchmark Refresh (`#749`)
+- **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#749` (`data/issue-749-opt-p8`)
+- **Request / Changes / Result**: Completed `results/benchmark_optimized.csv` (`405` rows / `23` topologies, adding `87` `pg19-*` rows) across PRs `#750`-`#756` and `#749` Part 8, and updated `OPT_TOPOLOGIES` (`23`) + `405`-row assertions in `tests/test_benchmark_artifacts.py`; `45/45` unit tests pass (`< 14,500`-byte diff).
+
 ### ACT-288 - Bump Submodule multi-db-docker-env to 79489e9 (`#747`)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#747` (`chore/issue-747-bump-mdb-79489e9`)
 - **Request / Changes / Result**: Advanced `env/multi-db-docker-env` from `43cf9d5` to `79489e9` (PG 18/19 limits probe fixes and YugabyteDB HAProxy healthcheck fix); `45/45` unit tests pass (`< 2,000`-byte diff).

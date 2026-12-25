@@ -56,7 +56,7 @@ YT_TOPOLOGIES = {
     "yt-cluster-async",
 }
 
-OPT_TOPOLOGIES = CORE_TOPOLOGIES | PG18_TOPOLOGIES | YT_TOPOLOGIES | {"cockroach-rc"}
+OPT_TOPOLOGIES = CORE_TOPOLOGIES | PG18_TOPOLOGIES | PG19_TOPOLOGIES | YT_TOPOLOGIES | {"cockroach-rc"}
 
 BENCH_CSVS = (
     "benchmark_summary.csv",
@@ -382,7 +382,7 @@ class TestBenchmarkArtifacts(unittest.TestCase):
         self.assertTrue(opt_p.is_file(), "Missing benchmark_optimized.csv")
         with opt_p.open(encoding="utf-8", newline="") as fh:
             opt_rows = list(csv.DictReader(fh))
-        self.assertEqual(len(opt_rows), 318)
+        self.assertEqual(len(opt_rows), 405)
         self.assertTrue((required | {"pg_scale"}).issubset(opt_rows[0].keys()))
         self.assertEqual({r["topology"].strip() for r in opt_rows}, OPT_TOPOLOGIES)
         for r in opt_rows:
