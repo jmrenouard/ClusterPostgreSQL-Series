@@ -91,7 +91,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 
 Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`) confirment ces tendances. Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Chapitre 10](10_comparatif_streaming_logique_multimaster.md) et [**`dashboard/index.html`**](../../dashboard/index.html) :
 
-- **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`). Les moteurs distribués atteignent `66–522` (`E2`), `119–612` (`E3`) et `11 557–15 496 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`2 987,24 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
+- **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`). Les moteurs distribués atteignent `66–522` (`E2`), `119–612` (`E3`) et `12 081–15 496 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`3 098,21 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
 - **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `541,2->567,8->462,8`, `pgedge` `766->714->642`, `bucardo` `656,6->514,8->684,1 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `122,2->60,1->17,7`, `citus` `43,9->18,8->10,3`, `cockroach` `19,4->10,1->4,5`, `yugabyte` `16,1->6,9->3,4 TPS`, `p95 = 4 962,9 ms`).
 - **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` culmine à `c = 8` (`410,5`, puis `295,5 TPS` à `c = 32`). `cockroach` culmine à `c = 4` (`74,11`) puis recule à `40,25 TPS` (`88` retries, `p95 = 3 400 ms`) à `c = 32`.
 
@@ -119,7 +119,7 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 | **`yt-cluster-async`** (`nodes>=0`) | **`41,45`** | **`88,19`** | **`55,03`** (`0`) | **`163,01`** (`0`) | `40 774,49` | **`124,05`** | **`133,55`** | **`177 442,88`** | **`224,93`** | `8,47->4,78->2,90` | `53,94->91,68->44,20` |
 | **`pg18-birep`** (`origin=none`) | `841,13` | `984,19` | `1 244,22` (`25 929`) | `2 002,11` (**`-94 889`**) | `46 349,54` | `1 076,80` | `2 009,80` | `135 820,26` | `1 988,61` | `756,30->814,63->778,97` | `370,88->668,25->785,37` |
 | **`pgedge`** (`Spock LWW`) | `665,73` | `907,42` | `1 017,54` (`-41 154`) | `1 989,65` (**`-247 809`**) | `40 672,59` | `961,57` | `1 626,68` | `120 460,48` | `2 084,29` | `765,71->713,82->641,94` | `368,05->762,83->827,24` |
-| **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `360,02` | `11 557,45` | **`2 987,24`** | `16,05->6,85->3,36` | `68,14->111,55->99,49` |
+| **`yugabyte`** (`DocDB Raft`) | `172,04` | `168,20` | `154,98` (`0`) | `741,05` (`0`) | `11 582,07` | `115,72` | `381,18` | `12 080,84` | **`3 098,21`** | `16,05->6,85->3,36` | `68,14->111,55->99,49` |
 | **`cockroach`** (`Pebble Raft`) | `42,08` | `60,35` | `74,17` (`0`) | `471,61` (`0`) | `13 185,54` | `44,84` | `118,69` | `13 245,96` | `734,60` | `19,38->10,06->4,53` | `36,07->74,11->40,25` |
 
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
@@ -145,7 +145,7 @@ Dans `env/multi-db-docker-env` **`v2.6.1`**, [`scripts/bench_pg_optimized_runner
 | **`pg18-birep`** / **`pg-birep`** (`G_conc_c32`) | `721.49` / `809.27` | **`4163.31`** / **`3890.14`** | **`5.77x`** / **`4.81x`** (`-M prepared` + `fillfactor=90` + WAL `lz4`) |
 | **`pg18-sync-streaming`** (`F_25ms` WAN / `c=32`) | `41.56` (`p95 529.136ms`) / `305.22` | **`178.00`** (`p95 92.707ms`) / **`2313.61`** | **`4.28x`** WAN (`p95` `5.7x` plus rapide), **`7.58x`** (`G_conc_c32`) |
 | **`citus`** (`A_single_rw` / `G_conc_c32` / `E_sb`) | `292.14` / `313.46` / `72.58` | **`493.76`** / **`894.14`** / `76.76` | **`1.69x`** / **`2.85x`** (colocalisation 1-shard ; scan `4x25k` `+5.8%`) |
-| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `99.49` / `2987.24` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.93x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
+| **`yugabyte`** (`A_single_rw` / `G_c32` / `H_app`) | `172.04` / `99.49` / `3098.21` | **`441.44`** / **`589.52`** / **`3161.72`** | **`2.57x`** (`A`), **`5.93x`** (`G_c32`), `RC + CACHE 1000 + :15470` |
 | **`cockroach` `v25.4`** (`A_single_rw` / `G_c32`) | `42.08` (`v24.3`) / `40.25` | **`307.95`** (`rt=0`) / **`365.47`** | **`7.32x`** (`p95 625.042->51.183ms`), **`9.08x`** avec HAProxy `:15480` |
 | **`cockroach-rc`** (`E_sysbench_rw` vs CRDB) | `44.84` (`fl=685`) / `85.38` (`rt=650`) | **`153.70`** (`fl=0, rt=0`, `p95 80.03ms`) | **`3.43x`** vs base, **`1.80x`** vs `v25.4` Serializable (`0` retry `40001`) |
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `20.63` / `177442.88` / `224.93` | **`40.77`** / **`189286.48`** / **`440.62`** | **`1.98x`** (`yt` `A`), **`1.96x`** (`async H`), `0.08ms` moy. / `0.21ms` `p95` (`E4`) |
