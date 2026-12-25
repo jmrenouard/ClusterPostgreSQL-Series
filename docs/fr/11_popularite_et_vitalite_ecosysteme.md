@@ -76,18 +76,18 @@ Filtrez les 22 entrées (19 dépôts publics + 3 fermés), basculez `log10` / li
 
 ```mermaid
 flowchart LR
-    M["Télémétrie GitHub (19 Dépôts + 3 Fermés)"] --> Q1["Moteurs Hyper-Véloces<br/>Cockroach 7 581/an | Yugabyte 5 342/an | PG Core 3 449/an"]
-    M --> Q2["Spécialistes Dynamiques<br/>PGAdapter 934/an | Suite pgEdge 748/an | SymmetricDS 425/an"]
-    M --> Q3["Infra Mature et Stable<br/>Citus 222/an | Patroni 141/an | PgPool-II 140/an"]
-    M --> Q4["Maintenance / Inertie<br/>pglogical 15/an | OpenTenBase 14/an | PGQ+Londiste 16/an"]
+    M["Télémétrie GitHub (19 Dépôts + 3 Fermés)"] --> Q1["Moteurs Hyper-Véloces<br/>Cockroach 6 437/an | Yugabyte 6 191/an | PG Core 3 442/an"]
+    M --> Q2["Spécialistes Dynamiques<br/>PGAdapter 1 036/an | Suite pgEdge 859/an | SymmetricDS 441/an"]
+    M --> Q3["Infra Mature et Stable<br/>Citus 217/an | Patroni 173/an | PgPool-II 146/an"]
+    M --> Q4["Maintenance / Inertie<br/>pglogical 15/an | OpenTenBase 14/an | PGQ+Londiste 20/an"]
     M --> Q5["Inactifs / EOL et Fermés<br/>Bucardo/Slony/RubyRep 0/an | EDB PGD / Aurora / Spanner"]
 ```
 
-1. **Biais des miroirs GitHub (`postgres/postgres`, `pgpool/pgpool2`) :** `postgres/postgres` affiche `0` issue GitHub et `58` contributeurs — un artefact trompeur. Comme `pgpool/pgpool2` (`4 627` commits, `140`/12m, `V4_7_3`), `postgres/postgres` (`66 089` commits, `3 449`/12m, `6 122` forks, `REL_19_0`) est un **miroir officiel de `git.postgresql.org`** alimenté par listes de diffusion et Commitfest.
-2. **Ingénierie Raft vs licences (`CockroachDB`, `YugabyteDB`) :** `cockroachdb/cockroach` mène en étoiles (`32 638`), commits (`118 999`) et cadence 12m (`7 581` = `20,8`/j). `yugabyte/yugabyte-db` domine en contributeurs (`1 217`), dépôts org (`314`) et momentum ($M_{12\text{m}} = 12,9\%$, `5 342`/12m). Tous deux portent `8 029-9 772` issues et des licences `NOASSERTION` à auditer.
-3. **Piège de l'inertie des étoiles (`pgEdge/spock` vs `pglogical` et `Bucardo`) :** `2ndQuadrant/pglogical` (`1 243` étoiles) et `bucardo/bucardo` (`807` étoiles) devancent `pgEdge/spock` (`769` étoiles). Pourtant, **`pgEdge/spock` a livré `621` commits/12m** ($M_{12\text{m}} = 38,4\%$, $R_{\text{vel/star}} = 0,81$). Il devance `pglogical` de **`41,4x`** (`15`/12m, `191` issues), tandis que `bucardo` affiche **`0` commit** depuis le `2025-05-31`. Avec `snowflake` (`48`/12m) et `lolor` (`79`/12m, $M_{12\text{m}} = 49,7\%$), pgEdge cumule **`748` commits/12m**.
-4. **Maturité ciblée et moteurs discrets (`Patroni`, `Citus`, `SymmetricDS`, `PGAdapter`) :** `patroni/patroni` (`8 845` étoiles, `246` contributeurs, `1` dépôt, `MIT`) maintient la référence HA avec `141` commits/12m (`v4.1.5`). `citusdata/citus` (`12 865` étoiles, `AGPL-3.0`) suit PG 17/18 (`222`/12m, `v14.3.0`). `jumpmindinc/symmetric-ds` (`882` étoiles, `14 926` commits, `425`/12m) reste industriel et discret, tandis que `GoogleCloudPlatform/pgadapter` atteint **`934` commits/12m** pour `94` étoiles ($R_{\text{vel/star}} = 9,94$) devant un moteur propriétaire.
-5. **Stagnation à fort ratio de forks et EOL (`OpenTenBase`, `PGQ`, `Slony-I`, `RubyRep`) :** `OpenTenBase` montre un ratio forks/étoiles de `0,79` (`633/797`) pour `14` commits `master`/12m (`421` issues). `pgq`/`londiste` subsistent en survie (`8`/12m, `5-7` contributeurs). `ssinger/slony1-engine` (`User`, `0`/12m) et `rubyrep/rubyrep` (`User`, `2` contributeurs, `0`/12m) sont EOL.
+1. **Biais des miroirs GitHub (`postgres/postgres`, `pgpool/pgpool2`) :** `postgres/postgres` affiche `0` issue GitHub et `58` contributeurs — un artefact trompeur. Comme `pgpool/pgpool2` (`4 653` commits, `146`/12m, `V4_8_0`), `postgres/postgres` (`66 389` commits, `3 442`/12m, `6 121` forks, `REL_19_0`) est un **miroir officiel de `git.postgresql.org`** alimenté par listes de diffusion et Commitfest.
+2. **Ingénierie Raft vs licences (`CockroachDB`, `YugabyteDB`) :** `cockroachdb/cockroach` mène en étoiles (`32 747`), commits (`119 001`) et cadence 12m (`6 437` = `17,6`/j). `yugabyte/yugabyte-db` domine en contributeurs (`1 243`), dépôts org (`317`) et momentum ($M_{12\text{m}} = 14,4\%$, `6 191`/12m). Tous deux portent `7 697-10 476` issues et des licences `NOASSERTION` à auditer.
+3. **Piège de l'inertie des étoiles (`pgEdge/spock` vs `pglogical` et `Bucardo`) :** `2ndQuadrant/pglogical` (`1 244` étoiles) et `bucardo/bucardo` (`807` étoiles) devancent `pgEdge/spock` (`777` étoiles). Pourtant, **`pgEdge/spock` a livré `699` commits/12m** ($M_{12\text{m}} = 40,6\%$, $R_{\text{vel/star}} = 0,90$). Il devance `pglogical` de **`46,6x`** (`15`/12m, `191` issues), tandis que `bucardo` affiche **`0` commit** depuis le `2025-05-31`. Avec `snowflake` (`45`/12m) et `lolor` (`115`/12m, $M_{12\text{m}} = 56,9\%$), pgEdge cumule **`859` commits/12m**.
+4. **Maturité ciblée et moteurs discrets (`Patroni`, `Citus`, `SymmetricDS`, `PGAdapter`) :** `patroni/patroni` (`8 910` étoiles, `250` contributeurs, `2` dépôts, `MIT`) maintient la référence HA avec `173` commits/12m (`v5.0.0`). `citusdata/citus` (`12 900` étoiles, `AGPL-3.0`) suit PG 17–19 (`217`/12m, `v15.0.0`). `jumpmindinc/symmetric-ds` (`882` étoiles, `14 957` commits, `441`/12m) reste industriel et discret, tandis que `GoogleCloudPlatform/pgadapter` atteint **`1 036` commits/12m** pour `95` étoiles ($R_{\text{vel/star}} = 10,91$) devant un moteur propriétaire.
+5. **Stagnation à fort ratio de forks et EOL (`OpenTenBase`, `PGQ`, `Slony-I`, `RubyRep`) :** `OpenTenBase` montre un ratio forks/étoiles de `0,57` (`749/1 304`) pour `14` commits `master`/12m (`428` issues). `pgq`/`londiste` subsistent en survie (`12`/`8`/12m, `5-7` contributeurs). `ssinger/slony1-engine` (`User`, `0`/12m) et `rubyrep/rubyrep` (`User`, `2` contributeurs, `0`/12m) sont EOL.
 
 ---
 
@@ -95,15 +95,15 @@ flowchart LR
 
 | Niveau | Projets (`#`) | Vélocité 12m | Bus-Factor & Gouvernance | Verdict Production |
 | :---: | :--- | :---: | :--- | :--- |
-| **S — Cœur** | `PostgreSQL Core` (`#1/#15/#16/#17`), `Patroni` (`#15b`) | 141-3 449 | Communauté multi-éditeurs ; licences PostgreSQL / MIT | **Risque minimal.** Socle par défaut pour 80 %+ des OLTP. |
-| **A — OSS Actif** | `CockroachDB` (`#6`), `YugabyteDB` (`#5`), `Citus` (`#7`), `pgEdge` (`#2`) | 222-7 581 | Équipes financées (32-1 217 contribs) ; surveiller BSL/AGPL | **Viable.** Auditer licence, roadmap et coût WAN. |
-| **B — Niche** | `SymmetricDS` (`#10`), `PgPool-II` (`#11`) | 140-425 | Mainteneurs dédiés (35-96 contribs) | **Usage ciblé.** Sync hétérogène (`#10`) ou pooling (`#11`). |
-| **C — Fragile / Jeune** | `pglogical 2` (`#3`), `OpenTenBase` (`#8`), `PGQ`/`Londiste` (`#14b/c`), `YT Cluster Lite` (`#18`) | 8-21 | Noyau réduit (2-64 contribs) ; `#18` bus-factor `1` + `ytserv` fermé | **Éviter en cœur neuf.** Migrer l'ancien ; suivre `#18`. |
-| **D — EOL** | `Bucardo 5` (`#9`), `Slony-I` (`#14a`), `RubyRep` (`#14d`) | **0** | Zéro commit 12m ; dépôts `User` (`#14a/d`), bus-factor 1-2 | **Ne pas déployer.** Décommissionner les parcs existants. |
-| **Fermé / Cloud** | `EDB PGD` (`#4`), `Aurora Limitless` (`#12`), `Spanner`/`AlloyDB` (`#13`) | Opaque (934 proxy) | Zéro télémétrie Git moteur ; SLA éditeur et verrouillage | **Audit contractuel.** Évaluer réversibilité, `PGAdapter`, TCO. |
+| **S — Cœur** | `PostgreSQL Core` (`#1/#15–#17/#19`), `Patroni` (`#15b`) | 173-3 442 | Communauté multi-éditeurs (licences PostgreSQL / MIT) | **Risque minimal.** Socle par défaut pour 80 %+ des OLTP. |
+| **A — OSS Actif** | `CockroachDB` (`#6`), `YugabyteDB` (`#5`), `Citus` (`#7`), `pgEdge` (`#2`) | 217-6 437 | Équipes financées (32-1 243 contribs), surveiller BSL/AGPL | **Viable.** Auditer licence, roadmap et coût WAN. |
+| **B — Niche** | `SymmetricDS` (`#10`), `PgPool-II` (`#11`) | 146-441 | Mainteneurs dédiés (35-97 contribs) | **Usage ciblé.** Sync hétérogène (`#10`) ou pooling (`#11`). |
+| **C — Fragile / Jeune** | `pglogical 2` (`#3`), `OpenTenBase` (`#8`), `PGQ`/`Londiste` (`#14b/c`), `YT Cluster Lite` (`#18`) | 8-60 | Noyau réduit (2-64 contribs), `#18` bus-factor `1` + `ytserv` fermé | **Éviter en cœur neuf.** Migrer l'ancien, suivre `#18`. |
+| **D — EOL** | `Bucardo 5` (`#9`), `Slony-I` (`#14a`), `RubyRep` (`#14d`) | **0** | Zéro commit 12m, dépôts `User` (`#14a/d`), bus-factor 1-2 | **Ne pas déployer.** Décommissionner les parcs existants. |
+| **Fermé / Cloud** | `EDB PGD` (`#4`), `Aurora Limitless` (`#12`), `Spanner`/`AlloyDB` (`#13`) | Opaque (1 036 proxy) | Zéro télémétrie Git moteur, SLA éditeur et verrouillage | **Audit contractuel.** Évaluer réversibilité, `PGAdapter`, TCO. |
 
-**Nuance vitalité YT Cluster Lite (`#18`) :** [YT Cluster Lite](solutions/yt_cluster_lite.md) (`DBinvent/yt-cluster-lite`, `15` étoiles, `0` fork, `21` commits totaux/`21` sur 12m, `v1.21`) est un dépôt MIT âgé de 7 jours. Il compte `2` contributeurs (`1` humain + `dependabot`, **bus-factor = 1**), tandis que `ytserv` reste fermé sous licence PolyForm Noncommercial/Commerciale.
+**Nuance vitalité YT Cluster Lite (`#18`) :** [YT Cluster Lite](solutions/yt_cluster_lite.md) (`DBinvent/yt-cluster-lite`, `15` étoiles, `0` fork, `60` commits totaux/`60` sur 12m, `v1.21.17`) est un dépôt MIT Shell âgé de 41 jours (`2026-11-13` au `2026-12-24`). Il compte `2` contributeurs (`1` humain + `dependabot`, **bus-factor = 1**), tandis que `ytserv` reste fermé sous licence PolyForm Noncommercial/Commerciale.
 
 ---
 
-**Navigation :** [Index](../../README.fr.md) · [Ch. 10 — Streaming vs Logique vs Multi-Maîtres](10_comparatif_streaming_logique_multimaster.md) · [Ch. 12 — Benchmarks PG 18.6](12_clustering_postgresql_18_et_benchmarks.md) · [English version](../en/11_ecosystem_popularity_and_vitality.md)
+**Navigation :** [Index](../../README.fr.md) · [Ch. 10 — Streaming vs Logique vs Multi-Maîtres](10_comparatif_streaming_logique_multimaster.md) · [Ch. 12 — Benchmarks PG 18.6](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 15 — Benchmarks PG 19.0](15_clustering_postgresql_19_et_benchmarks.md) · [English version](../en/11_ecosystem_popularity_and_vitality.md)
