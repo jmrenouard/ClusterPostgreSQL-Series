@@ -62,7 +62,7 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | Topologie | E : `sysbench` TPS | E : `sysbench` QPS | E : Lat. avg / p95 | E : Erreurs ignorées | F : TPS sous `netem 25ms` | F : Lat. avg / p95 (`netem`) | Ratio F / A |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | **`pg17-standalone`** | 1 064,38 | 21 380,22 | 7,51 / 8,90 ms | 103 | N/A | N/A | N/A |
-| **`pg17-async-streaming`** | 962,84 | 19 353,12 | 8,30 / 10,27 ms | 107 | **599,61** | 13,32 / 34,38 ms | +10,4 % |
+| **`pg17-async-streaming`** | 849,55 | 17 060,14 | 9,41 / 11,87 ms | 77 | **599,61** | 13,32 / 34,38 ms | +10,4 % |
 | **`pg17-sync-streaming`** | 819,36 | 16 493,23 | 9,76 / 11,65 ms | 118 | **57,00** | 139,56 / 353,49 ms | **-86,1 %** |
 | **`pg17-logical`** | 595,81 | 11 974,58 | 13,42 / 23,95 ms | 65 | **654,11** | 12,21 / 30,58 ms | +22,9 % |
 | **`pg-birep` (`#1`)** | 1 105,32 | 22 192,83 | 7,23 / 10,84 ms | 96 | **824,04** | 9,69 / 24,95 ms | -5,9 % |
