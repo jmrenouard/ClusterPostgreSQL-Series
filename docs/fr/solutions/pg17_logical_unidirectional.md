@@ -71,7 +71,7 @@ $$
 | :--- | :--- |
 | **Upgrades inter-versions & OS :** Relie `PG 15 -> 17 -> 18`, CPU et `glibc` hétérogènes avec coupure quasi nulle. | **Piège des séquences (`L1`/`T18`) :** `sub_seq` reste à `1\|false` après `50` insertions (`pub=50\|true`), frappant `23505` à la bascule sans `setval()`. |
 | **Filtrage fin & cible inscriptible :** Filtres `WHERE`, colonnes, et tables locales sur l'abonné. | **DML sans PK (`55000`) & zéro Auto-DDL (`L2`/`L5`) :** `UPDATE`/`DELETE` bloqué (`55000`) sans PK/`FULL` ; `ALTER TABLE` non propagé bloque l'apply. |
-| **Résistance au WAN en async :** `654.11 TPS` à `25ms` WAN (`-4,9 %` vs `A` `687.72`) ; `42302.43 TPS` (`C`) et `146564.77 TPS` (`E4`). | **Dérive silencieuse & arrêt apply (`L3`/`L4`/`T12`) :** Écritures locales abonné divergent ou bloquent l'apply (`errors 0->2`, `23505`) ; `T12` diverge. |
+| **Résistance au WAN en async :** `654.11 TPS` à `25ms` WAN (`-4,9 %` vs `A` `687.72`) ; `35414.57 TPS` (`C`) et `146564.77 TPS` (`E4`). | **Dérive silencieuse & arrêt apply (`L3`/`L4`/`T12`) :** Écritures locales abonné divergent ou bloquent l'apply (`errors 0->2`, `23505`) ; `T12` diverge. |
 | **Extensions libres :** Conserve 100 % des extensions éditeur (`L6`) ; `TRUNCATE` propagé (`L5`). | **Rétention WAL du slot (`L7`) :** Abonné coupé a retenu `27320B` dans `sub_logical` (illimité sans `max_slot_wal_keep_size`). |
 
 ---
@@ -87,7 +87,7 @@ Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`
 | `A_single_rw` | 8 / 20s | 687.72 | N/A | 11.617 / 11.921 / 30.107 | 13750 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B1_disjoint_rw` | 8 / 20s | 520.57 | N/A | 15.343 / 14.109 / 39.218 | 10419 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `B2_overlap_rw` | 8 / 20s | 546.61 | N/A | 14.618 / 17.043 / 41.08 | 10928 (0) | 0 | `PASS_SINGLE_PRIMARY` |
-| `C_multinode_ro` | 16 / 20s | 42302.43 | N/A | 0.348 / 0.213 / 0.637 | 845078 (0) | 0 | `PASS` |
+| `C_multinode_ro` | 16 / 20s | 35414.57 | N/A | 0.425 / 0.225 / 0.738 | 707307 (0) | 0 | `PASS` |
 | `D_hot_conflict` | 8 / 15s | 2339.61 | N/A | 3.392 / 2.206 / 5.109 | 35150 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 | `E_sysbench_oltp_rw` | 8 / 20s | 595.81 | 11974.58 | 13.42 / 0 / 23.95 | 11926 (65) | 0 | `PASS` |
 | `E2_sysbench_oltp_ro` | 8 / 12s | 1806.08 | 28897.23 | 4.42 / 0 / 5.77 | 21690 (0) | 0 | `PASS` |
