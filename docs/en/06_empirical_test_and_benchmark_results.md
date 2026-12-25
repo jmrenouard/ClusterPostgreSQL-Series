@@ -58,11 +58,11 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | **`bucardo`** | `982.18` | `8.14` (`17.52`) | `747,939` | `381,141` (both) | **`-366,798`** | **`EXPECTED_LIMITATION_LOST_UPDATE`** |
 | **`citus`** | `1,381.76` | `5.78` (`8.78`) | `1,052,350` | `1,052,350` | `0` | `PASS_CONVERGED` |
 | **`yugabyte`** | `741.05` | `10.78` (`16.92`) | `558,845` | `558,845` | `0` | `PASS_CONVERGED` |
-| **`cockroach`** | `471.61` | `16.91` (`34.17`) | `359,402` | `359,402` | `0` | `PASS_CONVERGED` |
+| **`cockroach`** | `371.27` | `21.50` (`44.71`) | `279,485` | `279,485` | `0` | `PASS_CONVERGED` |
 
 This experiment yields a definitive architectural result:
 - **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits. `bucardo` lost **`49.0%`** (`-366,798`) of committed money! `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
-- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.8x` YugabyteDB throughput and `4.3x` CockroachDB while remaining `PA/EL`.
+- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.8x` YugabyteDB throughput and `5.5x` CockroachDB while remaining `PA/EL`.
 
 ---
 
@@ -127,7 +127,7 @@ Completed empirical coverage in [`results/benchmark_yt_cluster.csv`](../../resul
 | **`pg18-birep`** (`origin=none`) | `841.13` | `984.19` | `1,244.22` (`25,929`) | `2,002.11` (**`-94,889`**) | `46,349.54` | `1,076.80` | `2,009.80` | `135,820.26` | `1,988.61` | `756.30->814.63->778.97` | `370.88->668.25->785.37` |
 | **`pgedge`** (`Spock LWW`) | `665.73` | `907.42` | `1,017.54` (`-41,154`) | `1,989.65` (**`-247,809`**) | `40,672.59` | `961.57` | `1,626.68` | `120,460.48` | `2,084.29` | `765.71->713.82->641.94` | `368.05->762.83->827.24` |
 | **`yugabyte`** (`DocDB Raft`) | `172.04` | `168.20` | `154.98` (`0`) | `741.05` (`0`) | `11,582.07` | `115.72` | `381.18` | `12,080.84` | **`3,098.21`** | `16.05->6.85->3.36` | `83.08->174.11->102.56` |
-| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `471.61` (`0`) | `9,187.31` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
+| **`cockroach`** (`Pebble Raft`) | `145.25` | `143.35` | `139.50` (`0`) | `371.27` (`0`) | `9,187.31` | `44.84` | `118.69` | `13,245.96` | `734.60` | `19.38->10.06->4.53` | `36.07->74.11->40.25` |
 
 ![YT Cluster vs Active-Active Multi-Master and Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
