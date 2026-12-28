@@ -258,6 +258,11 @@
 - **Applied Change / Fix**: `env/multi-db-docker-env` (`v2.8.0`, `79489e9`) routed CockroachDB seeding in `init_ds` through batched SQL `generate_series` inserts + `ANALYZE` (`_sql_seed`) and switched `conf/haproxy/yugabyte.cfg` to HTTP health checks (`option httpchk`, `http-check connect port 9000`, `GET /api/v1/health-check`, `expect status 200`); updated Chapters `05`/`08`/`13` and Sheets `#5`/`#6`.
 - **Result & Non-Regression Test**: Full `23`-topology `PG_SCALE=2` and `PG_SCALE=20` suites plus `extended_functional_matrix.csv` probes pass cleanly for both engines.
 
+### RCA-037 - Missing README Website Links & Submodule `CHANGELOG/` Formatting (`#1061`)
+- **Date / Action**: `2026-12-28` (`ACT-301` / `#1061`)
+- **Symptom / Root Cause**: READMEs lacked top-level links to `postgresql-cluster.lightpath.fr` and `multi-db-docker-env.lightpath.fr`; submodule `mkdocs_hooks.py` injected raw `Changelog` lines without Markdown headings or escaping.
+- **Fix / Result**: Merged `multi-db-docker-env` PR `#1240` (`776c7a3`), synced `env/multi-db-docker-env`, added badges/links across `README.md`, `README.fr.md`, and `stacks/README.md`, and added `test_readme_website_links` (`unittest` + strict MkDocs pass).
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters

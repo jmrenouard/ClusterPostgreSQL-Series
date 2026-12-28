@@ -6,6 +6,11 @@
 
 **Author:** Jean-Marie Renouard (`jmrenouard`) | **Supported by:** [LightPath](https://www.lightpath.fr) | **License:** [MIT](LICENSE) | **Version française :** [README.fr.md](README.fr.md)
 
+[![Study Website](https://img.shields.io/badge/website-postgresql--cluster.lightpath.fr-0088cc?style=flat-square)](https://postgresql-cluster.lightpath.fr/)
+[![Docker Lab Docs](https://img.shields.io/badge/docker--lab-multi--db--docker--env.lightpath.fr-0088cc?style=flat-square)](https://multi-db-docker-env.lightpath.fr/)
+
+**Websites:** [PostgreSQL Cluster Study (`postgresql-cluster.lightpath.fr`)](https://postgresql-cluster.lightpath.fr/) · [Live Explorer](https://postgresql-cluster.lightpath.fr/dashboard/index.html) · [Multi-DB Docker Lab (`multi-db-docker-env.lightpath.fr`)](https://multi-db-docker-env.lightpath.fr/)
+
 This repository provides a comparative PostgreSQL study, a 40-criterion matrix, and 16 Docker Compose labs ([`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) `v2.8.0`). The harness runs 18 functional/limit probes (`L1-L8`, `T11-T18`) plus PG 18.6 AIO, `uuidv7()`, PG 19.0 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`), and YT `T_REVERT` checks. We collected **802 raw benchmark rows** (**397 baseline `PG_SCALE=2`** / **388 deduplicated** + **405 V5 tuned `PG_SCALE=20`**) across **23 live PostgreSQL topologies** (`22` base + `pgedge-delta-apply` / `cockroach-rc`, `20` architecture sheets). The repo also stores **22 GitHub popularity rows** (`19` repos + `3` closed/managed), **14 `log10` charts**, and [**`dashboard/index.html`**](dashboard/index.html).
 
 ---
@@ -72,7 +77,7 @@ Measured sequentially on `PostgreSQL 19.0` with `FOR ALL SEQUENCES` / `REFRESH S
 
 Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser with zero CDN dependencies and an EN/FR switcher. Toggle **Baseline `PG_SCALE=2` (`388` rows)** vs **Tuned `PG_SCALE=20` (`405` rows)**, or open `compare`. Use 22-topology presets (`YT vs Multi-Master`), `log10`/linear axes, `L1-L8`/`T11-T18`/`PG 18.6`/`PG 19.0`/`YT` tabs, Popularity (`22` rows), and CSV export. Browse the **14 charts** in [Chapter 09](docs/en/09_benchmarks_methodology_and_charts.md) (`chart_01`-`07`), [Chapter 11](docs/en/11_ecosystem_popularity_and_vitality.md) (`chart_08`-`09`), and [Chapter 12](docs/en/12_postgresql_18_clustering_and_benchmarks.md) (`chart_10`). See [Chapter 06 §7–§9](docs/en/06_empirical_test_and_benchmark_results.md) (`chart_11`), [**Chapter 13 (`PG_SCALE=20`)**](docs/en/13_production_tuning_and_realistic_benchmarks.md) (`chart_12`-`13`), and [**Chapter 15 (`PG 19.0`)**](docs/en/15_postgresql_19_clustering_and_benchmarks.md) (`chart_14`).
 
-> **Live GitHub Pages & PACELC Architecture Selector:** Browse the hosted [**GitHub Pages Benchmark Explorer**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) (Pages workflow tracked in `#506`) or open the **PACELC Selector** tab locally to score all 22 base topologies + V5/CRDT variants (`24` profiles) across `RPO`, `WAN RTT`, write conflicts, and `TCO` with copyable `Makefile` / `./mdb` commands and EN/FR sheet links.
+> **Live Study Portal & PACELC Architecture Selector:** Visit [**`postgresql-cluster.lightpath.fr`**](https://postgresql-cluster.lightpath.fr/) ([Live Explorer](https://postgresql-cluster.lightpath.fr/dashboard/index.html)) or the hosted [**GitHub Pages Benchmark Explorer**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) (Pages workflow tracked in `#506`) or open the **PACELC Selector** tab locally to score all 22 base topologies + V5/CRDT variants (`24` profiles) across `RPO`, `WAN RTT`, write conflicts, and `TCO` with copyable `Makefile` / `./mdb` commands and EN/FR sheet links.
 
 ![Log10 Throughput All Suites](assets/charts/chart_01_tps_log_all_suites.png)
 
@@ -157,7 +162,7 @@ Every evaluated solution has an EN (`docs/en/solutions/`) and FR (`docs/fr/solut
 
 ## Reproducible Lab Stacks, `multi-db-docker-env` Submodule & `Makefile`
 
-PoC topologies, `T11–T18` suites, and V2 benchmarks use [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) (`env/multi-db-docker-env`). See [`stacks/README.md`](stacks/README.md) and `results/` for mappings and raw CSV/JSON data:
+PoC topologies, `T11–T18` suites, and V2 benchmarks use [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) (`env/multi-db-docker-env`, [docs](https://multi-db-docker-env.lightpath.fr/)). See [`stacks/README.md`](stacks/README.md) and `results/` for mappings and raw CSV/JSON data:
 
 | Submodule Compose (`env/multi-db-docker-env/`) | Topology | Primary Images |
 | :--- | :--- | :--- |

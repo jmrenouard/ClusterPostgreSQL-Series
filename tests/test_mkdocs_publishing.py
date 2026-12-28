@@ -264,6 +264,12 @@ class TestMkDocsPublishing(unittest.TestCase):
             self.assertTrue((out / "fr/overview-fr/index.html").is_file())
             self.assertEqual(build_mkdocs.verify_mkdocs_site(out), [])
 
+    def test_readme_website_links(self) -> None:
+        for rel in ("README.md", "README.fr.md", "stacks/README.md"):
+            txt = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn("https://postgresql-cluster.lightpath.fr/", txt, rel)
+            self.assertIn("https://multi-db-docker-env.lightpath.fr/", txt, rel)
+
 
 if __name__ == "__main__":
     unittest.main()
