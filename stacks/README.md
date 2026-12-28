@@ -4,6 +4,8 @@ The [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-do
 
 We removed duplicate compose and setup copies from `stacks/<topology>/` to eliminate drift (`IMP-004`).
 
+Browse the published websites: [Study Portal (`postgresql-cluster.lightpath.fr`)](https://postgresql-cluster.lightpath.fr/) and [Docker Lab Docs (`multi-db-docker-env.lightpath.fr`)](https://multi-db-docker-env.lightpath.fr/).
+
 ## Quick Start
 
 ```bash

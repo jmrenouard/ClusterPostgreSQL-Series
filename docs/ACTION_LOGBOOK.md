@@ -32,6 +32,10 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-301 - Add README Website Links and Sync Submodule (`#1061`)
+- **Date**: `2026-12-28` | **Status**: `COMPLETED` | **Issue / Branch**: `#1061` (`docs/issue-1061-readme-website-links`)
+- **Summary**: Added `postgresql-cluster.lightpath.fr` and `multi-db-docker-env.lightpath.fr` badges/links to `README.md`, `README.fr.md`, and `stacks/README.md`, bumped `env/multi-db-docker-env` to `776c7a3` (PR `#1240`), added `test_readme_website_links`, and logged `RCA-037` (`Closes #1061`).
+
 ### ACT-300 - Synchronize Upgraded v2.8.0 Solution Sheets, Archived Log Header, YT Label, PGOPTIONS & Submodule 72c3d81 (#1045)
 - **Date**: `2026-12-25` | **Status**: `COMPLETED` | **Issue / Branch**: `#1045` (`chore/issue-1045-close-release-sync`)
 - **Request / Changes / Result**: Resolved all Gate 2 audit findings under `#1045`: updated upgraded `v2.8.0` EN/FR solution sheets (`pgedge_spock`, `yugabytedb`, `bucardo`, `pgpool_ii`, `citus`, `pg17_physical_streaming_patroni`, `pglogical2`, `cockroachdb`, including `pgedge`/`citus`/`cockroach` `V5` metrics, Bucardo PG 19 `escape_string_warning` block, and `cockroach-rc` `PGOPTIONS`) plus Ch. `08` `19-spock5-minimal` notes across PRs `#1046`-`#1053`, `#1055`, and `#1057`, prepended the `=== ARCHIVED v2.6.1 LOG ===` header to `results/logs/benchmark-optimized.log` and updated `PG_SCALE=20` `logs_optimized/` links plus the `PG 17-19` `dashboard/index.html` subtitle (`#1054`), synchronized `results/functional_limits_yt_cluster.csv` (`1.21.23`) and `dashboard/data_bench_yt.js` (`#1056`), aligned `cockroach-rc` `PGOPTIONS` and `115.25 -> 153.76` retry baseline across Ch. `13`, Ch. `06`, and `README*` (`#1058`, `#1059`), bumped `env/multi-db-docker-env` to `72c3d81`, and recorded `APP-020` / `ACT-300` here (`45/45` unit tests pass, `< 14,500`-byte diff).

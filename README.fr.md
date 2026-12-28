@@ -6,6 +6,11 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) | **Soutenu par** : [LightPath](https://www.lightpath.fr) | **Licence** : MIT | [English Version (`README.md`)](README.md)
 
+[![Site Web de l'étude](https://img.shields.io/badge/site--web-postgresql--cluster.lightpath.fr-0088cc?style=flat-square)](https://postgresql-cluster.lightpath.fr/fr/)
+[![Docs Lab Docker](https://img.shields.io/badge/lab--docker-multi--db--docker--env.lightpath.fr-0088cc?style=flat-square)](https://multi-db-docker-env.lightpath.fr/latest/fr/)
+
+**Sites web :** [Étude Cluster PostgreSQL (`postgresql-cluster.lightpath.fr`)](https://postgresql-cluster.lightpath.fr/fr/) · [Explorateur en ligne](https://postgresql-cluster.lightpath.fr/dashboard/index.html) · [Labo Docker Multi-DB (`multi-db-docker-env.lightpath.fr`)](https://multi-db-docker-env.lightpath.fr/latest/fr/)
+
 Ce dépôt présente une étude comparative de **16 solutions PostgreSQL** (7 familles, **20 fiches**) et **23 topologies Docker** (`10` PG 17/distribuées, `5` PostgreSQL 18.6, `5` PostgreSQL 19.0, `2` YT Cluster `1.21.23`, `cockroach-rc` avec [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) `v2.8.0`, `16` piles). La suite couvre **18 sondes (`L1–L8`, `T11–T18`)**, PG 18.6 AIO, PG 19.0 (`REPACK CONCURRENTLY`, `FOR ALL SEQUENCES`, `WAIT FOR LSN`), `uuidv7()`, conflits et `T_REVERT` YT Cluster. Nous publions **802 mesures brutes** (**397 baseline `PG_SCALE=2`** / **388 dédupliquées** + **405 V5 `PG_SCALE=20`**). Le dépôt inclut **22 entrées de télémétrie GitHub** (`19` publics + `3` fermés/managés), **14 graphiques `log10`** et [**`dashboard/index.html`**](dashboard/index.html).
 
 ---
@@ -62,7 +67,7 @@ Mesures séquentielles sur `PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)` avec AIO a
 
 Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule `PG_SCALE=2` (`388` lignes) / `PG_SCALE=20` (`405` lignes)**, vue `compare`). Explorez les 23 topologies (`YT vs Multi-Maître`), l'échelle `log10`, les matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `YT`), Popularité (22 entrées) et l'export CSV. Consultez les **14 graphiques** aux chapitres [09](docs/fr/09_methodologie_benchmarks_et_graphiques.md), [11](docs/fr/11_popularite_et_vitalite_ecosysteme.md), [12](docs/fr/12_clustering_postgresql_18_et_benchmarks.md), [15](docs/fr/15_clustering_postgresql_19_et_benchmarks.md), [06 §7–§9](docs/fr/06_resultats_tests_et_benchmarks.md) et [**13 (`PG_SCALE=20`)**](docs/fr/13_optimisation_production_et_benchmarks_realistes.md).
 
-> **Explorateur GitHub Pages & Sélecteur PACELC :** Accédez à l'[**Explorateur GitHub Pages**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) ou ouvrez l'onglet **Sélecteur PACELC** en local pour classer les 22 topologies + variantes V5/CRDT (`24` lignes) selon `RPO`, `WAN RTT`, conflits d'écriture et `TCO`, avec commandes `Makefile` / `./mdb` copiables et fiches EN/FR.
+> **Portail Web & Sélecteur PACELC :** Visitez [**`postgresql-cluster.lightpath.fr`**](https://postgresql-cluster.lightpath.fr/fr/) ([Explorateur en ligne](https://postgresql-cluster.lightpath.fr/dashboard/index.html)) ou l'[**Explorateur GitHub Pages**](https://jmrenouard.github.io/ClusterPostgreSQL-Series/), ou ouvrez l'onglet **Sélecteur PACELC** en local pour classer les 22 topologies + variantes V5/CRDT (`24` lignes) selon `RPO`, `WAN RTT`, conflits d'écriture et `TCO`, avec commandes `Makefile` / `./mdb` copiables et fiches EN/FR.
 
 ![Débit Log10 toutes suites](assets/charts/chart_01_tps_log_all_suites.png)
 
@@ -152,7 +157,7 @@ Chaque solution étudiée dispose d'une fiche technique d'environ 1 à 2 pages A
 
 ## 3. Démarrage rapide, sous-module `multi-db-docker-env` et `Makefile`
 
-Les piles opérationnelles, la suite étendue (`T11–T18`) et les benchmarks V2 s'appuient sur [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) sous **`env/multi-db-docker-env`**. Voir [`stacks/README.md`](stacks/README.md) pour la délégation source unique de vérité et `results/` pour les jeux de données bruts.
+Les piles opérationnelles, la suite étendue (`T11–T18`) et les benchmarks V2 s'appuient sur [`jmrenouard/multi-db-docker-env`](https://github.com/jmrenouard/multi-db-docker-env) sous **`env/multi-db-docker-env`** ([site doc](https://multi-db-docker-env.lightpath.fr/latest/fr/)). Voir [`stacks/README.md`](stacks/README.md) pour la délégation source unique de vérité et `results/` pour les jeux de données bruts.
 
 ### Commandes `Makefile` essentielles
 
