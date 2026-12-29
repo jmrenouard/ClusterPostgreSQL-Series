@@ -4,6 +4,7 @@ Matrices empiriques, sondes SQLSTATE, fiches solutions et registres de gouvernan
 
 | Document | Contenu |
 | :--- | :--- |
+| [01 Objets Spéciaux](01-catalogue-objets-speciaux-bidirectionnels.md) | 10 catégories, PG 17–19 |
 | [04 Étude Comparative](../04_etude_comparative_fonctionnalites.md) | 40 critères sur 23 topologies |
 | [05 Architectures PoC](../05_architectures_poc_et_protocole_de_test.md) | Conteneurs et protocole |
 | [06 Résultats Empiriques](../06_resultats_tests_et_benchmarks.md) | Suites `A`–`H` (`802` mesures brutes) |

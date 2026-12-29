@@ -9,3 +9,4 @@ Analytical discussions of consensus theory, conflict calculus, replication model
 - [10 Streaming vs Multi-Master](../10_streaming_vs_logical_vs_multimaster.md) — Latency, DDL, failover, operational cost.
 - [12 PG 18.6 Clustering](../12_postgresql_18_clustering_and_benchmarks.md) — AIO `io_method`, NUMA, replication updates.
 - [15 PG 19.0 Clustering](../15_postgresql_19_clustering_and_benchmarks.md) — `FOR ALL SEQUENCES`, `REPACK`, `WAIT FOR LSN`, AIO.
+- [16 Native Bidirectional](../16_native_bidirectional_logical_replication.md) — `origin = none`, PG 17–19.
