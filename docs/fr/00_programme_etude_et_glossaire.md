@@ -17,14 +17,14 @@ Prérequis : maîtrise SQL/ACID/`pg_stat_*`, pratique Linux et Docker Compose, n
 
 ---
 
-### 2. Parcours en quatre modules (`Ch. 01–15`, `Fiches #1–#19`)
+### 2. Parcours en quatre modules (`Ch. 01–16`, `Fiches #1–#19`)
 
 | Module | Chapitres | Fiches techniques | Axe pédagogique |
 | :--- | :--- | :--- | :--- |
 | **M1. Fondements** | [Ch. 01](01_synthese_et_taxonomie.md), [Ch. 02](02_fondements_theoriques_cap_pacelc_conflits.md), [Ch. 10](10_comparatif_streaming_logique_multimaster.md) | [#15a](solutions/pg17_standalone.md), [#15b](solutions/pg17_physical_streaming_patroni.md), [#16](solutions/pg17_logical_unidirectional.md) | Invariants WAL/XID, CAP/PACELC, calcul des conflits, spectre 5 niveaux |
 | **M2. Catalogue** | [Ch. 03a](03a_catalogue_natif_et_extensions.md), [Ch. 03b](03b_catalogue_distribue_triggers_cloud.md), [Ch. 04](04_etude_comparative_fonctionnalites.md), [Ch. 11](11_popularite_et_vitalite_ecosysteme.md), [Ch. 14](14_chiffrement_transparent_tde.md) | [#1](solutions/pg17_bidirectional_logical.md)–[#14](solutions/legacy_triggers.md), [#18](solutions/yt_cluster_lite.md) | 7 familles, 40 critères, vitalité GitHub, chiffrement `KEK`/`DEK` |
 | **M3. Labos** | [Ch. 05](05_architectures_poc_et_protocole_de_test.md), [Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 08](08_limites_et_modes_de_defaillance.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md), [Ch. 13](13_optimisation_production_et_benchmarks_realistes.md) | PoCs directs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#19`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, réglage `PG_SCALE=20` |
-| **M4. PG 18/19** | [Ch. 07](07_guide_de_choix_et_architecture_cible.md), [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md), [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Décision, PG 18 AIO/`uuidv7()`, PG 19 séquences/`REPACK`/`WAIT`, PITR |
+| **M4. PG 18/19** | [Ch. 07](07_guide_de_choix_et_architecture_cible.md), [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md), [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md), [Ch. 16](16_replication_logique_bidirectionnelle_native.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Décision, PG 18 AIO/`uuidv7()`, PG 19 séquences/`REPACK`/`WAIT`, PITR |
 
 - **M1–M2** : WAL/XID, CAP/PACELC, extensions ([#2](solutions/pgedge_spock.md)–[#4](solutions/edb_pgd.md), [#7](solutions/citus.md), [#18](solutions/yt_cluster_lite.md)), Raft ([#5](solutions/yugabytedb.md), [#6](solutions/cockroachdb.md), [#8](solutions/opentenbase_pgxl.md)), triggers/proxys ([#9](solutions/bucardo.md)–[#11](solutions/pgpool_ii.md), [#14](solutions/legacy_triggers.md)), cloud ([#12](solutions/aws_aurora_limitless.md), [#13](solutions/gcp_spanner_alloydb.md)) et `TDE`.
 - **M3–M4** : sondes Docker (`F1`–`F10`, `L1`–`L8`, `T11`–`T18`), [tableau de bord](../../dashboard/index.html) (`PG_SCALE=2` vs `20`), PG 18/19 et PITR.
@@ -49,12 +49,13 @@ make bench-all && make bench-pg18 && make bench-pg19 && make bench-yt-cluster &&
 
 ### 4. Objectifs mesurables d'apprentissage
 
-Cinq compétences mesurables en fin de parcours :
+Six compétences mesurables en fin de parcours :
 1. **Classer** toute topologie sur `CAP`/`PACELC` et calculer `RPO`, `RTO` et plancher WAN.
 2. **Reproduire** `23505`, `55000`, `40001`, `23503`, `25006` et `57014` via `L1`–`L8`.
 3. **Supprimer la dérive** en comparant `LWW` à `spock.delta_apply` (`CRDT`) et ré-essais `40001`.
 4. **Quantifier les gains** entre PG 17, PG 18 (`AIO`, `uuidv7()`) et PG 19 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`).
 5. **Dimensionner** une cible de production (`PG_SCALE=20`, `TDE`, `PITR`) selon `results/*.csv`.
+6. **Synchroniser les objets spéciaux** en réplication bidirectionnelle PG 17–19 avec [Ch. 16](16_replication_logique_bidirectionnelle_native.md), [Tut 03](01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md), [Guide 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) et [Réf 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md).
 
 ---
 

@@ -17,14 +17,14 @@ Prerequisites: PostgreSQL SQL/ACID/`pg_stat_*` fluency, Linux/Docker Compose ski
 
 ---
 
-### 2. Four-Module Curriculum (`Ch. 01–15`, `Solutions #1–#19`)
+### 2. Four-Module Curriculum (`Ch. 01–16`, `Solutions #1–#19`)
 
 | Module | Chapters | Solution Sheets | Core Focus |
 | :--- | :--- | :--- | :--- |
 | **M1. Foundations** | [Ch. 01](01_executive_summary_and_taxonomy.md), [Ch. 02](02_theoretical_foundations_cap_pacelc_conflicts.md), [Ch. 10](10_streaming_vs_logical_vs_multimaster.md) | [#15a](solutions/pg17_standalone.md), [#15b](solutions/pg17_physical_streaming_patroni.md), [#16](solutions/pg17_logical_unidirectional.md) | WAL/XID invariants, CAP/PACELC, conflict math, 5-tier replication |
 | **M2. Catalog** | [Ch. 03a](03a_solutions_native_and_extensions.md), [Ch. 03b](03b_solutions_distributed_triggers_cloud.md), [Ch. 04](04_comprehensive_feature_comparison.md), [Ch. 11](11_ecosystem_popularity_and_vitality.md), [Ch. 14](14_transparent_data_encryption_tde.md) | [#1](solutions/pg17_bidirectional_logical.md)–[#14](solutions/legacy_triggers.md), [#18](solutions/yt_cluster_lite.md) | 7 families, 40 criteria, GitHub vitality, `KEK`/`DEK` TDE |
 | **M3. Labs** | [Ch. 05](05_poc_architectures_and_test_protocol.md), [Ch. 06](06_empirical_test_and_benchmark_results.md), [Ch. 08](08_limits_and_failure_modes.md), [Ch. 09](09_benchmarks_methodology_and_charts.md), [Ch. 13](13_production_tuning_and_realistic_benchmarks.md) | Live PoCs (`#1`, `#2`, `#5`–`#7`, `#9`, `#11`, `#15`–`#19`) | `L1`–`L8`, `T11`–`T18`, Suites `A`–`H`, `tc netem`, `PG_SCALE=20` |
-| **M4. PG 18/19** | [Ch. 07](07_decision_framework_and_production_guide.md), [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Decision tree, PG 18 AIO/`uuidv7()`, PG 19 sequences/`REPACK`/`WAIT`, PITR |
+| **M4. PG 18/19** | [Ch. 07](07_decision_framework_and_production_guide.md), [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md), [Ch. 16](16_native_bidirectional_logical_replication.md) | [#17](solutions/pg18_native_clustering.md), [#19](solutions/pg19_native_clustering.md) | Decision tree, PG 18 AIO/`uuidv7()`, PG 19 sequences/`REPACK`/`WAIT`, PITR |
 
 - **M1–M2** cover single-writer invariants, CAP/PACELC formulas, extensions ([#2](solutions/pgedge_spock.md)–[#4](solutions/edb_pgd.md), [#7](solutions/citus.md), [#18](solutions/yt_cluster_lite.md)), Raft ([#5](solutions/yugabytedb.md), [#6](solutions/cockroachdb.md), [#8](solutions/opentenbase_pgxl.md)), triggers/proxies ([#9](solutions/bucardo.md)–[#11](solutions/pgpool_ii.md), [#14](solutions/legacy_triggers.md)), cloud ([#12](solutions/aws_aurora_limitless.md), [#13](solutions/gcp_spanner_alloydb.md)), and `TDE`.
 - **M3–M4** run Docker probes (`F1`–`F10`, `L1`–`L8`, `T11`–`T18`), inspect the [offline dashboard](../../dashboard/index.html) (`PG_SCALE=2` vs `20`), and evaluate PG 18/19 features and PITR.
@@ -49,12 +49,13 @@ make bench-all && make bench-pg18 && make bench-pg19 && make bench-yt-cluster &&
 
 ### 4. Measurable Learning Outcomes
 
-Learners validate five skills upon finishing all modules:
+Learners validate six skills upon finishing all modules:
 1. **Classify any topology** on `CAP`/`PACELC` and compute `RPO`, `RTO`, and WAN latency floors.
 2. **Reproduce** `23505`, `55000`, `40001`, `23503`, `25006`, and `57014` failures via `L1`–`L8` probes.
 3. **Eliminate drift** by contrasting `LWW` against `spock.delta_apply` (`CRDT`) and `40001` retries.
 4. **Quantify gains** across PG 17, PG 18 (`AIO`, `uuidv7()`), and PG 19 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`).
 5. **Select and tune** a production cluster (`PG_SCALE=20`, `TDE`, `PITR`) backed by `results/*.csv`.
+6. **Synchronize special objects** across PG 17–19 bidirectional nodes using [Ch. 16](16_native_bidirectional_logical_replication.md), [Tut 03](01-tutorials/03-native-bidirectional-replication-pg17-19.md), [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md), and [Ref 01](03-reference/01-bidirectional-special-objects-catalog.md).
 
 ---
 

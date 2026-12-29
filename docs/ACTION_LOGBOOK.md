@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1095` (`docs/issue-1095-birep-quadrant-indexes`) | `IN PROGRESS` | Merged `#1064`–`#1094`; updating portal and EN/FR Diataxis quadrant indexes. |
+| `ACT-302` | `2026-12-29` | `#1063`-`#1097` (`docs/issue-1097-birep-syllabus-readme`) | `IN PROGRESS` | Merged `#1064`–`#1096`; updating EN/FR syllabus/glossary (READMEs split to follow-up PR). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
