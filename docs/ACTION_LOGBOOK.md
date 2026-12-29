@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063` (`chore/issue-1063-bump-mdb-4532db2`) | `IN PROGRESS` | Bump `env/multi-db-docker-env` submodule pointer from `776c7a3` to `4532db2` (PG 17/18/19 native bidirectional special-object SQL test suites and runner), ready for PR review. |
+| `ACT-302` | `2026-12-29` | `#1063`, `#1065` (`docs/issue-1065-en-tutorial-03-birep`) | `IN PROGRESS` | Submodule bumped to `4532db2` (`#1064`); adding EN Tutorial 03 (`docs/en/01-tutorials/03-native-bidirectional-replication-pg17-19.md`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
