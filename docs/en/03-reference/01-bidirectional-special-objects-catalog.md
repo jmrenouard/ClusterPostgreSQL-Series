@@ -16,7 +16,7 @@ For broader multi-topology failure modes and PoC test design, see [08 Limits & F
 
 ### 1.1 Suite Layout & Orchestration
 
-All ten probes reside in `env/multi-db-docker-env/tests/sql/pg_birep/` and execute sequentially against two-node bidirectional stacks (`N1`, `N2`) via `tests/test_pg_birep_special_objects.sh`.
+All ten probes reside in `env/multi-db-docker-env/tests/sql/pg_birep/` and execute sequentially against two-node bidirectional stacks (`N1`, `N2`) via `env/multi-db-docker-env/tests/test_pg_birep_special_objects.sh`.
 
 | Stack | Image / Verified Build | Nodes (`N1` / `N2`) | Publication | Subscriptions |
 | :--- | :--- | :--- | :--- | :--- |
@@ -49,11 +49,11 @@ make test-pg19-birep
 make down-pg19-birep
 ```
 
-Direct `psql` connections use `${PG_LAB_PASSWORD:-pg_poc_ephemeral}` in lab scripts:
+Direct `psql` connections match the container `POSTGRES_PASSWORD` default (`${DB_ROOT_PASSWORD:-rootpass}`; export `DB_ROOT_PASSWORD="${PG_LAB_PASSWORD:-pg_poc_ephemeral}"` before `make up-*` to use the `.env.example` password):
 
 ```bash
 # Connect to node 1 on pg-birep (ports: 15441/15442 for PG 17, 15541/15542 for PG 18, 15641/15642 for PG 19)
-PGPASSWORD="${PG_LAB_PASSWORD:-pg_poc_ephemeral}" psql -h 127.0.0.1 -p 15441 -U postgres -d labdb
+PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15441 -U postgres -d labdb
 ```
 
 ### 1.2 SQL Module Inventory (`01..10`)
