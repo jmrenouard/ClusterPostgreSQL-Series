@@ -2,7 +2,8 @@
 
 **Series:** PostgreSQL Multi-Master & Active-Active Architectures  
 **Author:** Jean-Marie Renouard (`jmrenouard`) — [LightPath](https://www.lightpath.fr)  
-**License:** MIT License
+**License:** MIT License  
+**Language:** [Version française](../../fr/03-reference/01-catalogue-objets-speciaux-bidirectionnels.md)
 
 ---
 
