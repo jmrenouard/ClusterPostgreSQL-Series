@@ -70,6 +70,7 @@ Restart PostgreSQL on bare-metal hosts, or launch a Docker PoC stack from the re
 ```bash
 make init-env
 cp .env.example .env
+export DB_ROOT_PASSWORD="${PG_LAB_PASSWORD:-pg_poc_ephemeral}"
 make up-pg-birep      # PG 17 (or use make up-pg18-birep / make up-pg19-birep)
 ```
 
@@ -88,7 +89,7 @@ SHOW ssl;
 
 Uncoordinated `SERIAL` or `IDENTITY` columns generate identical primary keys on both nodes and trigger `SQLSTATE 23505` collisions.
 
-Choose stepped sequences for PG 17, 18, and 19, or native `uuidv7()` on PG 18 and PG 19.
+Create Option A (`accounts`) on all versions because Step 5 verification queries target `accounts`. Option B (`orders_u7`) is an optional PostgreSQL 18 and 19 addition.
 
 ### Option A: Stepped Sequences (PG 17, 18, and 19)
 
@@ -122,7 +123,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 ALTER SEQUENCE accounts_id_seq OWNED BY accounts.id;
 ```
 
-### Option B: Native `uuidv7()` Keys (PG 18 and PG 19)
+### Option B: Native `uuidv7()` Keys (Optional, PG 18 and PG 19)
 
 Run identical DDL on **both Node 1 and Node 2** when using PostgreSQL 18 or 19:
 
@@ -222,7 +223,7 @@ In the Docker PoC lab, run the functional suite and check HAProxy active-active 
 ```bash
 make test-pg-birep    # Or use make test-pg18-birep / make test-pg19-birep
 for i in 1 2 3 4; do
-  PGPASSWORD="${PG_LAB_PASSWORD:-pg_poc_ephemeral}" psql -h 127.0.0.1 -p 15440 -U postgres -d labdb -tAc "SELECT inet_server_addr();"
+  PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15440 -U postgres -d labdb -tAc "SELECT inet_server_addr();"
 done
 ```
 
