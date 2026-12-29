@@ -55,6 +55,7 @@ Cinq compétences mesurables en fin de parcours :
 3. **Supprimer la dérive** en comparant `LWW` à `spock.delta_apply` (`CRDT`) et ré-essais `40001`.
 4. **Quantifier les gains** entre PG 17, PG 18 (`AIO`, `uuidv7()`) et PG 19 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`).
 5. **Dimensionner** une cible de production (`PG_SCALE=20`, `TDE`, `PITR`) selon `results/*.csv`.
+6. [Ch. 16](16_replication_logique_bidirectionnelle_native.md) · [Tut 03](01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md) · [Guide 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) · [Réf 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md).
 
 ---
 

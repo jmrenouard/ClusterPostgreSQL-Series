@@ -55,6 +55,7 @@ Learners validate five skills upon finishing all modules:
 3. **Eliminate drift** by contrasting `LWW` against `spock.delta_apply` (`CRDT`) and `40001` retries.
 4. **Quantify gains** across PG 17, PG 18 (`AIO`, `uuidv7()`), and PG 19 (`FOR ALL SEQUENCES`, `REPACK`, `WAIT`).
 5. **Select and tune** a production cluster (`PG_SCALE=20`, `TDE`, `PITR`) backed by `results/*.csv`.
+6. [Ch. 16](16_native_bidirectional_logical_replication.md) · [Tut 03](01-tutorials/03-native-bidirectional-replication-pg17-19.md) · [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md) · [Ref 01](03-reference/01-bidirectional-special-objects-catalog.md).
 
 ---
 
