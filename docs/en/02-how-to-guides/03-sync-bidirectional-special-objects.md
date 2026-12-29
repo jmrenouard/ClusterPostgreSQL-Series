@@ -25,14 +25,18 @@ ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 1 RESTART WITH 1;
 ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 2 RESTART WITH 2;
 
 -- Populated sequences: set INCREMENT BY 2 and align setval() parity above max(id)
+-- Node 1 (odd, START WITH 1):
 ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 1;
-SELECT setval('public.app_id_seq', (SELECT COALESCE(max(id), 0) + 1 FROM public.app), false);
+SELECT setval('public.app_id_seq', (SELECT ((COALESCE(max(id), 0) + 1) / 2) * 2 + 1 FROM public.app), false);
+-- Node 2 (even, START WITH 2):
+ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 2;
+SELECT setval('public.app_id_seq', (SELECT (COALESCE(max(id), 0) / 2) * 2 + 2 FROM public.app), false);
 ```
 
-2. Generate a manual `setval()` sync script from `pg_sequences` when you repair sequence lag:
+2. Use verbatim `last_value` sync only for passive or cutover sequences (`increment_by = 1`). Use odd-even parity formulas for stepped peers (`increment_by = 2`):
 
 ```sql
--- Run on the authoritative node to generate odd/even aligned setval statements
+-- Passive or cutover sequences (increment_by = 1): verbatim last_value sync
 SELECT format(
   'SELECT setval(%L, %s, %s);',
   schemaname || '.' || sequencename,
@@ -40,7 +44,19 @@ SELECT format(
   COALESCE(last_value IS NOT NULL, false)
 )
 FROM pg_sequences
-WHERE schemaname = 'public';
+WHERE schemaname = 'public' AND increment_by = 1;
+
+-- Stepped sequences (increment_by = 2): preserve odd parity on Node 1 or even parity on Node 2
+SELECT format(
+  'SELECT setval(%L, %s, false);',
+  schemaname || '.' || sequencename,
+  CASE WHEN start_value % 2 = 1
+    THEN ((COALESCE(last_value, 0) + 1) / 2) * 2 + 1
+    ELSE (COALESCE(last_value, 0) / 2) * 2 + 2
+  END
+)
+FROM pg_sequences
+WHERE schemaname = 'public' AND increment_by = 2;
 ```
 
 3. For PostgreSQL 19 unidirectional cutover only, publish all sequences and refresh once on the target:
@@ -50,8 +66,9 @@ WHERE schemaname = 'public';
 CREATE PUBLICATION pub_seq_cutover FOR ALL SEQUENCES;
 
 -- Execute on PostgreSQL 19 target node during cutover
+-- Replace <DB_ROOT_PASSWORD> with your exported DB_ROOT_PASSWORD before running
 CREATE SUBSCRIPTION sub_seq_cutover
-  CONNECTION 'host=node1 port=5432 dbname=labdb user=postgres'
+  CONNECTION 'host=pg19_birep_node1 port=5432 dbname=labdb user=postgres password=<DB_ROOT_PASSWORD> sslmode=verify-ca sslrootcert=/var/lib/postgresql/ssl/ca-cert.pem'
   PUBLICATION pub_seq_cutover
   WITH (origin = none);
 ALTER SUBSCRIPTION sub_seq_cutover REFRESH SEQUENCES;
@@ -136,8 +153,18 @@ WHERE blob_oid IS NOT NULL AND payload IS NULL;
 2. If legacy code still uses OIDs, export and import blobs manually between peers:
 
 ```sql
--- Export on source node and import with the same OID on target node
+-- Export on Node 1
 SELECT lo_export(99101, '/tmp/blob_99101.bin');
+```
+
+```bash
+# Copy the exported blob between Docker containers before lo_import
+docker cp pg_birep_node1:/tmp/blob_99101.bin /tmp/blob_99101.bin
+docker cp /tmp/blob_99101.bin pg_birep_node2:/tmp/blob_99101.bin
+```
+
+```sql
+-- Import with the same OID on Node 2
 SELECT lo_import('/tmp/blob_99101.bin', 99101);
 ```
 
@@ -192,7 +219,7 @@ SELECT setval('public.orders_id_seq', 2, false);
 1. Enable `publish_via_partition_root` on both publications so cross-partition updates and custom layouts replicate:
 
 ```sql
--- Execute on both Node 1 and Node 2
+-- Execute on both Node 1 and Node 2 (use pub_birep on PG 17, pub_pg18_birep on PG 18, pub_pg19_birep on PG 19)
 ALTER PUBLICATION pub_birep SET (publish_via_partition_root = true);
 ```
 
@@ -204,8 +231,9 @@ CREATE TABLE public.events_2026_05 (LIKE public.events INCLUDING ALL);
 ALTER TABLE public.events ATTACH PARTITION public.events_2026_05
   FOR VALUES FROM ('2026-05-01') TO ('2026-06-01');
 
--- Refresh subscriptions on both nodes without copying data
+-- Refresh subscriptions on Node 1 and Node 2 without copying data
 ALTER SUBSCRIPTION sub_from_node2 REFRESH PUBLICATION WITH (copy_data = false);
+ALTER SUBSCRIPTION sub_from_node1 REFRESH PUBLICATION WITH (copy_data = false);
 ```
 
 ### 8. Generated Columns (PG 17, 18, and 19)
@@ -213,8 +241,8 @@ ALTER SUBSCRIPTION sub_from_node2 REFRESH PUBLICATION WITH (copy_data = false);
 1. On PostgreSQL 18 and 19, publish `STORED` generated columns only to non-generated target columns:
 
 ```sql
--- Publisher (PG 18/19): enable generated column publishing
-ALTER PUBLICATION pub_birep SET (publish_generated_columns = stored);
+-- Publisher (use pub_pg18_birep on PG 18 or pub_pg19_birep on PG 19; PG 17 uses pub_birep)
+ALTER PUBLICATION pub_pg18_birep SET (publish_generated_columns = stored);
 
 -- Subscriber: convert a generated column to a regular column to fix SQLSTATE 55000
 ALTER TABLE public.invoices ALTER COLUMN total DROP EXPRESSION;
