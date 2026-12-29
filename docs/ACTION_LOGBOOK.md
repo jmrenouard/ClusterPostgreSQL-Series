@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`, `#1065` (`docs/issue-1065-en-tutorial-03-birep`) | `IN PROGRESS` | Submodule bumped to `4532db2` (`#1064`); adding EN Tutorial 03 (`docs/en/01-tutorials/03-native-bidirectional-replication-pg17-19.md`). |
+| `ACT-302` | `2026-12-29` | `#1063`, `#1065`, `#1067` (`docs/issue-1067-fr-tutorial-03-birep`) | `IN PROGRESS` | Submodule bumped to `4532db2` (`#1064`), EN Tutorial 03 merged (`#1066`); adding FR Tutorial 03 (`docs/fr/01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
