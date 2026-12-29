@@ -306,3 +306,71 @@ PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15442 -U postgre
 ```
 
 ---
+
+## 4. Verbatim Observed Live Execution Matrix (`PASS=148 FAIL=0`)
+
+All checks below executed against Docker stacks (`multi-db-docker-env` `4532db2`) on `2026-12-28` (`23:49:28Z`–`23:55:23Z`) with zero skipped probes and `1/1` post-cleanup publication parity (`accounts`).
+
+### 4.1 Run Summary & Report Artifacts
+
+| Stack | Engine Version | UTC Timestamp | Result | Post-Cleanup Pub Parity | Report Artifact (`env/multi-db-docker-env/reports/`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `pg-birep` | PostgreSQL `17.11` | `2026-12-28T23:49:28Z` | `PASS=148 FAIL=0` | `1/1` | `test_pg_birep_special_objects_pg-birep_20261229_004928.md` |
+| `pg18-birep` | PostgreSQL `18.6` | `2026-12-28T23:51:35Z` | `PASS=148 FAIL=0` | `1/1` | `test_pg_birep_special_objects_pg18-birep_20261229_005135.md` |
+| `pg19-birep` | PostgreSQL `19.0` | `2026-12-28T23:54:09Z` | `PASS=148 FAIL=0` | `1/1` | `test_pg_birep_special_objects_pg19-birep_20261229_005409.md` |
+
+### 4.2 Verbatim Observed `SQLSTATE` & Telemetry Matrix
+
+| Module | Probe | PG 17.11 (`pg-birep`) | PG 18.6 (`pg18-birep`) | PG 19.0 (`pg19-birep`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `01` | `SERIAL 23505` | `SQLSTATE=23505` \| `duplicate key value violates unique constraint "specobj_s1_pkey"` | `SQLSTATE=23505` \| `conflict detected on relation "public.specobj_s1": conflict=insert_exists` | `SQLSTATE=23505` \| `conflict detected on relation "public.specobj_s1": conflict=insert_exists` |
+| `01` | `Seq+UUID sync` | `1,2,3,4\|4` | `1,2,3,4\|4` | `1,2,3,4\|4` |
+| `01` | `FOR ALL SEQUENCES` | `lt19:42601` | `lt19:42601` | `pg19:true` (`snap=40`, `Snap-only -> 40`, `REFRESH -> 75`) |
+| `02` | `Keyless UPD` | `SQLSTATE=55000` \| `cannot update table "specobj_nk" because it does not have a replica identity and publishes updates` | `SQLSTATE=55000` \| identical | `SQLSTATE=55000` \| identical |
+| `02` | `Keyless DEL` | `SQLSTATE=55000` \| `cannot delete from table "specobj_nk" because it does not have a replica identity and publishes deletes` | `SQLSTATE=55000` \| identical | `SQLSTATE=55000` \| identical |
+| `02` | `NOTHING UPD` | `SQLSTATE=55000` \| `cannot update table "specobj_no" because it does not have a replica identity and publishes updates` | `SQLSTATE=55000` \| identical | `SQLSTATE=55000` \| identical |
+| `02` | `confl_* stats` | `0\|0\|1` | `7\|0\|1` | `8\|1\|1` |
+| `03` | `N1 origin+eff` | `always:origin:1,origin:origin:1\|1` | `always:origin:1,origin:origin:1\|1` | `always:origin:1,origin:origin:1\|1` |
+| `03` | `N2 replica+dup` | `always:replica:1,replica:replica:1\|2` | `always:replica:1,replica:replica:1\|2` | `always:replica:1,replica:replica:1\|2` |
+| `03` | `N2/N1 guarded` | `1` / `1` | `1` / `1` | `1` / `1` |
+| `04` | `N1` / `N2 LO+BYTEA` | `1\|4096\|true` / `0\|4096\|true` | `1\|4096\|true` / `0\|4096\|true` | `1\|4096\|true` / `0\|4096\|true` |
+| `05` | `Mismatch halt` | `SQLSTATE=55000` \| `logical replication target relation "public.specobj_ddl" is missing replicated column: "extra"` | `SQLSTATE=55000` \| identical | `SQLSTATE=55000` \| identical |
+| `05` | `wal_level` | `logical\|n/a` | `logical\|n/a` | `logical\|logical` |
+| `06` | `e0` / `err` (`TRUNCATE`) | `SQLSTATE=0A000` \| `cannot truncate a table referenced in a foreign key constraint` | `SQLSTATE=0A000` \| identical | `SQLSTATE=0A000` \| identical |
+| `06` | `r1` / `r2` / `hit` / `fix` | `1:false` / `2:false` / `1:false` / `2:false` | `1:false` / `2:false` / `1:false` / `2:false` | `1:false` / `2:false` / `1:false` / `2:false` |
+| `07` | `mov` / `mvd` | `0:1` / `2:3` (zero apply errors; symmetric root pub) | `0:1` / `2:3` (zero apply errors) | `0:1` / `2:3` (zero apply errors) |
+| `08` | `pg18` / `chk` / `app` | `17:42601,42601` / `4:-1:1` / `2` | `18:ok` / `4:-1:1` / `2` (`55000` `incompatible generated column: "t"`) | `18:ok` / `4:-1:1` / `2` (`55000` `incompatible generated column: "t"`) |
+| `09` | `22023` / `stale` / `ref2` | `SQLSTATE=22023` \| `cannot add relation "specobj_mv" to publication` / `25:10` / `25` | `SQLSTATE=22023` \| identical / `25:10` / `25` | `SQLSTATE=22023` \| identical / `25:10` / `25` |
+| `10` | `role` (`42704`) | `SQLSTATE=42704` \| `role "specobj_app_role" does not exist` | `SQLSTATE=42704` \| identical | `SQLSTATE=42704` \| identical |
+| `10` | `gin` (`42704`) | `SQLSTATE=42704` \| `operator class "gin_trgm_ops" does not exist for access method "gin"` | `SQLSTATE=42704` \| identical | `SQLSTATE=42704` \| identical |
+
+### 4.3 Verbatim Server & Apply-Worker Log Excerpts
+
+```text
+-- PG 17.11 (pg_birep_node2): uncoordinated SERIAL primary key collision
+2026-12-28 23:49:32.113 UTC [309] ERROR:  23505: duplicate key value violates unique constraint "specobj_s1_pkey"
+2026-12-28 23:49:32.113 UTC [309] CONTEXT:  processing remote data for replication origin "pg_16399" during message type "INSERT" for replication target relation "public.specobj_s1" in transaction 759, finished at 0/16DFF48
+
+-- PG 18.6 (pg18_birep_node2) & PG 19.0 (pg19_birep_node2): conflict-aware insert_exists
+2026-12-28 23:51:38.823 UTC [322] ERROR:  23505: conflict detected on relation "public.specobj_s1": conflict=insert_exists
+2026-12-28 23:54:12.591 UTC [320] ERROR:  23505: conflict detected on relation "public.specobj_s1": conflict=insert_exists
+
+-- PG 19.0 (pg19_birep_node2): sequence synchronization retry before DROP PUBLICATION
+2026-12-28 23:54:24.814 UTC [463] ERROR:  55000: logical replication sequence synchronization failed for subscription "specobj_sb"
+
+-- PG 17.11 / 18.6 / 19.0: DDL schema mismatch halt on apply worker
+2026-12-28 23:49:58.903 UTC [893] ERROR:  55000: logical replication target relation "public.specobj_ddl" is missing replicated column: "extra"
+2026-12-28 23:49:58.903 UTC [893] CONTEXT:  processing remote data for replication origin "pg_16399" during message type "INSERT" in transaction 827, finished at 0/1729808
+
+-- PG 18.6 / 19.0: incompatible GENERATED ALWAYS target column with publish_generated_columns = stored
+2026-12-28 23:52:30.431 UTC [1175] ERROR:  55000: logical replication target relation "public.specobj_e" has incompatible generated column: "t"
+2026-12-28 23:55:10.079 UTC [1234] ERROR:  55000: logical replication target relation "public.specobj_e" has incompatible generated column: "t"
+
+-- PG 17.11 / 18.6 / 19.0: TRUNCATE on FK target (excluded UNLOGGED child)
+2026-12-28 23:50:09.413 UTC [1109] ERROR:  0A000: cannot truncate a table referenced in a foreign key constraint
+
+-- PG 17.11 / 18.6 / 19.0: Materialized view publication reject & missing role / extension opclass
+2026-12-28 23:50:27.652 UTC [1459] ERROR:  22023: cannot add relation "specobj_mv" to publication
+2026-12-28 23:50:31.336 UTC [1694] ERROR:  42704: role "specobj_app_role" does not exist
+2026-12-28 23:50:31.467 UTC [1701] ERROR:  42704: operator class "gin_trgm_ops" does not exist for access method "gin"
+```
