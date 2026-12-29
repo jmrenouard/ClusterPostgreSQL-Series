@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| *None* | - | - | - | All tracked actions archived below once verified. |
+| `ACT-302` | `2026-12-29` | `#1063` (`chore/issue-1063-bump-mdb-4532db2`) | `IN PROGRESS` | Bump `env/multi-db-docker-env` submodule pointer from `776c7a3` to `4532db2` (PG 17/18/19 native bidirectional special-object SQL test suites and runner), ready for PR review. |
 
 ## 2. Completed Actions (`COMPLETED`)
 
