@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1083` (`docs/issue-1083-fr-ref-01-part3`) | `IN PROGRESS` | Merged `#1064`–`#1082`; adding FR Ref 01 Part 3 (`section 4`) and EN language link. |
+| `ACT-302` | `2026-12-29` | `#1063`-`#1085` (`docs/issue-1085-en-ch16-part1`) | `IN PROGRESS` | Merged `#1064`–`#1084`; adding EN Chapter 16 Part 1 (`sections 1-2`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
