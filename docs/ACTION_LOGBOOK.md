@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`, `#1065`, `#1067`, `#1069`, `#1071`, `#1073`, `#1075` (`docs/issue-1075-en-ref-01-part2`) | `IN PROGRESS` | Merged `#1064`, `#1066`, `#1068`, `#1070`, `#1072`, `#1074`; adding EN Reference 01 Part 2 (`sections 3.3-3.10`). |
+| `ACT-302` | `2026-12-29` | `#1063`, `#1065`, `#1067`, `#1069`, `#1071`, `#1073`, `#1075`, `#1077` (`docs/issue-1077-en-ref-01-part3`) | `IN PROGRESS` | Merged `#1064`, `#1066`, `#1068`, `#1070`, `#1072`, `#1074`, `#1076`; adding EN Reference 01 Part 3 (`section 4`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
