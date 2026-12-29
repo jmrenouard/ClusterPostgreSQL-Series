@@ -24,6 +24,7 @@ Ce chapitre analyse les solutions directement ancrées dans le noyau ou l'API C 
 ## #1 PostgreSQL 16/17/18 Réplication logique bidirectionnelle native
 
 **Fiche dédiée :** [#1 — PG 17 Réplication logique bidirectionnelle native (`pg-birep`)](solutions/pg17_bidirectional_logical.md)
+**Approfondissement :** [Ch. 16](16_replication_logique_bidirectionnelle_native.md) · [Tutoriel 03](01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md) · [Guide 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) · [Réf 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md)
 
 ### Architecture et mécanismes internes
 Depuis PostgreSQL 16, le cœur natif permet de créer une réplication logique bidirectionnelle sans boucle infinie grâce au paramètre de souscription `origin = none`. Lorsqu'un éditeur décode son WAL (`wal_level = logical` avec `pgoutput`), chaque transaction reçue d'un pair porte un identifiant d'origine dans `pg_replication_origin`. En configurant `CREATE SUBSCRIPTION ... WITH (origin = none)`, l'*apply worker* du destinataire n'émet vers ses propres abonnés que les transactions générées localement (`origin IS NULL`). L'activation de `track_commit_timestamp = on` permet de tracer l'horodatage de validation des tuples.

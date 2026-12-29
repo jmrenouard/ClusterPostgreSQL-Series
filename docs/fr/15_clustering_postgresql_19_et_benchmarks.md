@@ -115,4 +115,4 @@ Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_cl
 
 ---
 
-**Navigation :** [Index](../../README.fr.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md) · [Fiche #19](solutions/pg19_native_clustering.md) · [English version](../en/15_postgresql_19_clustering_and_benchmarks.md)
+**Navigation :** [Index](../../README.fr.md) · [Ch. 12 — Clustering PG 18](12_clustering_postgresql_18_et_benchmarks.md) · [Ch. 13 — Optimisation Production](13_optimisation_production_et_benchmarks_realistes.md) · [Ch. 16 — Bidirectionnel Natif](16_replication_logique_bidirectionnelle_native.md) · [Réf 01 — Objets spéciaux](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md) · [Fiche #19](solutions/pg19_native_clustering.md) · [English version](../en/15_postgresql_19_clustering_and_benchmarks.md)

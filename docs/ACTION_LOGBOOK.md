@@ -28,9 +28,13 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1099` (`docs/issue-1099-birep-readmes`) | `IN PROGRESS` | Merged `#1064`–`#1098`; updating `README.md` and `README.fr.md` (`01-16`). |
+| *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-302 - PG 17-19 Bidirectional Special-Object Docs & Submodule `4532db2` (`#1063`-`#1101`)
+- **Date**: `2026-12-29` | **Status**: `COMPLETED` | **Issue / Branch**: `#1063`-`#1101` (`docs/issue-1101-birep-crosslinks-registers`)
+- **Summary**: Bumped `env/multi-db-docker-env` to `4532db2` (`#1064`, live `PASS=148 FAIL=0` across `pg-birep` 17.11, `pg18-birep` 18.6, `pg19-birep` 19.0), added EN/FR Tutorial 03 (`#1066`, `#1068`), How-To 03 (`#1070`, `#1072`), Ref 01 (`#1074`-`#1084`), Ch. 16 (`#1086`-`#1092`), MkDocs/SEO/test wiring (`#1094`, `312` files), portal/quadrant indexes (`#1096`), `00_*` (`#1098`), `README*` (`#1100`), Ch. `03a`/`10`/`15` links, and `RCA-038`/`APP-021` (`46/46` tests OK, Closes `#1101`).
 
 ### ACT-301 - Add README Website Links and Sync Submodule (`#1061`)
 - **Date**: `2026-12-28` | **Status**: `COMPLETED` | **Issue / Branch**: `#1061` (`docs/issue-1061-readme-website-links`)
