@@ -161,3 +161,148 @@ SELECT count(*) FILTER (WHERE attname LIKE 'confl%') AS confl_cols,
 FROM pg_attribute
 WHERE attrelid = 'pg_stat_subscription_stats'::regclass;
 ```
+
+### 3.3 Triggers (`03_triggers.sql`)
+
+| Trigger Firing Mode | Origin Node (`role = 'origin'`) | Apply Worker (`role = 'replica'`) | Bidirectional Risk Under `origin = none` |
+| :--- | :--- | :--- | :--- |
+| `ENABLE TRIGGER` (default) | Fires (`origin:origin:1`) | Skipped | Safe for origin-only side effects that replicate via target table |
+| `ENABLE REPLICA TRIGGER` | Skipped | Fires (`replica:replica:1`) | Writes inherit remote `replorigin_session_origin`; do not propagate back (`N1 != N2`) |
+| `ENABLE ALWAYS TRIGGER` | Fires (`always:origin:1`) | Fires (`always:replica:1`) | Executes on every peer; causes duplicate rows (`2`) or `23505` collisions |
+
+**Execution Mechanics (PG 17.11, 18.6, 19.0):**
+- Apply workers set `session_replication_role = 'replica'` and assign `replorigin_session_origin` to the upstream node's replication origin OID (never `NULL`).
+- Apply workers execute with an empty `search_path`. Trigger functions firing under `ENABLE REPLICA` or `ENABLE ALWAYS` fail if relation names are not schema-qualified (e.g., `public.specobj_tl`).
+- True infinite trigger loops require out-of-band client connections or 3+ nodes configured without `origin = none`. On 2 nodes with `origin = none`, `ENABLE ALWAYS` causes duplicate execution or `23505` errors, while `ENABLE REPLICA` causes asymmetric divergence.
+
+```sql
+-- Schema-qualified trigger function guarded against replica apply and nested depth
+CREATE OR REPLACE FUNCTION specobj_ef()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF current_setting('session_replication_role') = 'origin'
+       AND pg_trigger_depth() = 1 THEN
+        INSERT INTO public.specobj_te (sid) VALUES (NEW.id);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+```
+
+### 3.4 Large Objects (`04_large_objects.sql`)
+
+| Storage Type | System / Relation Storage | Replicated by `pgoutput` (PG 17–19) | Observed Peer Count & Integrity |
+| :--- | :--- | :--- | :--- |
+| Large Object (`lo_from_bytea`) | `pg_largeobject` / `pg_largeobject_metadata` | **No** (system catalog excluded) | `N1 = 1`, `N2 = 0` |
+| `BYTEA` (TOASTed `4096 B`) | User table + TOAST relation | **Yes** (decoded in WAL stream) | `N1 = 4096\|true`, `N2 = 4096\|true` (`md5` match) |
+
+**Workarounds:**
+- Convert Large Objects to inline or TOASTed `BYTEA` columns (up to `1 GiB` per value) for native `pgoutput` synchronization.
+- When `lo_*` APIs are mandatory, synchronize out-of-band using `lo_export()` / `lo_import()` or `pg_dump --blobs`, or evaluate the external pgEdge `lolor` extension (absent from stock `postgres:17`, `postgres:18`, and `postgres:19` images).
+
+```sql
+-- Large Objects stay local to N1 while TOASTed BYTEA replicates bit-identically
+SELECT lo_from_bytea(99101, repeat('x', 4096)::bytea);
+INSERT INTO specobj_lo (id, p) VALUES (1, repeat('x', 4096)::bytea);
+```
+
+### 3.5 DDL & Schema Changes (`05_ddl_schema_changes.sql`)
+
+| Capability / Behavior | PG 17.11 | PG 18.6 | PG 19.0 |
+| :--- | :--- | :--- | :--- |
+| **DDL Replication (`CREATE`/`ALTER`/`DROP`)** | Not replicated | Not replicated | Not replicated |
+| **Missing Target Column on `INSERT`** | Apply halts (`55000`) | Apply halts (`55000`) | Apply halts (`55000`) |
+| **Required Execution Order** | Subscriber-first + `REFRESH` | Subscriber-first + `REFRESH` | Subscriber-first + `REFRESH` |
+| **Dynamic `wal_level` Activation** | Requires restart (`n/a`) | Requires restart (`n/a`) | Online `effective_wal_level = logical` |
+
+**Rules:**
+- Apply additive DDL (`ALTER TABLE ... ADD COLUMN` nullable or with `DEFAULT`) on subscriber/peer nodes **before** publishing nodes, then run `ALTER SUBSCRIPTION ... REFRESH PUBLICATION WITH (copy_data = false)`.
+- In PostgreSQL 19.0, creating a logical slot dynamically elevates `effective_wal_level` from `replica` to `logical` without restarting the server (`wal_level | effective_wal_level` = `logical|logical`).
+
+```sql
+-- Execute additive DDL on peer (N2) first, refresh subscription, then apply on writer (N1)
+ALTER TABLE specobj_ddl ADD extra TEXT DEFAULT 'v1';
+ALTER SUBSCRIPTION sub_from_node1 REFRESH PUBLICATION WITH (copy_data = false);
+```
+
+### 3.6 `TRUNCATE` (`06_truncate.sql`)
+
+| Scenario | Origin Node Behavior | Peer Apply Behavior | Sequence Impact (`RESTART IDENTITY`) |
+| :--- | :--- | :--- | :--- |
+| `TRUNCATE` on FK parent without `CASCADE` | Fails (`0A000`) | Not emitted | None |
+| `TRUNCATE ... CASCADE` (all tables published) | Succeeds | Replicates (`0` rows) | Preserves sequences unless `RESTART IDENTITY` |
+| `TRUNCATE ... RESTART IDENTITY` | Resets `OWNED BY` seq to `START WITH` | Emits `XLH_TRUNCATE_RESTART_SEQS`; resets peer seq to peer `START WITH` | Breaks stepped parity if peer `START WITH` drifted (`1` vs `2`) |
+| `TRUNCATE ... CASCADE` with `UNLOGGED` FK child | Succeeds on `N1` | Halts `N2` apply worker (`0A000`) | Blocks queue until `UNLOGGED` child dropped |
+
+```sql
+-- Safe CASCADE truncate with aligned stepped sequence parity restoration
+TRUNCATE specobj_p CASCADE;
+-- If RESTART IDENTITY ran after START WITH drift, restore even parity on N2:
+ALTER SEQUENCE specobj_s START WITH 2;
+SELECT setval('specobj_s', 2, false);
+```
+
+### 3.7 Partitioned Tables (`07_partitioned_tables.sql`)
+
+| Mode (`publish_via_partition_root`) | Routing Granularity | Asymmetric Partitions | Cross-Partition `UPDATE` | `ATTACH` / `DETACH PARTITION` |
+| :--- | :--- | :--- | :--- | :--- |
+| `false` (default) | Leaf partitions (`specobj_p1`, `specobj_p2`) | Fails (`42P01` if peer leaf missing) | Replicated as leaf `DELETE` + `INSERT` | Manual DDL + `REFRESH PUBLICATION` on every peer |
+| `true` | Partitioned root (`specobj_d`) | Supported (`specobj_a`/`b` -> `specobj_x`) | Replicated cleanly as root `UPDATE` (`0:1` -> `k=2`) | Manual DDL on peers; root subscription stays intact |
+
+**Bidirectional Constraint:** Set `publish_via_partition_root = true` symmetrically on both nodes (`N1` and `N2`) whenever partition layouts differ or cross-partition row movement occurs. If one peer keeps `publish_via_partition_root = false`, reverse updates emit leaf relation names (`public.specobj_x`), raising `42P01`.
+
+```sql
+-- Enable root-level partition publishing for asymmetric layouts and row movement
+ALTER PUBLICATION pub_birep SET (publish_via_partition_root = true);
+```
+
+### 3.8 Generated Columns (`08_generated_columns.sql`)
+
+| Feature / Behavior | PG 17.11 | PG 18.6 | PG 19.0 |
+| :--- | :--- | :--- | :--- |
+| **`STORED` Cols (`publish_generated_columns = none`)** | Excluded (target uses local default/gen) | Excluded (default `none`) | Excluded (default `none`) |
+| **`publish_generated_columns = stored`** | Syntax error (`42601`) | Supported (publishes `STORED` values) | Supported (publishes `STORED` values) |
+| **`VIRTUAL` Generated Columns** | Syntax error (`42601`) | Supported locally; **never** published (`-1`) | Supported locally; **never** published (`-1`) |
+| **`STORED` Published to `GENERATED ALWAYS` Target** | Not applicable | Apply halts (`55000`: incompatible generated column) | Apply halts (`55000`: incompatible generated column) |
+
+**Rule:** Use `publish_generated_columns = stored` only when the target column is a regular writable column (`DEFAULT -1` or plain column). Keep `publish_generated_columns = none` when both bidirectional peers define identical `GENERATED ALWAYS AS (...) STORED` expressions.
+
+```sql
+-- PG 18/19: publish STORED generated columns to a non-generated target column
+ALTER PUBLICATION pub_pg18_birep SET (publish_generated_columns = stored);
+
+-- Remediation on target if target column was erroneously declared GENERATED ALWAYS:
+ALTER TABLE specobj_e ALTER t DROP EXPRESSION;
+```
+
+### 3.9 Views & Materialized Views (`09_views_materialized_views.sql`)
+
+| Object Kind | Included in `FOR ALL TABLES` | Explicit `ALTER PUBLICATION ... ADD TABLE` | Data Refresh Behavior |
+| :--- | :--- | :--- | :--- |
+| Standard `VIEW` | No | Unsupported (not a table) | Evaluates live against replicated base tables |
+| `MATERIALIZED VIEW` | No (`0` rows in `pg_publication_tables`) | Fails (`22023`: cannot add relation) | Stale on peer (`25:10`) until local `REFRESH` |
+
+**Rule:** Replicate view and materialized view DDL manually to every node. Schedule `REFRESH MATERIALIZED VIEW CONCURRENTLY` (requiring a `UNIQUE INDEX`) independently on each node.
+
+```sql
+-- Create unique index once per node to permit non-blocking local refreshes
+CREATE UNIQUE INDEX specobj_i ON specobj_mv (g);
+REFRESH MATERIALIZED VIEW CONCURRENTLY specobj_mv;
+```
+
+### 3.10 Roles & Extensions (`10_roles_extensions.sql`)
+
+| Global / Extension Object | Replicated by `pgoutput` | Missing-Target Error (`SQLSTATE`) | Remediation Procedure |
+| :--- | :--- | :--- | :--- |
+| Cluster Roles (`pg_authid`), `OWNER TO`, `GRANT` | **No** (database-scoped) | `42704` (`role "..." does not exist`) | `pg_dumpall --globals-only` before table DDL |
+| Extensions (`pg_trgm`, `pgcrypto`, etc.) | **No** | `42704` (`operator class "gin_trgm_ops" does not exist`) | `CREATE EXTENSION` on all nodes before indexes |
+
+```bash
+# Export cluster-wide roles and permissions from N1 and apply to N2 before schema sync
+PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" pg_dumpall -h 127.0.0.1 -p 15441 -U postgres --globals-only > globals.sql
+PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15442 -U postgres -f globals.sql
+```
+
+---
