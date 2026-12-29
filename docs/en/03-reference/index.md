@@ -4,6 +4,7 @@ Empirical matrices, limit probes, solution specifications, and governance logs.
 
 | Reference Document | Scope |
 | :--- | :--- |
+| [01 Special Objects](01-bidirectional-special-objects-catalog.md) | 10 categories, PG 17–19 |
 | [04 Feature Comparison](../04_comprehensive_feature_comparison.md) | 40 criteria across 23 topologies |
 | [05 PoC Architectures](../05_poc_architectures_and_test_protocol.md) | Container specs and test protocol |
 | [06 Empirical Benchmarks](../06_empirical_test_and_benchmark_results.md) | Suites `A`–`H` (`802` raw rows) |

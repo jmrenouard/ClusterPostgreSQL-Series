@@ -9,3 +9,4 @@ Analyses sur le consensus distribué, les conflits et PostgreSQL 18.6 et 19.0.
 - [10 Streaming vs Multi-Maîtres](../10_comparatif_streaming_logique_multimaster.md) — Latence, DDL, bascule, coûts.
 - [12 Clustering PG 18.6](../12_clustering_postgresql_18_et_benchmarks.md) — AIO `io_method`, NUMA, slots logiques.
 - [15 Clustering PG 19.0](../15_clustering_postgresql_19_et_benchmarks.md) — `FOR ALL SEQUENCES`, `REPACK`, `WAIT FOR LSN`, AIO.
+- [16 Réplication Bidirectionnelle](../16_replication_logique_bidirectionnelle_native.md) — `origin = none`, PG 17–19.

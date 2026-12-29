@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1093` (`chore/issue-1093-mkdocs-birep-wiring`) | `IN PROGRESS` | Merged `#1064`–`#1092`; wiring Ch. 16, Tut. 03, How-To 03, Ref 01 into MkDocs & tests. |
+| `ACT-302` | `2026-12-29` | `#1063`-`#1095` (`docs/issue-1095-birep-quadrant-indexes`) | `IN PROGRESS` | Merged `#1064`–`#1094`; updating portal and EN/FR Diataxis quadrant indexes. |
 
 ## 2. Completed Actions (`COMPLETED`)
 
