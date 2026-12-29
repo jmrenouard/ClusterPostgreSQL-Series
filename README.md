@@ -106,7 +106,6 @@ Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser w
 ## Complete Study Navigation (English & French)
 
 See the [Diataxis Documentation Portal](docs/index.md) for a goal-based map across Tutorials, How-To Guides, Reference, and Explanation.
-See [Tutorial 03](docs/en/01-tutorials/03-native-bidirectional-replication-pg17-19.md), [How-To 03](docs/en/02-how-to-guides/03-sync-bidirectional-special-objects.md), and [Reference 01](docs/en/03-reference/01-bidirectional-special-objects-catalog.md) for PG 17–19 bidirectional labs.
 
 | Chapter | English (`docs/en/`) | Français (`docs/fr/`) |
 | :--- | :--- | :--- |
@@ -127,7 +126,6 @@ See [Tutorial 03](docs/en/01-tutorials/03-native-bidirectional-replication-pg17-
 | **13 — V5 Tuning** | [13 — Production Tuning & Realistic Scale Benchmarks](docs/en/13_production_tuning_and_realistic_benchmarks.md) | [13 — Optimisation de Production et Benchmarks Réalistes](docs/fr/13_optimisation_production_et_benchmarks_realistes.md) |
 | **14 — TDE** | [14 — Transparent Data Encryption (TDE)](docs/en/14_transparent_data_encryption_tde.md) | [14 — Chiffrement Transparent (TDE)](docs/fr/14_chiffrement_transparent_tde.md) |
 | **15 — PG 19.0** | [15 — PostgreSQL 19.0 Clustering & Benchmarks](docs/en/15_postgresql_19_clustering_and_benchmarks.md) | [15 — Clustering PostgreSQL 19.0 et benchmarks](docs/fr/15_clustering_postgresql_19_et_benchmarks.md) |
-| **16 — Native Birep** | [16 — Native Bidirectional Logical Replication](docs/en/16_native_bidirectional_logical_replication.md) | [16 — Réplication logique bidirectionnelle native](docs/fr/16_replication_logique_bidirectionnelle_native.md) |
 
 ---
 
