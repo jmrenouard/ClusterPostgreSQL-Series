@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`, `#1065`, `#1067`, `#1069` (`docs/issue-1069-en-howto-03-birep`) | `IN PROGRESS` | Submodule bumped (`#1064`), EN/FR Tutorial 03 merged (`#1066`, `#1068`); adding EN How-To 03 (`docs/en/02-how-to-guides/03-sync-bidirectional-special-objects.md`). |
+| `ACT-302` | `2026-12-29` | `#1063`, `#1065`, `#1067`, `#1069`, `#1071` (`docs/issue-1071-fr-howto-03-birep`) | `IN PROGRESS` | Merged `#1064`, `#1066`, `#1068`, `#1070`; adding FR How-To 03 (`docs/fr/02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
