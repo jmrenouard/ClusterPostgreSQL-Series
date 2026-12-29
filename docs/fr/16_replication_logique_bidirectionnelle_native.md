@@ -69,6 +69,6 @@ En environnement LAN (`T15`), la médiane $L_{\text{vis}}$ reste comprise entre 
 | **Stats conflits (`pg_stat_subscription_stats`)** | `0` `confl_*` (`apply_error_count`, `sync_error_count` seuls) | **7 compteurs `confl_*`** (`0` `sync_seq_error_count`) | **8 compteurs `confl_*` + `sync_seq_error_count`** (`9` total) |
 | **Format des logs de conflit** | Contexte d'erreur standard (`duplicate key`) | **Log structuré (`conflict=insert_exists`, etc.)** | Log structuré + erreurs de sync séquences |
 | **Colonnes générées** | `STORED` non publiées (`none` seul) | **`publish_generated_columns = none \| stored`** ; `VIRTUAL` exclue | Identique (`STORED` optionnelle ; `VIRTUAL` locale) |
-| **Génération de clés primaires** | Pas `INCREMENT BY N` / `snowflake` externe | **`uuidv7()` natif** (RFC 9562 ordonné) | `uuidv7()` natif |
+| **Génération de clés primaires** | Pas décalé `INCREMENT BY N` / `snowflake` externe | **`uuidv7()` natif** (RFC 9562 ordonné) | `uuidv7()` natif |
 | **Sync logique des séquences** | Absente (`SQLSTATE 42601` sur `FOR ALL SEQUENCES`) | Absente (`SQLSTATE 42601`) | **`FOR ALL SEQUENCES` + `REFRESH SEQUENCES`** (instantané seul) |
 | **AIO & Sommes de contrôle** | `io_method = sync` seul, checksums `off` | **`io_method = worker`** (`io_workers = 3`), checksums `on` | **`io_min_workers` / `io_max_workers`** adaptatif |
