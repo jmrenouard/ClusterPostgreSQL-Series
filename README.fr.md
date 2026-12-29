@@ -101,10 +101,11 @@ Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule 
 ## 2. Plan complet de l'étude (Français / Anglais)
 
 Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tutoriels, guides pratiques, références et explications.
+Suivez le [Tutoriel 03](docs/fr/01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md), le [Guide 03](docs/fr/02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) et la [Référence 01](docs/fr/03-reference/01-catalogue-objets-speciaux-bidirectionnels.md).
 
 | # | Document Français (`docs/fr/`) | Document Anglais (`docs/en/`) | Thème couvert |
 |:-:|:---|:---|:---|
-| **00** | [Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) | [Study Syllabus & Glossary](docs/en/00_study_syllabus_and_glossary.md) | Programme en 4 modules (01–15), labos Docker et glossaire de 47 termes |
+| **00** | [Programme d'étude et glossaire](docs/fr/00_programme_etude_et_glossaire.md) | [Study Syllabus & Glossary](docs/en/00_study_syllabus_and_glossary.md) | Programme en 4 modules (01–16), labos Docker et glossaire de 47 termes |
 | **01** | [Synthèse exécutive et taxonomie](docs/fr/01_synthese_et_taxonomie.md) | [Executive Summary & Taxonomy](docs/en/01_executive_summary_and_taxonomy.md) | Problématique WAL unique, taxonomie 7 familles / 15 solutions, Mermaid |
 | **02** | [Fondements théoriques (CAP, PACELC, conflits)](docs/fr/02_fondements_theoriques_cap_pacelc_conflits.md) | [Theoretical Foundations](docs/en/02_theoretical_foundations_cap_pacelc_conflicts.md) | CAP/PACELC, 4 classes de conflits, équations RPO/RTO, RTT WAN, HLC |
 | **03a** | [Catalogue : natif PG, extensions et baselines](docs/fr/03a_catalogue_natif_et_extensions.md) | [Native & Extension Solutions](docs/en/03a_solutions_native_and_extensions.md) | `#1` PG natif, `#2` pgEdge/Spock 5, `#3` pglogical 2, `#4` EDB PGD (Com.), `#15` Baselines |
@@ -121,6 +122,7 @@ Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tuto
 | **13** | [Optimisation de Production et Benchmarks Réalistes (`PG_SCALE=20`)](docs/fr/13_optimisation_production_et_benchmarks_realistes.md) | [Production Tuning & Realistic Scale Benchmarks](docs/en/13_production_tuning_and_realistic_benchmarks.md) | `fillfactor=90`, `lz4`, `-M prepared`, `delta_apply`, Citus `15.0` 1-shard, CRDB `v26.4.3`/RC, PG 19.0, YT `1.21.23` (`v2.8.0`), `chart_12`–`13` |
 | **14** | [Chiffrement Transparent (TDE) et Données au Repos](docs/fr/14_chiffrement_transparent_tde.md) | [Transparent Data Encryption (TDE)](docs/en/14_transparent_data_encryption_tde.md) | Hiérarchie `KEK`/`DEK`, `pg_tde` 2.1, KMS (`KMIP`/`OpenBao`/cloud) et matrice TDE sur 18 architectures |
 | **15** | [Clustering PostgreSQL 19.0 et Benchmarks](docs/fr/15_clustering_postgresql_19_et_benchmarks.md) | [PostgreSQL 19.0 Clustering & Benchmarks](docs/en/15_postgresql_19_clustering_and_benchmarks.md) | `wal_level` dynamique, `FOR ALL SEQUENCES`, `REPACK`, `WAIT FOR LSN`, AIO, `87` mesures, `chart_14` |
+| **16** | [Réplication logique bidirectionnelle native](docs/fr/16_replication_logique_bidirectionnelle_native.md) | [Native Bidirectional Logical Replication](docs/en/16_native_bidirectional_logical_replication.md) | PG 17–19, `origin = none`, amorçage, 10 objets spéciaux (`PASS=148`), triggers, LOBs |
 
 ---
 

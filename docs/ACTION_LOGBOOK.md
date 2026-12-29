@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1097` (`docs/issue-1097-birep-syllabus-readme`) | `IN PROGRESS` | Merged `#1064`–`#1096`; updating EN/FR syllabus/glossary (READMEs split to follow-up PR). |
+| `ACT-302` | `2026-12-29` | `#1063`-`#1099` (`docs/issue-1099-birep-readmes`) | `IN PROGRESS` | Merged `#1064`–`#1098`; updating `README.md` and `README.fr.md` (`01-16`). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
