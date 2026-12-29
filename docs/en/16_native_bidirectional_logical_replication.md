@@ -4,7 +4,7 @@
 **Author:** Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr)  
 **Copyright:** Copyright (c) 2026 Jean-Marie Renouard  
 **License:** MIT License  
-**Links:** [Ch. 08 - Limits & Failure Modes](08_limits_and_failure_modes.md) | [Ch. 15 - PG 19 Clustering](15_postgresql_19_clustering_and_benchmarks.md) | [Tutorial 03](01-tutorials/03-native-bidirectional-replication-pg17-19.md) | [Reference 01](03-reference/01-bidirectional-special-objects-catalog.md) | [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md)
+**Links:** [Version française](../fr/16_replication_logique_bidirectionnelle_native.md) | [Ch. 08 - Limits & Failure Modes](08_limits_and_failure_modes.md) | [Ch. 15 - PG 19 Clustering](15_postgresql_19_clustering_and_benchmarks.md) | [Tutorial 03](01-tutorials/03-native-bidirectional-replication-pg17-19.md) | [Reference 01](03-reference/01-bidirectional-special-objects-catalog.md) | [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md)
 
 ---
 
