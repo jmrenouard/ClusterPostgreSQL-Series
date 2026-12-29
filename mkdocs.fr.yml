@@ -75,12 +75,15 @@ nav:
     - "00 Programme & Glossaire": fr/00_programme_etude_et_glossaire.md
     - "01 Premier Lab PoC Docker": fr/01-tutoriels/01-premier-lab-poc-docker.md
     - "02 Lab pgbench & sysbench": fr/01-tutoriels/02-lab-benchmarks-pgbench-sysbench.md
+    - "03 Bidirectionnelle Native PG 17-19": fr/01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md
   - Guides pratiques:
     - Apercu Guides pratiques: fr/02-guides-pratiques/index.md
     - "01 Executer les benchmarks": fr/02-guides-pratiques/01-executer-benchmarks-topologies.md
     - "02 Verifier limites & hygiene": fr/02-guides-pratiques/02-verifier-limites-et-hygiene.md
+    - "03 Sync objets speciaux (Birep)": fr/02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md
   - Reference:
     - Apercu Reference: fr/03-reference/index.md
+    - "01 Objets speciaux bidirectionnels": fr/03-reference/01-catalogue-objets-speciaux-bidirectionnels.md
     - Chapitres:
       - "04 Etude (40 Criteres)": fr/04_etude_comparative_fonctionnalites.md
       - "05 PoC & Protocole": fr/05_architectures_poc_et_protocole_de_test.md
@@ -124,3 +127,4 @@ nav:
     - "10 Streaming vs MM": fr/10_comparatif_streaming_logique_multimaster.md
     - "12 PG 18.6": fr/12_clustering_postgresql_18_et_benchmarks.md
     - "15 PG 19.0": fr/15_clustering_postgresql_19_et_benchmarks.md
+    - "16 Logique Bidirectionnelle": fr/16_replication_logique_bidirectionnelle_native.md

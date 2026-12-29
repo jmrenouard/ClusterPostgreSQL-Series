@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `ACT-302` | `2026-12-29` | `#1063`-`#1091` (`docs/issue-1091-fr-ch16-part2`) | `IN PROGRESS` | Merged `#1064`–`#1090`; adding FR Chapter 16 Part 2 (`2.1-3.3`) and EN backlink. |
+| `ACT-302` | `2026-12-29` | `#1063`-`#1093` (`chore/issue-1093-mkdocs-birep-wiring`) | `IN PROGRESS` | Merged `#1064`–`#1092`; wiring Ch. 16, Tut. 03, How-To 03, Ref 01 into MkDocs & tests. |
 
 ## 2. Completed Actions (`COMPLETED`)
 

@@ -122,12 +122,15 @@ nav:
       - "00 Study Syllabus & Glossary": en/00_study_syllabus_and_glossary.md
       - "01 First Docker PoC Lab": en/01-tutorials/01-first-docker-poc-lab.md
       - "02 pgbench & sysbench Lab": en/01-tutorials/02-pgbench-sysbench-lab.md
+      - "03 Native Bidirectional PG 17-19": en/01-tutorials/03-native-bidirectional-replication-pg17-19.md
   - How-To Guides:
       - How-To Guides Overview: en/02-how-to-guides/index.md
       - "01 Run Topology Benchmarks": en/02-how-to-guides/01-run-topology-benchmarks.md
       - "02 Verify Limits & Hygiene": en/02-how-to-guides/02-verify-limits-and-hygiene.md
+      - "03 Sync Special Objects (Birep)": en/02-how-to-guides/03-sync-bidirectional-special-objects.md
   - Reference:
       - Reference Overview: en/03-reference/index.md
+      - "01 Bidirectional Special Objects": en/03-reference/01-bidirectional-special-objects-catalog.md
       - Chapters & Matrices:
           - "04 Feature Comparison (40 Criteria)": en/04_comprehensive_feature_comparison.md
           - "05 PoC Architectures & Test Protocol": en/05_poc_architectures_and_test_protocol.md
@@ -171,3 +174,4 @@ nav:
       - "10 Streaming vs Logical vs Multi-Master": en/10_streaming_vs_logical_vs_multimaster.md
       - "12 PG 18.6 Clustering": en/12_postgresql_18_clustering_and_benchmarks.md
       - "15 PG 19.0 Clustering": en/15_postgresql_19_clustering_and_benchmarks.md
+      - "16 Native Bidirectional Logical": en/16_native_bidirectional_logical_replication.md

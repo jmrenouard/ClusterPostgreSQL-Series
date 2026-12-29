@@ -22,9 +22,12 @@ EXPLICIT_PAIRS = (
     (f"{_T_EN}index.html", f"{_T_FR}index.html"),
     (f"{_T_EN}01-first-docker-poc-lab/index.html", f"{_T_FR}01-premier-lab-poc-docker/index.html"),
     (f"{_T_EN}02-pgbench-sysbench-lab/index.html", f"{_T_FR}02-lab-benchmarks-pgbench-sysbench/index.html"),
+    (f"{_T_EN}03-native-bidirectional-replication-pg17-19/index.html", f"{_T_FR}03-replication-bidirectionnelle-native-pg17-19/index.html"),
     (f"{_H_EN}index.html", f"{_H_FR}index.html"),
     (f"{_H_EN}01-run-topology-benchmarks/index.html", f"{_H_FR}01-executer-benchmarks-topologies/index.html"),
     (f"{_H_EN}02-verify-limits-and-hygiene/index.html", f"{_H_FR}02-verifier-limites-et-hygiene/index.html"),
+    (f"{_H_EN}03-sync-bidirectional-special-objects/index.html", f"{_H_FR}03-synchroniser-objets-speciaux-bidirectionnel/index.html"),
+    ("en/03-reference/01-bidirectional-special-objects-catalog/index.html", "fr/fr/03-reference/01-catalogue-objets-speciaux-bidirectionnels/index.html"),
     ("en/04-explanation/index.html", "fr/fr/04-explications/index.html"),
 )
 

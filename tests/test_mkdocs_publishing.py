@@ -137,6 +137,7 @@ class TestMkDocsPublishing(unittest.TestCase):
         self.assertIn("PG 18.6/19.0", build_mkdocs.render_llms_txt())
         self.assertIn("en/15_postgresql_19_clustering_and_benchmarks/index.html", build_mkdocs.REQUIRED_SITE_FILES)
         self.assertIn("fr/fr/solutions/pg19_native_clustering/index.html", build_mkdocs.REQUIRED_SITE_FILES)
+        self.assertIn("en/16_native_bidirectional_logical_replication/index.html", build_mkdocs.REQUIRED_SITE_FILES)
         self.assertIn("26999CE6D22B64092F4F3CB9159AC386", build_mkdocs.render_bing_site_auth())
         ht = build_mkdocs.render_htaccess()
         for tok in ("Options -Indexes", "DirectoryIndex index.html", "ErrorDocument 404 /404.html", "RewriteEngine On", "R=301", "RewriteRule ^overview-fr/?$ /fr/overview-fr/ [R=301,L]"):
@@ -253,6 +254,7 @@ class TestMkDocsPublishing(unittest.TestCase):
                 ("ACTION_LOGBOOK/index.html", "fr/ACTION_LOGBOOK/index.html", f"{b}/ACTION_LOGBOOK/", f"{b}/fr/ACTION_LOGBOOK/"),
                 ("en/01_executive_summary_and_taxonomy/index.html", "fr/fr/01_synthese_et_taxonomie/index.html", f"{b}/en/01_executive_summary_and_taxonomy/", f"{b}/fr/fr/01_synthese_et_taxonomie/"),
                 ("en/15_postgresql_19_clustering_and_benchmarks/index.html", "fr/fr/15_clustering_postgresql_19_et_benchmarks/index.html", f"{b}/en/15_postgresql_19_clustering_and_benchmarks/", f"{b}/fr/fr/15_clustering_postgresql_19_et_benchmarks/"),
+                ("en/16_native_bidirectional_logical_replication/index.html", "fr/fr/16_replication_logique_bidirectionnelle_native/index.html", f"{b}/en/16_native_bidirectional_logical_replication/", f"{b}/fr/fr/16_replication_logique_bidirectionnelle_native/"),
                 ("en/solutions/yt_cluster_lite/index.html", "fr/fr/solutions/yt_cluster_lite/index.html", f"{b}/en/solutions/yt_cluster_lite/", f"{b}/fr/fr/solutions/yt_cluster_lite/"),
                 ("en/solutions/pg19_native_clustering/index.html", "fr/fr/solutions/pg19_native_clustering/index.html", f"{b}/en/solutions/pg19_native_clustering/", f"{b}/fr/fr/solutions/pg19_native_clustering/"),
             ):

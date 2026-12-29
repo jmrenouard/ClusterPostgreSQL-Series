@@ -31,18 +31,18 @@ QUADRANT_SPECS = (
     (
         "en",
         ROOT / "docs/en",
-        ("01-tutorials/index.md", "01-tutorials/01-first-docker-poc-lab.md", "01-tutorials/02-pgbench-sysbench-lab.md"),
-        ("02-how-to-guides/index.md", "02-how-to-guides/01-run-topology-benchmarks.md", "02-how-to-guides/02-verify-limits-and-hygiene.md"),
-        ("03-reference/index.md", "04-explanation/index.md"),
+        ("01-tutorials/index.md", "01-tutorials/01-first-docker-poc-lab.md", "01-tutorials/02-pgbench-sysbench-lab.md", "01-tutorials/03-native-bidirectional-replication-pg17-19.md"),
+        ("02-how-to-guides/index.md", "02-how-to-guides/01-run-topology-benchmarks.md", "02-how-to-guides/02-verify-limits-and-hygiene.md", "02-how-to-guides/03-sync-bidirectional-special-objects.md"),
+        ("03-reference/index.md", "03-reference/01-bidirectional-special-objects-catalog.md", "04-explanation/index.md"),
         ("## Prerequisites", "Expected Output"),
         ("## Prerequisites", "## Validation", "## Rollback"),
     ),
     (
         "fr",
         ROOT / "docs/fr",
-        ("01-tutoriels/index.md", "01-tutoriels/01-premier-lab-poc-docker.md", "01-tutoriels/02-lab-benchmarks-pgbench-sysbench.md"),
-        ("02-guides-pratiques/index.md", "02-guides-pratiques/01-executer-benchmarks-topologies.md", "02-guides-pratiques/02-verifier-limites-et-hygiene.md"),
-        ("03-reference/index.md", "04-explications/index.md"),
+        ("01-tutoriels/index.md", "01-tutoriels/01-premier-lab-poc-docker.md", "01-tutoriels/02-lab-benchmarks-pgbench-sysbench.md", "01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md"),
+        ("02-guides-pratiques/index.md", "02-guides-pratiques/01-executer-benchmarks-topologies.md", "02-guides-pratiques/02-verifier-limites-et-hygiene.md", "02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md"),
+        ("03-reference/index.md", "03-reference/01-catalogue-objets-speciaux-bidirectionnels.md", "04-explications/index.md"),
         ("## Pr\u00e9requis", "R\u00e9sultat attendu"),
         ("## Pr\u00e9requis", "## Validation", "## Retour arri\u00e8re"),
     ),
@@ -172,7 +172,8 @@ class TestDocsTutorialsAndHowTos(unittest.TestCase):
             )
             self.assertTrue(has_mermaid, f"Missing superfences mermaid in {cfg_name}")
             nav = _flat_nav(cfg["nav"])
-            for req in req_nav:
+            q = next(s for s in QUADRANT_SPECS if s[0] == exp_lang)
+            for req in (*req_nav, f"{exp_lang}/{q[2][-1]}", f"{exp_lang}/{q[3][-1]}", f"{exp_lang}/{q[4][1]}"):
                 self.assertIn(req, nav)
             self.assertFalse(any(p.startswith(bad_pfx) for p in nav), f"Mixed-lang nav in {cfg_name}")
 
