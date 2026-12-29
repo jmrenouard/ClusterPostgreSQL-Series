@@ -53,6 +53,7 @@ $$
 
 ### Niveau 4 — Bidirectionnel natif (`pg-birep`) vs Extensions (`pgEdge`, `Bucardo`, `EDB PGD`)
 
+- **Guides Birep :** [Ch. 16](16_replication_logique_bidirectionnelle_native.md) · [Guide 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) · [Réf 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md)
 - **Bidirectionnel natif (`#1 pg-birep`, `origin = none`) :** Coupe les boucles `A -> B -> A` (PG 16–19, `695,30 TPS` Suite A, `617,50` WAN `25 ms`). Sans résolution de conflit, PK/`UNIQUE` fige (`23505`) et les soldes divergent (`-107 336` en D) hors clés disjointes.
 - **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`) :** Ajoutent LWW, IDs globaux (`snowflake`/`timeshard`) et Auto-DDL (`Spock`, `PGD`). Seuls **CRDT Delta-Apply** (`spock.delta_apply` : `2 050,63 TPS`, dérive **`0`** en Suite D) ou **EDB PGD CAMO/Eager Raft** évitent les *Lost Updates* (`-247 809` Spock LWW, `-366 798` Bucardo).
 

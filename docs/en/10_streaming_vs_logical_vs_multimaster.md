@@ -53,6 +53,7 @@ $$
 
 ### Tier 4 — Native Bidirectional (`pg-birep`) vs Multi-Master Extensions (`pgEdge`, `Bucardo`, `EDB PGD`)
 
+- **Birep Guides:** [Ch. 16](16_native_bidirectional_logical_replication.md) · [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md) · [Ref 01](03-reference/01-bidirectional-special-objects-catalog.md)
 - **Native Bidirectional (`#1 pg-birep`, `origin = none`):** Breaks `A -> B -> A` loops natively in PG 16–19 (`695.30 TPS` Suite A, `617.50` `25 ms` WAN). Without conflict resolution, PK/`UNIQUE` halts (`23505`) and increments diverge (`-107,336` in D), so restrict to disjoint keyspaces.
 - **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`):** Add LWW, global IDs (`snowflake`/`timeshard`), and auto-DDL (`Spock`, `PGD`). Only **CRDT Delta-Apply** (`spock.delta_apply`: `2,050.63 TPS`, **`0` drift** in Suite D) or **EDB PGD CAMO/Eager Raft** avoid Lost Updates (`-247,809` Spock LWW, `-366,798` Bucardo).
 

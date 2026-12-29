@@ -27,6 +27,7 @@
 ## Solution #1: PostgreSQL 16/17/18 Native Bidirectional Logical Replication
 
 **Dedicated Sheet:** [Solution #1 — PG 17 Native Bidirectional Logical (`pg-birep`)](solutions/pg17_bidirectional_logical.md)
+**Deep Dive:** [Ch. 16](16_native_bidirectional_logical_replication.md) · [Tutorial 03](01-tutorials/03-native-bidirectional-replication-pg17-19.md) · [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md) · [Ref 01](03-reference/01-bidirectional-special-objects-catalog.md)
 
 **Family:** 1 — Native Core PostgreSQL | **License:** Open Source (PostgreSQL License)
 

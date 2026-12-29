@@ -115,4 +115,4 @@ All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness
 
 ---
 
-**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Solution #19](solutions/pg19_native_clustering.md) | [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md)
+**Navigation:** [Index](../../README.md) | [Ch. 12 - PG 18 Clustering](12_postgresql_18_clustering_and_benchmarks.md) | [Ch. 13 - Production Tuning](13_production_tuning_and_realistic_benchmarks.md) | [Ch. 16 - Native Bidirectional](16_native_bidirectional_logical_replication.md) | [Ref 01 - Special Objects](03-reference/01-bidirectional-special-objects-catalog.md) | [Solution #19](solutions/pg19_native_clustering.md) | [Version francaise](../fr/15_clustering_postgresql_19_et_benchmarks.md)

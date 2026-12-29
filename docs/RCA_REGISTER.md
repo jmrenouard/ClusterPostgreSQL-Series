@@ -263,6 +263,13 @@
 - **Symptom / Root Cause**: READMEs lacked top-level links to `postgresql-cluster.lightpath.fr` and `multi-db-docker-env.lightpath.fr`; submodule `mkdocs_hooks.py` injected raw `Changelog` lines without Markdown headings or escaping.
 - **Fix / Result**: Merged `multi-db-docker-env` PR `#1240` (`776c7a3`), synced `env/multi-db-docker-env`, added badges/links across `README.md`, `README.fr.md`, and `stacks/README.md`, and added `test_readme_website_links` (`unittest` + strict MkDocs pass).
 
+### RCA-038 - PG 17/18/19 Bidirectional Special-Object Probes (`#1063`-`#1101`)
+- **Date / Action**: `2026-12-29` (`ACT-302` / `#1063`-`#1101`)
+- **Observed Symptom**: Live `PASS=148 FAIL=0` runs (`pg-birep` 17.11, `pg18-birep` 18.6, `pg19-birep` 19.0) exposed: empty `search_path` and `session_replication_role = 'replica'` in apply-worker triggers; `pg_stat_subscription_stats` having `0` `confl_*` cols (PG 17) vs `7` (PG 18) vs `8` + `sync_seq_error_count` (PG 19); `publish_generated_columns = stored` raising `42601` (PG 17) vs `55000` (PG 18/19) on `GENERATED ALWAYS` targets; `22023` on matview `ADD TABLE`; `0A000` on FK `TRUNCATE`; and `42704` on missing roles/`gin_trgm_ops`.
+- **Root Cause Analysis**: Apply workers isolate `search_path` and tag tuples with `pg_<suboid>`; `pgoutput` skips `pg_largeobject`, matviews, DDL, and global roles/extensions; PG 19 `REFRESH SEQUENCES` is snapshot-only.
+- **Applied Change / Fix**: Bumped submodule to `4532db2` and published EN/FR Tutorial 03, How-To 03, Ref 01, and Ch. 16 (`#1064`-`#1101`).
+- **Result & Non-Regression Test**: `PASS=148 FAIL=0` on all 3 stacks, STE/STF `0` errors, MkDocs `312` files, `46/46` tests OK.
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters
@@ -426,6 +433,10 @@
 ### APP-020 - Archived `v2.6.1` `benchmark-optimized.log` vs `v2.8.0` `logs_optimized/` Coverage & Sheet/Submodule Alignment (`#1045`)
 - **Date / Action**: `2026-12-25` (`ACT-300`, `#1045`) | **Assumption**: `results/logs/benchmark-optimized.log` (lines `7+`) preserves the archived `v2.6.1` (`18`-topology, `318`-row) `PG_SCALE=20` stdout trace, whereas `v2.8.0` (`23` topologies, `405` rows) `PG_SCALE=20` runs live in `results/benchmark_optimized.csv` and `results/logs_optimized/{pg19-*,yt-cluster*}.log` (`results/logs/*.log` hold `PG_SCALE=2` baseline traces). Meanwhile `env/multi-db-docker-env` (`72c3d81`) updated `ACT-437`, `Changelog`, and YT `1.21.23` comments (`#1237`), and all upgraded EN/FR solution sheets, Ch. `06`/`08`/`13`, `README*`, `results/functional_limits_yt_cluster.csv` (`1.21.23`), and `dashboard/index.html` (`PG 17-19` subtitle) were synchronized.
 - **Impact & Removal Condition**: Eliminates ambiguity between archived `v2.6.1` and live `v2.8.0` `PG_SCALE=20` stdout logs and aligns all sheets, chapters, `PGOPTIONS` notes, and dashboard assets with `72c3d81`; removable when unified per-topology `v2.8.0+` `logs_optimized/` archives cover all 23 tuned stacks.
+
+### APP-021 - Ephemeral `DB_ROOT_PASSWORD` & Unidirectional `FOR ALL SEQUENCES` (`#1063`-`#1101`)
+- **Date / Action**: `2026-12-29` (`ACT-302`) | **Assumption**: `docker-compose-pg*-birep.yml` defaults `POSTGRES_PASSWORD` to `${DB_ROOT_PASSWORD:-rootpass}` unless overridden from `${PG_LAB_PASSWORD:-pg_poc_ephemeral}`, and PG 19 `FOR ALL SEQUENCES` + `REFRESH SEQUENCES` applies strictly to unidirectional cutovers while active-active peers use stepped `INCREMENT BY 2` or `uuidv7()`.
+- **Impact & Removal Condition**: Aligns `psql` commands with Compose defaults and avoids parity overwrite; removable if PostgreSQL adds continuous logical sequence streaming.
 
 ## 4. Unimplemented Ideas & Future Roadmap (`IDEA-XXX`)
 
