@@ -20,9 +20,11 @@
 
 ## 1. Technology Description & What It Does
 
-**Citus** is a PostgreSQL C extension (AGPLv3) turning instances into a sharded **Coordinator + Workers** cluster (`citus_add_node`). It intercepts planner/executor hooks to route queries to shards with `max_prepared_transactions > 0` (`15.0.0-pg19` for `V2`/`T11–T18`/`V5`, `14.2.0-pg17` for `V1 L1–L8`).
+**Citus** is a PostgreSQL C extension (AGPLv3) turning instances into a sharded **Coordinator + Workers** cluster (`citus_add_node`).
+It intercepts planner/executor hooks to route queries to shards with `max_prepared_transactions > 0` (`15.0.0-pg19` for `V2`/`T11–T18`/`V5`, `14.2.0-pg17` for `V1 L1–L8`).
 
-Tables span three classes: **Hash-Distributed** (`create_distributed_table`), **Reference** (`create_reference_table`, 2PC-replicated), and **Coordinator-Local**. Unlike `#5 YugabyteDB` or `#6 CockroachDB`, Citus keeps 100% PG 19 shard semantics without default inter-worker Raft.
+Tables span three classes: **Hash-Distributed** (`create_distributed_table`), **Reference** (`create_reference_table`, 2PC-replicated), and **Coordinator-Local**.
+Unlike `#5 YugabyteDB` or `#6 CockroachDB`, Citus keeps 100% PG 19 shard semantics without default inter-worker Raft.
 
 ---
 
@@ -38,20 +40,24 @@ flowchart TB
     COORD -->|"1PC Shard / 2PC PREPARE + Ref Sync<br/>libpq via .pgpass + TLS"| W2["citus_worker2 (PG 19.0 + Citus 15.0.0)<br/>127.0.0.1:15492->5432 | groupid=2 | Shards + Ref"]
 ```
 
-In the PoC, **Citus MX** (`start_metadata_sync_to_node`) stays disabled, so `B1`–`D` and `H` run through `citus_coord` only. Then `tc netem` adds WAN egress delay onto `citus_worker1` and `citus_worker2`.
+In the PoC, **Citus MX** (`start_metadata_sync_to_node`) stays disabled, so `B1`–`D` and `H` run through `citus_coord` only.
+Then `tc netem` adds WAN egress delay onto `citus_worker1` and `citus_worker2`.
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **1PC vs. 2PC Routing:** Queries filtered on the distribution key (`D_hot_conflict` colocated on `aid`, `H_append_only_insert`) push down in 1PC. Multi-key TPC-B (`A`, `B1`, `B2`, `F`) spans `accounts(aid)`, `tellers(tid)`, and `branches(bid)`, forcing **2PC (`PREPARE TRANSACTION` / `COMMIT PREPARED`)**.
+1. **1PC vs. 2PC Routing:** Queries filtered on the distribution key (`D_hot_conflict` colocated on `aid`, `H_append_only_insert`) push down in 1PC.
+  Multi-key TPC-B (`A`, `B1`, `B2`, `F`) spans `accounts(aid)`, `tellers(tid)`, and `branches(bid)`, forcing **2PC (`PREPARE TRANSACTION` / `COMMIT PREPARED`)**.
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T5-citus-1PC}} \approx L_{\text{disk}} + \text{RTT}_{\text{coord-worker}}, \qquad L_{\text{T5-citus-2PC}} \approx L_{\text{disk}} + 3 \cdot \text{RTT}_{\text{coord-worker}}
 $$
 
-3. **Schema Rules (`0A000`), Colocation & MX:** `PRIMARY KEY`/`UNIQUE` on distributed tables must include the shard key (`0A000` otherwise, `L2`/`L4`). Colocated tables support distributed FKs (`T13`: `10/10`). Optional **Citus MX** syncs metadata to workers.
+3. **Schema Rules (`0A000`), Colocation & MX:** `PRIMARY KEY`/`UNIQUE` on distributed tables must include the shard key (`0A000` otherwise, `L2`/`L4`).
+  Colocated tables support distributed FKs (`T13`: `10/10`).
+  Optional **Citus MX** syncs metadata to workers.
 
 | Mode / Table Type | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -77,7 +83,9 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-`V1/V2` ran at `pg_scale = 2` (`retries_40001 = 0`). Tuned `V5` (`PG_SCALE=20`, Ch. 13, `benchmark_optimized.csv`) reaches `449.05` `A`, `1,059.54` `G_c32`, `2,327.88` `H`, `29.17` `F_25ms`, `69.67` `E` (`rt=2`), and `532.88` `E3` (`rt=18`). Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
+`V1/V2` ran at `pg_scale = 2` (`retries_40001 = 0`).
+Tuned `V5` (`PG_SCALE=20`, Ch. 13, `benchmark_optimized.csv`) reaches `449.05` `A`, `1,059.54` `G_c32`, `2,327.88` `H`, `29.17` `F_25ms`, `69.67` `E` (`rt=2`), and `532.88` `E3` (`rt=18`).
+Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -150,7 +158,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier A (Active OSS)** -- `citusdata/citus` logs `217` commits/12m (`7,418` total, `154` contributors, `12,900` stars, `507` open issues).
 - **Currency / Freshness:** **Current -- Active** -- Last push `2026-12-23T17:35:45Z`, `217` commits/12m, latest release `v15.0.0`.
-- **Operational Manageability:** **Moderate** -- Standard PG C extension (`AGPL-3.0`). It requires distribution-key schema discipline (`0A000`) and external HA (`08006`).
+- **Operational Manageability:** **Moderate** -- Standard PG C extension (`AGPL-3.0`).
+  It requires distribution-key schema discipline (`0A000`) and external HA (`08006`).
 
 ---
 
