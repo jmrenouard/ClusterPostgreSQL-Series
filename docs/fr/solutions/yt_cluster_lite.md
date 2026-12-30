@@ -22,15 +22,23 @@
 
 ## 1. Présentation et principes de fonctionnement (Licence MIT, nuance Jepsen et réversibilité)
 
-**YT Cluster** (DBinvent) transforme PostgreSQL 14–19 en cluster actif-actif par une extension C (`yt_cluster`) et un démon Rust (`ytserv`). Les triggers (`yt_synchronize`) envoient les images par socket Unix gRPC (`.s.YT.<port>`) à `ytserv`. Au `XACT_EVENT_PRE_COMMIT`, `yt_complete(true)` arbitre les conflits (`55409` ou `40001`) puis valide en XA 2PC PostgreSQL (`max_prepared_transactions >= 100`).
+**YT Cluster** (DBinvent) transforme PostgreSQL 14–19 en cluster actif-actif par une extension C (`yt_cluster`) et un démon Rust (`ytserv`).
+Les triggers (`yt_synchronize`) envoient les images par socket Unix gRPC (`.s.YT.<port>`) à `ytserv`.
+Au `XACT_EVENT_PRE_COMMIT`, `yt_complete(true)` arbitre les conflits (`55409` ou `40001`) puis valide en XA 2PC PostgreSQL (`max_prepared_transactions >= 100`).
 
 $$
 L_{\text{YT-half}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + 2 \cdot L_{\text{2PC-fsync}}, \qquad L_{\text{YT-async}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + L_{\text{disque}}
 $$
 
-- **Séparation CRITIQUE MIT vs double licence :** `DBinvent/yt-cluster-lite` (**MIT**) fournit `yt-core-proto`, `ytpgc` et `yt-lite` (nœud feuille pour `ytserv >= 1.21` rejetant le multi-BD en `0A000`). Il **ne peut pas former seul un cluster pair-à-pair**. Un vrai cluster exige l'image fermée `ytserv` + `ytctl` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt), [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)) sous **PolyForm Noncommercial 1.0.0** et **licence commerciale DBinvent**.
-- **Nuance du test chaos Jepsen (`https://dbinvent.com/cluster/articles/jepsen`) :** **Auto-exécuté par DBinvent** (pas un audit indépendant Jepsen LLC / Kyle Kingsbury) sur 5 nœuds `1.20.1` (`Jepsen 0.3.14` + Elle), vérifié sur **Elle `cursor-stability` uniquement** (lectures à cohérence à terme tolérées, pas de sérialisabilité stricte). La build initiale `1.20.1` a échoué chaque run avec **51 anomalies**. Cela inclut **24 sévères** (double leader `#42`, insertion dupliquée `#1`, écriture échouée survivante `#40`, verrous 2PC), **21 alertes**, **6 faibles** et **0 critique**. Les 51 sont annoncées corrigées et retestées au vert (**49/49**).
-- **Preuve de réversibilité `T_REVERT` :** Le test en direct exécute `DROP EXTENSION yt_cluster CASCADE;` sur `yt3` (`ext=0`, `triggers=0`). Il conserve les `5/5` lignes validées et accepte les écritures PostgreSQL (`6/6`).
+- **Séparation CRITIQUE MIT vs double licence :** `DBinvent/yt-cluster-lite` (**MIT**) fournit `yt-core-proto`, `ytpgc` et `yt-lite` (nœud feuille pour `ytserv >= 1.21` rejetant le multi-BD en `0A000`).
+  Il **ne peut pas former seul un cluster pair-à-pair**.
+  Un vrai cluster exige l'image fermée `ytserv` + `ytctl` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt), [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)) sous **PolyForm Noncommercial 1.0.0** et **licence commerciale DBinvent**.
+- **Nuance du test chaos Jepsen (`https://dbinvent.com/cluster/articles/jepsen`) :** **Auto-exécuté par DBinvent** (pas un audit indépendant Jepsen LLC / Kyle Kingsbury) sur 5 nœuds `1.20.1` (`Jepsen 0.3.14` + Elle), vérifié sur **Elle `cursor-stability` uniquement** (lectures à cohérence à terme tolérées, pas de sérialisabilité stricte).
+  La build initiale `1.20.1` a échoué chaque run avec **51 anomalies**.
+  Cela inclut **24 sévères** (double leader `#42`, insertion dupliquée `#1`, écriture échouée survivante `#40`, verrous 2PC), **21 alertes**, **6 faibles** et **0 critique**.
+  Les 51 sont annoncées corrigées et retestées au vert (**49/49**).
+- **Preuve de réversibilité `T_REVERT` :** Le test en direct exécute `DROP EXTENSION yt_cluster CASCADE;` sur `yt3` (`ext=0`, `triggers=0`).
+  Il conserve les `5/5` lignes validées et accepte les écritures PostgreSQL (`6/6`).
 
 ---
 
@@ -61,7 +69,9 @@ flowchart LR
 
 ## 4. Résultats empiriques et limites vérifiées (`results/benchmark_yt_cluster.csv` & `results/functional_limits_yt_cluster.csv`)
 
-Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `pg_scale = 2` sur `dbinvent/yt:1.21.23` (`balance_drift = 0`). Voir [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) et [Ch. 09](../09_methodologie_benchmarks_et_graphiques.md). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
+Les 36 lignes (18 `yt-cluster` + 18 `yt-cluster-async`) ont été mesurées à `pg_scale = 2` sur `dbinvent/yt:1.21.23` (`balance_drift = 0`).
+Voir [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) et [Ch. 09](../09_methodologie_benchmarks_et_graphiques.md).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
 
 | Suite (`PG_SCALE=2`) | `yt-cluster` (`cc=half`) TPS | `cc=half` Avg / p95 (ms) | `cc=half` Retries / Échecs | `yt-cluster-async` (`cc=nodes>=0`) TPS | `async` Avg / p95 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
