@@ -9,7 +9,9 @@
 
 ## 1. Architectural Selection Decision Tree
 
-Most "multi-master" initiatives stem from three conflated goals: **high availability (`RTO < 30 s`)**, **low-latency global reads**, or **true simultaneous multi-region writes**. Isolate the one non-negotiable requirement before picking a topology. See [Chapter 05](05_poc_architectures_and_test_protocol.md), [Chapter 06](06_empirical_test_and_benchmark_results.md), and [Chapter 13](13_production_tuning_and_realistic_benchmarks.md) for test protocols and metrics:
+Most "multi-master" initiatives stem from three conflated goals: **high availability (`RTO < 30 s`)**, **low-latency global reads**, or **true simultaneous multi-region writes**.
+Isolate the one non-negotiable requirement before picking a topology.
+See [Chapter 05](05_poc_architectures_and_test_protocol.md), [Chapter 06](06_empirical_test_and_benchmark_results.md), and [Chapter 13](13_production_tuning_and_realistic_benchmarks.md) for test protocols and metrics:
 
 ```mermaid
 flowchart TD
@@ -53,12 +55,20 @@ flowchart TD
 
 Avoiding catastrophic production incidents requires recognizing the six recurring failure patterns observed across PostgreSQL multi-master deployments:
 
-1. **The 2-Node Split-Brain / Quorum Trap:** Deploying a 2-node consensus cluster (or 2-node Patroni without a 3rd witness/etcd voter) makes quorum impossible when one link drops: either both halves fence themselves (`0%` availability) or both promote (`100%` split-brain corruption). Always deploy **odd voter counts (`3` or `5`)** or a dedicated lightweight witness node.
-2. **Uncoordinated `SERIAL` / `IDENTITY` Sequences:** Leaving standard `1, 2, 3...` sequences active on two bidirectional nodes guarantees `SQLSTATE 23505` collisions within milliseconds of concurrent traffic. Enforce **stepped offsets** (`INCREMENT BY N`), **Snowflake 64-bit IDs**, or **UUIDv7** from day one.
-3. **Keyless Tables in Logical Replication:** Legacy logs without a `PRIMARY KEY` fail updates and deletes under `pgoutput` (`SQLSTATE 55000`). Bucardo rejects keyless tables outright. Enforce surrogate primary keys on every table in CI schema linting.
-4. **Hot-Row Contention Under Distributed Consensus:** Putting a global counter or single `pgbench_branches` row behind cross-region Raft (`#5 YugabyteDB`, `#6 CockroachDB`, `#4 EDB Eager`) serializes the cluster. Each transaction pays `2 * RTT` and triggers `SQLSTATE 40001` retry storms. Shard counters (`bucket_id`) or offload increments to CRDTs.
-5. **PgPool-II Statement Broadcast on Non-Deterministic SQL:** Using PgPool-II Replication Mode (`#11`) with triggers, `RANDOM()`, `gen_random_uuid()`, or mixed `NOW()` calls silently corrupts state across backends. Restrict PgPool-II strictly to **Streaming Replication (Single-Primary)** read/write splitting.
-6. **Clock-Drift Blindness Under LWW (`PA/EL`):** Running LWW (`#2 pgEdge`, `#3 pglogical`, `#9 Bucardo`) requires strict `chrony`/NTP monitoring. Without it, a drifted node wins future conflicts (`clock + skew > real_time`) and drops healthy peer updates.
+1. **The 2-Node Split-Brain / Quorum Trap:** Deploying a 2-node consensus cluster (or 2-node Patroni without a 3rd witness/etcd voter) makes quorum impossible when one link drops: either both halves fence themselves (`0%` availability) or both promote (`100%` split-brain corruption).
+  Always deploy **odd voter counts (`3` or `5`)** or a dedicated lightweight witness node.
+2. **Uncoordinated `SERIAL` / `IDENTITY` Sequences:** Leaving standard `1, 2, 3...` sequences active on two bidirectional nodes guarantees `SQLSTATE 23505` collisions within milliseconds of concurrent traffic.
+  Enforce **stepped offsets** (`INCREMENT BY N`), **Snowflake 64-bit IDs**, or **UUIDv7** from day one.
+3. **Keyless Tables in Logical Replication:** Legacy logs without a `PRIMARY KEY` fail updates and deletes under `pgoutput` (`SQLSTATE 55000`).
+  Bucardo rejects keyless tables outright.
+  Enforce surrogate primary keys on every table in CI schema linting.
+4. **Hot-Row Contention Under Distributed Consensus:** Putting a global counter or single `pgbench_branches` row behind cross-region Raft (`#5 YugabyteDB`, `#6 CockroachDB`, `#4 EDB Eager`) serializes the cluster.
+  Each transaction pays `2 * RTT` and triggers `SQLSTATE 40001` retry storms.
+  Shard counters (`bucket_id`) or offload increments to CRDTs.
+5. **PgPool-II Statement Broadcast on Non-Deterministic SQL:** Using PgPool-II Replication Mode (`#11`) with triggers, `RANDOM()`, `gen_random_uuid()`, or mixed `NOW()` calls silently corrupts state across backends.
+  Restrict PgPool-II strictly to **Streaming Replication (Single-Primary)** read/write splitting.
+6. **Clock-Drift Blindness Under LWW (`PA/EL`):** Running LWW (`#2 pgEdge`, `#3 pglogical`, `#9 Bucardo`) requires strict `chrony`/NTP monitoring.
+  Without it, a drifted node wins future conflicts (`clock + skew > real_time`) and drops healthy peer updates.
 
 ---
 
@@ -80,21 +90,27 @@ Avoiding catastrophic production incidents requires recognizing the six recurrin
 
 ### 5.1 Why Independent Node Backups Fail Cluster PITR
 
-Asynchronous `pgBackRest` snapshots taken independently on `Node A` and `Node B` at `12:00:00` fail transactional consistency. Commits on `Node A` at `11:59:59.900` remain absent from `Node B`. Writes from `Node B` appear only on `Node B`.
+Asynchronous `pgBackRest` snapshots taken independently on `Node A` and `Node B` at `12:00:00` fail transactional consistency.
+Commits on `Node A` at `11:59:59.900` remain absent from `Node B`.
+Writes from `Node B` appear only on `Node B`.
 
 - **Raft / Paxos Distributed Engines (`#5 YugabyteDB`, `#6 CockroachDB`, `#13 Spanner`):** Use built-in distributed snapshots coordinated with HLC/TrueTime timestamps so every shard reflects one global instant.
-- **Logical Multi-Master (`#1`, `#2`, `#4`):** For disaster recovery, restore **one authoritative node** to PITR and verify integrity. Re-seed peers with a logical snapshot (`copy_data = true` or `Barman` / `PGD`) instead of mixing PITR timelines.
+- **Logical Multi-Master (`#1`, `#2`, `#4`):** For disaster recovery, restore **one authoritative node** to PITR and verify integrity.
+  Re-seed peers with a logical snapshot (`copy_data = true` or `Barman` / `PGD`) instead of mixing PITR timelines.
 
 ### 5.2 Incremental Zero-Downtime Migration Path
 
 Organizations migrating from a single primary must follow a staged progression instead of jumping into active-active meshes:
 
-1. **Stage 1 — Harden Single-Primary HA (`#15`):** Deploy Patroni, etcd, and HAProxy, and enforce primary keys on 100% of tables. Migrate `SERIAL` keys to UUIDv7 or stepped/Snowflake sequences.
-2. **Stage 2 — Partition & Validate Logical Decoding (`#1`):** Enable `wal_level = logical` and `track_commit_timestamp = on`. Replicate read-only reporting replicas to measure real WAN lag and WAL volume.
+1. **Stage 1 — Harden Single-Primary HA (`#15`):** Deploy Patroni, etcd, and HAProxy, and enforce primary keys on 100% of tables.
+  Migrate `SERIAL` keys to UUIDv7 or stepped/Snowflake sequences.
+2. **Stage 2 — Partition & Validate Logical Decoding (`#1`):** Enable `wal_level = logical` and `track_commit_timestamp = on`.
+  Replicate read-only reporting replicas to measure real WAN lag and WAL volume.
 3. **Stage 3 — Targeted Active-Active Rollout (`#2` / `#4` / `#5` / `#7`):**
    - If tenant-isolated OLTP scaling is the bottleneck -> shard onto **#7 Citus**.
    - If zero-RPO cross-AZ/region active writes are mandatory -> adopt **#5 YugabyteDB**, **#6 CockroachDB**, or **#4 EDB PGD** with automated `40001` retry middleware.
-   - If sub-millisecond regional writes on standard PG 17-19 are mandatory, cut over cleanly to **#2 pgEdge / Spock v5**. Enable `delta_apply` CRDTs on counters with strict `chrony` alerting.
+   - If sub-millisecond regional writes on standard PG 17-19 are mandatory, cut over cleanly to **#2 pgEdge / Spock v5**.
+     Enable `delta_apply` CRDTs on counters with strict `chrony` alerting.
 
 ---
 
@@ -120,5 +136,6 @@ When greenfield or upgrading teams evaluate **[#17 PG 18.6 Native](solutions/pg1
 Apply the decision tree directly against empirical data in the **PACELC Selector** tab of [`dashboard/index.html`](../../dashboard/index.html) (or on [GitHub Pages](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) once workflow `#506` is active):
 
 - **4 Empirical Inputs:** `RPO` (`0` vs `>0`), `WAN RTT` (`0`/`10`/`25`/`50 ms`), `Write Conflicts` (`Single`, `UUIDv7`, `CRDT`, `High`), and `TCO` (`Low`/`Med`/`High`), synced with `Baseline (S=2)` / `V5 Tuned (S=20)`.
-- **Transparent Evidence:** Ranks all 22 base topologies (`24` profiles, `0-100`), and flags LWW drift (`-107K` to `-367K`) as `INCOMPATIBLE` under high contention. Surfaces `SQLSTATE` caveats (`23505`, `40001`, `0A000`, `55409`), copyable `make` / `./mdb` commands, and sheet links.
+- **Transparent Evidence:** Ranks all 22 base topologies (`24` profiles, `0-100`), and flags LWW drift (`-107K` to `-367K`) as `INCOMPATIBLE` under high contention.
+  Surfaces `SQLSTATE` caveats (`23505`, `40001`, `0A000`, `55409`), copyable `make` / `./mdb` commands, and sheet links.
 - **Static Bundle Check:** Run `make dashboard && make pages-build && make pages-check` to build and verify `_site/`.

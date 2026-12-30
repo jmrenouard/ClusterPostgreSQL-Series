@@ -7,7 +7,8 @@
 
 ---
 
-All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](solutions/pg18_native_clustering.md)** ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)**, and **[#19 PG 19.0 Native](solutions/pg19_native_clustering.md)** ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)) -- are evaluated across **40 technical and operational criteria** grouped into six matrices (see [Ch. 14](14_transparent_data_encryption_tde.md) for TDE depth). Abbreviations: **Ext** (Extension), **RI** (`REPLICA IDENTITY`), **LWW** (Last-Write-Wins), **CRDT** (Conflict-Free Replicated Data Type), **2PC** (Two-Phase Commit), **HLC** (Hybrid Logical Clock), **OSS** (Open Source), **Std PG** (Standard PostgreSQL heap/B-tree).
+All **16+ architectures** from Chapter 01 -- including **[#17 PG 18.6 Native](solutions/pg18_native_clustering.md)** ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)**, and **[#19 PG 19.0 Native](solutions/pg19_native_clustering.md)** ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)) -- are evaluated across **40 technical and operational criteria** grouped into six matrices (see [Ch. 14](14_transparent_data_encryption_tde.md) for TDE depth).
+Abbreviations: **Ext** (Extension), **RI** (`REPLICA IDENTITY`), **LWW** (Last-Write-Wins), **CRDT** (Conflict-Free Replicated Data Type), **2PC** (Two-Phase Commit), **HLC** (Hybrid Logical Clock), **OSS** (Open Source), **Std PG** (Standard PostgreSQL heap/B-tree).
 
 ## Matrix A — Core Engine, Replication & CAP/PACELC (Criteria 1–8)
 
