@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-304** | `2026-12-30` | `#1105` (`docs/issue-1105-r2-quadrants-p1`) | `IN PROGRESS` | Group 4A R2 sentence-per-line formatting (Part 1/2: EN Tut 03, How-To 03, Ref 01; FR How-To 01). |
+| **ACT-304** | `2026-12-30` | `#1107` (`docs/issue-1107-r2-b01`) | `IN PROGRESS` | Group 4A R2 formatting (FR How-To 03; continuing from #1105). |
 
 ## 2. Completed Actions (`COMPLETED`)
 

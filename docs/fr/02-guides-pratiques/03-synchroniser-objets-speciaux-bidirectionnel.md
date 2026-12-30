@@ -9,13 +9,15 @@ Exécutez cette procédure pour synchroniser les objets spéciaux entre pairs bi
 - Vérifiez que les deux souscriptions affichent `pid IS NOT NULL` dans `pg_stat_subscription`.
 
 > [!WARNING]
-> Arrêtez les écritures concurrentes sur les tables touchées avant de corriger les conflits. Des écritures non coordonnées provoquent des collisions `23505` et une divergence silencieuse.
+> Arrêtez les écritures concurrentes sur les tables touchées avant de corriger les conflits.
+> Des écritures non coordonnées provoquent des collisions `23505` et une divergence silencieuse.
 
 ## Procédure
 
 ### 1. Séquences (PG 17, 18 et 19)
 
-1. Sur une séquence vide, configurez la parité avec `RESTART WITH`. Sur une séquence non vide, modifiez `INCREMENT BY 2` et alignez `setval()` au-dessus de `max(id)` :
+1. Sur une séquence vide, configurez la parité avec `RESTART WITH`.
+  Sur une séquence non vide, modifiez `INCREMENT BY 2` et alignez `setval()` au-dessus de `max(id)` :
 
 ```sql
 -- Empty sequences on Node 1 (odd) and Node 2 (even)
@@ -33,7 +35,8 @@ ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 2;
 SELECT setval('public.app_id_seq', (SELECT (COALESCE(max(id), 0) / 2) * 2 + 2 FROM public.app), false);
 ```
 
-2. Utilisez la copie brute de `last_value` uniquement pour les séquences passives (`increment_by = 1`). Pour les séquences décalées (`increment_by = 2`), maintenez la parité :
+2. Utilisez la copie brute de `last_value` uniquement pour les séquences passives (`increment_by = 1`).
+  Pour les séquences décalées (`increment_by = 2`), maintenez la parité :
 
 ```sql
 -- Passive or cutover sequences (increment_by = 1): verbatim last_value sync
@@ -75,7 +78,8 @@ ALTER SUBSCRIPTION sub_seq_cutover REFRESH SEQUENCES;
 ```
 
 > [!CAUTION]
-> N'exécutez jamais `FOR ALL SEQUENCES` ou `REFRESH SEQUENCES` en mode bidirectionnel actif. La copie d'instantané écrase `last_value` et détruit la parité paire-impaire.
+> N'exécutez jamais `FOR ALL SEQUENCES` ou `REFRESH SEQUENCES` en mode bidirectionnel actif.
+> La copie d'instantané écrase `last_value` et détruit la parité paire-impaire.
 
 ### 2. Clés primaires et `REPLICA IDENTITY`
 
@@ -251,7 +255,8 @@ ALTER SUBSCRIPTION sub_from_node2 ENABLE;
 ```
 
 > [!NOTE]
-> PostgreSQL 17 ignore les colonnes `STORED` à la publication. PostgreSQL 18 et 19 ne publient jamais les colonnes `VIRTUAL`.
+> PostgreSQL 17 ignore les colonnes `STORED` à la publication.
+> PostgreSQL 18 et 19 ne publient jamais les colonnes `VIRTUAL`.
 
 ### 9. Vues et vues matérialisées
 
