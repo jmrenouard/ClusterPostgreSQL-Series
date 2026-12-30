@@ -22,15 +22,23 @@
 
 ## 1. Overview & Operating Principles (MIT Split, Jepsen Nuance & Reversibility)
 
-**YT Cluster** (DBinvent) turns unmodified PostgreSQL 14-19 nodes into an active-active cluster using a C extension (`yt_cluster`) and a Rust daemon (`ytserv`). Row-level triggers (`yt_synchronize`) capture old/new row images and stream them over a Unix-domain HTTP/2 gRPC socket (`.s.YT.<port>`) to `ytserv`. At `XACT_EVENT_PRE_COMMIT`, `yt_cluster.c` invokes `yt_complete(true)`: an elected cluster Leader (`term.subterm`) arbitrates global write order and write-time conflicts (`checkin`, rejecting races with `55409` or `40001`), then commits across nodes using PostgreSQL XA two-phase commit (`PREPARE TRANSACTION` / `COMMIT PREPARED`, requiring `max_prepared_transactions >= 100`).
+**YT Cluster** (DBinvent) turns unmodified PostgreSQL 14-19 nodes into an active-active cluster using a C extension (`yt_cluster`) and a Rust daemon (`ytserv`).
+Row-level triggers (`yt_synchronize`) capture old/new row images and stream them over a Unix-domain HTTP/2 gRPC socket (`.s.YT.<port>`) to `ytserv`.
+At `XACT_EVENT_PRE_COMMIT`, `yt_cluster.c` invokes `yt_complete(true)`: an elected cluster Leader (`term.subterm`) arbitrates global write order and write-time conflicts (`checkin`, rejecting races with `55409` or `40001`), then commits across nodes using PostgreSQL XA two-phase commit (`PREPARE TRANSACTION` / `COMMIT PREPARED`, requiring `max_prepared_transactions >= 100`).
 
 $$
 L_{\text{YT-half}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + 2 \cdot L_{\text{2PC-fsync}}, \qquad L_{\text{YT-async}} \approx L_{\text{trig}} + \text{RTT}_{\text{leader}} + L_{\text{disk}}
 $$
 
-- **CRITICAL MIT vs Dual-License Split:** `DBinvent/yt-cluster-lite` (**MIT**) ships `yt-core-proto`, `ytpgc`, and `yt-lite` (a leaf node for `ytserv >= 1.21` rejecting multi-DB with `0A000`). It **cannot form a standalone peer-to-peer cluster alone**. Building a real cluster requires `ytserv` + `ytctl` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt), documented in [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)), dual-licensed under **PolyForm Noncommercial 1.0.0** and commercial DBinvent terms.
-- **Jepsen Chaos Test Nuance (`https://dbinvent.com/cluster/articles/jepsen`):** **Self-run by DBinvent** (not an independent Jepsen LLC / Kyle Kingsbury audit) on 5-node `1.20.1` (`Jepsen 0.3.14` + Elle), verified against **Elle `cursor-stability` only** (eventually consistent reads allowed, not strict serializability). Initial `1.20.1` failed every run with **51 findings**. These cover **24 severe** bugs (dual-leader `#42`, duplicate insert `#1`, failed write `#40`, stuck 2PC locks), **21 warnings**, **6 low**, and **0 critical**. All 51 were reported fixed and retested green (**49/49** passing).
-- **Verified `T_REVERT` Reversibility:** Live testing ran `DROP EXTENSION yt_cluster CASCADE;` on `yt3` (`ext=0`, `triggers=0`). It preserved `5/5` committed user rows and accepted plain PostgreSQL writes (`6/6`).
+- **CRITICAL MIT vs Dual-License Split:** `DBinvent/yt-cluster-lite` (**MIT**) ships `yt-core-proto`, `ytpgc`, and `yt-lite` (a leaf node for `ytserv >= 1.21` rejecting multi-DB with `0A000`).
+  It **cannot form a standalone peer-to-peer cluster alone**.
+  Building a real cluster requires `ytserv` + `ytctl` ([`dbinvent/yt:1.21.23`](https://hub.docker.com/r/dbinvent/yt), documented in [`dbinvent.com/agent.md`](https://dbinvent.com/agent.md)), dual-licensed under **PolyForm Noncommercial 1.0.0** and commercial DBinvent terms.
+- **Jepsen Chaos Test Nuance (`https://dbinvent.com/cluster/articles/jepsen`):** **Self-run by DBinvent** (not an independent Jepsen LLC / Kyle Kingsbury audit) on 5-node `1.20.1` (`Jepsen 0.3.14` + Elle), verified against **Elle `cursor-stability` only** (eventually consistent reads allowed, not strict serializability).
+  Initial `1.20.1` failed every run with **51 findings**.
+  These cover **24 severe** bugs (dual-leader `#42`, duplicate insert `#1`, failed write `#40`, stuck 2PC locks), **21 warnings**, **6 low**, and **0 critical**.
+  All 51 were reported fixed and retested green (**49/49** passing).
+- **Verified `T_REVERT` Reversibility:** Live testing ran `DROP EXTENSION yt_cluster CASCADE;` on `yt3` (`ext=0`, `triggers=0`).
+  It preserved `5/5` committed user rows and accepted plain PostgreSQL writes (`6/6`).
 
 ---
 
@@ -61,7 +69,9 @@ flowchart LR
 
 ## 4. Empirical Benchmarks & Verified Limits (`results/benchmark_yt_cluster.csv` & `results/functional_limits_yt_cluster.csv`)
 
-All 36 rows (18 `yt-cluster` + 18 `yt-cluster-async`) ran sequentially at `pg_scale = 2` on `dbinvent/yt:1.21.23` with `balance_drift = 0`. See [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) and [Ch. 09](../09_benchmarks_methodology_and_charts.md). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is unmeasured).
+All 36 rows (18 `yt-cluster` + 18 `yt-cluster-async`) ran sequentially at `pg_scale = 2` on `dbinvent/yt:1.21.23` with `balance_drift = 0`.
+See [`chart_11`](../../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png) and [Ch. 09](../09_benchmarks_methodology_and_charts.md).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is unmeasured).
 
 | Suite (`PG_SCALE=2`) | `yt-cluster` (`cc=half`) TPS | `cc=half` Avg / p95 (ms) | `cc=half` Retries / Fail | `yt-cluster-async` (`cc=nodes>=0`) TPS | `async` Avg / p95 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: |

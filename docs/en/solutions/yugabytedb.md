@@ -20,9 +20,12 @@
 
 ## 1. Technology Description & What It Does
 
-**YugabyteDB** is an open-source distributed SQL engine. It pairs a **forked PostgreSQL 15 C query layer (`YSQL`)** with **DocDB**, a C++ storage engine built on **RocksDB** and per-tablet **Raft** (`RF = 3`). Every node runs `yb-master` and `yb-tserver` processes, allowing any node to accept active-active reads and writes while routing operations to each tablet's Raft leader.
+**YugabyteDB** is an open-source distributed SQL engine.
+It pairs a **forked PostgreSQL 15 C query layer (`YSQL`)** with **DocDB**, a C++ storage engine built on **RocksDB** and per-tablet **Raft** (`RF = 3`).
+Every node runs `yb-master` and `yb-tserver` processes, allowing any node to accept active-active reads and writes while routing operations to each tablet's Raft leader.
 
-Unlike `#6 CockroachDB` (clean-room Go SQL over `pgwire`), reusing PostgreSQL's C parser, planner, and PL/pgSQL executor preserves triggers, `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, and `pgvector`. Furthermore, YSQL defaults to **`READ COMMITTED` Wait-on-Conflict** pessimistic locking, eliminating `40001` retry storms observed under optimistic `SERIALIZABLE` engines.
+Unlike `#6 CockroachDB` (clean-room Go SQL over `pgwire`), reusing PostgreSQL's C parser, planner, and PL/pgSQL executor preserves triggers, `TEMP TABLE`, `pg_trgm`, `uuid-ossp`, and `pgvector`.
+Furthermore, YSQL defaults to **`READ COMMITTED` Wait-on-Conflict** pessimistic locking, eliminating `40001` retry storms observed under optimistic `SERIALIZABLE` engines.
 
 ---
 
@@ -41,20 +44,24 @@ flowchart TB
     N1 <-->|"Per-Tablet Raft RF=3 + HLC + 2PC"| N3
 ```
 
-Multi-writer suites (`B1`–`D`, `H`) drive `yb-node1` and `yb-node2` (`user=yugabyte`) while `yb-node3` votes in Raft quorum. Then `conv_chk` verifies all 3 nodes and `tc netem` delays `yb_node2` and `yb_node3`.
+Multi-writer suites (`B1`–`D`, `H`) drive `yb-node1` and `yb-node2` (`user=yugabyte`) while `yb-node3` votes in Raft quorum.
+Then `conv_chk` verifies all 3 nodes and `tc netem` delays `yb_node2` and `yb_node3`.
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Per-Tablet Raft & HLC Ordering:** Tables shard into tablets replicated with Raft (`RF = 3`). Hybrid Logical Clocks (HLC, `--max_clock_skew_usec` default `500 ms`) order distributed reads/writes without central locking, while cross-tablet mutations execute distributed 2PC intents inside `DocDB`.
+1. **Per-Tablet Raft & HLC Ordering:** Tables shard into tablets replicated with Raft (`RF = 3`).
+  Hybrid Logical Clocks (HLC, `--max_clock_skew_usec` default `500 ms`) order distributed reads/writes without central locking, while cross-tablet mutations execute distributed 2PC intents inside `DocDB`.
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T5-yb-1tablet}} \approx L_{\text{disk-leader}} + \text{RTT}_{\text{Raft-quorum}}, \qquad L_{\text{T5-yb-2PC}} \approx L_{\text{disk}} + 2 \cdot \text{RTT}_{\text{Raft-quorum}} + \text{HLC}_{\text{wait}}
 $$
 
-3. **Isolation, Colocation & Sequences:** Default `READ COMMITTED` uses **Wait-on-Conflict** (`0` `40001` retries in `A`–`H`). `REPEATABLE READ` and `SERIALIZABLE` abort conflicts with `40001` (`L3`). Default sequence `CACHE 100` pre-allocates 100-ID blocks per node (`T18` `next_id=101` on `node2` vs `CACHE 1` `1.89 ms`).
+3. **Isolation, Colocation & Sequences:** Default `READ COMMITTED` uses **Wait-on-Conflict** (`0` `40001` retries in `A`–`H`).
+  `REPEATABLE READ` and `SERIALIZABLE` abort conflicts with `40001` (`L3`).
+  Default sequence `CACHE 100` pre-allocates 100-ID blocks per node (`T18` `next_id=101` on `node2` vs `CACHE 1` `1.89 ms`).
 
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -80,7 +87,9 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) hits `296.80` (`A`), `3,117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`). Only `Avg`, `Stddev` (`0` sysbench), and `p95` are measured (`p99` latency not recorded).
+V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`).
+V5 (`PG_SCALE=20`, Ch. 13) hits `296.80` (`A`), `3,117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`).
+Only `Avg`, `Stddev` (`0` sysbench), and `p95` are measured (`p99` latency not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -153,7 +162,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier A (Active OSS)** -- `yugabyte/yugabyte-db` logs `6,191` commits/12m (`42,939` total, `1,243` contributors, `10,709` stars, `10,476` open issues).
 - **Currency / Freshness:** **Current -- Daily Active** -- Last push `2026-12-24T19:35:51Z`, `6,191` commits/12m, latest release `v2026.1.3.3`.
-- **Operational Manageability:** **Moderate** -- High engineering velocity (Apache 2.0 core, SPDX `NOASSERTION`). A `2 GiB`/node RAM floor and WAN sensitivity remain key ops constraints.
+- **Operational Manageability:** **Moderate** -- High engineering velocity (Apache 2.0 core, SPDX `NOASSERTION`).
+  A `2 GiB`/node RAM floor and WAN sensitivity remain key ops constraints.
 
 ---
 

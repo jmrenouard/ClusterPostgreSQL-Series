@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-307** | `2026-12-30` | `#1207` (`docs/issue-1207-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (pgpool_ii, symmetricds). |
+| **ACT-307** | `2026-12-30` | `#1209` (`docs/issue-1209-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (yt_cluster_lite, yugabytedb, pg17_physical_streaming_patroni). |
 
 ## 2. Completed Actions (`COMPLETED`)
 

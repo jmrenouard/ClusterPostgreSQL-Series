@@ -83,7 +83,8 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` exist (p99 latency is unmeasured).
+Ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` exist (p99 latency is unmeasured).
 
 ### Table A — Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
