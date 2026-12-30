@@ -7,11 +7,13 @@
 
 ## 1. From `PG_SCALE=2` Defaults to Durable Production Tuning (`v2.8.0`)
 
-Baseline V1-V6 campaigns ([Ch. 06](06_empirical_test_and_benchmark_results.md), [Ch. 09](09_benchmarks_methodology_and_charts.md)) tested defaults at `PG_SCALE=2` (`200k` rows), `sysbench` `4x10k`, simple protocol, and `0s` warm-up. In `env/multi-db-docker-env` **`v2.8.0`** (`scripts/bench_pg_optimized_runner.sh`), all 16 PG Compose stacks apply **durable tunings** (`fsync=on`, `full_page_writes=on`, `RPO=0` on sync/Raft/XA), collecting **405 rows** across **23 topologies** (`3` standalone x `15` + `20` replicated x `18`) in [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([archived v2.6.1 log](../../results/logs/benchmark-optimized.log), [v2.8.0 `pg19-birep` log](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [`yt-cluster` log](../../results/logs_optimized/yt-cluster.log)):
+Baseline V1-V6 campaigns ([Ch. 06](06_empirical_test_and_benchmark_results.md), [Ch. 09](09_benchmarks_methodology_and_charts.md)) tested defaults at `PG_SCALE=2` (`200k` rows), `sysbench` `4x10k`, simple protocol, and `0s` warm-up.
+In `env/multi-db-docker-env` **`v2.8.0`** (`scripts/bench_pg_optimized_runner.sh`), all 16 PG Compose stacks apply **durable tunings** (`fsync=on`, `full_page_writes=on`, `RPO=0` on sync/Raft/XA), collecting **405 rows** across **23 topologies** (`3` standalone x `15` + `20` replicated x `18`) in [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([archived v2.6.1 log](../../results/logs/benchmark-optimized.log), [v2.8.0 `pg19-birep` log](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [`yt-cluster` log](../../results/logs_optimized/yt-cluster.log)):
 
 - **10x Dataset & 2.5x Sysbench:** `PG_SCALE=20` (`2M` `pgbench_accounts`, `20` branches, `200` tellers) + `sysbench` `4x25k` (`100k` rows) under `15 GiB` RAM caps (`2048m` x3 Citus, `3072m` x3 Yugabyte/Cockroach).
 - **Prepared + Warm-Up + HOT:** `pgbench -M prepared --max-tries=200` after `WARMUP_S=5` (`A`-`D`, `F`, `G_conc_c1`), plus `WITH (fillfactor=90)` on `pgbench_{accounts,branches,tellers}` (omitted on Yugabyte DocDB LSM).
-- **Retries & HAProxy:** `sysbench` uses `/tmp/sb_wrap.lua` (`sql_error_ignorable` for `55409`/`40001`/`40P01` + `ROLLBACK`). YugabyteDB (`:15470`) and CockroachDB `v26.4.3` (`:15480`) use HAProxy TCP, adding `cockroach-rc` (`READ COMMITTED`).
+- **Retries & HAProxy:** `sysbench` uses `/tmp/sb_wrap.lua` (`sql_error_ignorable` for `55409`/`40001`/`40P01` + `ROLLBACK`).
+  YugabyteDB (`:15470`) and CockroachDB `v26.4.3` (`:15480`) use HAProxy TCP, adding `cockroach-rc` (`READ COMMITTED`).
 
 ```mermaid
 flowchart LR
@@ -82,11 +84,21 @@ Verbatim `results/benchmark_optimized.csv` (`405` rows, `PG_SCALE=20`, exact `p9
 
 ## 4. Five Architectural Insights Under Tuned `PG_SCALE=20` Load
 
-1. **Prepared + LZ4 + `fillfactor=90` Boost Native Scaling (`1.7x-6.7x`):** Cutting parse CPU with 10% HOT headroom lifted `pg17-logical` `A` **`2.37x`** (`1629.17`) and `pg18-logical` `A` **`2.44x`** (`1826.53`). Concurrency `G_conc_c32` hit **`5.03x`** on `pg18-birep` (`3953.26`) and **`5.53x`** on `pg19-logical` (`3855.53`), while `pg19-sync` `25ms` WAN jumped **`5.39x`** (`199.90 TPS`). `pg18-sync` `25ms` WAN gained **`3.57x`** (`184.56 TPS`, `p95` `400.468->71.588ms`).
-2. **pgEdge Spock 5 `delta_apply` Holds `0` Drift at `2293.45 TPS`:** `spock.delta_apply` reached **`1432.11 TPS`** (`B2`) and **`2293.45 TPS`** (`D`) with **`0` drift** across 3 nodes. By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-2424` `B2`, `-345485` `D`) drifted. Though `PG_SCALE=20` eliminated `B2` drift on `pg18/19-birep`, `D` proves async LWW still corrupts hot rows.
-3. **Distributed SQL Resurgence (`v26.4.3`, `RC`, `2026.1.3.3`, Citus `15.0`):** CockroachDB `v26.4.3` + HAProxy `:15480` surged **`2.43x`** on `A` (`352.47 TPS`, `0` retries, `p95` `203.447->50.211ms`) and **`4.93x`** on `F_25ms` (`104.67 TPS`, `p95` `2078.042->193.156ms`). `cockroach-rc` (`PGOPTIONS` RC) cleared all `834` V5 `sysbench` `40001` retries (`115.25->153.76 TPS`, `rt=0`, `p95` `179.94->82.96ms`, vs `102.99` / `1,715` failed in V2 baseline). YugabyteDB (`:15470`, `CACHE 1000`) hit `296.80` (`A`), `566.21` (`G_conc_c32`), `19.70` (`F_25ms`), and **`3117.98`** (`H`), while Citus 15.0 1-shard hit `449.05` (`A`) and `1059.54` (`G_conc_c32`).
-4. **Honest `10x`/`2.5x` Scale & Scan Regressions:** `sysbench` `4x25k` cut scan TPS on 32-shard `citus` (`72.58->69.67`) and `yugabyte` (`115.72->71.80`, `E2` `221.97->120.00`, `1.5GiB` tserver + HAProxy). `B1_disjoint_rw` dipped slightly on `pg17-standalone` (`877.26->833.58`) and `pg17-async` (`546.05->521.33`) under 10x heap/index size.
-5. **YT Cluster Gains Within XA Bounds:** `YT_MAX_PREPARED=300`, parallel `ytctl` tokens, Leader routing, and `/tmp/sb_wrap.lua` resolved the baseline `0A000` `sysbench` error. All `36` optimized rows kept **`0` drift** and `0` failed transactions (`23.98`/`27.89 TPS` on `E`). `yt-cluster-async` hit `116207.43 TPS` on `E4` (`0.14ms` avg / `0.32ms` `p95`), and `F_25ms` rose `1.73x-1.74x`. Still, XA triggers trail CockroachDB `12.7x` on `A` (`27.74` vs `352.47`) and drop to `1.87 TPS` (`p95=6020.883ms`) at `50ms` WAN.
+1. **Prepared + LZ4 + `fillfactor=90` Boost Native Scaling (`1.7x-6.7x`):** Cutting parse CPU with 10% HOT headroom lifted `pg17-logical` `A` **`2.37x`** (`1629.17`) and `pg18-logical` `A` **`2.44x`** (`1826.53`).
+  Concurrency `G_conc_c32` hit **`5.03x`** on `pg18-birep` (`3953.26`) and **`5.53x`** on `pg19-logical` (`3855.53`), while `pg19-sync` `25ms` WAN jumped **`5.39x`** (`199.90 TPS`).
+  `pg18-sync` `25ms` WAN gained **`3.57x`** (`184.56 TPS`, `p95` `400.468->71.588ms`).
+2. **pgEdge Spock 5 `delta_apply` Holds `0` Drift at `2293.45 TPS`:** `spock.delta_apply` reached **`1432.11 TPS`** (`B2`) and **`2293.45 TPS`** (`D`) with **`0` drift** across 3 nodes.
+  By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-2424` `B2`, `-345485` `D`) drifted.
+  Though `PG_SCALE=20` eliminated `B2` drift on `pg18/19-birep`, `D` proves async LWW still corrupts hot rows.
+3. **Distributed SQL Resurgence (`v26.4.3`, `RC`, `2026.1.3.3`, Citus `15.0`):** CockroachDB `v26.4.3` + HAProxy `:15480` surged **`2.43x`** on `A` (`352.47 TPS`, `0` retries, `p95` `203.447->50.211ms`) and **`4.93x`** on `F_25ms` (`104.67 TPS`, `p95` `2078.042->193.156ms`).
+  `cockroach-rc` (`PGOPTIONS` RC) cleared all `834` V5 `sysbench` `40001` retries (`115.25->153.76 TPS`, `rt=0`, `p95` `179.94->82.96ms`, vs `102.99` / `1,715` failed in V2 baseline).
+  YugabyteDB (`:15470`, `CACHE 1000`) hit `296.80` (`A`), `566.21` (`G_conc_c32`), `19.70` (`F_25ms`), and **`3117.98`** (`H`), while Citus 15.0 1-shard hit `449.05` (`A`) and `1059.54` (`G_conc_c32`).
+4. **Honest `10x`/`2.5x` Scale & Scan Regressions:** `sysbench` `4x25k` cut scan TPS on 32-shard `citus` (`72.58->69.67`) and `yugabyte` (`115.72->71.80`, `E2` `221.97->120.00`, `1.5GiB` tserver + HAProxy).
+  `B1_disjoint_rw` dipped slightly on `pg17-standalone` (`877.26->833.58`) and `pg17-async` (`546.05->521.33`) under 10x heap/index size.
+5. **YT Cluster Gains Within XA Bounds:** `YT_MAX_PREPARED=300`, parallel `ytctl` tokens, Leader routing, and `/tmp/sb_wrap.lua` resolved the baseline `0A000` `sysbench` error.
+  All `36` optimized rows kept **`0` drift** and `0` failed transactions (`23.98`/`27.89 TPS` on `E`).
+  `yt-cluster-async` hit `116207.43 TPS` on `E4` (`0.14ms` avg / `0.32ms` `p95`), and `F_25ms` rose `1.73x-1.74x`.
+  Still, XA triggers trail CockroachDB `12.7x` on `A` (`27.74` vs `352.47`) and drop to `1.87 TPS` (`p95=6020.883ms`) at `50ms` WAN.
 
 ---
 
