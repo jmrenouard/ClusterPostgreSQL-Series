@@ -49,7 +49,8 @@ make dashboard
 ```
 
 > [!NOTE]
-> Full multi-topology sweeps require more than one hour on a single host. Run a single suite if you have limited time.
+> Full multi-topology sweeps require more than one hour on a single host.
+> Run a single suite if you have limited time.
 
 ## Validation
 

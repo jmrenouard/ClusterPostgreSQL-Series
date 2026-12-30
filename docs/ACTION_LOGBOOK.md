@@ -28,9 +28,13 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-304** | `2026-12-30` | `#1107` (`docs/issue-1107-r2-b01`) | `IN PROGRESS` | Group 4A R2 formatting (FR How-To 03; continuing from #1105). |
+| *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-304 - Complete Group 4A R2 formatting across EN/FR quadrant guides (#1105, #1107)
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1109` (`docs/issue-1109-r2-b02`)
+- **Result**: All 46 unit tests pass, Ponytail review passed, diff < 15,000 chars.
 
 ### ACT-303 - Fix FR Portal Secondary TOC Menu, Remove Diataxis Branding & Format Portals (`#1103`)
 - **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1103` (`docs/issue-1103-fr-toc-diataxis-portal`)

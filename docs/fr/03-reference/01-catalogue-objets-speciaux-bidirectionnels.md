@@ -7,7 +7,8 @@
 
 ---
 
-Cette référence spécifie le comportement de la réplication logique bidirectionnelle native (`pgoutput`, `origin = none`) sous **PostgreSQL 17.11**, **18.6** et **19.0** pour dix catégories d'objets spéciaux. Chaque comportement, code `SQLSTATE` et ligne de journal provient d'exécutions Docker réelles (`PASS=148`, `FAIL=0`) sur `pg-birep`, `pg18-birep` et `pg19-birep`.
+Cette référence spécifie le comportement de la réplication logique bidirectionnelle native (`pgoutput`, `origin = none`) sous **PostgreSQL 17.11**, **18.6** et **19.0** pour dix catégories d'objets spéciaux.
+Chaque comportement, code `SQLSTATE` et ligne de journal provient d'exécutions Docker réelles (`PASS=148`, `FAIL=0`) sur `pg-birep`, `pg18-birep` et `pg19-birep`.
 
 Pour les modes de défaillance multi-topologies et le protocole d'essai PoC, consulter [08 Limites & Défaillances](../08_limites_et_modes_de_defaillance.md) et [05 Architectures PoC](../05_architectures_poc_et_protocole_de_test.md).
 
@@ -105,8 +106,10 @@ PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15441 -U postgre
 
 **Contraintes et risques :**
 - Les séquences `SERIAL` ou `GENERATED ALWAYS AS IDENTITY` non coordonnées démarrent à `1` sur chaque nœud et bloquent le worker distant dès la première écriture concurrente (`23505`).
-- Sous PostgreSQL 19.0, `CREATE PUBLICATION ... FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES` copient l'état des séquences uniquement lors de l'instantané ou du rafraîchissement. Les appels ultérieurs à `nextval()` ou `setval()` ne diffusent pas en continu.
-- **Risque de parité bidirectionnelle (PG 19) :** En actif-actif bidirectionnel, `REFRESH SEQUENCES` écrase le `last_value` du pair et détruit la parité (`START WITH 1` vs `2`), recréant des collisions `23505`. Limiter `FOR ALL SEQUENCES` aux migrations unidirectionnelles ou aux bascules bleu/vert.
+- Sous PostgreSQL 19.0, `CREATE PUBLICATION ... FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES` copient l'état des séquences uniquement lors de l'instantané ou du rafraîchissement.
+  Les appels ultérieurs à `nextval()` ou `setval()` ne diffusent pas en continu.
+- **Risque de parité bidirectionnelle (PG 19) :** En actif-actif bidirectionnel, `REFRESH SEQUENCES` écrase le `last_value` du pair et détruit la parité (`START WITH 1` vs `2`), recréant des collisions `23505`.
+  Limiter `FOR ALL SEQUENCES` aux migrations unidirectionnelles ou aux bascules bleu/vert.
 
 ```sql
 -- Stepped bidirectional sequence pattern (run on N1 with START 1, on N2 with START 2)
@@ -173,8 +176,10 @@ WHERE attrelid = 'pg_stat_subscription_stats'::regclass;
 
 **Mécanique d'exécution (PG 17.11, 18.6, 19.0) :**
 - Le worker d'application exécute la transaction avec `session_replication_role = 'replica'` et fixe `replorigin_session_origin` à l'OID d'origine distant (jamais `NULL`).
-- Le worker d'application s'exécute avec un `search_path` vide. Toute fonction appelée par `ENABLE REPLICA` ou `ENABLE ALWAYS` échoue sans qualification explicite de schéma (par exemple `public.specobj_tl`).
-- Les boucles infinies réelles nécessitent des connexions hors bande ou 3+ nœuds configurés sans `origin = none`. Sur 2 nœuds avec `origin = none`, `ENABLE ALWAYS` provoque des doubles exécutions ou des erreurs `23505`, tandis que `ENABLE REPLICA` crée une divergence asymétrique.
+- Le worker d'application s'exécute avec un `search_path` vide.
+  Toute fonction appelée par `ENABLE REPLICA` ou `ENABLE ALWAYS` échoue sans qualification explicite de schéma (par exemple `public.specobj_tl`).
+- Les boucles infinies réelles nécessitent des connexions hors bande ou 3+ nœuds configurés sans `origin = none`.
+  Sur 2 nœuds avec `origin = none`, `ENABLE ALWAYS` provoque des doubles exécutions ou des erreurs `23505`, tandis que `ENABLE REPLICA` crée une divergence asymétrique.
 
 ```sql
 -- Schema-qualified trigger function guarded against replica apply and nested depth
@@ -252,7 +257,8 @@ SELECT setval('specobj_s', 2, false);
 | `false` (défaut) | Partitions feuilles (`specobj_p1`, `specobj_p2`) | Échoue (`42P01` si feuille absente) | Répliqué en `DELETE` + `INSERT` sur feuilles | DDL manuel + `REFRESH PUBLICATION` sur chaque pair |
 | `true` | Table racine (`specobj_d`) | Supporté (`specobj_a`/`b` -> `specobj_x`) | Répliqué proprement en `UPDATE` racine (`0:1` -> `k=2`) | DDL manuel sur pairs, souscription racine intacte |
 
-**Contrainte bidirectionnelle :** Activer `publish_via_partition_root = true` symétriquement sur `N1` et `N2` dès que les découpages diffèrent ou qu'un déplacement inter-partitions survient. Si un pair reste à `false`, ses mises à jour inverses émettent les noms de feuilles locales (`public.specobj_x`) et déclenchent `42P01`.
+**Contrainte bidirectionnelle :** Activer `publish_via_partition_root = true` symétriquement sur `N1` et `N2` dès que les découpages diffèrent ou qu'un déplacement inter-partitions survient.
+Si un pair reste à `false`, ses mises à jour inverses émettent les noms de feuilles locales (`public.specobj_x`) et déclenchent `42P01`.
 
 ```sql
 -- Enable root-level partition publishing for asymmetric layouts and row movement
@@ -268,7 +274,8 @@ ALTER PUBLICATION pub_birep SET (publish_via_partition_root = true);
 | **Colonnes `VIRTUAL`** | Erreur syntaxe (`42601`) | Supportées localement, **jamais** publiées (`-1`) | Supportées localement, **jamais** publiées (`-1`) |
 | **`STORED` publié vers cible `GENERATED ALWAYS`** | Non applicable | Arrêt apply (`55000` : colonne générée incompatible) | Arrêt apply (`55000` : colonne générée incompatible) |
 
-**Règle :** Activer `publish_generated_columns = stored` uniquement quand la colonne cible est ordinaire (`DEFAULT -1` ou colonne standard). Conserver `publish_generated_columns = none` lorsque les deux pairs portent la même expression `GENERATED ALWAYS AS (...) STORED`.
+**Règle :** Activer `publish_generated_columns = stored` uniquement quand la colonne cible est ordinaire (`DEFAULT -1` ou colonne standard).
+Conserver `publish_generated_columns = none` lorsque les deux pairs portent la même expression `GENERATED ALWAYS AS (...) STORED`.
 
 ```sql
 -- PG 18/19: publish STORED generated columns to a non-generated target column
@@ -285,7 +292,8 @@ ALTER TABLE specobj_e ALTER t DROP EXPRESSION;
 | `VIEW` standard | Non | Non supporté (pas une table) | Évaluée à la lecture sur les tables de base répliquées |
 | `MATERIALIZED VIEW` | Non (`0` ligne dans `pg_publication_tables`) | Échoue (`22023` : ajout interdit) | Obsolète sur pair (`25:10`) jusqu'au `REFRESH` local |
 
-**Règle :** Déployer les DDL de vues et vues matérialisées sur chaque nœud. Planifier `REFRESH MATERIALIZED VIEW CONCURRENTLY` (avec `UNIQUE INDEX`) indépendamment sur chaque nœud.
+**Règle :** Déployer les DDL de vues et vues matérialisées sur chaque nœud.
+Planifier `REFRESH MATERIALIZED VIEW CONCURRENTLY` (avec `UNIQUE INDEX`) indépendamment sur chaque nœud.
 
 ```sql
 -- Create unique index once per node to permit non-blocking local refreshes
