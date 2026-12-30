@@ -270,6 +270,13 @@
 - **Applied Change / Fix**: Bumped submodule to `4532db2` and published EN/FR Tutorial 03, How-To 03, Ref 01, and Ch. 16 (`#1064`-`#1101`).
 - **Result & Non-Regression Test**: `PASS=148 FAIL=0` on all 3 stacks, STE/STF `0` errors, MkDocs `312` files, `46/46` tests OK.
 
+### RCA-039 - Empty FR Portal `.md-sidebar--secondary` TOC Menu (`#1103`)
+- **Date / Action**: `2026-12-30` (`ACT-303` / `#1103`)
+- **Observed Symptom**: `/fr/index.html` rendered an empty `.md-sidebar--secondary` container with zero TOC links while `/` (EN) rendered 4+ right-hand TOC links.
+- **Root Cause Analysis**: `scripts/mkdocs_hooks.py` (`on_files`) maps `docs/fr/index.md` to `/fr/index.html`; `docs/fr/index.md` contained only an H1 heading and a flat table with zero `##` section headings, so MkDocs emitted no secondary TOC items.
+- **Applied Change / Fix**: Mirrored `docs/index.md` `## 1.`..`## 4.` section headings in `docs/fr/index.md` while preserving `docs/fr/` relative links, removed visible Diataxis branding on portals/READMEs, and added static + built FR secondary TOC assertions in `tests/test_mkdocs_publishing.py`.
+- **Result & Non-Regression Test**: Full `unittest` suite and `build_mkdocs.py --strict --check` pass cleanly.
+
 ## 2. Technical Dead-Ends & Abandoned Leads (`IMP-XXX`)
 
 ### IMP-001 - Monolithic Bootstrap Pull Request Exceeding 15,000 Characters

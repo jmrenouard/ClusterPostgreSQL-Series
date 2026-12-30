@@ -105,7 +105,7 @@ Open [**`dashboard/index.html`**](dashboard/index.html) offline in any browser w
 
 ## Complete Study Navigation (English & French)
 
-See the [Diataxis Documentation Portal](docs/index.md) for a goal-based map across Tutorials, How-To Guides, Reference, and Explanation.
+See the [Documentation Portal](docs/index.md) for a goal-based map across Tutorials, How-To Guides, Reference, and Explanation.
 See [Tutorial 03](docs/en/01-tutorials/03-native-bidirectional-replication-pg17-19.md), [How-To 03](docs/en/02-how-to-guides/03-sync-bidirectional-special-objects.md), and [Reference 01](docs/en/03-reference/01-bidirectional-special-objects-catalog.md) for PG 17–19 bidirectional labs.
 
 | Chapter | English (`docs/en/`) | Français (`docs/fr/`) |
