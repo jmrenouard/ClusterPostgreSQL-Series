@@ -10,7 +10,8 @@
 
 ## 1. Évolution du clustering : PostgreSQL 17 -> 18 -> 19
 
-Nous avons déployé **`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`** sur les cinq topologies natives (`pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep`). La campagne réunit **87 mesures baseline** à `PG_SCALE=2` ([`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv)), **87 mesures optimisées** à `PG_SCALE=20` ([`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv)) et **5 x 26 sondes** ([`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv)).
+Nous avons déployé **`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`** sur les cinq topologies natives (`pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep`).
+La campagne réunit **87 mesures baseline** à `PG_SCALE=2` ([`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv)), **87 mesures optimisées** à `PG_SCALE=20` ([`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv)) et **5 x 26 sondes** ([`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv)).
 
 ```mermaid
 flowchart LR
@@ -46,9 +47,11 @@ $$
 
 ### 2.1 Nouveautés PG 19 vérifiées (`results/functional_limits_pg19.csv`)
 
-- **`wal_level` dynamique & `REPACK (CONCURRENTLY)` (`pg19-standalone`) :** La création d'un slot logique a basculé `effective_wal_level` de `replica` à `logical` sans redémarrage (`PASS`). `REPACK (CONCURRENTLY)` a compacté la table en ligne (`PASS`), et `io_method=worker` expose `io_min_workers=2` / `io_max_workers=4`.
+- **`wal_level` dynamique & `REPACK (CONCURRENTLY)` (`pg19-standalone`) :** La création d'un slot logique a basculé `effective_wal_level` de `replica` à `logical` sans redémarrage (`PASS`).
+  `REPACK (CONCURRENTLY)` a compacté la table en ligne (`PASS`), et `io_method=worker` expose `io_min_workers=2` / `io_max_workers=4`.
 - **`WAIT FOR LSN` (`pg19-async/sync-streaming`) :** Les sessions sur secondaire attendent le rattrapage exact du `LSN` cible (`WAIT_FOR_LSN=PASS`), supprimant les boucles d'attente applicatives.
-- **Séquences logiques (`T18` franchi & limite `L1`) :** `pg19-logical` et `pg19-birep` acceptent `FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, synchronisant l'abonné à **`75|true` (`next_id=76`)** (`PASS`). Comme `REFRESH SEQUENCES` synchronise un instantané sans flux continu des `nextval()`, les `SERIAL` concurrents sur `pg19-birep` (`L1`) lèvent encore **`SQLSTATE 23505`** (`EXPECTED_LIMITATION`), imposant **`uuidv7()`** (`50/50` convergence, `ok=True`).
+- **Séquences logiques (`T18` franchi & limite `L1`) :** `pg19-logical` et `pg19-birep` acceptent `FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, synchronisant l'abonné à **`75|true` (`next_id=76`)** (`PASS`).
+  Comme `REFRESH SEQUENCES` synchronise un instantané sans flux continu des `nextval()`, les `SERIAL` concurrents sur `pg19-birep` (`L1`) lèvent encore **`SQLSTATE 23505`** (`EXPECTED_LIMITATION`), imposant **`uuidv7()`** (`50/50` convergence, `ok=True`).
 
 ### 2.2 Sondes `pg_stat_subscription_stats` et `L1–L8` / `T11–T18`
 
@@ -65,7 +68,8 @@ $$
 
 ## 3. Benchmarks à trois générations : PG 19.0 vs PG 18.6 vs PG 17.11
 
-Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_client` (`results/benchmark_pg19.csv` et `results/benchmark_optimized.csv`). Seules `Avg`, `Stddev` et `p95` sont enregistrées.
+Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_client` (`results/benchmark_pg19.csv` et `results/benchmark_optimized.csv`).
+Seules `Avg`, `Stddev` et `p95` sont enregistrées.
 
 ![Comparaison Log10 PostgreSQL 19.0 vs 18.6 vs 17.11](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
 
@@ -101,7 +105,8 @@ Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_cl
 
 ### Synthèse des performances
 
-1. **Gains PG 19.0 aux deux échelles :** À `PG_SCALE=2`, `pg19-birep` atteint **`2 335,14 TPS`** en `H_append_only` ($S_{19/18} = 1,17$) et `pg19-logical` monte en `E3` (`1 940,99`, $+18,9\%$). À `PG_SCALE=20`, PG 19 domine les cinq suites `E_sysbench` (`+2,0 %` à `+12,2 %` vs PG 18), propulse `pg19-standalone` `H` à **`3 741,93 TPS`** ($+27,5\%$) et `pg19-logical` `G_c32` à **`3 855,53 TPS`**.
+1. **Gains PG 19.0 aux deux échelles :** À `PG_SCALE=2`, `pg19-birep` atteint **`2 335,14 TPS`** en `H_append_only` ($S_{19/18} = 1,17$) et `pg19-logical` monte en `E3` (`1 940,99`, $+18,9\%$).
+  À `PG_SCALE=20`, PG 19 domine les cinq suites `E_sysbench` (`+2,0 %` à `+12,2 %` vs PG 18), propulse `pg19-standalone` `H` à **`3 741,93 TPS`** ($+27,5\%$) et `pg19-logical` `G_c32` à **`3 855,53 TPS`**.
 2. **Latence logique sous la milliseconde (`T15`) :** `pg19-logical` (`0,82 ms` p50, `1,44 ms` p95) et `pg19-birep` (`0,85 ms` p50, `1,40 ms` p95) maintiennent un lag sous-milliseconde, au niveau de PG 18 (`0,79–0,83 ms` p50).
 3. **Physique inchangée :** `pg19-sync-streaming` tombe à `37,12 TPS` (`25 ms`) / `26,44 TPS` (`50 ms`), et `pg19-birep` dérive encore de **`27 870`** (`B2`) et **`-95 197`** (`D` Scale=2) / **`-103 725`** (`D` Scale=20).
 
@@ -109,9 +114,11 @@ Toutes les mesures PG 19.0 tournent séquentiellement sous harnais TLS `bench_cl
 
 ## 4. Guide d'upgrade et d'architecture en production (PG 17/18 -> PG 19.0)
 
-1. **Stockage et AIO :** Monter `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/19/docker`). Conserver `io_method=worker` (`io_min_workers=2`, `io_max_workers=4`) et `data_checksums=on`.
+1. **Stockage et AIO :** Monter `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/19/docker`).
+  Conserver `io_method=worker` (`io_min_workers=2`, `io_max_workers=4`) et `data_checksums=on`.
 2. **Migrations logiques sans coupure :** Activer `logical` en ligne sans redémarrage, lancer `FOR ALL SEQUENCES` + `REFRESH SEQUENCES` au basculement et synchroniser les lectures avec `WAIT FOR LSN`.
-3. **Frontière honnête :** Choisir **PG 19 Streaming + Patroni** en HA `RPO=0`, **PG 19 Logique** pour les migrations et **PG 19 Birep + `uuidv7()`** en append-only. Les compteurs partagés et `UNIQUE` globaux exigent **pgEdge Spock (`delta_apply`)**, **EDB PGD**, **YugabyteDB** ou **CockroachDB**.
+3. **Frontière honnête :** Choisir **PG 19 Streaming + Patroni** en HA `RPO=0`, **PG 19 Logique** pour les migrations et **PG 19 Birep + `uuidv7()`** en append-only.
+  Les compteurs partagés et `UNIQUE` globaux exigent **pgEdge Spock (`delta_apply`)**, **EDB PGD**, **YugabyteDB** ou **CockroachDB**.
 
 ---
 
