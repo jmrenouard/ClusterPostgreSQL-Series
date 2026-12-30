@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1161` (`docs/issue-1161-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (2 FR chapters files). |
+| **ACT-306** | `2026-12-30` | `#1163` (`docs/issue-1163-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (14_chiffrement_transparent_tde). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
