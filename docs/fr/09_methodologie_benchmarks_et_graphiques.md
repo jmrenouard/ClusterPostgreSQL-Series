@@ -146,12 +146,14 @@ Il inclut bascule Baseline/Optimisé, axes `log10`/linéaire, préréglages, UI 
 
 ### Graphique 03 — Balayage de concurrence (`G_conc_c1..c32`, `log10`)
 ![Courbes de concurrence en Log10](../../assets/charts/chart_03_concurrency_sweep_log.png)
-*Courbes à 5 points (`c = 1..32`) sur 22 topologies : `pgedge` (`827,24`) et `pg18-standalone` (`823,41`) dominent à `c = 32`. `cockroach` culmine à `c = 16` (`165,03`), tandis que `yt-cluster` (`23,32`) et `yt-cluster-async` (`17,37 TPS`) restent plafonnés.*
+*Courbes à 5 points (`c = 1..32`) sur 22 topologies : `pgedge` (`827,24`) et `pg18-standalone` (`823,41`) dominent à `c = 32`.*
+*`cockroach` culmine à `c = 16` (`165,03`), tandis que `yt-cluster` (`23,32`) et `yt-cluster-async` (`17,37 TPS`) restent plafonnés.*
 
 ### Graphique 04 — Sensibilité RTT WAN (`tc netem 0/10/25/50 ms`, `log10`)
 ![Sensibilité WAN en Log10](../../assets/charts/chart_04_wan_netem_sweep_log.png)
 
-*Bifurcation PACELC sur `0/10/25/50 ms`. Les piles async PG (`462,79–837,92 TPS`) restent stables tandis que sync PG (`17,69–29,23`), Citus (`10,28`), Raft (`3,36–7,36`) et YT (`1,31–2,63 TPS`) décroissent.*
+*Bifurcation PACELC sur `0/10/25/50 ms`.*
+*Les piles async PG (`462,79–837,92 TPS`) restent stables tandis que sync PG (`17,69–29,23`), Citus (`10,28`), Raft (`3,36–7,36`) et YT (`1,31–2,63 TPS`) décroissent.*
 
 ### Graphique 05 — Profil `sysbench` (`E1–E4`, `log10`)
 ![Profil Sysbench en Log10](../../assets/charts/chart_05_sysbench_profile_log.png)

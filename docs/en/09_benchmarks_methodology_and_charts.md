@@ -148,12 +148,14 @@ It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `
 
 ### Chart 03 — Concurrency Scalability Sweep (`G_conc_c1..c32`, `log10`)
 ![Log10 Concurrency Scalability Sweep](../../assets/charts/chart_03_concurrency_sweep_log.png)
-*Real 5-point curves (`c = 1..32`) across 22 topologies: `pgedge` (`827.24`) and `pg18-standalone` (`823.41`) lead at `c = 32`. `cockroach` peaks at `c = 16` (`165.03`), while `yt-cluster` (`23.32`) and `yt-cluster-async` (`17.37 TPS`) remain bounded.*
+*Real 5-point curves (`c = 1..32`) across 22 topologies: `pgedge` (`827.24`) and `pg18-standalone` (`823.41`) lead at `c = 32`.*
+*`cockroach` peaks at `c = 16` (`165.03`), while `yt-cluster` (`23.32`) and `yt-cluster-async` (`17.37 TPS`) remain bounded.*
 
 ### Chart 04 — WAN RTT Sensitivity Sweep (`tc netem 0/10/25/50 ms`, `log10`)
 ![Log10 WAN Latency Sensitivity Sweep](../../assets/charts/chart_04_wan_netem_sweep_log.png)
 
-*Captures the PACELC split across `0/10/25/50 ms`. Async PG stacks (`462.79–837.92 TPS`) stay flat, while sync PG (`17.69–29.23`), Citus (`10.28`), Raft (`3.36–7.36`), and YT (`1.31–2.63 TPS`) decay.*
+*Captures the PACELC split across `0/10/25/50 ms`.*
+*Async PG stacks (`462.79–837.92 TPS`) stay flat, while sync PG (`17.69–29.23`), Citus (`10.28`), Raft (`3.36–7.36`), and YT (`1.31–2.63 TPS`) decay.*
 
 ### Chart 05 — `sysbench` Workload Profile (`E1–E4`, `log10`)
 ![Log10 Sysbench Workload Profile](../../assets/charts/chart_05_sysbench_profile_log.png)
@@ -167,7 +169,8 @@ It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `
 
 ### Chart 07 — Data Integrity vs Throughput (Suite D Hot-Row Contention)
 ![Suite D Integrity vs Throughput](../../assets/charts/chart_07_integrity_vs_throughput.png)
-*Exposes Lost Update drift (`-366,798` `bucardo`, `-247,809` `pgedge` LWW, `-107,336` `pg-birep`, `-95,197` `pg19-birep`, `-94,889` `pg18-birep`). Shows **`0` drift** on `pgedge-delta-apply` (`2,050.63`), YT (`50.69`/`50.90`), streaming, logical, Citus, YugabyteDB, and CockroachDB.*
+*Exposes Lost Update drift (`-366,798` `bucardo`, `-247,809` `pgedge` LWW, `-107,336` `pg-birep`, `-95,197` `pg19-birep`, `-94,889` `pg18-birep`).*
+*Shows **`0` drift** on `pgedge-delta-apply` (`2,050.63`), YT (`50.69`/`50.90`), streaming, logical, Citus, YugabyteDB, and CockroachDB.*
 
 ---
 

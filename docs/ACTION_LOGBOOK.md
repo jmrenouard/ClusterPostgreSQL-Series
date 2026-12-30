@@ -32,6 +32,12 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-309 - Split 9 remaining two-sentence italic captions and parenthetical notes for R2 (`#1235`)
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1235` (`docs/issue-1235-r2-italic-captions-notes`)
+- **Request**: Split the 5 two-sentence `*...*` figure captions in EN/FR Chapter 09 and 4 two-sentence `*(...)*` parenthetical notes in EN/FR `cockroachdb.md` and `pg17_standalone.md` onto separate lines.
+- **Changes**: Updated `docs/en/09_benchmarks_methodology_and_charts.md`, `docs/fr/09_methodologie_benchmarks_et_graphiques.md`, `docs/{en,fr}/solutions/cockroachdb.md`, and `docs/{en,fr}/solutions/pg17_standalone.md`.
+- **Result**: `46/46` unit tests and strict EN/FR MkDocs build pass (`<em>(...)</em>` verified, `< 15,000` chars diff).
+
 ### ACT-308 - Complete 4E_fr_solutions R2 sentence-per-line formatting across FR solutions.
 - **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1233` (`docs/issue-1233-r2-4e`)
 - **Result**: All 46 unit tests pass, Ponytail review passed, diff < 15,000 chars.

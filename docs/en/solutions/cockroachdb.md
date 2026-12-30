@@ -101,7 +101,8 @@ Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorde
 | `H_append_only_insert` | 8 / 12s | 654.63 | N/A | 12.197 / 14.186 / 17.079 | 7855 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 21.24 | N/A | 372.832 / 731.929 / 2078.042 | 325 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Recorded `retries_40001`: `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` elsewhere. `E` logged `1715` failed tx without client retry.)*
+*(Recorded `retries_40001`: `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` elsewhere.
+`E` logged `1715` failed tx without client retry.)*
 
 ### Table B — Concurrency & WAN Latency Sweeps (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
