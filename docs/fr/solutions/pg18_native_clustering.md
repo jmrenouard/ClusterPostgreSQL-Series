@@ -22,7 +22,9 @@
 
 ## 1. Présentation et principes de fonctionnement (PG 16 vs PG 17 vs PG 18)
 
-**PostgreSQL 18.6** modernise le stockage, les E/S et la réplication logique sans changer la physique de la réplication. Il ajoute l'**AIO** (`io_method=worker`, `io_workers=3`), active **`data_checksums=on`** à l'`initdb` et place Docker sous `PGDATA=/var/lib/postgresql/18/docker`. Il fournit aussi **`uuidv7()`** (RFC 9562), active **`substream=p`**, ajoute **`publish_generated_columns=stored`** et suit **7 compteurs `confl_*`**.
+**PostgreSQL 18.6** modernise le stockage, les E/S et la réplication logique sans changer la physique de la réplication.
+Il ajoute l'**AIO** (`io_method=worker`, `io_workers=3`), active **`data_checksums=on`** à l'`initdb` et place Docker sous `PGDATA=/var/lib/postgresql/18/docker`.
+Il fournit aussi **`uuidv7()`** (RFC 9562), active **`substream=p`**, ajoute **`publish_generated_columns=stored`** et suit **7 compteurs `confl_*`**.
 
 Sur les sondes A/B (`pg18-standalone`), l'écart AIO $\Delta_{\text{AIO}}$ et le gain $S_{18/17}$ s'écrivent :
 
@@ -30,8 +32,12 @@ $$
 \Delta_{\text{AIO}} = \frac{t_{\text{worker}} - t_{\text{sync}}}{t_{\text{sync}}} \times 100\%, \qquad S_{18/17} = \frac{\text{TPS}_{\text{PG18}}}{\text{TPS}_{\text{PG17}}}
 $$
 
-- **Réalité A/B AIO :** `io_method=worker` réduit les scans froids de **$-18,5\%$** (`829.4 ms` vs `1,018.3 ms` `sync`). Le cache chaud (`385.0 ms` vs `352.5 ms`) et `pgbench` (`290.75` vs `323.98 TPS`) paient le surcoût IPC et `data_checksums=on`. `io_method=io_uring` échoue (`EPERM`) sous le seccomp Docker par défaut.
-- **`uuidv7()` et limites natives :** `uuidv7()` converge à **50/50 en actif-actif** (`0` `SQLSTATE 23505`, `0` inversion B-tree) vs `SERIAL`. Mais **la sync logique des séquences reste absente en PG 18.6** : `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` lèvent **`SQLSTATE 42601`** (reporté à PG 19), laissant l'abonné à `1|false` -> `SQLSTATE 23505` sans `setval()`. Aucun LWW/CRDT ni DDL auto.
+- **Réalité A/B AIO :** `io_method=worker` réduit les scans froids de **$-18,5\%$** (`829.4 ms` vs `1,018.3 ms` `sync`).
+  Le cache chaud (`385.0 ms` vs `352.5 ms`) et `pgbench` (`290.75` vs `323.98 TPS`) paient le surcoût IPC et `data_checksums=on`.
+  `io_method=io_uring` échoue (`EPERM`) sous le seccomp Docker par défaut.
+- **`uuidv7()` et limites natives :** `uuidv7()` converge à **50/50 en actif-actif** (`0` `SQLSTATE 23505`, `0` inversion B-tree) vs `SERIAL`.
+  Mais **la sync logique des séquences reste absente en PG 18.6** : `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` lèvent **`SQLSTATE 42601`** (reporté à PG 19), laissant l'abonné à `1|false` -> `SQLSTATE 23505` sans `setval()`.
+  Aucun LWW/CRDT ni DDL auto.
 
 | Capacité / Défaut | PostgreSQL 16 | PostgreSQL 17 (`17.11`) | PostgreSQL 18 (`18.6`) |
 | :--- | :--- | :--- | :--- |
@@ -73,7 +79,8 @@ flowchart LR
 
 ## 4. Résultats empiriques et limites vérifiées (`results/benchmark_pg18.csv` & `results/functional_limits_pg18.csv`)
 
-Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
+Les 87 lignes ont été mesurées séquentiellement à `pg_scale = 2` (`retries_40001 = 0`).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont enregistrées (la latence `p99` n'est pas mesurée).
 
 | Topologie | `A_single_rw` TPS (`p95`) | `C_multinode_ro` TPS | `E_sysbench_oltp_rw` TPS | `E3_wo` TPS | `H_append_only_insert` TPS | `F_wan_netem_25ms` TPS | `T11` Bulk 10k (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -117,7 +124,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau S (Cœur)** + **Niveau A (OSS Actif)** -- `postgres/postgres` (`3442`/12m, `58*` committeurs miroir selon `APP-007`) et `patroni/patroni` (`173`/12m, `250` contributeurs, `60` issues).
 - **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-12-24T16:16:28Z` / `2026-12-24T19:32:20Z`, `3442` / `173` commits/12m, dernières versions `REL_19_0` / `v5.0.0`.
-- **Maintenabilité opérationnelle :** **Risque faible** -- Cœur multi-éditeurs et HA MIT. Adapter `PGDATA=/var/lib/postgresql/18/docker`, seccomp (`io_uring`) et `setval()` jusqu'à PG 19.
+- **Maintenabilité opérationnelle :** **Risque faible** -- Cœur multi-éditeurs et HA MIT.
+  Adapter `PGDATA=/var/lib/postgresql/18/docker`, seccomp (`io_uring`) et `setval()` jusqu'à PG 19.
 
 ---
 
