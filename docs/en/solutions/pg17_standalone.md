@@ -20,9 +20,11 @@
 
 ## 1. Technology Description & What It Does
 
-**PostgreSQL 17 Standalone** (`pg17-standalone`) is a single-instance relational server with no physical standbys, logical subscribers, coordinators, or quorum consensus. In this study, it acts as the **zero-replication control baseline** for all multi-node benchmarks.
+**PostgreSQL 17 Standalone** (`pg17-standalone`) is a single-instance relational server with no physical standbys, logical subscribers, coordinators, or quorum consensus.
+In this study, it acts as the **zero-replication control baseline** for all multi-node benchmarks.
 
-By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput. Suite A replication overhead percentages (e.g., `-38.8%` for sync streaming on LAN at `482.52 TPS`, or `-92.4%` for sync `25 ms` WAN at `60.05 TPS` vs standalone `788.23 TPS` — i.e., `-87.6%` relative to sync LAN `482.52 TPS`) are measured from this baseline.
+By removing network round-trips, WAL shipping, logical decoding, and distributed lock coordination, `pg17-standalone` isolates the **hardware and engine ceiling**: local WAL `fsync` latency ($L_{\text{disk}}$) and MVCC row-lock throughput.
+Suite A replication overhead percentages (e.g., `-38.8%` for sync streaming on LAN at `482.52 TPS`, or `-92.4%` for sync `25 ms` WAN at `60.05 TPS` vs standalone `788.23 TPS` — i.e., `-87.6%` relative to sync LAN `482.52 TPS`) are measured from this baseline.
 
 ---
 
@@ -81,7 +83,9 @@ Durability depends on `synchronous_commit` and `wal_sync_method` (Linux PG 17 de
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-All tests ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` latencies are measured (p99 latency is unmeasured). `F_wan_netem_*` is `N/A` (no remote peer).
+All tests ran at `pg_scale = 2` (`retries_40001 = 0`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` latencies are measured (p99 latency is unmeasured).
+`F_wan_netem_*` is `N/A` (no remote peer).
 
 ### Table A — Core & Extended Workloads (`results/benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
