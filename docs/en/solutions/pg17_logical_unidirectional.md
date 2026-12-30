@@ -16,21 +16,25 @@
 | **License / Deployment** | PostgreSQL License / 2 containers (`docker-compose-pg-logical.yml`) |
 | **TDE / Encryption at Rest** | None in core; independent Pub/Sub `pg_tde` KEKs or LUKS + `hostssl` ([Ch. 14](../14_transparent_data_encryption_tde.md)) |
 
-> **Catalog ID Disambiguation (`#16` vs `#14`):** `docs/en/10_streaming_vs_logical_vs_multimaster.md` assigns **`#16`** (`T3`) to `pg17-logical` and reserves `#14` for Legacy Trigger Systems (`Slony-I / Londiste / RubyRep`). Some legacy CSV/chapter tables (`results/functional_limits_matrix.csv`, `06`) still tag `pg17-logical` as `#14 Baseline`.
+> **Catalog ID Disambiguation (`#16` vs `#14`):** `docs/en/10_streaming_vs_logical_vs_multimaster.md` assigns **`#16`** (`T3`) to `pg17-logical` and reserves `#14` for Legacy Trigger Systems (`Slony-I / Londiste / RubyRep`).
+> Some legacy CSV/chapter tables (`results/functional_limits_matrix.csv`, `06`) still tag `pg17-logical` as `#14 Baseline`.
 
 ---
 
 ## 1. Technology Description & What It Does
 
-**PostgreSQL Native Uni-Directional Logical Replication** (`pg17-logical`) decodes committed WAL records (`wal_level = logical`) into `INSERT`/`UPDATE`/`DELETE` tuples using `pgoutput`. It streams them asynchronously from a **Publisher** (`CREATE PUBLICATION`) to a **Subscriber** (`CREATE SUBSCRIPTION`).
+**PostgreSQL Native Uni-Directional Logical Replication** (`pg17-logical`) decodes committed WAL records (`wal_level = logical`) into `INSERT`/`UPDATE`/`DELETE` tuples using `pgoutput`.
+It streams them asynchronously from a **Publisher** (`CREATE PUBLICATION`) to a **Subscriber** (`CREATE SUBSCRIPTION`).
 
-Unlike physical streaming (`#15b`), logical replication decouples storage, OS/CPU, and major PostgreSQL versions (`PG 15 -> 17 -> 18`). It enables **zero-downtime major upgrades**, selective table/row/column filters, and writable subscribers.
+Unlike physical streaming (`#15b`), logical replication decouples storage, OS/CPU, and major PostgreSQL versions (`PG 15 -> 17 -> 18`).
+It enables **zero-downtime major upgrades**, selective table/row/column filters, and writable subscribers.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-In `env/multi-db-docker-env/docker-compose-pg-logical.yml`, clients write to `pg_logical_pub` (`127.0.0.1:15436:5432`). Meanwhile `pg_logical_sub` (`127.0.0.1:15437:5432`) applies changes over `pg_logical_net` using logical slot `sub_logical`:
+In `env/multi-db-docker-env/docker-compose-pg-logical.yml`, clients write to `pg_logical_pub` (`127.0.0.1:15436:5432`).
+Meanwhile `pg_logical_sub` (`127.0.0.1:15437:5432`) applies changes over `pg_logical_net` using logical slot `sub_logical`:
 
 ```mermaid
 flowchart LR
@@ -51,7 +55,8 @@ $$
 L_{\text{T3-logical}} \approx L_{\text{disk}} \quad (\text{local publisher WAL fsync; apply is asynchronous})
 $$
 
-3. **Three Operational Traps:** Keyless tables reject `UPDATE`/`DELETE` (`55000`), and DDL does not replicate. Also PostgreSQL 15–17 never advances subscriber sequences (`pub=50|true` vs `sub=1|false`), causing `23505` until `setval()` runs.
+3. **Three Operational Traps:** Keyless tables reject `UPDATE`/`DELETE` (`55000`), and DDL does not replicate.
+  Also PostgreSQL 15–17 never advances subscriber sequences (`pub=50|true` vs `sub=1|false`), causing `23505` until `setval()` runs.
 
 | Mode / Option | Scope | Behavior & Filter Mechanics | Failover / Sequence Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,7 +83,8 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (p99 latency is unmeasured).
+All tests ran at `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (p99 latency is unmeasured).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -151,7 +157,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier S (Core)** -- `postgres/postgres` logs `3,442` commits/12m (`66,389` total, `58` mirror committers, `23,329` stars) under multi-vendor PostgreSQL governance.
 - **Currency / Freshness:** **Current -- Daily Active** -- Last push `2026-12-24T16:16:28Z`, `3,442` commits/12m, latest release `REL_19_0`.
-- **Operational Manageability:** **Low Risk** -- Built-in core feature (PostgreSQL License, zero extensions). Runbooks only need `setval()` on cutover and `max_slot_wal_keep_size` guards.
+- **Operational Manageability:** **Low Risk** -- Built-in core feature (PostgreSQL License, zero extensions).
+  Runbooks only need `setval()` on cutover and `max_slot_wal_keep_size` guards.
 
 ---
 
