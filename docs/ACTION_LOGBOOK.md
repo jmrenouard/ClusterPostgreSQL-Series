@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1177` (`docs/issue-1177-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (03a_catalogue_natif_et_extensions). |
+| **ACT-306** | `2026-12-30` | `#1179` (`docs/issue-1179-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (03b_catalogue_distribue_triggers_cloud (partial)). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
