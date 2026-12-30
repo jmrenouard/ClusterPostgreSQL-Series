@@ -2,15 +2,19 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
 
-Ce chapitre documente la méthodologie expérimentale adoptée pour tester les architectures distribuées PostgreSQL de façon reproductible. Il précise aussi les limites de validité inhérentes à un laboratoire local conteneurisé. Voir [`stacks/README.md`](../../stacks/README.md) pour la liste des piles Compose.
+Ce chapitre documente la méthodologie expérimentale adoptée pour tester les architectures distribuées PostgreSQL de façon reproductible.
+Il précise aussi les limites de validité inhérentes à un laboratoire local conteneurisé.
+Voir [`stacks/README.md`](../../stacks/README.md) pour la liste des piles Compose.
 
 ---
 
 ## 1. Environnement matériel et contraintes de l'hôte WSL2
 
-Les PoCs reproductibles s'exécutent sous **Docker Engine dans WSL2 (Ubuntu 24.04)** sur une station hôte dotée de **20 vCPU** et **16,4 Go de RAM** alloués. Cette contrainte mémoire dicte deux règles d'hygiène expérimentale strictes :
+Les PoCs reproductibles s'exécutent sous **Docker Engine dans WSL2 (Ubuntu 24.04)** sur une station hôte dotée de **20 vCPU** et **16,4 Go de RAM** alloués.
+Cette contrainte mémoire dicte deux règles d'hygiène expérimentale strictes :
 
-1. **Exécution strictement séquentielle** : Une seule grappe est démarrée à la fois (`up` $\rightarrow$ configuration $\rightarrow$ tests fonctionnels et limites $\rightarrow$ benchmarks $\rightarrow$ `down -v`). Aucune grappe lourde (YugabyteDB, CockroachDB, Spock 3 nœuds) ne cohabite en RAM avec une autre afin d'éviter tout phénomène de *swap* ou d'OOM-kill faussant les latences.
+1. **Exécution strictement séquentielle** : Une seule grappe est démarrée à la fois (`up` $\rightarrow$ configuration $\rightarrow$ tests fonctionnels et limites $\rightarrow$ benchmarks $\rightarrow$ `down -v`).
+  Aucune grappe lourde (YugabyteDB, CockroachDB, Spock 3 nœuds) ne cohabite en RAM avec une autre afin d'éviter tout phénomène de *swap* ou d'OOM-kill faussant les latences.
 2. **Plafonnement mémoire explicite** : Les moteurs C++/Go à forte consommation mémoire (`YugabyteDB`, `CockroachDB`, `Citus`) reçoivent des limites de conteneur explicites (`mem_limit`, flags `--memory_limit_hard_bytes`, `--max-sql-memory`, `--cache`) pour garantir la reproductibilité sur 16,4 Go.
 
 ---
@@ -34,13 +38,16 @@ Le harnais exécute **16 piles Docker Compose** couvrant **23 topologies actives
 | `pg19-streaming`, `pg19-logical`, `pg19-birep` | `pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep` (`#19`) | `postgres:19` (`19.0-2.pgdg13+1`) | `wal_level` dyn., `REPACK`, `WAIT FOR LSN`, seqs |
 
 > [!IMPORTANT]
-> **Élimination du biais de port-forwarding WSL2** : Les ports publiés sur `127.0.0.1:154xx` servent uniquement aux scripts de contrôle et d'administration. Tous les tirs de charge (`pgbench` et `sysbench`) sont injectés depuis le **réseau Docker interne (`bridge`)** directement sur les noms DNS de conteneurs afin d'éviter la surcharge du proxy TCP Windows/WSL2 sur les paquets courts.
+> **Élimination du biais de port-forwarding WSL2** : Les ports publiés sur `127.0.0.1:154xx` servent uniquement aux scripts de contrôle et d'administration.
+> Tous les tirs de charge (`pgbench` et `sysbench`) sont injectés depuis le **réseau Docker interne (`bridge`)** directement sur les noms DNS de conteneurs afin d'éviter la surcharge du proxy TCP Windows/WSL2 sur les paquets courts.
 
 ---
 
 ## 3. Standardisation de schéma : clé primaire sur `pgbench_history`
 
-L'initialisation standard `pgbench -i -s 10` crée quatre tables : `pgbench_branches`, `pgbench_tellers`, `pgbench_accounts` (dotées de clés primaires) et **`pgbench_history` (dépourvue de clé primaire)**. En réplication logique PostgreSQL (`REPLICA IDENTITY DEFAULT`), les insertions sur `pgbench_history` passent. Toute opération `UPDATE` ou `DELETE` échoue en revanche avec `SQLSTATE 55000`, et Bucardo rejette les tables sans clé unique.
+L'initialisation standard `pgbench -i -s 10` crée quatre tables : `pgbench_branches`, `pgbench_tellers`, `pgbench_accounts` (dotées de clés primaires) et **`pgbench_history` (dépourvue de clé primaire)**.
+En réplication logique PostgreSQL (`REPLICA IDENTITY DEFAULT`), les insertions sur `pgbench_history` passent.
+Toute opération `UPDATE` ou `DELETE` échoue en revanche avec `SQLSTATE 55000`, et Bucardo rejette les tables sans clé unique.
 
 Pour garantir l'équité des benchmarks TPC-B et la comparabilité entre moteurs, le protocole applique systématiquement deux étapes :
 1. **Capture de la limite brute** : Vérification du rejet ou du comportement exact sur une table `pgbench_history_nokey` sans clé primaire.
@@ -84,7 +91,8 @@ Au-delà des cas nominaux, chaque PoC est poussé jusqu'à ses **points de ruptu
 
 ## 6. Suites de charge (`Suites A-H`, `V1-V5`)
 
-Les vagues baseline (`V1-V2`) utilisent `PG_SCALE = 2` (ou `PG_BENCH_SCALE = 10`, soit $1\,000\,000$ de lignes). Les vagues `V5` optimisées utilisent `PG_SCALE = 20` avec chauffe préalable :
+Les vagues baseline (`V1-V2`) utilisent `PG_SCALE = 2` (ou `PG_BENCH_SCALE = 10`, soit $1\,000\,000$ de lignes).
+Les vagues `V5` optimisées utilisent `PG_SCALE = 20` avec chauffe préalable :
 
 - **Suite A (`pgbench` TPC-B standard multi-écrivain)** : Charge mixte lecture/écriture (`accounts`, `tellers`, `branches`, `history` avec surrogate PK) répartie entre nœuds actifs par le proxy.
 - **Suite B (`pgbench -S` et `B2` Overlap RW)** : Mesure du passage à l'échelle des lectures et des conflits d'écritures concurrentes.
@@ -101,11 +109,16 @@ Consultez les résultats complets aux chapitres [06](06_resultats_tests_et_bench
 
 Toute extrapolation des mesures de ce laboratoire vers une production industrielle doit intégrer cinq biais structurels :
 
-1. **Latence réseau quasi nulle en local** : Entre conteneurs sur un même pont Docker, le RTT reste sous la milliseconde ($< 1\text{ ms}$). En production multi-régions ($\text{RTT} = 12\text{--}150\text{ ms}$), les solutions Raft/2PC (`#4` Eager, `#5`, `#6`, `#13`) subissent un effondrement de débit par session proportionnel à $1 / \text{RTT}$ (chapitre 02).
-2. **Stockage VHDX partagé** : Sous WSL2, tous les nœuds d'une grappe écrivent sur le même contrôleur NVMe virtuel. Cette contention `fsync` cumulée pénalise artificiellement les grappes à 3 nœuds face à trois serveurs isolés.
-3. **Absence de dérive NTP réelle** : Tous les conteneurs partagent le noyau Linux WSL2 et donc exactement la même horloge système ($\epsilon_{\text{clock}} \approx 0$). Les anomalies LWW liées à la dérive horloge réelle ($\Delta t_{\text{skew}} = 5\text{--}100\text{ ms}$) n'apparaissent qu'en multi-machines physique/VM.
-4. **Échelle de données en mémoire** : À `scale = 10` (quelques centaines de mégaoctets), le jeu actif tient en RAM (`shared_buffers` / cache OS). Les coûts de compaction LSM (DocDB/Pebble) et de *VACUUM* (table `bucardo_delta` / heap PG) s'amplifient fortement sur des bases multi-téraoctets.
-5. **Boucle de ré-essai applicative** : Les tests Raft mesurent le taux brut de `40001` et la convergence après ré-essai client. Un logiciel métier sans boucle de retry échoue directement là où le harnais de test converge.
+1. **Latence réseau quasi nulle en local** : Entre conteneurs sur un même pont Docker, le RTT reste sous la milliseconde ($< 1\text{ ms}$).
+  En production multi-régions ($\text{RTT} = 12\text{--}150\text{ ms}$), les solutions Raft/2PC (`#4` Eager, `#5`, `#6`, `#13`) subissent un effondrement de débit par session proportionnel à $1 / \text{RTT}$ (chapitre 02).
+2. **Stockage VHDX partagé** : Sous WSL2, tous les nœuds d'une grappe écrivent sur le même contrôleur NVMe virtuel.
+  Cette contention `fsync` cumulée pénalise artificiellement les grappes à 3 nœuds face à trois serveurs isolés.
+3. **Absence de dérive NTP réelle** : Tous les conteneurs partagent le noyau Linux WSL2 et donc exactement la même horloge système ($\epsilon_{\text{clock}} \approx 0$).
+  Les anomalies LWW liées à la dérive horloge réelle ($\Delta t_{\text{skew}} = 5\text{--}100\text{ ms}$) n'apparaissent qu'en multi-machines physique/VM.
+4. **Échelle de données en mémoire** : À `scale = 10` (quelques centaines de mégaoctets), le jeu actif tient en RAM (`shared_buffers` / cache OS).
+  Les coûts de compaction LSM (DocDB/Pebble) et de *VACUUM* (table `bucardo_delta` / heap PG) s'amplifient fortement sur des bases multi-téraoctets.
+5. **Boucle de ré-essai applicative** : Les tests Raft mesurent le taux brut de `40001` et la convergence après ré-essai client.
+  Un logiciel métier sans boucle de retry échoue directement là où le harnais de test converge.
 
 ---
 
