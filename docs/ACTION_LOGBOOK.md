@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1163` (`docs/issue-1163-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (14_chiffrement_transparent_tde). |
+| **ACT-306** | `2026-12-30` | `#1165` (`docs/issue-1165-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (05_architectures_poc_et_protocole_de_test). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
