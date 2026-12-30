@@ -2,7 +2,8 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/08_limits_and_failure_modes.md)
 
-Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectivement reproduites et vérifiées sur les grappes Docker en fonctionnement (`results/functional_limits_matrix.csv` et journaux de test associés). Tous les codes `SQLSTATE` et messages d'erreur cités ont été capturés directement lors des exécutions réelles.
+Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectivement reproduites et vérifiées sur les grappes Docker en fonctionnement (`results/functional_limits_matrix.csv` et journaux de test associés).
+Tous les codes `SQLSTATE` et messages d'erreur cités ont été capturés directement lors des exécutions réelles.
 
 ---
 
@@ -26,7 +27,8 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
 ### `L1` — Tables sans clé primaire (`pgbench_history`)
 - **Constat empirique** :
   - **`pg-birep` (`#1`)** : Les `INSERT` sur `pgbench_history_nokey` répliquent, mais tout `UPDATE` ou `DELETE` échoue immédiatement côté émetteur : `ERROR: 55000: cannot update table "pgbench_history_nokey" because it does not have a replica identity and publishes updates`.
-  - **`pgedge` (`#2`)** : Spock place automatiquement la table sans PK dans le *repset* `default_insert_only`. L'`INSERT` réplique, mais `UPDATE 1` et `DELETE 1` exécutés sur `node1` **réussissent localement sans erreur et ne sont jamais propagés** (`node2` conserve l'ancienne valeur `delta=50`) — une divergence silencieuse dangereuse.
+  - **`pgedge` (`#2`)** : Spock place automatiquement la table sans PK dans le *repset* `default_insert_only`.
+    L'`INSERT` réplique, mais `UPDATE 1` et `DELETE 1` exécutés sur `node1` **réussissent localement sans erreur et ne sont jamais propagés** (`node2` conserve l'ancienne valeur `delta=50`) — une divergence silencieuse dangereuse.
   - **`bucardo` (`#9`)** : `validate_sync` bloque l'ajout de la table : `ERROR: Table "public.pgbench_history_nokey" must specify a primary key!`.
   - **`citus` (`#7`)** : L'ajout post-distribution d'une PK hors clé de shard ou d'un `ADD COLUMN ... SERIAL` échoue en `SQLSTATE 0A000` (`cannot execute ADD COLUMN commands involving serial pseudotypes when metadata is synchronized to workers`).
   - **`cockroach` (`#6`)** : Injecte automatiquement une colonne cachée `rowid INT8 DEFAULT unique_rowid()`.
@@ -39,8 +41,11 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
 - **Remédiation** : Utiliser `snowflake` (`#2`), `unique_rowid()` (`#6`), `UUIDv7` ou des séquences à pas décalés (`INCREMENT BY N START WITH k`).
 
 ### `L3` — Anomalie *Lost Update* sur `balance = balance + delta`
-- **Constat empirique** : Sur un solde initial `1000.00` (`+100` sur `node1`, `-30` sur `node2`, attendu `1070.00`), `pg-birep` diverge (`n1=970.00`, `n2=1100.00`). En face, `pgedge` LWW et `bucardo_latest` retiennent `970.00`. En charge réelle (Suite D), la dérive atteint `-366 798` sur Bucardo, `-247 809` sur Spock LWW et `-107 336` sur `pg-birep`.
-- **Remédiation** : Activer `spock.delta_apply` (`1070.00` exact, `2 050,63 TPS`, dérive `0` en Suite D) ou choisir un moteur sérialisable avec boucle de retry client (`40001`). `yugabyte` a enregistré `33` retries et `cockroach` (`WriteTooOldError`) `27` retries.
+- **Constat empirique** : Sur un solde initial `1000.00` (`+100` sur `node1`, `-30` sur `node2`, attendu `1070.00`), `pg-birep` diverge (`n1=970.00`, `n2=1100.00`).
+  En face, `pgedge` LWW et `bucardo_latest` retiennent `970.00`.
+  En charge réelle (Suite D), la dérive atteint `-366 798` sur Bucardo, `-247 809` sur Spock LWW et `-107 336` sur `pg-birep`.
+- **Remédiation** : Activer `spock.delta_apply` (`1070.00` exact, `2 050,63 TPS`, dérive `0` en Suite D) ou choisir un moteur sérialisable avec boucle de retry client (`40001`).
+  `yugabyte` a enregistré `33` retries et `cockroach` (`WriteTooOldError`) `27` retries.
 
 ### `L4` — Contraintes `UNIQUE(email)` secondaires
 - **Constat empirique** : Deux insertions d'identifiants PK distincts portant le même `email` sur deux nœuds provoquent :
@@ -51,7 +56,9 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
 - **Remédiation** : Partitionner les écritures par locataire (*geo/tenant routing*) en asynchrone, ou inclure la colonne de sharding dans l'index unique sous Citus, ou exiger Raft (`#5`, `#6`).
 
 ### `L5` — DDL, `TRUNCATE` et `SAVEPOINT`
-- **Constat empirique** : `ALTER TABLE ADD COLUMN` ne se propage pas automatiquement sous `pg-birep` (`#1`) et `bucardo` (`#9`), imposant une orchestration externe stricte sous peine de casser la réplication. En revanche, `TRUNCATE` se propage sur les deux par publication ou trigger. `pgedge` (`Auto-DDL`), `citus`, `yugabyte` et `cockroach` propagent les DDL automatiquement et valident le rollback partiel `SAVEPOINT`.
+- **Constat empirique** : `ALTER TABLE ADD COLUMN` ne se propage pas automatiquement sous `pg-birep` (`#1`) et `bucardo` (`#9`), imposant une orchestration externe stricte sous peine de casser la réplication.
+  En revanche, `TRUNCATE` se propage sur les deux par publication ou trigger.
+  `pgedge` (`Auto-DDL`), `citus`, `yugabyte` et `cockroach` propagent les DDL automatiquement et valident le rollback partiel `SAVEPOINT`.
 
 ### `L6` — Primitives de session et compatibilité d'extensions
 - **Constat empirique** :
@@ -61,11 +68,16 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
   - **`citus` (`#7`)** : L'image `citus:14.2.0-pg17` (et `15.0.0-pg19`) n'embarque pas l'extension `vector` (`0A000: extension "vector" is not available`).
 
 ### `L7` — Rétention WAL et engorgement sur coupure de nœud
-- **Constat empirique** : Après l'arrêt d'un pair (`docker stop`) et 5 insertions, les slots inactifs retiennent **54 432 o** de WAL sur `pg-birep` et **309 560 o** sur `pgedge`. `bucardo` empile 8 lignes dans `bucardo.delta_public_accounts`. À haut débit OLTP, une panne prolongée sature le disque primaire.
-- **Remédiation** : Toujours borner `max_slot_wal_keep_size` en logique et monitorer `pg_replication_slots` + `VACUUM` des tables delta. En `pg17-sync-streaming` (`synchronous_commit = on`), l'absence du standby synchrone gèle au contraire les validations primaires (`RPO = 0`).
+- **Constat empirique** : Après l'arrêt d'un pair (`docker stop`) et 5 insertions, les slots inactifs retiennent **54 432 o** de WAL sur `pg-birep` et **309 560 o** sur `pgedge`.
+  `bucardo` empile 8 lignes dans `bucardo.delta_public_accounts`.
+  À haut débit OLTP, une panne prolongée sature le disque primaire.
+- **Remédiation** : Toujours borner `max_slot_wal_keep_size` en logique et monitorer `pg_replication_slots` + `VACUUM` des tables delta.
+  En `pg17-sync-streaming` (`synchronous_commit = on`), l'absence du standby synchrone gèle au contraire les validations primaires (`RPO = 0`).
 
 ### `L8` — Perte de quorum 2/3 sous Raft et fragilité des pools/coordinateurs
-- **Constat empirique** : Sur `yugabyte` et `cockroach` (`RF = 3`), perdre 1 nœud sur 3 garde le cluster actif (`RPO = 0`, solde `500`). Perdre un 2e nœud (majorité 2/3 perdue) **gèle toute lecture et écriture** (`connection timeout expired` sur YugabyteDB, `SQLSTATE 57014` sur CockroachDB), prouvant le mode **PC/EC**. Sous `citus`, perdre `worker2` garde `worker1` et les tables de référence accessibles, mais bloque ses shards.
+- **Constat empirique** : Sur `yugabyte` et `cockroach` (`RF = 3`), perdre 1 nœud sur 3 garde le cluster actif (`RPO = 0`, solde `500`).
+  Perdre un 2e nœud (majorité 2/3 perdue) **gèle toute lecture et écriture** (`connection timeout expired` sur YugabyteDB, `SQLSTATE 57014` sur CockroachDB), prouvant le mode **PC/EC**.
+  Sous `citus`, perdre `worker2` garde `worker1` et les tables de référence accessibles, mais bloque ses shards.
 - **Amplification RTT WAN (Suite F, 25 ms)** : Le délai `tc netem 25 ms` fait chuter `pg17-sync-streaming` à `60,05 TPS` (`-87,6 %`), `citus` à `18,84` (`-93,6 %`), `cockroach` à `21,24` (`-85,4 %`) et `yugabyte` à `6,85 TPS` (`-96,0 %`).
 
 ---
@@ -75,7 +87,8 @@ Ce chapitre recense les **huit limites architecturales (`L1` à `L8`)** effectiv
 Trois problèmes d'intégration reproductibles ont également été documentés lors du montage des piles :
 1. **pgEdge / Spock (`SQLSTATE 42501`)** : L'image minimale V2 `17-spock5-minimal` (passée à `19-spock5-minimal` en `v2.8.0`) restreint par défaut `output_plugin_libraries = 'pgoutput, test_decoding'`, bloquant `spock_output` (`42501`) jusqu'à surcharge explicite par `-c output_plugin_libraries=pgoutput,spock_output`.
 2. **Bucardo (`PL/PerlU`)** : Le schéma de contrôle Bucardo (`db_getconn`) exige `PL/PerlU` et `libdbd-pg-perl` dans le conteneur PostgreSQL lui-même (et non uniquement dans le conteneur daemon), imposant une image PostgreSQL 18 personnalisée (`Dockerfile.pg`, PG 19 bloqué sur `escape_string_warning`).
-3. **YugabyteDB `yugabyted` RF=3** : Le facteur `RF = 3` devient effectif après jonction des 3 TServers et mise à jour du placement. Attendre explicitement `yb_servers()` avant tout test de panne.
+3. **YugabyteDB `yugabyted` RF=3** : Le facteur `RF = 3` devient effectif après jonction des 3 TServers et mise à jour du placement.
+  Attendre explicitement `yb_servers()` avant tout test de panne.
 
 ---
 
