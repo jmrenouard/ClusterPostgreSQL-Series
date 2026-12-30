@@ -188,15 +188,19 @@ Complete tables live in [**Chapter 13 — Production Tuning & Realistic Scale Be
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `24.65` / `125262.95` / `58.16` | **`27.74`** / **`116207.43`** / **`58.17`** | **`1.13x`** (`yt` `A`), `0.14ms` avg / `0.32ms` `p95` (`E4`) |
 
 ### Key Takeaways from the `PG_SCALE=20` Campaign
-1. **Prepared + HOT + `lz4` Dominate Native PG:** Removing parse overhead and enabling HOT lifts PG 17–19 async/logical/single + Spock `A` to `1343.46–1912.36 TPS` (`2.1x–2.7x`). Concurrency `c=32` hits `1680.20–3953.26 TPS` despite a `10x` larger dataset (`2M` accounts).
-2. **`delta_apply` Fixes Async Arithmetic While LWW Still Breaks:** At `2293.45 TPS` on `D_hot_conflict`, `pgedge` holds **`0` drift** (`B2` and `D`). By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-345485`) lose hot increments.
-3. **HAProxy + RC Unlock Distributed SQL (`1.5x–5.5x`), Except Heavy `4x25k` Scans:** CockroachDB `v26.4.3` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`). Larger `2.5x` `sysbench` tables (`100k` rows) keep range scans bounded on `citus` (`69.67 TPS`) and `yugabyte` (`71.80 TPS`).
+1. **Prepared + HOT + `lz4` Dominate Native PG:** Removing parse overhead and enabling HOT lifts PG 17–19 async/logical/single + Spock `A` to `1343.46–1912.36 TPS` (`2.1x–2.7x`).
+  Concurrency `c=32` hits `1680.20–3953.26 TPS` despite a `10x` larger dataset (`2M` accounts).
+2. **`delta_apply` Fixes Async Arithmetic While LWW Still Breaks:** At `2293.45 TPS` on `D_hot_conflict`, `pgedge` holds **`0` drift** (`B2` and `D`).
+  By contrast, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`), and `bucardo` (`-345485`) lose hot increments.
+3. **HAProxy + RC Unlock Distributed SQL (`1.5x–5.5x`), Except Heavy `4x25k` Scans:** CockroachDB `v26.4.3` + `cockroach-rc` clear write `40001` aborts in `sysbench` (`rt=0`).
+  Larger `2.5x` `sysbench` tables (`100k` rows) keep range scans bounded on `citus` (`69.67 TPS`) and `yugabyte` (`71.80 TPS`).
 4. **Full Dual-Dataset Lineage (`802` Total Raw Rows):** Compare Baseline (`397` raw / `388` dedup across `22` topologies) vs Tuned (`405` rows across `23` topologies) interactively in [**`dashboard/index.html`**](../../dashboard/index.html) and inspect all recipes in [**Chapter 13**](13_production_tuning_and_realistic_benchmarks.md) and [**Chapter 09**](09_benchmarks_methodology_and_charts.md).
 
 ---
 
 ## 9. V6 Extension: PostgreSQL 19.0 Benchmarks ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md))
 
-[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` rows) and [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` rows, [Solution #19](solutions/pg19_native_clustering.md)) add native PostgreSQL 19.0 measurements across all 5 clustering modes (`87` baseline + `87` tuned rows). Highlights include `pg19-standalone` (`807.12 A` / `49,675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95,197` drift `D`, tuned `3,345.89` `c32`), and `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, online `REPACK (CONCURRENTLY)`).
+[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` rows) and [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` rows, [Solution #19](solutions/pg19_native_clustering.md)) add native PostgreSQL 19.0 measurements across all 5 clustering modes (`87` baseline + `87` tuned rows).
+Highlights include `pg19-standalone` (`807.12 A` / `49,675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95,197` drift `D`, tuned `3,345.89` `c32`), and `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, online `REPACK (CONCURRENTLY)`).
 
 ![PostgreSQL 19.0 vs 18.6 vs 17 Log10](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
