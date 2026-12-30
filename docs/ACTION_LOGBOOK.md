@@ -28,9 +28,13 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-308** | `2026-12-30` | `#1231` (`docs/issue-1231-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (bucardo, aws_aurora_limitless, edb_pgd). |
+| *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-308 - Complete 4E_fr_solutions R2 sentence-per-line formatting across FR solutions.
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1233` (`docs/issue-1233-r2-4e`)
+- **Result**: All 46 unit tests pass, Ponytail review passed, diff < 15,000 chars.
 
 ### ACT-307 - Complete 4D_en_solutions R2 sentence-per-line formatting across EN solutions.
 - **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1217` (`docs/issue-1217-r2-4d`)

@@ -20,9 +20,12 @@
 
 ## 1. Description de la technologie et rôle
 
-**PostgreSQL 17 Standalone** (`pg17-standalone`) est un serveur relationnel mono-instance dépourvu de standby physique, d'abonné logique, de coordinateur externe ou de consensus par quorum. Dans cette étude, il sert de **ligne de base empirique sans réplication** pour l'ensemble des comparatifs multi-nœuds.
+**PostgreSQL 17 Standalone** (`pg17-standalone`) est un serveur relationnel mono-instance dépourvu de standby physique, d'abonné logique, de coordinateur externe ou de consensus par quorum.
+Dans cette étude, il sert de **ligne de base empirique sans réplication** pour l'ensemble des comparatifs multi-nœuds.
 
-En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne. Les pénalités de réplication sur la Suite A partent de cette référence (`-38,8 %` en streaming synchrone LAN à `482.52 TPS`). En synchrone WAN `25 ms` (`60.05 TPS`), le débit chute de `-92,4 %` vs standalone (`788.23 TPS`, soit `-87,6 %` vs LAN).
+En supprimant les allers-retours réseau, l'envoi du WAL, le décodage logique et les verrous distribués, `pg17-standalone` isole le **plafond matériel et moteur** : la latence locale de `fsync` sur le journal WAL ($L_{\text{disque}}$) et le débit MVCC sous verrous de ligne.
+Les pénalités de réplication sur la Suite A partent de cette référence (`-38,8 %` en streaming synchrone LAN à `482.52 TPS`).
+En synchrone WAN `25 ms` (`60.05 TPS`), le débit chute de `-92,4 %` vs standalone (`788.23 TPS`, soit `-87,6 %` vs LAN).
 
 ---
 
@@ -81,7 +84,9 @@ La durabilité dépend de `synchronous_commit` et `wal_sync_method` (valeurs par
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests exécutés à `pg_scale = 2` (`retries_40001 = 0`). Seules les latences `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée). La suite `F_wan_netem_*` est `N/A` (aucun pair distant).
+Tests exécutés à `pg_scale = 2` (`retries_40001 = 0`).
+Seules les latences `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
+La suite `F_wan_netem_*` est `N/A` (aucun pair distant).
 
 ### Tableau A — Charges principales et étendues (`results/benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 

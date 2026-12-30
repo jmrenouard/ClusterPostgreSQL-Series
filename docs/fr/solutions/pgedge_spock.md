@@ -41,13 +41,15 @@ flowchart TB
     N1 <-->|"maillage spock_output"| N3
 ```
 
-Les tirs (`B1`–`D`, `H`) ciblent `node1` et `node2` pendant que `node3` réplique en passif. En parallèle, `tc netem` retarde `node2` et `node3`.
+Les tirs (`B1`–`D`, `H`) ciblent `node1` et `node2` pendant que `node3` réplique en passif.
+En parallèle, `tc netem` retarde `node2` et `node3`.
 
 ---
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **`spock_output` :** Six liens `spock.sub_create` (`2/2`) décodent le WAL. UBI impose `output_plugin_libraries=pgoutput,spock_output` et `scram-sha-256` (`42501`).
+1. **`spock_output` :** Six liens `spock.sub_create` (`2/2`) décodent le WAL.
+  UBI impose `output_plugin_libraries=pgoutput,spock_output` et `scram-sha-256` (`42501`).
 2. **Modèle de latence de commit :**
 
 $$
@@ -81,7 +83,8 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
+Tests à `pg_scale = 2` (`retries_40001 = 0`).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -159,7 +162,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `pgEdge/spock` (`699`/12m, `32` contributeurs, `777` stars) avec `snowflake` (`45`/12m) et `lolor` (`115`/12m) actifs.
 - **Fraîcheur / Actualité :** **À jour -- Vélocité élevée** -- Dernier push `2026-12-24T19:43:33Z`, `699` commits/12m, dernière version `v5.0.15`.
-- **Maintenabilité opérationnelle :** **Modéré** -- Extensions C actives (`spock` + `snowflake`). Surveiller SPDX `NOASSERTION`, le tag `v5.0.15` et `exception_log`.
+- **Maintenabilité opérationnelle :** **Modéré** -- Extensions C actives (`spock` + `snowflake`).
+  Surveiller SPDX `NOASSERTION`, le tag `v5.0.15` et `exception_log`.
 
 ---
 

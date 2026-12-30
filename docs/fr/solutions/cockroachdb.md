@@ -20,7 +20,8 @@
 
 ## 1. Description de la technologie et rôle
 
-**CockroachDB** couche SQL Go (`pgwire` `18.0.0`) sur **Pebble** LSM et **Multi-Raft** `64 MiB` (`RF = 3`). `V2`/`T11–T18`/`V5` tournent sur `v26.4.3` (`V1 L1–L8` sur `v24.3.0`), avec `_sql_seed` (`generate_series` + `ANALYZE`) car `v26.4.3` rejette `COPY FREEZE`.
+**CockroachDB** couche SQL Go (`pgwire` `18.0.0`) sur **Pebble** LSM et **Multi-Raft** `64 MiB` (`RF = 3`).
+`V2`/`T11–T18`/`V5` tournent sur `v26.4.3` (`V1 L1–L8` sur `v24.3.0`), avec `_sql_seed` (`generate_series` + `ANALYZE`) car `v26.4.3` rejette `COPY FREEZE`.
 
 Hors fork PG (`#5`), il impose **`SERIALIZABLE`** optimiste, zéro extension C et des reprises `40001`.
 
@@ -47,14 +48,16 @@ En `V5`, `:15480` (`haproxy_cockroach`) sert `A`/`E*`/`G*`, `F*` cible `crdb_nod
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Ranges Multi-Raft & commits parallèles :** Les ranges (`64 MiB`) répliquent par Raft (`RF = 3`) avec HLC. Les intentions MVCC sont posées en parallèle du quorum pour économiser un RTT.
+1. **Ranges Multi-Raft & commits parallèles :** Les ranges (`64 MiB`) répliquent par Raft (`RF = 3`) avec HLC.
+  Les intentions MVCC sont posées en parallèle du quorum pour économiser un RTT.
 2. **Modèle de latence de commit :**
 
 $$
 L_{\text{N5-crdb-1range}} \approx L_{\text{disque-leaseholder}} + \text{RTT}_{\text{quorum-Raft}}, \qquad L_{\text{N5-crdb-2PC}} \approx L_{\text{disque}} + 2 \cdot \text{RTT}_{\text{quorum-Raft}} + T_{\text{attente-intent}}
 $$
 
-3. **Reprises `SERIALIZABLE` vs `READ COMMITTED` & `unique_rowid()` :** Le mode `SERIALIZABLE` lève `40001` (`WriteTooOldError`) sous contention (`167`/`240`/`148` reprises en `A`/`B1`/`B2`. `1715` échecs dans `E_sysbench_oltp_rw` sans reprise). `SERIAL` génère par défaut `unique_rowid()` non ordonné (`17.72 ms` `L1`, `rowid` masqué `L2`).
+3. **Reprises `SERIALIZABLE` vs `READ COMMITTED` & `unique_rowid()` :** Le mode `SERIALIZABLE` lève `40001` (`WriteTooOldError`) sous contention (`167`/`240`/`148` reprises en `A`/`B1`/`B2`. `1715` échecs dans `E_sysbench_oltp_rw` sans reprise).
+  `SERIAL` génère par défaut `unique_rowid()` non ordonné (`17.72 ms` `L1`, `rowid` masqué `L2`).
 
 | Mode / Fonction | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -79,7 +82,8 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests `V1/V2` à `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20` : `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1 407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`). Seules `Avg`, `Stddev` (`0` `sysbench`) et `p95` sont mesurées (`p99` non mesuré).
+Tests `V1/V2` à `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20` : `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1 407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`).
+Seules `Avg`, `Stddev` (`0` `sysbench`) et `p95` sont mesurées (`p99` non mesuré).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
