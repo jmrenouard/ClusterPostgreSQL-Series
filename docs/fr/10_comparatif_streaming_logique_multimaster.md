@@ -164,6 +164,9 @@ FROM pg_sequences WHERE schemaname = 'public';
 
 ## 6. Apports de PostgreSQL 18.6 et 19.0 par niveau et vitalité
 
-- **Niveaux 1 à 4 sous PG 18.6 ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et PG 19.0 ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) :** Validé sur `87` mesures PG 18.6 (`pg18-logical` `H` **`3 635,17 TPS`**, `pg18-birep` `H` **`1 988,61 TPS`**) et `87` mesures PG 19.0 (`pg19-birep` `H` **`2 335,14 TPS`**, `pg19-logical` `T15` `0,82 ms` p50). PG 18.6 ajoute `data_checksums=on`, `io_method=worker`, `substream=p`, 7 compteurs `confl_*` et `uuidv7()`.
-- **PG 19.0 résout le piège des séquences (Niveau 3) :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` passent nativement (`75|true` en `T18`), supprimant l'erreur `42601` de PG 18. `effective_wal_level` dynamique, `REPACK (CONCURRENTLY)` et `WAIT FOR LSN` fluidifient les bascules 1–3. Les compteurs partagés de Niveau 4 exigent toujours Spock/PGD CRDT et l'ACID `RPO=0` reste au Niveau 5.
+- **Niveaux 1 à 4 sous PG 18.6 ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et PG 19.0 ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) :** Validé sur `87` mesures PG 18.6 (`pg18-logical` `H` **`3 635,17 TPS`**, `pg18-birep` `H` **`1 988,61 TPS`**) et `87` mesures PG 19.0 (`pg19-birep` `H` **`2 335,14 TPS`**, `pg19-logical` `T15` `0,82 ms` p50).
+  PG 18.6 ajoute `data_checksums=on`, `io_method=worker`, `substream=p`, 7 compteurs `confl_*` et `uuidv7()`.
+- **PG 19.0 résout le piège des séquences (Niveau 3) :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` passent nativement (`75|true` en `T18`), supprimant l'erreur `42601` de PG 18.
+  `effective_wal_level` dynamique, `REPACK (CONCURRENTLY)` et `WAIT FOR LSN` fluidifient les bascules 1–3.
+  Les compteurs partagés de Niveau 4 exigent toujours Spock/PGD CRDT et l'ACID `RPO=0` reste au Niveau 5.
 - **Vitalité et graphiques :** Croisez le *bus-factor* et la vélocité 12m au [Ch. 11](11_popularite_et_vitalite_ecosysteme.md) et dans [`chart_08`](../../assets/charts/chart_08_popularity_stars_forks_log.png) / [`chart_09`](../../assets/charts/chart_09_popularity_commits_activity_log.png) / [`chart_10`](../../assets/charts/chart_10_pg18_vs_pg17_log.png) / [`chart_14`](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png).
