@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1117` (`docs/issue-1117-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (11_ecosystem_popularity_and_vitality). |
+| **ACT-305** | `2026-12-30` | `#1119` (`docs/issue-1119-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (2 EN chapters files). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
