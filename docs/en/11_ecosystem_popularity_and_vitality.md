@@ -9,7 +9,8 @@
 
 ## 1. Live Telemetry Methodology (`2026-12-24T19:44:06Z`)
 
-Architecture choices fail when teams mistake legacy brand awareness or cumulative GitHub stars for active engineering cadence. On **`2026-12-24T19:44:06Z`**, [`scripts/collect_popularity.py`](../../scripts/collect_popularity.py) queried live GitHub REST and GraphQL APIs across **22 catalog rows** (**19 public GitHub repos** plus **3 proprietary/managed engines**) into [`results/project_popularity.csv`](../../results/project_popularity.csv):
+Architecture choices fail when teams mistake legacy brand awareness or cumulative GitHub stars for active engineering cadence.
+On **`2026-12-24T19:44:06Z`**, [`scripts/collect_popularity.py`](../../scripts/collect_popularity.py) queried live GitHub REST and GraphQL APIs across **22 catalog rows** (**19 public GitHub repos** plus **3 proprietary/managed engines**) into [`results/project_popularity.csv`](../../results/project_popularity.csv):
 
 - **Exact Pagination (`total_commits`, `commits_12m`, `contributors`):** Calls `per_page=1` on each repo's `default_branch` (`since=2025-12-24T19:44:06Z` for 12m commits) and parses HTTP `Link: rel="last"` without cloning repositories.
 - **True Watchers & Canonical Targets:** Uses `subscribers_count` (true watchers, avoiding `watchers_count` which duplicates stars), follows canonical redirects (`JumpMind/symmetric-ds` -> `jumpmindinc/symmetric-ds`), and queries `GoogleCloudPlatform/pgadapter` directly for the Spanner proxy.
@@ -21,7 +22,11 @@ $$
 M_{12\text{m}} = \frac{C_{12\text{m}}}{C_{\text{total}}} \times 100\%, \qquad R_{\text{vel/star}} = \frac{C_{12\text{m}}}{\max(S, 1)}, \qquad D_{\text{decades}} = \log_{10}\!\left(\frac{v_{\max}}{v_{\min}^{+}}\right)
 $$
 
-Live telemetry spans **three orders of magnitude**. Stars run from `15` (`DBinvent/yt-cluster-lite`) to `32,747` (`cockroachdb/cockroach`, $2{,}183\times$, $D = 3.34$). Total Commits run from `60` to `119,001` ($1{,}983\times$, $D = 3.30$). Positive 12m Commits span `8` to `6,437` ($805\times$, $D = 2.91$), and Contributors span `2` to `1,243` ($622\times$, $D = 2.79$). Per [Chapter 09](09_benchmarks_methodology_and_charts.md), `log10` axes are mandatory.
+Live telemetry spans **three orders of magnitude**.
+Stars run from `15` (`DBinvent/yt-cluster-lite`) to `32,747` (`cockroachdb/cockroach`, $2{,}183\times$, $D = 3.34$).
+Total Commits run from `60` to `119,001` ($1{,}983\times$, $D = 3.30$).
+Positive 12m Commits span `8` to `6,437` ($805\times$, $D = 2.91$), and Contributors span `2` to `1,243` ($622\times$, $D = 2.79$).
+Per [Chapter 09](09_benchmarks_methodology_and_charts.md), `log10` axes are mandatory.
 
 ---
 
@@ -54,7 +59,11 @@ Live telemetry spans **three orders of magnitude**. Stars run from `15` (`DBinve
 
 **PostgreSQL 18.6 & 19.0 Core Vitality (`#17`, `#19`):** [PostgreSQL 18.6](solutions/pg18_native_clustering.md) ([Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)) and [PostgreSQL 19.0](solutions/pg19_native_clustering.md) ([Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)) inherit the `postgres/postgres` Tier **S** vitality profile directly: **`66,389`** total commits, **`3,442`** commits/12m, **`23,329`** stars, **`6,121`** forks, `postgres` `Organization` (`6` public repos), official mirror of `git.postgresql.org`.
 
-*\*Notes: `postgres/postgres` (58) and `pgpool/pgpool2` (35) are official read-only mirrors of `git.postgresql.org`. Contributor counts reflect trusted committers pushing mailing-list patches, not total authors. `NOASSERTION` marks custom or dual licenses (PostgreSQL License on Core/Spock/pglogical, BSL/CSL on CockroachDB, Apache-2.0 + Polyform on YugabyteDB, BSD-like on PgPool/Bucardo/Slony). `cockroachdb` tags `v25.4.24` (LTS backport) beside `v26.4.3`. `pgEdge/spock` runs `v5.0.15` across PG 17–19.*
+*\*Notes: `postgres/postgres` (58) and `pgpool/pgpool2` (35) are official read-only mirrors of `git.postgresql.org`.
+Contributor counts reflect trusted committers pushing mailing-list patches, not total authors.
+`NOASSERTION` marks custom or dual licenses (PostgreSQL License on Core/Spock/pglogical, BSL/CSL on CockroachDB, Apache-2.0 + Polyform on YugabyteDB, BSD-like on PgPool/Bucardo/Slony).
+`cockroachdb` tags `v25.4.24` (LTS backport) beside `v26.4.3`.
+`pgEdge/spock` runs `v5.0.15` across PG 17–19.*
 
 ---
 
@@ -83,11 +92,19 @@ flowchart LR
     M --> Q5["Dormant / EOL & Closed<br/>Bucardo/Slony/RubyRep 0/yr | EDB PGD / Aurora / Spanner"]
 ```
 
-1. **GitHub Mirror Distortion (`postgres/postgres`, `pgpool/pgpool2`):** `postgres/postgres` shows `0` GitHub issues and only `58` GitHub contributors, which falsely implies a tiny team if read literally. Both `postgres/postgres` (`66,389` commits, `3,442`/12m, `6,121` forks, `REL_19_0`) and `pgpool/pgpool2` (`4,653` commits, `146`/12m, `V4_8_0`) are **official mirrors of `git.postgresql.org`** fed by mailing lists and Commitfest.
-2. **Hyperscale Consensus vs. License Risk (`CockroachDB`, `YugabyteDB`):** `cockroachdb/cockroach` leads stars (`32,747`), total commits (`119,001`), and 12m velocity (`6,437` = `17.6`/day), while `yugabyte/yugabyte-db` leads contributors (`1,243`), org breadth (`317` repos), and momentum ($M_{12\text{m}} = 14.4\%$, `6,191`/12m). Both carry `7,697-10,476` open issues and non-standard licenses (`NOASSERTION`) requiring legal audit.
-3. **The Star-Inertia Trap (`pgEdge/spock` vs. `pglogical` & `Bucardo`):** `2ndQuadrant/pglogical` (`1,244` stars) and `bucardo/bucardo` (`807` stars) outrank `pgEdge/spock` (`777` stars). Yet **`pgEdge/spock` shipped `699` commits/12m** ($M_{12\text{m}} = 40.6\%$, $R_{\text{vel/star}} = 0.90$). That velocity runs **`46.6x` faster than `pglogical`** (`15`/12m, `191` issues), while `bucardo` posted **`0` commits** since `2025-05-31`. With `snowflake` (`45`/12m) and `lolor` (`115`/12m, $M_{12\text{m}} = 56.9\%$), pgEdge totals **`859` commits/12m**.
-4. **Mature Stability vs. Silent Workhorses (`Patroni`, `Citus`, `SymmetricDS`, `PGAdapter`):** `patroni/patroni` (`8,910` stars, `250` contributors, `2` repos, `MIT`) proves mature HA needs only `173` focused commits/12m (`v5.0.0`). `citusdata/citus` (`12,900` stars, `AGPL-3.0`) sustains PG 17–19 cadence (`217`/12m, `v15.0.0`). `jumpmindinc/symmetric-ds` (`882` stars, `14,957` commits, `441`/12m) runs quietly at industrial scale, while `GoogleCloudPlatform/pgadapter` logs **`1,036` commits/12m** on `95` stars ($R_{\text{vel/star}} = 10.91$) to maintain wire compatibility for a proprietary engine.
-5. **High-Fork Stagnation & Personal-Account EOL (`OpenTenBase`, `PGQ`, `Slony-I`, `RubyRep`):** `OpenTenBase` shows a `0.57` fork-to-star ratio (`749/1,304`) yet only `14` `master` commits/12m (`428` issues). `pgq`/`londiste` stay on minimal life-support (`12`/`8`/12m, `5-7` contributors), while `ssinger/slony1-engine` (`User`, `0`/12m) and `rubyrep/rubyrep` (`User`, `2` contributors, `0`/12m) are strictly EOL.
+1. **GitHub Mirror Distortion (`postgres/postgres`, `pgpool/pgpool2`):** `postgres/postgres` shows `0` GitHub issues and only `58` GitHub contributors, which falsely implies a tiny team if read literally.
+  Both `postgres/postgres` (`66,389` commits, `3,442`/12m, `6,121` forks, `REL_19_0`) and `pgpool/pgpool2` (`4,653` commits, `146`/12m, `V4_8_0`) are **official mirrors of `git.postgresql.org`** fed by mailing lists and Commitfest.
+2. **Hyperscale Consensus vs. License Risk (`CockroachDB`, `YugabyteDB`):** `cockroachdb/cockroach` leads stars (`32,747`), total commits (`119,001`), and 12m velocity (`6,437` = `17.6`/day), while `yugabyte/yugabyte-db` leads contributors (`1,243`), org breadth (`317` repos), and momentum ($M_{12\text{m}} = 14.4\%$, `6,191`/12m).
+  Both carry `7,697-10,476` open issues and non-standard licenses (`NOASSERTION`) requiring legal audit.
+3. **The Star-Inertia Trap (`pgEdge/spock` vs. `pglogical` & `Bucardo`):** `2ndQuadrant/pglogical` (`1,244` stars) and `bucardo/bucardo` (`807` stars) outrank `pgEdge/spock` (`777` stars).
+  Yet **`pgEdge/spock` shipped `699` commits/12m** ($M_{12\text{m}} = 40.6\%$, $R_{\text{vel/star}} = 0.90$).
+  That velocity runs **`46.6x` faster than `pglogical`** (`15`/12m, `191` issues), while `bucardo` posted **`0` commits** since `2025-05-31`.
+  With `snowflake` (`45`/12m) and `lolor` (`115`/12m, $M_{12\text{m}} = 56.9\%$), pgEdge totals **`859` commits/12m**.
+4. **Mature Stability vs. Silent Workhorses (`Patroni`, `Citus`, `SymmetricDS`, `PGAdapter`):** `patroni/patroni` (`8,910` stars, `250` contributors, `2` repos, `MIT`) proves mature HA needs only `173` focused commits/12m (`v5.0.0`).
+  `citusdata/citus` (`12,900` stars, `AGPL-3.0`) sustains PG 17–19 cadence (`217`/12m, `v15.0.0`).
+  `jumpmindinc/symmetric-ds` (`882` stars, `14,957` commits, `441`/12m) runs quietly at industrial scale, while `GoogleCloudPlatform/pgadapter` logs **`1,036` commits/12m** on `95` stars ($R_{\text{vel/star}} = 10.91$) to maintain wire compatibility for a proprietary engine.
+5. **High-Fork Stagnation & Personal-Account EOL (`OpenTenBase`, `PGQ`, `Slony-I`, `RubyRep`):** `OpenTenBase` shows a `0.57` fork-to-star ratio (`749/1,304`) yet only `14` `master` commits/12m (`428` issues).
+  `pgq`/`londiste` stay on minimal life-support (`12`/`8`/12m, `5-7` contributors), while `ssinger/slony1-engine` (`User`, `0`/12m) and `rubyrep/rubyrep` (`User`, `2` contributors, `0`/12m) are strictly EOL.
 
 ---
 
@@ -102,7 +119,8 @@ flowchart LR
 | **D — EOL** | `Bucardo 5` (`#9`), `Slony-I` (`#14a`), `RubyRep` (`#14d`) | **0** | Zero 12m commits, `User` repos (`#14a/d`), bus factor 1-2 | **Do not deploy.** Decommission legacy estates. |
 | **Closed / Cloud** | `EDB PGD` (`#4`), `Aurora Limitless` (`#12`), `Spanner`/`AlloyDB` (`#13`) | Opaque (1,036 proxy) | Zero engine Git telemetry, commercial SLA & lock-in | **Contract audit.** Assess exit cost, `PGAdapter`, TCO. |
 
-**YT Cluster Lite (`#18`) Vitality Nuance:** [YT Cluster Lite](solutions/yt_cluster_lite.md) (`DBinvent/yt-cluster-lite`, `15` stars, `0` forks, `60` total/`60` 12m commits, `v1.21.17`) is a 41-day-old MIT shell wrapper repo (`2026-11-13` to `2026-12-24`). It has `2` contributors (`1` human + `dependabot`, **bus factor = 1**), and its full `ytserv` coordinator stays closed under PolyForm Noncommercial/Commercial licensing.
+**YT Cluster Lite (`#18`) Vitality Nuance:** [YT Cluster Lite](solutions/yt_cluster_lite.md) (`DBinvent/yt-cluster-lite`, `15` stars, `0` forks, `60` total/`60` 12m commits, `v1.21.17`) is a 41-day-old MIT shell wrapper repo (`2026-11-13` to `2026-12-24`).
+It has `2` contributors (`1` human + `dependabot`, **bus factor = 1**), and its full `ytserv` coordinator stays closed under PolyForm Noncommercial/Commercial licensing.
 
 ---
 
