@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1141` (`docs/issue-1141-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (06_empirical_test_and_benchmark_results (partial)). |
+| **ACT-305** | `2026-12-30` | `#1143` (`docs/issue-1143-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (06_empirical_test_and_benchmark_results). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
