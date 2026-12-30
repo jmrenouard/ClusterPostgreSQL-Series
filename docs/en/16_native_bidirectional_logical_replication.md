@@ -10,7 +10,10 @@
 
 ## 1. Core Architecture & Internal Mechanics
 
-Native bidirectional logical replication connects two or more writable PostgreSQL primaries using core `pgoutput` publications and subscriptions. Every node publishes its local writes and subscribes to peer streams with `WITH (origin = none)`. Without third-party extensions, this `AP / PA-EL` mesh delivers local-disk commit latency across WAN links. Because PostgreSQL core provides no automatic conflict resolution, the architecture targets strictly disjoint keyspaces or append-only `uuidv7()` workloads.
+Native bidirectional logical replication connects two or more writable PostgreSQL primaries using core `pgoutput` publications and subscriptions.
+Every node publishes its local writes and subscribes to peer streams with `WITH (origin = none)`.
+Without third-party extensions, this `AP / PA-EL` mesh delivers local-disk commit latency across WAN links.
+Because PostgreSQL core provides no automatic conflict resolution, the architecture targets strictly disjoint keyspaces or append-only `uuidv7()` workloads.
 
 ```mermaid
 flowchart LR
@@ -25,14 +28,19 @@ flowchart LR
 
 Every peer relies on four internal mechanisms inside PostgreSQL core:
 
-- **Logical WAL Decoding (`pgoutput`):** Setting `wal_level = logical` adds row-level identity metadata to WAL records. In PG 19, `effective_wal_level` promotes online from `replica` to `logical` when a logical slot appears, avoiding a restart.
-- **Replication Origins (`pg_replication_origin`):** Local client transactions execute with `replorigin_session_origin = NULL`. Apply workers create a named origin per subscription (`pg_<suboid>`) and tag every applied tuple with that remote origin.
-- **Loop Filtering (`origin = none`):** The `pgoutput` plugin checks each decoded WAL record's origin ID. When `origin = none` is active on a subscription, the publisher drops any change carrying a non-null origin, stopping `N1 -> N2 -> N1` infinite loops.
-- **Apply Worker Execution Context:** The logical apply worker runs with `session_replication_role = 'replica'` and retains the remote `replorigin_session_origin` inside the transaction. Standard `ENABLE TRIGGER` triggers skip remote apply, whereas `ENABLE ALWAYS` and `ENABLE REPLICA` triggers fire with the remote origin attached.
+- **Logical WAL Decoding (`pgoutput`):** Setting `wal_level = logical` adds row-level identity metadata to WAL records.
+  In PG 19, `effective_wal_level` promotes online from `replica` to `logical` when a logical slot appears, avoiding a restart.
+- **Replication Origins (`pg_replication_origin`):** Local client transactions execute with `replorigin_session_origin = NULL`.
+  Apply workers create a named origin per subscription (`pg_<suboid>`) and tag every applied tuple with that remote origin.
+- **Loop Filtering (`origin = none`):** The `pgoutput` plugin checks each decoded WAL record's origin ID.
+  When `origin = none` is active on a subscription, the publisher drops any change carrying a non-null origin, stopping `N1 -> N2 -> N1` infinite loops.
+- **Apply Worker Execution Context:** The logical apply worker runs with `session_replication_role = 'replica'` and retains the remote `replorigin_session_origin` inside the transaction.
+  Standard `ENABLE TRIGGER` triggers skip remote apply, whereas `ENABLE ALWAYS` and `ENABLE REPLICA` triggers fire with the remote origin attached.
 
 ### 1.2 Essential GUCs & Bootstrap Modes
 
-Production bidirectional nodes require `track_commit_timestamp = on` for conflict diagnostics and explicit worker sizing (`max_logical_replication_workers`, `max_replication_slots`, `max_wal_senders`). Set `max_slot_wal_keep_size` to cap WAL retention when a peer stays offline.
+Production bidirectional nodes require `track_commit_timestamp = on` for conflict diagnostics and explicit worker sizing (`max_logical_replication_workers`, `max_replication_slots`, `max_wal_senders`).
+Set `max_slot_wal_keep_size` to cap WAL retention when a peer stays offline.
 
 ```sql
 -- Verify bidirectional node readiness and active replication origins
@@ -45,8 +53,10 @@ ORDER BY subname;
 
 Two bootstrap strategies govern initial subscription creation:
 
-- **Empty Schema (`copy_data = true`):** Run DDL identically on both empty nodes first, then create both subscriptions with `origin = none, copy_data = true`. Initial table synchronization snapshots zero rows cleanly and transitions `pg_subscription_rel.srsubstate` to `r` (`ready`).
-- **Pre-Populated Phased Bootstrap (`copy_data = false`):** Dump and restore one baseline snapshot into the second node, or align via physical `pg_basebackup` plus a logical slot LSN. Then enable subscriptions with `copy_data = false` to avoid double-copy `SQLSTATE 23505` collisions.
+- **Empty Schema (`copy_data = true`):** Run DDL identically on both empty nodes first, then create both subscriptions with `origin = none, copy_data = true`.
+  Initial table synchronization snapshots zero rows cleanly and transitions `pg_subscription_rel.srsubstate` to `r` (`ready`).
+- **Pre-Populated Phased Bootstrap (`copy_data = false`):** Dump and restore one baseline snapshot into the second node, or align via physical `pg_basebackup` plus a logical slot LSN.
+  Then enable subscriptions with `copy_data = false` to avoid double-copy `SQLSTATE 23505` collisions.
 
 ### 1.3 Commit Latency & Visibility Model
 
@@ -75,23 +85,32 @@ In LAN tests (`T15`), median visibility lag $L_{\text{vis}}$ stays at `0.79–0.
 
 ### 2.1 PostgreSQL 17 (`17.11`) Baseline
 
-PostgreSQL 17 introduced `failover = true` on replication slots so physical standbys promote without losing logical slot positions. In `pg_stat_subscription_stats`, PG 17 exposes `apply_error_count` and `sync_error_count`, with `0` `confl_*` columns. PG 17 does not support `publish_generated_columns` or `FOR ALL SEQUENCES`, and changing `wal_level` requires a server restart.
+PostgreSQL 17 introduced `failover = true` on replication slots so physical standbys promote without losing logical slot positions.
+In `pg_stat_subscription_stats`, PG 17 exposes `apply_error_count` and `sync_error_count`, with `0` `confl_*` columns.
+PG 17 does not support `publish_generated_columns` or `FOR ALL SEQUENCES`, and changing `wal_level` requires a server restart.
 
 ### 2.2 PostgreSQL 18 (`18.6`) Enhancements
 
 PostgreSQL 18 brings four critical upgrades for active-active meshes:
 
-- **Generated Columns Control:** `CREATE PUBLICATION ... WITH (publish_generated_columns = stored)` replicates `STORED` generated values into regular target columns. New `VIRTUAL` generated columns remain local-only and are never published.
+- **Generated Columns Control:** `CREATE PUBLICATION ... WITH (publish_generated_columns = stored)` replicates `STORED` generated values into regular target columns.
+  New `VIRTUAL` generated columns remain local-only and are never published.
 - **Native `uuidv7()`:** RFC 9562 time-ordered UUIDs eliminate multi-node `SERIAL` collisions (`23505`) and B-tree index fragmentation without external extensions.
-- **Conflict Observability:** Worker logs emit structured `conflict=<type>` lines (`conflict=insert_exists`). PG 18 also introduces seven `confl_*` counters in `pg_stat_subscription_stats` (`confl_insert_exists`, `confl_update_origin_differs`, `confl_update_exists`, `confl_update_missing`, `confl_delete_origin_differs`, `confl_delete_missing`, `confl_multiple_unique_conflicts`).
+- **Conflict Observability:** Worker logs emit structured `conflict=<type>` lines (`conflict=insert_exists`).
+  PG 18 also introduces seven `confl_*` counters in `pg_stat_subscription_stats` (`confl_insert_exists`, `confl_update_origin_differs`, `confl_update_exists`, `confl_update_missing`, `confl_delete_origin_differs`, `confl_delete_missing`, `confl_multiple_unique_conflicts`).
 - **AIO & Checksums:** `io_method = worker` (`io_workers = 3`) and `data_checksums = on` improve cold reads and silent-corruption detection, alongside `streaming = parallel` default.
 
 ### 2.3 PostgreSQL 19 (`19.0`) Capabilities & Bidirectional Warning
 
-PostgreSQL 19 adds `CREATE PUBLICATION ... FOR ALL SEQUENCES` and `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`. In `pg_stat_subscription_stats`, PG 19 expands to eight `confl_*` counters plus `sync_seq_error_count` (`9` total). It also enables online `effective_wal_level` transitions (`replica -> logical` without restart) and adaptive AIO (`io_min_workers`, `io_max_workers`).
+PostgreSQL 19 adds `CREATE PUBLICATION ... FOR ALL SEQUENCES` and `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`.
+In `pg_stat_subscription_stats`, PG 19 expands to eight `confl_*` counters plus `sync_seq_error_count` (`9` total).
+It also enables online `effective_wal_level` transitions (`replica -> logical` without restart) and adaptive AIO (`io_min_workers`, `io_max_workers`).
 
 > [!WARNING]
-> Do NOT run `FOR ALL SEQUENCES` or `REFRESH SEQUENCES` bidirectionally between active peers. `REFRESH SEQUENCES` captures a point-in-time snapshot rather than streaming live `nextval()` calls. Running it from N1 to N2 overwrites N2's `last_value` and destroys `INCREMENT BY 2` odd/even parity (`START WITH 1` vs `2`), causing immediate `SQLSTATE 23505` collisions. Reserve `FOR ALL SEQUENCES` strictly for unidirectional cutover migrations.
+> Do NOT run `FOR ALL SEQUENCES` or `REFRESH SEQUENCES` bidirectionally between active peers.
+> `REFRESH SEQUENCES` captures a point-in-time snapshot rather than streaming live `nextval()` calls.
+> Running it from N1 to N2 overwrites N2's `last_value` and destroys `INCREMENT BY 2` odd/even parity (`START WITH 1` vs `2`), causing immediate `SQLSTATE 23505` collisions.
+> Reserve `FOR ALL SEQUENCES` strictly for unidirectional cutover migrations.
 
 ---
 
@@ -99,9 +118,12 @@ PostgreSQL 19 adds `CREATE PUBLICATION ... FOR ALL SEQUENCES` and `ALTER SUBSCRI
 
 ### 3.1 Core Consistency Anti-Patterns
 
-- **Lost-Update Anomalies (LWW):** Without CRDT extensions (`spock.delta_apply`), concurrent `UPDATE` statements (`balance = balance + delta`) overwrite earlier values under asynchronous apply. Empirical Suite `D` drifted `-107,336` on PG 17 and `-95,197` on PG 19.
-- **No Distributed Locks or Global Serializability:** `pg_advisory_lock()` and `LISTEN`/`NOTIFY` remain strictly node-local. Each primary commits locally without cross-node two-phase commit or global `SERIALIZABLE` snapshots.
-- **No Core DDL Replication:** `CREATE TABLE`, `ALTER TABLE`, and `DROP TABLE` stay local across PG 17, 18, and 19. Schema drift halts apply workers until operators apply subscriber-first DDL and run `ALTER SUBSCRIPTION ... REFRESH PUBLICATION WITH (copy_data = false)`.
+- **Lost-Update Anomalies (LWW):** Without CRDT extensions (`spock.delta_apply`), concurrent `UPDATE` statements (`balance = balance + delta`) overwrite earlier values under asynchronous apply.
+  Empirical Suite `D` drifted `-107,336` on PG 17 and `-95,197` on PG 19.
+- **No Distributed Locks or Global Serializability:** `pg_advisory_lock()` and `LISTEN`/`NOTIFY` remain strictly node-local.
+  Each primary commits locally without cross-node two-phase commit or global `SERIALIZABLE` snapshots.
+- **No Core DDL Replication:** `CREATE TABLE`, `ALTER TABLE`, and `DROP TABLE` stay local across PG 17, 18, and 19.
+  Schema drift halts apply workers until operators apply subscriber-first DDL and run `ALTER SUBSCRIPTION ... REFRESH PUBLICATION WITH (copy_data = false)`.
 
 ### 3.2 Non-Replicated & Special-Object Summary
 
