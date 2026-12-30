@@ -239,8 +239,12 @@ PG 18.6 upgrades PG 16 (`origin=none`, sync I/O, `checksums=off`) and PG 17 (`pg
 
 ### Live Reversibility & Benchmark Reality (`dbinvent/yt:1.21.23`, `PG_SCALE = 2`)
 
-- **Reversibility (`T_REVERT`) & Zero Drift:** `DROP EXTENSION yt_cluster CASCADE` on `yt3` left `ext=0`, `triggers=0`, and `5/5` committed rows intact with plain PG `INSERT` working (`6/6`). `L3` (`+100/-30`) blocked lost updates with `55409` (`0` drift -> `1070.00`), `L4` enforced `UNIQUE` (`40001`), and `T13` passed `10/10` FKs.
-- **2PC Write Ceiling vs Local Reads:** Default `yt-cluster` (`cc=half`) reached `24.65 TPS` (`A`), `32.36` (`B2`), `50.69` (`D`), `58.07` (`H`), `2.02` (`F_wan25`), and `86 rows/s` (`T11`). Unpatched `sysbench` (`E`/`E3`) aborts with `0A000` (`SAVEPOINT` unsupported on XA). Local reads hit `39,071.39 TPS` (`C`) and `107,903.42 TPS` (`E4`), while `yt-cluster-async` (`cc=nodes>=0`) reached `25.67` (`A`), `39.19` (`B2`), `50.90` (`D`), `125,262.95` (`E4`), and `5.08` (`F_wan25`, `0` drift). `ALTER TABLE` stays local (`1/0/0`), `2/3` loss blocks writes (`57P03`), `advisory_lock`/`LISTEN` stay local, and stale `.s.YT.5432.pid` risks `YT-E1104`.
+- **Reversibility (`T_REVERT`) & Zero Drift:** `DROP EXTENSION yt_cluster CASCADE` on `yt3` left `ext=0`, `triggers=0`, and `5/5` committed rows intact with plain PG `INSERT` working (`6/6`).
+  `L3` (`+100/-30`) blocked lost updates with `55409` (`0` drift -> `1070.00`), `L4` enforced `UNIQUE` (`40001`), and `T13` passed `10/10` FKs.
+- **2PC Write Ceiling vs Local Reads:** Default `yt-cluster` (`cc=half`) reached `24.65 TPS` (`A`), `32.36` (`B2`), `50.69` (`D`), `58.07` (`H`), `2.02` (`F_wan25`), and `86 rows/s` (`T11`).
+  Unpatched `sysbench` (`E`/`E3`) aborts with `0A000` (`SAVEPOINT` unsupported on XA).
+  Local reads hit `39,071.39 TPS` (`C`) and `107,903.42 TPS` (`E4`), while `yt-cluster-async` (`cc=nodes>=0`) reached `25.67` (`A`), `39.19` (`B2`), `50.90` (`D`), `125,262.95` (`E4`), and `5.08` (`F_wan25`, `0` drift).
+  `ALTER TABLE` stays local (`1/0/0`), `2/3` loss blocks writes (`57P03`), `advisory_lock`/`LISTEN` stay local, and stale `.s.YT.5432.pid` risks `YT-E1104`.
 
 ---
 
@@ -250,5 +254,6 @@ PG 18.6 upgrades PG 16 (`origin=none`, sync I/O, `checksums=off`) and PG 17 (`pg
 
 **Family:** 1 - Native Core PostgreSQL (All 5 Tiers) | **License:** Open Source (PostgreSQL License)
 
-- **Operational Capabilities:** Tested on `PostgreSQL 19.0` (`87` baseline rows in `results/benchmark_pg19.csv` and `87` `PG_SCALE=20` rows in `results/benchmark_optimized.csv`). PG 19.0 adds dynamic `effective_wal_level` (`replica -> logical` without restart), online `REPACK (CONCURRENTLY)`, standby `WAIT FOR LSN`, adaptive AIO (`io_min_workers=2`, `io_max_workers=4`), and `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` (`75|true` in `T18`).
+- **Operational Capabilities:** Tested on `PostgreSQL 19.0` (`87` baseline rows in `results/benchmark_pg19.csv` and `87` `PG_SCALE=20` rows in `results/benchmark_optimized.csv`).
+  PG 19.0 adds dynamic `effective_wal_level` (`replica -> logical` without restart), online `REPACK (CONCURRENTLY)`, standby `WAIT FOR LSN`, adaptive AIO (`io_min_workers=2`, `io_max_workers=4`), and `FOR ALL SEQUENCES` / `REFRESH SEQUENCES` (`75|true` in `T18`).
 - **Remaining Boundaries:** Snapshot-only `REFRESH SEQUENCES` still leaves live concurrent `SERIAL` writers hitting `23505` (`L1`, `uuidv7()` `50/50` OK), `pg19-birep` still diverges on shared keys (`B2` `+27,870`, `D` `-95,197` at `PG_SCALE=2` / `-103,725` at `PG_SCALE=20`), and `ALTER TABLE` stays local (`TRUNCATE` OK).
