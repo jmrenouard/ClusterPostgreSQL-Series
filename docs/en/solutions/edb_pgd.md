@@ -20,9 +20,12 @@
 
 ## 1. Technology Description & What It Does
 
-**EDB Postgres Distributed (PGD)** — evolved from 2ndQuadrant's Bi-Directional Replication (**BDR**) — is a commercial distributed PostgreSQL multi-master platform built on PostgreSQL / EDB Postgres Extended. Unlike async logical extensions, PGD v5/v6 embeds a **native Raft plane** inside `bdr` across data and witness nodes. It pairs with **`pgd-proxy`**, replacing the external HARP daemon.
+**EDB Postgres Distributed (PGD)** — evolved from 2ndQuadrant's Bi-Directional Replication (**BDR**) — is a commercial distributed PostgreSQL multi-master platform built on PostgreSQL / EDB Postgres Extended.
+Unlike async logical extensions, PGD v5/v6 embeds a **native Raft plane** inside `bdr` across data and witness nodes.
+It pairs with **`pgd-proxy`**, replacing the external HARP daemon.
 
-PGD covers the full PACELC spectrum. Workloads can run in fast async mesh mode with LWW or CRDT columns (`bdr.crdt_*`), or enforce Raft `RPO = 0` using **CAMO**, **Eager**, or **Write-Lead**.
+PGD covers the full PACELC spectrum.
+Workloads can run in fast async mesh mode with LWW or CRDT columns (`bdr.crdt_*`), or enforce Raft `RPO = 0` using **CAMO**, **Eager**, or **Write-Lead**.
 
 ---
 
@@ -54,7 +57,8 @@ $$
 L_{\text{PGD-Async/CRDT}} \approx L_{\text{disk}}, \qquad L_{\text{PGD-CAMO/Eager}} \approx L_{\text{disk}} + 2 \cdot \text{RTT}_{\text{Raft/Partner}}
 $$
 
-3. **Exact CRDTs, Audit & Sequences:** Numeric CRDTs (`bdr.crdt_*`) require `REPLICA IDENTITY FULL`, and `bdr.conflict_history` logs LWW outcomes (`column_modify_timestamp`). Global IDs use `bdr.global_sequences` (`snowflakeid`, `galloc`, or `timeshard`).
+3. **Exact CRDTs, Audit & Sequences:** Numeric CRDTs (`bdr.crdt_*`) require `REPLICA IDENTITY FULL`, and `bdr.conflict_history` logs LWW outcomes (`column_modify_timestamp`).
+  Global IDs use `bdr.global_sequences` (`snowflakeid`, `galloc`, or `timeshard`).
 
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover / RPO Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -81,7 +85,8 @@ $$
 
 ## 5. Architectural Exclusion (`APP-005`), Mode Comparison & Reference Baseline
 
-**Why EDB PGD Was Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), EDB Postgres Distributed requires a commercial EnterpriseDB subscription and gated package/container registries. Adding trial-gated proprietary binaries in `env/multi-db-docker-env/` breaks the open, MIT-reproducible `make bench-all` contract.
+**Why EDB PGD Was Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), EDB Postgres Distributed requires a commercial EnterpriseDB subscription and gated package/container registries.
+Adding trial-gated proprietary binaries in `env/multi-db-docker-env/` breaks the open, MIT-reproducible `make bench-all` contract.
 
 Instead, each PGD mode maps apples-to-apples onto live-benchmarked baselines in `results/*.csv` (no synthetic TPS or latency values are invented for EDB PGD):
 - **PGD Async + CRDT** shares the `wal_level = logical` local-commit physics of **`#2 pgedge` / `pgedge-delta-apply`** (`2,050.63 TPS`, `0` drift in `D_hot_conflict`, and `pgedge` `713.82 TPS` at `25 ms` WAN).

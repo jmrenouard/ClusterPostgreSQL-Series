@@ -20,7 +20,8 @@
 
 ## 1. Technology Description & What It Does
 
-**CockroachDB** is a Go SQL engine (`pgwire` `18.0.0`) over **Pebble** LSM and **Multi-Raft** `64 MiB` Ranges (`RF = 3`). `V2`/`T11–T18`/`V5` ran on `v26.4.3` (`V1 L1–L8` on `v24.3.0`), using `_sql_seed` (`generate_series` + `ANALYZE`) because `v26.4.3` rejects `pgbench` `COPY FREEZE`.
+**CockroachDB** is a Go SQL engine (`pgwire` `18.0.0`) over **Pebble** LSM and **Multi-Raft** `64 MiB` Ranges (`RF = 3`).
+`V2`/`T11–T18`/`V5` ran on `v26.4.3` (`V1 L1–L8` on `v24.3.0`), using `_sql_seed` (`generate_series` + `ANALYZE`) because `v26.4.3` rejects `pgbench` `COPY FREEZE`.
 
 Unlike `#5 YugabyteDB` (PG 15 C fork), CockroachDB defaults to **`SERIALIZABLE`** MVCC, lacks C extensions, and needs `40001` retries.
 
@@ -47,14 +48,16 @@ In `V5`, `:15480` (`haproxy_cockroach`) fronts `A`/`E*`/`G*`, `F*` pins `crdb_no
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Multi-Raft Ranges, Leaseholders & Parallel Commits:** Contiguous `64 MiB` ranges replicate with Raft (`RF = 3`) and HLC timestamps. Writes stage provisional MVCC intents in parallel with Raft quorum replication, saving one RTT compared to sequential 2PC.
+1. **Multi-Raft Ranges, Leaseholders & Parallel Commits:** Contiguous `64 MiB` ranges replicate with Raft (`RF = 3`) and HLC timestamps.
+  Writes stage provisional MVCC intents in parallel with Raft quorum replication, saving one RTT compared to sequential 2PC.
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T5-crdb-1range}} \approx L_{\text{disk-leaseholder}} + \text{RTT}_{\text{Raft-quorum}}, \qquad L_{\text{T5-crdb-2PC}} \approx L_{\text{disk}} + 2 \cdot \text{RTT}_{\text{Raft-quorum}} + T_{\text{intent-wait}}
 $$
 
-3. **`SERIALIZABLE` Retries vs. `READ COMMITTED` & `unique_rowid()`:** Optimistic `SERIALIZABLE` raises `40001` (`WriteTooOldError`) on conflicting updates (`167`/`240`/`148` retries in `A`/`B1`/`B2`. `1715` aborted tx in retry-less `E_sysbench_oltp_rw`). Default `SERIAL` maps to unordered `unique_rowid()` (`17.72 ms` `L1`, `L2` hidden `rowid`).
+3. **`SERIALIZABLE` Retries vs. `READ COMMITTED` & `unique_rowid()`:** Optimistic `SERIALIZABLE` raises `40001` (`WriteTooOldError`) on conflicting updates (`167`/`240`/`148` retries in `A`/`B1`/`B2`. `1715` aborted tx in retry-less `E_sysbench_oltp_rw`).
+  Default `SERIAL` maps to unordered `unique_rowid()` (`17.72 ms` `L1`, `L2` hidden `rowid`).
 
 | Mode / Feature | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -79,7 +82,8 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-`V1/V2` ran at `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20`: `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1,407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`). Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
+`V1/V2` ran at `pg_scale = 2` (`V5` `v26.4.3` `PG_SCALE=20`: `352.47` `A`, `104.67` `F_25ms`, `459.2` `G_c32`, `1,407.46` `H`, `cockroach-rc` `153.76` `E` `rt=0`).
+Only `Avg`, `Stddev` (`0` `sysbench`), and `p95` are measured (`p99` not recorded).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
