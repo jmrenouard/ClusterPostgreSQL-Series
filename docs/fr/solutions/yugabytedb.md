@@ -20,9 +20,12 @@
 
 ## 1. Description de la technologie et rôle
 
-**YugabyteDB** est une base SQL distribuée open source. Elle associe une **couche requête PostgreSQL 15 C forkée (`YSQL`)** à **DocDB**, un stockage C++ sur **RocksDB** avec consensus **Raft** par *tablet* (`RF = 3`). Chaque nœud exécute `yb-master` et `yb-tserver`, acceptant des lectures/écritures actif-actif routées vers le leader Raft de chaque tablet.
+**YugabyteDB** est une base SQL distribuée open source.
+Elle associe une **couche requête PostgreSQL 15 C forkée (`YSQL`)** à **DocDB**, un stockage C++ sur **RocksDB** avec consensus **Raft** par *tablet* (`RF = 3`).
+Chaque nœud exécute `yb-master` et `yb-tserver`, acceptant des lectures/écritures actif-actif routées vers le leader Raft de chaque tablet.
 
-À la différence de `#6 CockroachDB` (moteur Go *clean-room* sur `pgwire`), réutiliser le parseur, le planificateur et l'exécuteur PL/pgSQL C de PostgreSQL préserve triggers, `TEMP TABLE`, `pg_trgm`, `uuid-ossp` et `pgvector`. De plus, YSQL utilise par défaut **`READ COMMITTED` Wait-on-Conflict** pessimiste, évitant les rafales de reprises `40001` des moteurs `SERIALIZABLE` optimistes.
+À la différence de `#6 CockroachDB` (moteur Go *clean-room* sur `pgwire`), réutiliser le parseur, le planificateur et l'exécuteur PL/pgSQL C de PostgreSQL préserve triggers, `TEMP TABLE`, `pg_trgm`, `uuid-ossp` et `pgvector`.
+De plus, YSQL utilise par défaut **`READ COMMITTED` Wait-on-Conflict** pessimiste, évitant les rafales de reprises `40001` des moteurs `SERIALIZABLE` optimistes.
 
 ---
 
@@ -41,20 +44,24 @@ flowchart TB
     N1 <-->|"Raft par tablet RF=3 + HLC + 2PC"| N3
 ```
 
-Les tirs multi-écrivains (`B1`–`D`, `H`) ciblent `yb-node1` et `yb-node2` (`user=yugabyte`) pendant que `yb-node3` vote dans Raft. Ensuite `conv_chk` vérifie les 3 nœuds et `tc netem` retarde `yb_node2` et `yb_node3`.
+Les tirs multi-écrivains (`B1`–`D`, `H`) ciblent `yb-node1` et `yb-node2` (`user=yugabyte`) pendant que `yb-node3` vote dans Raft.
+Ensuite `conv_chk` vérifie les 3 nœuds et `tc netem` retarde `yb_node2` et `yb_node3`.
 
 ---
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Raft par tablet et ordonnancement HLC :** Les tables sont découpées en *tablets* répliqués par Raft (`RF = 3`). Les horloges logiques hybrides (HLC, `--max_clock_skew_usec` `500 ms` par défaut) ordonnent lectures et écritures sans verrou central, tandis que les mutations multi-tablets passent par un 2PC distribué dans `DocDB`.
+1. **Raft par tablet et ordonnancement HLC :** Les tables sont découpées en *tablets* répliqués par Raft (`RF = 3`).
+  Les horloges logiques hybrides (HLC, `--max_clock_skew_usec` `500 ms` par défaut) ordonnent lectures et écritures sans verrou central, tandis que les mutations multi-tablets passent par un 2PC distribué dans `DocDB`.
 2. **Modèle de latence de commit :**
 
 $$
 L_{\text{N5-yb-1tablet}} \approx L_{\text{disque-leader}} + \text{RTT}_{\text{quorum-Raft}}, \qquad L_{\text{N5-yb-2PC}} \approx L_{\text{disque}} + 2 \cdot \text{RTT}_{\text{quorum-Raft}} + \text{HLC}_{\text{attente}}
 $$
 
-3. **Isolation, colocalisation et séquences :** Le mode défaut `READ COMMITTED` applique **Wait-on-Conflict** (`0` reprise `40001` en `A`–`H`). Les modes `REPEATABLE READ` et `SERIALIZABLE` annulent les conflits en `40001` (`L3`). Le cache défaut `CACHE 100` préalloue 100 IDs par nœud (`T18` `next_id=101` sur `node2` vs `CACHE 1` à `1.89 ms`).
+3. **Isolation, colocalisation et séquences :** Le mode défaut `READ COMMITTED` applique **Wait-on-Conflict** (`0` reprise `40001` en `A`–`H`).
+  Les modes `REPEATABLE READ` et `SERIALIZABLE` annulent les conflits en `40001` (`L3`).
+  Le cache défaut `CACHE 100` préalloue 100 IDs par nœud (`T18` `next_id=101` sur `node2` vs `CACHE 1` à `1.89 ms`).
 
 | Mode / Fonction | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -80,7 +87,9 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-V1/V2 (`pg_scale = 2`, `retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) : `296.80` (`A`), `3117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`). `Avg`, `Stddev` (`0` sysbench) et `p95` seuls mesurés (`p99` non mesurée).
+V1/V2 (`pg_scale = 2`, `retries_40001 = 0`).
+V5 (`PG_SCALE=20`, Ch. 13) : `296.80` (`A`), `3117.98` (`H`), `566.21` (`G_c32`), `19.70` (`F_25ms`), `71.80` (`E`, `retries_40001=1`).
+`Avg`, `Stddev` (`0` sysbench) et `p95` seuls mesurés (`p99` non mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -153,7 +162,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau A (OSS Actif)** -- `yugabyte/yugabyte-db` totalise `6 191` commits/12m (`42 939` total, `1 243` contributeurs, `10 709` stars, `10 476` issues).
 - **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-12-24T19:35:51Z`, `6 191` commits/12m, dernière version `v2026.1.3.3`.
-- **Maintenabilité opérationnelle :** **Modéré** -- Vélocité élevée (Apache 2.0, SPDX `NOASSERTION`). Le plancher `2 GiB`/nœud et la sensibilité WAN restent exigeants.
+- **Maintenabilité opérationnelle :** **Modéré** -- Vélocité élevée (Apache 2.0, SPDX `NOASSERTION`).
+  Le plancher `2 GiB`/nœud et la sensibilité WAN restent exigeants.
 
 ---
 
