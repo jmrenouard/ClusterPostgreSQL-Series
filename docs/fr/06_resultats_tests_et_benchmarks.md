@@ -163,7 +163,8 @@ Elle compare YT à `pg18-birep`, `pgedge` (LWW), `yugabyte` et `cockroach` :
 
 ## 8. Synthèse V5 des benchmarks optimisés de production (`PG_SCALE=20`, `v2.8.0`, `405` lignes)
 
-Dans `env/multi-db-docker-env` **`v2.8.0`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) a réexécuté toutes les suites sous **réglages durables de production** (`fsync=on`, `PG_SCALE=20` = `2M` comptes, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/19/YT `io_method=worker`, Spock `delta_apply`, Citus `15.0` colocalisation 1-shard, Yugabyte `2026.1.3.3` `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v26.4.3` HAProxy `:15480` + `cockroach-rc` `root` `PGOPTIONS` (`READ COMMITTED`), YT `1.21.23` `YT_MAX_PREPARED=300` + affinité Leader + hook Lua `55409`), ajoutant **405 lignes** sur **23 topologies** dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log v2.6.1 archivé](../../results/logs/benchmark-optimized.log), [log v2.8.0 `pg19-birep`](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [log `yt-cluster`](../../results/logs_optimized/yt-cluster.log)). Le cahier complet figure au [**Chapitre 13 — Optimisation de Production et Benchmarks Réalistes**](13_optimisation_production_et_benchmarks_realistes.md).
+Dans `env/multi-db-docker-env` **`v2.8.0`**, [`scripts/bench_pg_optimized_runner.sh`](https://github.com/jmrenouard/multi-db-docker-env) a réexécuté toutes les suites sous **réglages durables de production** (`fsync=on`, `PG_SCALE=20` = `2M` comptes, `sysbench` `4x25k`, `pgbench -M prepared --max-tries=200`, `WARMUP_S=5`, `fillfactor=90`, `wal_compression=lz4`, PG 18/19/YT `io_method=worker`, Spock `delta_apply`, Citus `15.0` colocalisation 1-shard, Yugabyte `2026.1.3.3` `RC` + `CACHE 1000` + HAProxy `:15470`, CockroachDB `v26.4.3` HAProxy `:15480` + `cockroach-rc` `root` `PGOPTIONS` (`READ COMMITTED`), YT `1.21.23` `YT_MAX_PREPARED=300` + affinité Leader + hook Lua `55409`), ajoutant **405 lignes** sur **23 topologies** dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log v2.6.1 archivé](../../results/logs/benchmark-optimized.log), [log v2.8.0 `pg19-birep`](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [log `yt-cluster`](../../results/logs_optimized/yt-cluster.log)).
+Le cahier complet figure au [**Chapitre 13 — Optimisation de Production et Benchmarks Réalistes**](13_optimisation_production_et_benchmarks_realistes.md).
 
 ![Comparatif Log10 Baseline vs Optimisé](../../assets/charts/chart_12_baseline_vs_optimized_log.png)
 ![Panorama Log10 Optimisé sur 23 Topologies](../../assets/charts/chart_13_optimized_all_topologies_log.png)
@@ -181,15 +182,19 @@ Dans `env/multi-db-docker-env` **`v2.8.0`**, [`scripts/bench_pg_optimized_runner
 | **`yt-cluster`** / **`-async`** (`A` / `E4` / `H`) | `24.65` / `125262.95` / `58.16` | **`27.74`** / **`116207.43`** / **`58.17`** | **`1.13x`** (`yt` `A`), `0.14ms` moy. / `0.32ms` `p95` (`E4`) |
 
 ### Enseignements clés de la campagne `PG_SCALE=20`
-1. **Préparé + HOT + `lz4` dominent sur PG natif :** Sans re-parsing et avec HOT, PG 17–19 async/logique/mono + Spock atteint `1343.46–1912.36 TPS` (`A`). En `G_conc_c32`, le débit grimpe à `1680.20–3953.26 TPS` malgré `2M` de comptes (`10x`).
-2. **`delta_apply` préserve `0` dérive là où LWW échoue encore :** À `2293.45 TPS` sur `D_hot_conflict`, `pgedge` garde **`0` dérive** (`B2` et `D`). En face, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`) et `bucardo` (`-345485`) perdent des incréments.
-3. **HAProxy + RC propulsent le SQL distribué (`1,5x–5,5x`), hors scans `4x25k` :** CockroachDB `v26.4.3` + `cockroach-rc` suppriment les aborts `40001` (`rt=0`) sous `sysbench`. Des tables `sysbench` `2.5x` plus grandes (`100k` lignes) bornent les scans sur `citus` (`69.67 TPS`) et `yugabyte` (`71.80 TPS`).
+1. **Préparé + HOT + `lz4` dominent sur PG natif :** Sans re-parsing et avec HOT, PG 17–19 async/logique/mono + Spock atteint `1343.46–1912.36 TPS` (`A`).
+  En `G_conc_c32`, le débit grimpe à `1680.20–3953.26 TPS` malgré `2M` de comptes (`10x`).
+2. **`delta_apply` préserve `0` dérive là où LWW échoue encore :** À `2293.45 TPS` sur `D_hot_conflict`, `pgedge` garde **`0` dérive** (`B2` et `D`).
+  En face, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`) et `bucardo` (`-345485`) perdent des incréments.
+3. **HAProxy + RC propulsent le SQL distribué (`1,5x–5,5x`), hors scans `4x25k` :** CockroachDB `v26.4.3` + `cockroach-rc` suppriment les aborts `40001` (`rt=0`) sous `sysbench`.
+  Des tables `sysbench` `2.5x` plus grandes (`100k` lignes) bornent les scans sur `citus` (`69.67 TPS`) et `yugabyte` (`71.80 TPS`).
 4. **Traçabilité duale complète (`802` mesures brutes) :** Comparez Baseline (`397` / `388` dédupliquées sur `22` topologies) et Optimisé (`405` lignes sur `23` topologies) dans [**`dashboard/index.html`**](../../dashboard/index.html) et retrouvez les recettes au [**Chapitre 13**](13_optimisation_production_et_benchmarks_realistes.md) et au [**Chapitre 09**](09_methodologie_benchmarks_et_graphiques.md).
 
 ---
 
 ## 9. Extension V6 : Benchmarks PostgreSQL 19.0 ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md))
 
-[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` lignes) et [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` lignes, [Fiche #19](solutions/pg19_native_clustering.md)) ajoutent les mesures natives PostgreSQL 19.0 sur 5 modes (`87` baseline + `87` optimisées). On relève `pg19-standalone` (`807.12 A` / `49675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95197` dérive `D`, `3345.89` `c32`) et `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, `REPACK (CONCURRENTLY)`).
+[`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv) (`87` lignes) et [`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv) (`5` lignes, [Fiche #19](solutions/pg19_native_clustering.md)) ajoutent les mesures natives PostgreSQL 19.0 sur 5 modes (`87` baseline + `87` optimisées).
+On relève `pg19-standalone` (`807.12 A` / `49675.45 C`), `pg19-logical` (`776.64 A`, `FOR ALL SEQUENCES` / `REFRESH SEQUENCES`), `pg19-birep` (`752.48 A`, `-95197` dérive `D`, `3345.89` `c32`) et `pg19-sync-streaming` (`522.88 A`, `WAIT_FOR_LSN`, `REPACK (CONCURRENTLY)`).
 
 ![PostgreSQL 19.0 vs 18.6 vs 17 Log10](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
