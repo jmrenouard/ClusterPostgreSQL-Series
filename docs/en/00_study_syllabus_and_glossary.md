@@ -11,7 +11,8 @@
 
 ### 1. Target Audience and Prerequisites
 
-This syllabus guides database architects, PostgreSQL DBAs, SREs, and platform engineers evaluating active-active topologies. It links single-writer internals to Docker failure probes and production tuning.
+This syllabus guides database architects, PostgreSQL DBAs, SREs, and platform engineers evaluating active-active topologies.
+It links single-writer internals to Docker failure probes and production tuning.
 
 Prerequisites: PostgreSQL SQL/ACID/`pg_stat_*` fluency, Linux/Docker Compose skills, `RTT` basics, and a `16 GiB` Linux/WSL2 Docker host.
 
@@ -74,8 +75,10 @@ Learners validate six skills upon finishing all modules:
 - **`HLC` (Hybrid Logical Clock):** Clock pairing bounded `NTP` time (`max_clock_skew`) with logical counters (`#5`, `#6`).
 - **`Vector Clock`:** Per-node logical counter vector tracking causal order without physical clocks.
 - **`Linearizability`:** Guarantee where every read observes the latest completed write in real time.
-- **`Serializability` (`SQLSTATE 40001`):** Highest SQL isolation matching a serial order. CockroachDB enforces it by default.
-- **`Snapshot Isolation` (`SI`):** `MVCC` isolation reading a consistent snapshot. Blocks dirty/non-repeatable reads, not write skew.
+- **`Serializability` (`SQLSTATE 40001`):** Highest SQL isolation matching a serial order.
+  CockroachDB enforces it by default.
+- **`Snapshot Isolation` (`SI`):** `MVCC` isolation reading a consistent snapshot.
+  Blocks dirty/non-repeatable reads, not write skew.
 - **`Read Committed` (`RC`):** Default PostgreSQL isolation reading rows committed before each statement starts.
 - **`Quorum` (`RF=3`):** Replica majority ($\lfloor N/2 \rfloor + 1$, `2` of `3` nodes) required by Raft/Paxos before commit.
 - **`RPO` (Recovery Point Objective):** Max data loss window on failure (`0` under sync quorum, `> 0` under async lag).
@@ -93,7 +96,8 @@ $$
 
 ### B. Conflict Mechanics, Extensions, and Convergence
 
-- **`LWW` (Last-Write-Wins):** Async rule keeping the latest `commit_timestamp`. Vulnerable to clock skew and lost updates.
+- **`LWW` (Last-Write-Wins):** Async rule keeping the latest `commit_timestamp`.
+  Vulnerable to clock skew and lost updates.
 - **`CRDT` & `Delta-Apply` (`delta_apply`):** Conflict-Free Replicated Data Type shipping deltas ($\Delta = v_{\text{new}} - v_{\text{old}}$) so counters converge (`spock.delta_apply`).
 - **`Lost Update`:** Anomaly where concurrent `balance = balance + delta` writes overwrite each other under `LWW`.
 - **`Tombstone`:** Retained deletion marker stopping a late `UPDATE` from resurrecting or diverging on a deleted row.
@@ -122,7 +126,8 @@ $$
 - **`Physical Streaming Replication`:** Byte-for-byte 8 KiB WAL shipping (`walreceiver`) keeping hot standbys read-only (`25006`).
 - **`SyncRep` (Synchronous Replication):** Mode (`synchronous_standby_names`, `synchronous_commit`) waiting for standby WAL flush or apply (`wait_event=SyncRep`).
 - **`Replication Slot`:** Persistent primary cursor retaining WAL for a replica (cap via `max_slot_wal_keep_size`).
-- **`Logical Replication` (`pgoutput`, `origin=none`, `substream=p`):** Row-level WAL decoding. `origin=none` stops loops and `substream=p` parallelizes large transactions.
+- **`Logical Replication` (`pgoutput`, `origin=none`, `substream=p`):** Row-level WAL decoding.
+  `origin=none` stops loops and `substream=p` parallelizes large transactions.
 - **`uuidv7()`:** Native RFC 9562 time-ordered UUID generator (PG 18+) avoiding `23505` PK clashes and B-tree scatter.
 - **`FOR ALL SEQUENCES` / `REFRESH SEQUENCES` (PG 19):** PG 19 logical DDL syncing sequences natively (raises `42601` on PG 18).
 - **`REPACK (CONCURRENTLY)` (PG 19):** PG 19 built-in online table/index compaction replacing external `pg_repack`.
