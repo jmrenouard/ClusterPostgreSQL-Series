@@ -31,13 +31,20 @@
 
 ### Architecture & Internals
 
-YugabyteDB pairs a **forked PostgreSQL C query layer (`YSQL`)** with a C++ distributed transactional storage engine (**`DocDB`**) modeled on Google Spanner. Tables shard automatically by hash or range into **tablets**. Each tablet forms a **Raft consensus group** (typical Replication Factor `RF = 3`) backed by **RocksDB** LSM-trees. Every node accepts reads and writes simultaneously (active-active entry), routing operations transparently to the owning tablet Raft leader.
+YugabyteDB pairs a **forked PostgreSQL C query layer (`YSQL`)** with a C++ distributed transactional storage engine (**`DocDB`**) modeled on Google Spanner.
+Tables shard automatically by hash or range into **tablets**.
+Each tablet forms a **Raft consensus group** (typical Replication Factor `RF = 3`) backed by **RocksDB** LSM-trees.
+Every node accepts reads and writes simultaneously (active-active entry), routing operations transparently to the owning tablet Raft leader.
 
 ### Concurrency, HLC, DDL & Limits
 
-- **Hybrid Logical Clocks (HLC) & Isolation:** HLC combines physical time (bounded by `--max_clock_skew_usec`, default `500 ms`) with logical counters to order transactions cluster-wide. Under `READ COMMITTED`, YugabyteDB uses **Wait-on-Conflict (Pessimistic)** locking. Under `REPEATABLE READ` and `SERIALIZABLE`, conflicting transactions abort with **`SQLSTATE 40001`** and require client retries.
-- **PG Compatibility:** YSQL reuses PostgreSQL's C parser, planner, and PL/pgSQL executor, so triggers, views, `pg_trgm`, `uuid-ossp`, and `pgvector` work cleanly. Only storage-coupled internals (`VACUUM`, `CTID`, heap extensions) differ.
-- **Quorum Limits (`PC/EC`):** Survives 1-of-3 node loss with `RPO = 0`. Losing 2-of-3 nodes halts tablet writes and linearizable reads immediately.
+- **Hybrid Logical Clocks (HLC) & Isolation:** HLC combines physical time (bounded by `--max_clock_skew_usec`, default `500 ms`) with logical counters to order transactions cluster-wide.
+  Under `READ COMMITTED`, YugabyteDB uses **Wait-on-Conflict (Pessimistic)** locking.
+  Under `REPEATABLE READ` and `SERIALIZABLE`, conflicting transactions abort with **`SQLSTATE 40001`** and require client retries.
+- **PG Compatibility:** YSQL reuses PostgreSQL's C parser, planner, and PL/pgSQL executor, so triggers, views, `pg_trgm`, `uuid-ossp`, and `pgvector` work cleanly.
+  Only storage-coupled internals (`VACUUM`, `CTID`, heap extensions) differ.
+- **Quorum Limits (`PC/EC`):** Survives 1-of-3 node loss with `RPO = 0`.
+  Losing 2-of-3 nodes halts tablet writes and linearizable reads immediately.
 
 ---
 
@@ -49,13 +56,17 @@ YugabyteDB pairs a **forked PostgreSQL C query layer (`YSQL`)** with a C++ distr
 
 ### Architecture & Internals
 
-CockroachDB implements a **clean-room Go SQL engine** speaking PostgreSQL wire protocol (`pgwire`). It stores ranges per 64 MiB **Range** over **Pebble** (Go LSM) and **Multi-Raft**. Each range elects a **Leaseholder** that coordinates strongly consistent reads locally without Raft disk rounds while writes replicate synchronously across the range's Raft quorum.
+CockroachDB implements a **clean-room Go SQL engine** speaking PostgreSQL wire protocol (`pgwire`).
+It stores ranges per 64 MiB **Range** over **Pebble** (Go LSM) and **Multi-Raft**.
+Each range elects a **Leaseholder** that coordinates strongly consistent reads locally without Raft disk rounds while writes replicate synchronously across the range's Raft quorum.
 
 ### Concurrency, Multi-Region & Limits
 
-- **Strict `SERIALIZABLE` & `40001` Retries:** CockroachDB defaults globally to **`SERIALIZABLE`** isolation. Concurrent updates to the same row or overlapping predicate ranges raise **`SQLSTATE 40001`** (`RETRY_WRITE_TOO_OLD`), making client-side retry loops mandatory.
+- **Strict `SERIALIZABLE` & `40001` Retries:** CockroachDB defaults globally to **`SERIALIZABLE`** isolation.
+  Concurrent updates to the same row or overlapping predicate ranges raise **`SQLSTATE 40001`** (`RETRY_WRITE_TOO_OLD`), making client-side retry loops mandatory.
 - **Geo-Distributed Primitives:** Native SQL syntax (`ALTER DATABASE ... SURVIVE REGION FAILURE`, `REGIONAL BY ROW`, `GLOBAL` tables) places leaseholders close to users or replicates read-mostly lookup tables broadly.
-- **PG Ecosystem Divergence:** Not a PG kernel fork, so it lacks C extensions (`PostGIS` is partial, no `pg_stat_statements` parity) and has PL/pgSQL gaps. `SERIAL` defaults to `unique_rowid()` (unordered 64-bit IDs) to avoid range hotspots.
+- **PG Ecosystem Divergence:** Not a PG kernel fork, so it lacks C extensions (`PostGIS` is partial, no `pg_stat_statements` parity) and has PL/pgSQL gaps.
+  `SERIAL` defaults to `unique_rowid()` (unordered 64-bit IDs) to avoid range hotspots.
 
 ---
 
@@ -67,12 +78,16 @@ CockroachDB implements a **clean-room Go SQL engine** speaking PostgreSQL wire p
 
 ### Architecture & Internals
 
-Citus (`15.0.0-pg19`) is a pure PostgreSQL extension transforming PostgreSQL 17–19 instances into a **Coordinator + Worker** horizontally sharded cluster (`citus_add_node`). Tables are classified as **Hash-Distributed** (partitioned across worker shards by a distribution column such as `account_id`), **Reference Tables** (replicated across all workers with 2PC), or Coordinator-local tables. **Citus MX** propagates shard metadata to workers so applications can issue queries against any node.
+Citus (`15.0.0-pg19`) is a pure PostgreSQL extension transforming PostgreSQL 17–19 instances into a **Coordinator + Worker** horizontally sharded cluster (`citus_add_node`).
+Tables are classified as **Hash-Distributed** (partitioned across worker shards by a distribution column such as `account_id`), **Reference Tables** (replicated across all workers with 2PC), or Coordinator-local tables.
+**Citus MX** propagates shard metadata to workers so applications can issue queries against any node.
 
 ### Concurrency, `0A000` Constraint & Limits
 
-- **Distributed 2PC:** Single-shard DML executes directly on one worker with native PG latency. Multi-shard updates and Reference Table writes enforce atomicity with **Two-Phase Commit (`PREPARE TRANSACTION` / `COMMIT PREPARED`)**, requiring `max_prepared_transactions > 0`.
-- **Hard Schema Limit (`SQLSTATE 0A000`):** Every `PRIMARY KEY` or `UNIQUE` constraint on a distributed table **must include the distribution column**, or creation fails with `SQLSTATE 0A000`. Cross-shard foreign keys are restricted to colocated tables or reference tables.
+- **Distributed 2PC:** Single-shard DML executes directly on one worker with native PG latency.
+  Multi-shard updates and Reference Table writes enforce atomicity with **Two-Phase Commit (`PREPARE TRANSACTION` / `COMMIT PREPARED`)**, requiring `max_prepared_transactions > 0`.
+- **Hard Schema Limit (`SQLSTATE 0A000`):** Every `PRIMARY KEY` or `UNIQUE` constraint on a distributed table **must include the distribution column**, or creation fails with `SQLSTATE 0A000`.
+  Cross-shard foreign keys are restricted to colocated tables or reference tables.
 - **Availability:** Without streaming HA replicas behind every worker, losing a single worker renders its shards unavailable even though healthy workers and reference reads keep running.
 
 ---
@@ -85,12 +100,15 @@ Citus (`15.0.0-pg19`) is a pure PostgreSQL extension transforming PostgreSQL 17�
 
 ### Architecture & Internals
 
-Derived from NTT's **Postgres-XC**, this lineage splits PostgreSQL into stateless **Coordinators** and sharded **Datanodes**. A central **Global Transaction Manager (GTM)** issues cluster `GXID` identifiers and MVCC snapshots for distributed 2PC.
+Derived from NTT's **Postgres-XC**, this lineage splits PostgreSQL into stateless **Coordinators** and sharded **Datanodes**.
+A central **Global Transaction Manager (GTM)** issues cluster `GXID` identifiers and MVCC snapshots for distributed 2PC.
 
 ### Status & Structural Bottlenecks
 
-- **Maintenance Status:** **Postgres-XC** is retired, and **Postgres-XL** stayed dormant since ~2018 (frozen on PG 10). **OpenTenBase** (Tencent's fork of TBase) remains the sole active open-source descendant.
-- **GTM Bottleneck:** Every distributed query and transaction contacts the **GTM** (partially buffered through GTM-Proxy). Across WAN links, GTM network trips amplify latency sharply, making this family better suited to intra-DC OLAP/HTAP MPP than geo-distributed active-active OLTP.
+- **Maintenance Status:** **Postgres-XC** is retired, and **Postgres-XL** stayed dormant since ~2018 (frozen on PG 10).
+  **OpenTenBase** (Tencent's fork of TBase) remains the sole active open-source descendant.
+- **GTM Bottleneck:** Every distributed query and transaction contacts the **GTM** (partially buffered through GTM-Proxy).
+  Across WAN links, GTM network trips amplify latency sharply, making this family better suited to intra-DC OLAP/HTAP MPP than geo-distributed active-active OLTP.
 
 ---
 
@@ -102,13 +120,15 @@ Derived from NTT's **Postgres-XC**, this lineage splits PostgreSQL into stateles
 
 ### Architecture & Internals
 
-**Bucardo 5** is an external Perl daemon (`bucardo`) using **PL/Perl** triggers and shadow delta tables (`bucardo_delta`, `bucardo_track`) installed inside each participating PostgreSQL database. Multi-master `sync` tasks group databases as bidirectional sources (`dbgroup` with `db1:source, db2:source`) and wake on PostgreSQL `LISTEN/NOTIFY` or polling intervals.
+**Bucardo 5** is an external Perl daemon (`bucardo`) using **PL/Perl** triggers and shadow delta tables (`bucardo_delta`, `bucardo_track`) installed inside each participating PostgreSQL database.
+Multi-master `sync` tasks group databases as bidirectional sources (`dbgroup` with `db1:source, db2:source`) and wake on PostgreSQL `LISTEN/NOTIFY` or polling intervals.
 
 ### Conflicts, PK Constraint & Limits
 
 - **Strict Primary Key Requirement:** Tables without a `PRIMARY KEY` or unique index cannot enter a multi-master sync (raw `pgbench_history` fails setup immediately).
 - **Conflict Resolution:** Configurable strategies (`bucardo_latest`, `bucardo_source`, `bucardo_target`, custom Perl hooks) inspect delta timestamps asynchronously.
-- **Limits:** High write amplification (every row mutation triggers delta inserts and index writes), no DDL auto-replication, single Perl daemon SPOF, and noticeable batch sync lag. Bucardo 5.6.0 runs on PG 17 and PG 18, but breaks on PG 19 (`escape_string_warning` GUC change).
+- **Limits:** High write amplification (every row mutation triggers delta inserts and index writes), no DDL auto-replication, single Perl daemon SPOF, and noticeable batch sync lag.
+  Bucardo 5.6.0 runs on PG 17 and PG 18, but breaks on PG 19 (`escape_string_warning` GUC change).
 
 ---
 
@@ -120,7 +140,8 @@ Derived from NTT's **Postgres-XC**, this lineage splits PostgreSQL into stateles
 
 ### Architecture & Internals
 
-Written in Java, **SymmetricDS** captures row changes with triggers into staging tables (`sym_data`). It packs rows into `sym_outgoing_batch` payloads and pushes batches over HTTP/HTTPS across hub-and-spoke or mesh links.
+Written in Java, **SymmetricDS** captures row changes with triggers into staging tables (`sym_data`).
+It packs rows into `sym_outgoing_batch` payloads and pushes batches over HTTP/HTTPS across hub-and-spoke or mesh links.
 
 ### Conflicts & Limits
 
