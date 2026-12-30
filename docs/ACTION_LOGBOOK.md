@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1113` (`docs/issue-1113-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (09_benchmarks_methodology_and_charts). |
+| **ACT-305** | `2026-12-30` | `#1115` (`docs/issue-1115-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (14_transparent_data_encryption_tde). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
