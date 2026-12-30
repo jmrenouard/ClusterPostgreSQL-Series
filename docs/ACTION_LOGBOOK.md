@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-307** | `2026-12-30` | `#1213` (`docs/issue-1213-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (aws_aurora_limitless, bucardo, pgedge_spock). |
+| **ACT-307** | `2026-12-30` | `#1215` (`docs/issue-1215-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (edb_pgd, cockroachdb, pg17_bidirectional_logical). |
 
 ## 2. Completed Actions (`COMPLETED`)
 

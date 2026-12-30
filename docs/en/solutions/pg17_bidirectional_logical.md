@@ -20,9 +20,12 @@
 
 ## 1. Technology Description & What It Does
 
-**PostgreSQL Native Bidirectional Logical Replication** (`pg-birep`) links writable PostgreSQL 16/17/18 primaries in an active-active mesh. It uses core `pgoutput` publications and subscriptions with `WITH (origin = none)`.
+**PostgreSQL Native Bidirectional Logical Replication** (`pg-birep`) links writable PostgreSQL 16/17/18 primaries in an active-active mesh.
+It uses core `pgoutput` publications and subscriptions with `WITH (origin = none)`.
 
-Introduced in PostgreSQL 16, `origin = none` filters out changes that carry a remote `pg_replication_origin`, breaking infinite `Node 1 -> Node 2 -> Node 1` replication loops without third-party extensions. Behind **HAProxy TCP round-robin**, both nodes accept local writes at disk speed. Because core PostgreSQL offers **zero auto-conflict resolution**, `pg-birep` fits **strictly disjoint keyspaces** only.
+Introduced in PostgreSQL 16, `origin = none` filters out changes that carry a remote `pg_replication_origin`, breaking infinite `Node 1 -> Node 2 -> Node 1` replication loops without third-party extensions.
+Behind **HAProxy TCP round-robin**, both nodes accept local writes at disk speed.
+Because core PostgreSQL offers **zero auto-conflict resolution**, `pg-birep` fits **strictly disjoint keyspaces** only.
 
 ---
 
@@ -43,14 +46,16 @@ flowchart TB
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Loop Prevention (`origin = none`):** Local commits keep `origin = NULL` and replicate to peers. Apply workers tag incoming rows with `pg_replication_origin`, so `origin = none` skips them outbound.
+1. **Loop Prevention (`origin = none`):** Local commits keep `origin = NULL` and replicate to peers.
+  Apply workers tag incoming rows with `pg_replication_origin`, so `origin = none` skips them outbound.
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T4-birep}} \approx L_{\text{disk}} \quad (\text{local WAL fsync; peer apply is asynchronous})
 $$
 
-3. **No Conflict Resolution (`23505` / `55000` Halt):** `track_commit_timestamp = on` records timestamps for diagnostics, but PK/`UNIQUE` collisions halt apply (`apply_error_count`). Recover with row cleanup or `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`.
+3. **No Conflict Resolution (`23505` / `55000` Halt):** `track_commit_timestamp = on` records timestamps for diagnostics, but PK/`UNIQUE` collisions halt apply (`apply_error_count`).
+  Recover with row cleanup or `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`.
 
 | Mode / Option | Scope | Mechanics & Sequence Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -77,7 +82,8 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` exist (p99 latency is unmeasured).
+Ran at `pg_scale = 2` (`retries_40001 = 0`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` exist (p99 latency is unmeasured).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
