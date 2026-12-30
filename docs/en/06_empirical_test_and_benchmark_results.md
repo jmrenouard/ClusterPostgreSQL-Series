@@ -8,15 +8,20 @@
 
 ## 1. Executed Test Configuration & Dataset Parity
 
-All benchmarks ran sequentially on a 20-vCPU, 16.4 GiB WSL2 Docker host. An isolated `bench_client` container (`multi-db-pgbench-sysbench:latest`) attached directly to each cluster bridge network. Every topology ran at **`PG_SCALE = 2`** (`200,000` `pgbench_accounts`, `20` `pgbench_tellers`, `2` `pgbench_branches`) after warm-up. Each used a standard surrogate PK on `pgbench_history` (stepped `BIGINT` on `pg-birep`/`bucardo`, `snowflake.nextval()` on `pgedge`, composite `PRIMARY KEY(aid, hid)` on `citus`, `unique_rowid()` on `cockroach`, `BIGSERIAL` elsewhere).
+All benchmarks ran sequentially on a 20-vCPU, 16.4 GiB WSL2 Docker host.
+An isolated `bench_client` container (`multi-db-pgbench-sysbench:latest`) attached directly to each cluster bridge network.
+Every topology ran at **`PG_SCALE = 2`** (`200,000` `pgbench_accounts`, `20` `pgbench_tellers`, `2` `pgbench_branches`) after warm-up.
+Each used a standard surrogate PK on `pgbench_history` (stepped `BIGINT` on `pg-birep`/`bucardo`, `snowflake.nextval()` on `pgedge`, composite `PRIMARY KEY(aid, hid)` on `citus`, `unique_rowid()` on `cockroach`, `BIGSERIAL` elsewhere).
 
-*Methodological note:* Chapter 05 defines `PG_BENCH_SCALE=10` as an initial target. Instead, the live matrix used `PG_SCALE=2` so all eight topologies (including CockroachDB and Bucardo) initialized cleanly without host RAM throttling.
+*Methodological note:* Chapter 05 defines `PG_BENCH_SCALE=10` as an initial target.
+Instead, the live matrix used `PG_SCALE=2` so all eight topologies (including CockroachDB and Bucardo) initialized cleanly without host RAM throttling.
 
 ---
 
 ## 2. Core Throughput & Latency Results (Suites A, B1, B2, C)
 
-The table below lists verbatim metrics from `results/benchmark_summary.csv`. It covers `pgbench` Single-Node RW (`Suite A`, `8` clients, `20 s`), Disjoint RW (`Suite B1`, `2x4`), Overlap RW (`Suite B2`, `2x4`), and Select-Only (`Suite C`, `16` clients, `20 s`).
+The table below lists verbatim metrics from `results/benchmark_summary.csv`.
+It covers `pgbench` Single-Node RW (`Suite A`, `8` clients, `20 s`), Disjoint RW (`Suite B1`, `2x4`), Overlap RW (`Suite B2`, `2x4`), and Select-Only (`Suite C`, `16` clients, `20 s`).
 
 | Topology | Suite A TPS (`avg ms`) | Suite B1 Disjoint TPS (`avg ms`) | Suite B2 Overlap TPS (`avg ms`) | B2 Retries (`40001`) | B2 Balance Drift | Suite C RO TPS (`avg ms`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -35,10 +40,16 @@ The table below lists verbatim metrics from `results/benchmark_summary.csv`. It 
 
 ### Key Insights from Suites A–C
 
-1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`). It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
-2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`907.42 TPS`), and `bucardo` (`816.62 TPS`) achieved **zero balance drift** (`0`). Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,004.79` / `1,017.54` / `991.07 TPS`) because async writers skipped locks. That corrupted balances by `+44,992`, `-41,154`, and `-308,387` units! Notably, `pg-birep` did not even converge (`node1: 678,983` vs `node2: 593,871` vs expected `633,991`).
-3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–40,866 TPS` at `<= 0.44 ms` average latency (`16` clients). Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`15,924.95 TPS`), YugabyteDB (`11,582.07 TPS`), and CockroachDB (`9,187.31 TPS`).
-4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`1.2x`** on Suite A (`172.04` vs `145.25 TPS`). CockroachDB logged `167` (`A`), `240` (`B1`), and `148` (`B2`) serialization retries (`p95 = 203.45 ms` in Suite A).
+1. **Synchronous WAL Penalty (`#15`):** Enabling `synchronous_commit=on` against one local standby cuts `pg17-standalone` RW throughput by **`38.8%`** (`788.23 -> 482.52 TPS`).
+  It also raises `p95` latency (`24.45 -> 42.65 ms`), showing the `fsync` + network floor.
+2. **Disjoint Partitioning vs Overlap (`B1` vs `B2`):** Under strict disjoint key ranges (`B1`), `pg-birep` (`903.34 TPS`), `pgedge` (`907.42 TPS`), and `bucardo` (`816.62 TPS`) achieved **zero balance drift** (`0`).
+  Once multi-node runs touched overlapping accounts (`B2`), raw TPS rose (`1,004.79` / `1,017.54` / `991.07 TPS`) because async writers skipped locks.
+  That corrupted balances by `+44,992`, `-41,154`, and `-308,387` units!
+  Notably, `pg-birep` did not even converge (`node1: 678,983` vs `node2: 593,871` vs expected `633,991`).
+3. **Read-Only Scaling (`Suite C`):** Native PostgreSQL heap engines sustained `34,745–40,866 TPS` at `<= 0.44 ms` average latency (`16` clients).
+  Coordinator/LSM engines traded raw point-lookup speed for distributed routing: Citus (`15,924.95 TPS`), YugabyteDB (`11,582.07 TPS`), and CockroachDB (`9,187.31 TPS`).
+4. **Wait-on-Conflict vs Optimistic `SERIALIZABLE`:** YugabyteDB (`READ COMMITTED`) ran Suites A–C with **`0` `40001` retries**, beating CockroachDB (`SERIALIZABLE`) by **`1.2x`** on Suite A (`172.04` vs `145.25 TPS`).
+  CockroachDB logged `167` (`A`), `240` (`B1`), and `148` (`B2`) serialization retries (`p95 = 203.45 ms` in Suite A).
 
 ---
 
@@ -61,8 +72,11 @@ Suite D (`15 s`, `8` total clients targeting `50` hot accounts `aid = 1..50` wit
 | **`cockroach`** | `371.27` | `21.50` (`44.71`) | `279,485` | `279,485` | `0` | `PASS_CONVERGED` |
 
 This experiment yields a definitive architectural result:
-- **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits. `bucardo` lost **`49.0%`** (`-366,798`) of committed money! `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
-- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**. That delivers `2.8x` YugabyteDB throughput and `5.5x` CockroachDB while remaining `PA/EL`.
+- **Silent Corruption Under Async LWW:** `pgedge` LWW looked fast among async LWW peers (`1,989.65 TPS`), yet silently discarded **`16.4%`** (`-247,809`) of committed credits.
+  `bucardo` lost **`49.0%`** (`-366,798`) of committed money!
+  `pg-birep` diverged even between its two nodes (`-107,336` on `node1`, `-107,355` on `node2`).
+- **CRDT Delta-Apply Proof:** Enabling `ALTER TABLE pgbench_accounts ALTER COLUMN abalance SET (log_old_value=true, delta_apply_function=spock.delta_apply)` preserved **`2,050.63 TPS`** on 3 writers with **`0` balance drift**.
+  That delivers `2.8x` YugabyteDB throughput and `5.5x` CockroachDB while remaining `PA/EL`.
 
 ---
 
@@ -85,8 +99,11 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 
 ### Two Critical Production Realities Exposed by Suites E & F
 
-1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2. By contrast, stock `sysbench` lacks `40001` retries and suffered **`1,715` errors alongside `2,067` commits (`45.3%` exposure)** at `204.11 ms` `p95`. Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`1` ignored error** (`115.72 TPS`, `2,325` commits).
-2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines. Measured drops match Chapter 02's latency equation:
+1. **Client Drivers Without Retry Loops Collapse Under `SERIALIZABLE` (`Suite E`):** `pgbench --max-tries=100` masked CockroachDB `40001` aborts in Suites A–B2.
+  By contrast, stock `sysbench` lacks `40001` retries and suffered **`1,715` errors alongside `2,067` commits (`45.3%` exposure)** at `204.11 ms` `p95`.
+  Meanwhile, YugabyteDB's `READ COMMITTED` Wait-on-Conflict sustained **`1` ignored error** (`115.72 TPS`, `2,325` commits).
+2. **PACELC `EC` Tax Over WAN (`Suite F`):** Adding `25 ms` one-way delay (`~50 ms` RTT) onto peer nodes crushed synchronous consensus engines.
+  Measured drops match Chapter 02's latency equation:
    - `pg17-sync-streaming` collapsed by `-87.6%` (`60.05 TPS`, `avg = 132.38 ms`).
    - `citus` collapsed by `-93.6%` (`18.84 TPS`, `avg = 420.52 ms`) as multi-shard TPC-B statements paid cross-worker RTTs and 2PC overhead.
    - `yugabyte` (`6.85 TPS`, `avg = 1,131.76 ms`, `p95 = 2,984.07 ms`) and `cockroach` (`21.24 TPS`, `avg = 372.83 ms`, `25` retries) dropped `-96.0%` and `-85.4%` because each TPC-B transaction touched multiple non-colocated tablets/ranges (`accounts`, `tellers`, `branches`, `history`), paying repeated `2 * RTT` distributed commit trips.
@@ -96,11 +113,14 @@ To avoid single-benchmark bias (`pgbench`) and sub-millisecond Docker loopback i
 
 ## 5. Extended V2 Sweeps (`E2–E4`, `H`, WAN `10/25/50 ms`, `c=1..32`) & Log10 Charts
 
-Expanded 10-topology sweeps (`187` rows total) confirm those trends. See [Chapter 09](09_benchmarks_methodology_and_charts.md) for methodology, [Chapter 10](10_streaming_vs_logical_vs_multimaster.md) for tiers, and [**`dashboard/index.html`**](../../dashboard/index.html) to explore:
+Expanded 10-topology sweeps (`187` rows total) confirm those trends.
+See [Chapter 09](09_benchmarks_methodology_and_charts.md) for methodology, [Chapter 10](10_streaming_vs_logical_vs_multimaster.md) for tiers, and [**`dashboard/index.html`**](../../dashboard/index.html) to explore:
 
-- **`sysbench` `E2–E4` & `H`:** Native PG reached `1,235–1,723` (`E2`), `927–2,167` (`E3`, `pg17-sync` `926.85`), and `91.7k–120.5k TPS` (`E4`) vs distributed `66–650` (`E2`), `344–612` (`E3`), `9.7k–15.5k` (`E4`). Append-only `H` hit `3,345` (`standalone`), `3,098` (`yugabyte`), and `2,257` (`pg-birep`).
+- **`sysbench` `E2–E4` & `H`:** Native PG reached `1,235–1,723` (`E2`), `927–2,167` (`E3`, `pg17-sync` `926.85`), and `91.7k–120.5k TPS` (`E4`) vs distributed `66–650` (`E2`), `344–612` (`E3`), `9.7k–15.5k` (`E4`).
+  Append-only `H` hit `3,345` (`standalone`), `3,098` (`yugabyte`), and `2,257` (`pg-birep`).
 - **WAN (`10 -> 25 -> 50 ms`):** Async stayed flat (`pg17-async` `541->568->463`, `pgedge` `766->714->642`, `bucardo` `657->515->684`) while `PC/EC` fell steeply (`pg17-sync` `122.2->60.1->17.7`, `citus` `43.9->18.8->10.3`, `cockroach` `40.8->21.2->7.4`, `yugabyte` `16.1->6.9->3.4 TPS`, `p95=4,963 ms`).
-- **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`). `cockroach` peaked at `c=16` (`165.0`) then fell to `127.7` (`300` retries, `p95=1,203 ms`) at `c=32`.
+- **Concurrency (`c=1..32`):** `standalone` scaled `408->783`, while `pg17-sync` peaked at `c=8` (`410.5`, `295.5` at `c=32`).
+  `cockroach` peaked at `c=16` (`165.0`) then fell to `127.7` (`300` retries, `p95=1,203 ms`) at `c=32`.
 
 ![Log10 Throughput All Suites](../../assets/charts/chart_01_tps_log_all_suites.png)
 ![Log10 Latency All Suites](../../assets/charts/chart_02_latency_log_all_suites.png)
