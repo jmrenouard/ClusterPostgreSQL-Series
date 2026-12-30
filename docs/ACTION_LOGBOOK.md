@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| *None* | - | - | - | All tracked actions archived below once verified. |
+| **ACT-306** | `2026-12-30` | `#1157` (`docs/issue-1157-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (02_fondements_theoriques_cap_pacelc_conflits). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
