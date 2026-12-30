@@ -71,8 +71,11 @@ $$
 Key `L1-L8` / `T11-T18` results (`results/functional_limits_pg18.csv`):
 - **`T11` Bulk 10k:** `pg18-logical` led at **`85,858 rows/s`** (`116 ms`, catch-up `293.8 ms`), followed by `pg18-async-streaming` `80,729` (`124 ms`, `97.2 ms`), `pg18-birep` `80,019` (`125 ms`, `301.6 ms`), `pg18-standalone` `76,240` (`131 ms`), and `pg18-sync-streaming` `74,175` (`135 ms`, `115.5 ms`).
 - **`T13` Cross-Node FK Race:** `pg18-standalone`, `pg18-logical`, and `pg18-birep` passed **`10/10`** (`0` FK errors), while streaming standbys rejected writes (`25006x10`).
-- **`T14` / `T15` / `T16` / `T17`:** All 5 passed bit-identical `T14` (`md5=00493e3a`, `65,536 B` `BYTEA`, `JSONB`, UTF-8). `T15` RAW `p50/p95` measured `0.81/1.29 ms` (`standalone`), `3.99/4.84 ms` (`async`), `0.79/1.23 ms` (`sync`), `0.83/1.72 ms` (`logical`), and `0.79/1.30 ms` (`birep`). All 5 passed `T16` `SIGKILL` (`20/20`, `RPO=0`, `21/21`) and `T17` (`NO_DIRTY_READ`, `87-102 ms`).
-- **`T18` Sequence Sync & `L7` WAL:** Physical streaming kept `66|true` (`next_id=67`, sync stalled on `wait_event=SyncRep`). `pg18-logical` and `pg18-birep` still left peer sequences at `1|false` -> **`SQLSTATE 23505`** (resolved in [Ch. 15 PG 19.0](15_postgresql_19_clustering_and_benchmarks.md)).
+- **`T14` / `T15` / `T16` / `T17`:** All 5 passed bit-identical `T14` (`md5=00493e3a`, `65,536 B` `BYTEA`, `JSONB`, UTF-8).
+  `T15` RAW `p50/p95` measured `0.81/1.29 ms` (`standalone`), `3.99/4.84 ms` (`async`), `0.79/1.23 ms` (`sync`), `0.83/1.72 ms` (`logical`), and `0.79/1.30 ms` (`birep`).
+  All 5 passed `T16` `SIGKILL` (`20/20`, `RPO=0`, `21/21`) and `T17` (`NO_DIRTY_READ`, `87-102 ms`).
+- **`T18` Sequence Sync & `L7` WAL:** Physical streaming kept `66|true` (`next_id=67`, sync stalled on `wait_event=SyncRep`).
+  `pg18-logical` and `pg18-birep` still left peer sequences at `1|false` -> **`SQLSTATE 23505`** (resolved in [Ch. 15 PG 19.0](15_postgresql_19_clustering_and_benchmarks.md)).
 
 ---
 
@@ -114,9 +117,12 @@ All 87 PG 18.6 rows ran sequentially at `PG_SCALE=2` in the identical `bench_cli
 
 ### Performance Takeaways
 
-1. **Broad PG 18.6 Throughput Gains:** `substream=p`, `uuidv7()`, and I/O batching pushed PG 18.6 ahead on `C` read-only (`+21.4%` to `+34.0%`), `E2` RO (`+15.9%` to `+60.4%`), and `E4` (`131.6k–138.0k QPS`). Meanwhile, `pg18-logical` jumped on `B1` (`+73.7%`) and `H` (`+22.3%`, `3,635.17 TPS`), and `pg18-birep` led `A` (`841.13`), `B2` (`1,244.22`), and `T11` (`+29.5%`).
-2. **Honest Small-TX Overhead:** Default `data_checksums=on` + `io_method=worker` IPC slightly trimmed pure write bursts where PG 17 cached cleanly (`pg18-birep` `H` `-11.9%`, `pg18-logical` `E3` `-12.2%`, `pg18-standalone` `E3` `-12.8%`). This aligns with the controlled AIO A/B probe (`290.75` vs `323.98 TPS`).
-3. **Unchanged Physics:** `pg18-sync-streaming` still dropped `-94.3%` at `50 ms` WAN (`29.23 TPS`, `p95 = 727.62 ms`). `pg18-birep` still diverged on overlapping writes (`B2` `+25,929`, `D` `-94,889`).
+1. **Broad PG 18.6 Throughput Gains:** `substream=p`, `uuidv7()`, and I/O batching pushed PG 18.6 ahead on `C` read-only (`+21.4%` to `+34.0%`), `E2` RO (`+15.9%` to `+60.4%`), and `E4` (`131.6k–138.0k QPS`).
+  Meanwhile, `pg18-logical` jumped on `B1` (`+73.7%`) and `H` (`+22.3%`, `3,635.17 TPS`), and `pg18-birep` led `A` (`841.13`), `B2` (`1,244.22`), and `T11` (`+29.5%`).
+2. **Honest Small-TX Overhead:** Default `data_checksums=on` + `io_method=worker` IPC slightly trimmed pure write bursts where PG 17 cached cleanly (`pg18-birep` `H` `-11.9%`, `pg18-logical` `E3` `-12.2%`, `pg18-standalone` `E3` `-12.8%`).
+  This aligns with the controlled AIO A/B probe (`290.75` vs `323.98 TPS`).
+3. **Unchanged Physics:** `pg18-sync-streaming` still dropped `-94.3%` at `50 ms` WAN (`29.23 TPS`, `p95 = 727.62 ms`).
+  `pg18-birep` still diverged on overlapping writes (`B2` `+25,929`, `D` `-94,889`).
 
 ---
 
@@ -125,7 +131,9 @@ All 87 PG 18.6 rows ran sequentially at `PG_SCALE=2` in the identical `bench_cli
 ### 4.1 Upgrade Checklist (`PG 16/17 -> PG 18.6`)
 
 1. **Docker Storage Layout:** Mount `/var/lib/postgresql` and resolve `$PGDATA` dynamically (`/var/lib/postgresql/18/docker`) in `pg_basebackup` and Patroni manifests.
-2. **Checksums & AIO:** Enable checksums before `pg_upgrade` (`pg_checksums --enable`). Keep `io_method=worker` for scans and mixed I/O. Test `sync` on pure hot-RAM micro-OLTP, and whitelist `io_uring` in seccomp before switching.
+2. **Checksums & AIO:** Enable checksums before `pg_upgrade` (`pg_checksums --enable`).
+  Keep `io_method=worker` for scans and mixed I/O.
+  Test `sync` on pure hot-RAM micro-OLTP, and whitelist `io_uring` in seccomp before switching.
 3. **Sequence Sync Still Required on PG 18:** Until [PG 19.0 (`Ch. 15`)](15_postgresql_19_clustering_and_benchmarks.md) adds logical sequence sync, run scripted `setval()` (Ch. 10, Section 5.2) during every logical cutover to prevent `SQLSTATE 23505`.
 
 ### 4.2 Honest Decision Boundary: Native PG 18 vs Extensions & Distributed SQL

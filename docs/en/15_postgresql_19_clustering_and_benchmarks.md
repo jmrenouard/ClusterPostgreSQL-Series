@@ -10,7 +10,8 @@
 
 ## 1. PostgreSQL 17 -> 18 -> 19 Clustering Evolution
 
-We deployed **`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`** across all five native clustering tiers (`pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep`). The campaign collected **87 baseline rows** at `PG_SCALE=2` ([`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv)), **87 production-tuned rows** at `PG_SCALE=20` ([`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv)), and **5 x 26 functional probes** ([`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv)).
+We deployed **`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`** across all five native clustering tiers (`pg19-standalone`, `pg19-async-streaming`, `pg19-sync-streaming`, `pg19-logical`, `pg19-birep`).
+The campaign collected **87 baseline rows** at `PG_SCALE=2` ([`results/benchmark_pg19.csv`](../../results/benchmark_pg19.csv)), **87 production-tuned rows** at `PG_SCALE=20` ([`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv)), and **5 x 26 functional probes** ([`results/functional_limits_pg19.csv`](../../results/functional_limits_pg19.csv)).
 
 ```mermaid
 flowchart LR
@@ -46,9 +47,12 @@ $$
 
 ### 2.1 Verified PG 19 Core Enhancements (`results/functional_limits_pg19.csv`)
 
-- **Dynamic `wal_level` & `REPACK (CONCURRENTLY)` (`pg19-standalone`):** Online slot creation promoted `effective_wal_level` from `replica` to `logical` with zero restart (`PASS`). `REPACK (CONCURRENTLY)` reclaimed table bloat online without `pg_repack` (`PASS`), and `io_method=worker` exposed `io_min_workers=2` / `io_max_workers=4`.
+- **Dynamic `wal_level` & `REPACK (CONCURRENTLY)` (`pg19-standalone`):** Online slot creation promoted `effective_wal_level` from `replica` to `logical` with zero restart (`PASS`).
+  `REPACK (CONCURRENTLY)` reclaimed table bloat online without `pg_repack` (`PASS`), and `io_method=worker` exposed `io_min_workers=2` / `io_max_workers=4`.
 - **`WAIT FOR LSN` (`pg19-async/sync-streaming`):** Standby sessions paused deterministically until WAL replay reached target `LSN` (`WAIT_FOR_LSN=PASS`), preserving read-your-own-writes consistency without polling loops.
-- **Logical Sequence Sync (`T18` Breakthrough & Limit):** Both `pg19-logical` and `pg19-birep` created `FOR ALL SEQUENCES` publications and ran `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, bringing subscriber sequences to **`75|true` (`next_id=76`)** (`PASS`). Because `REFRESH SEQUENCES` captures a snapshot rather than streaming live `nextval()` calls, concurrent `SERIAL` inserts on `pg19-birep` (`L1`) still hit **`SQLSTATE 23505`** (`EXPECTED_LIMITATION`). Active-active writers still require **`uuidv7()`** (`50/50` convergence, `ok=True`) or stepped strides.
+- **Logical Sequence Sync (`T18` Breakthrough & Limit):** Both `pg19-logical` and `pg19-birep` created `FOR ALL SEQUENCES` publications and ran `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, bringing subscriber sequences to **`75|true` (`next_id=76`)** (`PASS`).
+  Because `REFRESH SEQUENCES` captures a snapshot rather than streaming live `nextval()` calls, concurrent `SERIAL` inserts on `pg19-birep` (`L1`) still hit **`SQLSTATE 23505`** (`EXPECTED_LIMITATION`).
+  Active-active writers still require **`uuidv7()`** (`50/50` convergence, `ok=True`) or stepped strides.
 
 ### 2.2 Live `pg_stat_subscription_stats` & `L1–L8` / `T11–T18` Matrix
 
@@ -65,7 +69,8 @@ $$
 
 ## 3. Three-Way Benchmarks: PG 19.0 vs PG 18.6 vs PG 17.11
 
-All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness (`results/benchmark_pg19.csv` and `results/benchmark_optimized.csv`). Only `Avg`, `Stddev`, and `p95` latencies are recorded.
+All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness (`results/benchmark_pg19.csv` and `results/benchmark_optimized.csv`).
+Only `Avg`, `Stddev`, and `p95` latencies are recorded.
 
 ![PostgreSQL 19.0 vs 18.6 vs 17.11 Log10 Benchmark Comparison](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png)
 
@@ -101,7 +106,8 @@ All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness
 
 ### Key Performance Takeaways
 
-1. **PG 19.0 Gains at Both Scales:** At `PG_SCALE=2`, `pg19-birep` led `H_append_only` at **`2,335.14 TPS`** ($S_{19/18} = 1.17$), and `pg19-logical` jumped in `E3` (`1,940.99`, $+18.9\%$). At `PG_SCALE=20`, PG 19 swept all five `E_sysbench` suites (`+2.0%` to `+12.2%` vs PG 18) and pushed `pg19-standalone` `H_append_only` to **`3,741.93 TPS`** ($+27.5\%$) and `pg19-logical` `G_conc_c32` to **`3,855.53 TPS`**.
+1. **PG 19.0 Gains at Both Scales:** At `PG_SCALE=2`, `pg19-birep` led `H_append_only` at **`2,335.14 TPS`** ($S_{19/18} = 1.17$), and `pg19-logical` jumped in `E3` (`1,940.99`, $+18.9\%$).
+  At `PG_SCALE=20`, PG 19 swept all five `E_sysbench` suites (`+2.0%` to `+12.2%` vs PG 18) and pushed `pg19-standalone` `H_append_only` to **`3,741.93 TPS`** ($+27.5\%$) and `pg19-logical` `G_conc_c32` to **`3,855.53 TPS`**.
 2. **Sub-Millisecond Logical Visibility (`T15`):** `pg19-logical` (`0.82 ms` p50, `1.44 ms` p95) and `pg19-birep` (`0.85 ms` p50, `1.40 ms` p95) sustain sub-millisecond apply lag, matching PG 18 (`0.79–0.83 ms` p50).
 3. **Unchanged Replication Physics:** `pg19-sync-streaming` still dropped to `37.12 TPS` (`25 ms`) / `26.44 TPS` (`50 ms`), while `pg19-birep` still drifted **`27,870`** (`B2`) and **`-95,197`** (`D` Scale=2) / **`-103,725`** (`D` Scale=20).
 
@@ -109,9 +115,11 @@ All PG 19.0 runs executed sequentially in the unified TLS `bench_client` harness
 
 ## 4. Production Upgrade & Architecture Guidance (PG 17/18 -> PG 19.0)
 
-1. **Storage & AIO:** Mount `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/19/docker`). Keep `io_method=worker` (`io_min_workers=2`, `io_max_workers=4`) and `data_checksums=on`.
+1. **Storage & AIO:** Mount `/var/lib/postgresql` (`PGDATA=/var/lib/postgresql/19/docker`).
+  Keep `io_method=worker` (`io_min_workers=2`, `io_max_workers=4`) and `data_checksums=on`.
 2. **Zero-Downtime Logical Migrations:** Activate `logical` replication online without a primary restart, run `FOR ALL SEQUENCES` + `REFRESH SEQUENCES` at cutover, and verify standby reads using `WAIT FOR LSN`.
-3. **Honest Architecture Boundary:** Use **PG 19 Streaming + Patroni** for single-primary `RPO=0` HA, **PG 19 Logical** for cutovers, and **PG 19 Birep + `uuidv7()`** for append-only meshes. Shared counters and global `UNIQUE` constraints still require **pgEdge Spock (`delta_apply`)**, **EDB PGD**, **YugabyteDB**, or **CockroachDB**.
+3. **Honest Architecture Boundary:** Use **PG 19 Streaming + Patroni** for single-primary `RPO=0` HA, **PG 19 Logical** for cutovers, and **PG 19 Birep + `uuidv7()`** for append-only meshes.
+  Shared counters and global `UNIQUE` constraints still require **pgEdge Spock (`delta_apply`)**, **EDB PGD**, **YugabyteDB**, or **CockroachDB**.
 
 ---
 
