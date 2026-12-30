@@ -20,15 +20,20 @@
 
 ## 1. Technology Description & What It Does
 
-**Amazon Aurora PostgreSQL** breaks the coupled local-disk bottleneck with **log-is-the-database** disaggregated storage. Compute instances stream redo/WAL records instead of 8 KiB pages to storage replicated **6 ways across 3 AZs**, committing at **4/6** quorum and recovering at **3/6**. Standard Aurora, however, remains strictly **single-writer**.
+**Amazon Aurora PostgreSQL** breaks the coupled local-disk bottleneck with **log-is-the-database** disaggregated storage.
+Compute instances stream redo/WAL records instead of 8 KiB pages to storage replicated **6 ways across 3 AZs**, committing at **4/6** quorum and recovering at **3/6**.
+Standard Aurora, however, remains strictly **single-writer**.
 
-To scale writes horizontally, AWS launched **Aurora PostgreSQL Limitless Database** (GA 2024) with **DB Shard Groups**. Stateless **Transaction Routers** coordinate sharded **Data Access Shards** using **AWS Time Sync Service** clocks and Two-Phase Commit (2PC). This architecture replaces the earlier **Aurora Multi-Master v1** (Aurora MySQL 5.6 only, never GA on PostgreSQL, retired in 2024), which suffered severe shared-page invalidation abort storms across competing writers.
+To scale writes horizontally, AWS launched **Aurora PostgreSQL Limitless Database** (GA 2024) with **DB Shard Groups**.
+Stateless **Transaction Routers** coordinate sharded **Data Access Shards** using **AWS Time Sync Service** clocks and Two-Phase Commit (2PC).
+This architecture replaces the earlier **Aurora Multi-Master v1** (Aurora MySQL 5.6 only, never GA on PostgreSQL, retired in 2024), which suffered severe shared-page invalidation abort storms across competing writers.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-Aurora Limitless routes SQL through stateless **Transaction Routers** and reads MVCC timestamps from **AWS Time Sync Service**. It commits single-shard or 2PC multi-shard writes into Aurora's 6-way storage layer:
+Aurora Limitless routes SQL through stateless **Transaction Routers** and reads MVCC timestamps from **AWS Time Sync Service**.
+It commits single-shard or 2PC multi-shard writes into Aurora's 6-way storage layer:
 
 ```mermaid
 flowchart TB
@@ -45,13 +50,16 @@ flowchart TB
     ST -.->|"Global DB Async Replication"| SEC["Secondary Region Read Replicas<br/>Global Write Forwarding -> Primary"]
 ```
 
-Across regions, **Aurora Global Database Write Forwarding** does not create active-active writers. Secondary replicas forward DML over the AWS backbone to the single primary under configurable consistency (`eventual`, `session`, `global`).
+Across regions, **Aurora Global Database Write Forwarding** does not create active-active writers.
+Secondary replicas forward DML over the AWS backbone to the single primary under configurable consistency (`eventual`, `session`, `global`).
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **6-Way Disaggregated Storage Quorum:** Every 10 GiB protection group spans 6 storage nodes across 3 AZs. A commit waits for **4/6 write acknowledgments** (`RPO = 0` across 1 AZ + 1 node loss). Recovery reads **3/6** segments to rebuild latest LSN state without full-page replay.
+1. **6-Way Disaggregated Storage Quorum:** Every 10 GiB protection group spans 6 storage nodes across 3 AZs.
+  A commit waits for **4/6 write acknowledgments** (`RPO = 0` across 1 AZ + 1 node loss).
+  Recovery reads **3/6** segments to rebuild latest LSN state without full-page replay.
 2. **Time-Based MVCC & Commit Latency Model:** Limitless replaces cluster-wide `XID` coordination with physical timestamps bounded by **AWS Time Sync Service** ($\varepsilon_{\text{TimeSync}}$):
 
 $$
@@ -84,7 +92,8 @@ where $k_{\text{2PC}} = 0$ on single-shard writes and $k_{\text{2PC}} = 1$ on mu
 
 ## 5. Architectural Exclusion (`APP-005`), Mode Comparison & Reference Baseline
 
-**Why `#12 AWS Aurora Limitless` Was Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), Limitless uses proprietary AWS storage, Time Sync clocks, and managed APIs absent from `env/multi-db-docker-env/`. Zero synthetic TPS or latency figures are invented here.
+**Why `#12 AWS Aurora Limitless` Was Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), Limitless uses proprietary AWS storage, Time Sync clocks, and managed APIs absent from `env/multi-db-docker-env/`.
+Zero synthetic TPS or latency figures are invented here.
 
 Instead, Limitless maps directly onto our live-benchmarked `T5` (`PC/EC` sharded/consensus) and single-node control baselines in `results/benchmark_summary.csv` and `results/functional_limits_matrix.csv` (99th-percentile latency is not recorded in `results/`):
 

@@ -22,7 +22,8 @@
 
 **pgEdge / Spock** (`pglogical` fork, PG 15–19) runs `spock` (`5.0.15`) for mesh, conflicts, and auto-DDL, plus `snowflake` (`2.6.1`) for 64-bit PKs (`v2.8.0`, V1 L1–L8 predate PG 19).
 
-Unlike `#1 pg-birep` (halts on `23505`), Spock uses `last_update_wins` (`transdiscard`) or `spock.delta_apply`. `lolor` (`Ch. 03a`) stays unloaded.
+Unlike `#1 pg-birep` (halts on `23505`), Spock uses `last_update_wins` (`transdiscard`) or `spock.delta_apply`.
+`lolor` (`Ch. 03a`) stays unloaded.
 
 ---
 
@@ -41,13 +42,15 @@ flowchart TB
     N1 <-->|"spock_output mesh"| N3
 ```
 
-Runs (`B1`–`D`, `H`) target `node1` and `node2` while `node3` replicates passively. Meanwhile `tc netem` delays `node2` and `node3`.
+Runs (`B1`–`D`, `H`) target `node1` and `node2` while `node3` replicates passively.
+Meanwhile `tc netem` delays `node2` and `node3`.
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **`spock_output`:** Six `spock.sub_create` links (`2/2`) decode WAL. UBI requires `output_plugin_libraries=pgoutput,spock_output` and `scram-sha-256` (`42501` fix).
+1. **`spock_output`:** Six `spock.sub_create` links (`2/2`) decode WAL.
+  UBI requires `output_plugin_libraries=pgoutput,spock_output` and `scram-sha-256` (`42501` fix).
 2. **Commit Latency Model:**
 
 $$
@@ -81,7 +84,8 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-Ran at `pg_scale = 2` (`retries_40001 = 0`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (p99 latency is unmeasured).
+Ran at `pg_scale = 2` (`retries_40001 = 0`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (p99 latency is unmeasured).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -159,7 +163,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier A (Active OSS)** -- `pgEdge/spock` (`699`/12m, `32` contributors, `777` stars) plus active `snowflake` (`45`/12m) and `lolor` (`115`/12m).
 - **Currency / Freshness:** **Current -- High Velocity** -- Last push `2026-12-24T19:43:33Z`, `699` commits/12m, latest release `v5.0.15`.
-- **Operational Manageability:** **Moderate** -- Active C extensions (`spock` + `snowflake`). Monitor `NOASSERTION` SPDX on `spock`, `v5.0.15` track, and `exception_log` rows.
+- **Operational Manageability:** **Moderate** -- Active C extensions (`spock` + `snowflake`).
+  Monitor `NOASSERTION` SPDX on `spock`, `v5.0.15` track, and `exception_log` rows.
 
 ---
 
