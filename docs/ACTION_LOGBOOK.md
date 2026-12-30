@@ -28,9 +28,13 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1153` (`docs/issue-1153-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (16_native_bidirectional_logical_replication (partial)). |
+| *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-305 - Complete 4B_en_chapters R2 sentence-per-line formatting across EN chapters.
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1155` (`docs/issue-1155-r2-4b`)
+- **Result**: All 46 unit tests pass, Ponytail review passed, diff < 15,000 chars.
 
 ### ACT-304 - Complete Group 4A R2 formatting across EN/FR quadrant guides (#1105, #1107)
 - **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1109` (`docs/issue-1109-r2-b02`)

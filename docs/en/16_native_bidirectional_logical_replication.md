@@ -127,7 +127,8 @@ It also enables online `effective_wal_level` transitions (`replica -> logical` w
 
 ### 3.2 Non-Replicated & Special-Object Summary
 
-Ten PostgreSQL object classes exhibit specific limits or traps under bidirectional `pgoutput`. Full SQLSTATE evidence and step-by-step remediation runbooks live in [Reference 01](03-reference/01-bidirectional-special-objects-catalog.md) and [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md).
+Ten PostgreSQL object classes exhibit specific limits or traps under bidirectional `pgoutput`.
+Full SQLSTATE evidence and step-by-step remediation runbooks live in [Reference 01](03-reference/01-bidirectional-special-objects-catalog.md) and [How-To 03](02-how-to-guides/03-sync-bidirectional-special-objects.md).
 
 | # | Object Category | Native Bidirectional Behavior (PG 17–19) | Required Mitigation |
 | :-: | :--- | :--- | :--- |
