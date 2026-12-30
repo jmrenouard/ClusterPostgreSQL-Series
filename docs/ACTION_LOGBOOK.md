@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1157` (`docs/issue-1157-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (02_fondements_theoriques_cap_pacelc_conflits). |
+| **ACT-306** | `2026-12-30` | `#1159` (`docs/issue-1159-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (07_guide_de_choix_et_architecture_cible). |
 
 ## 2. Completed Actions (`COMPLETED`)
 

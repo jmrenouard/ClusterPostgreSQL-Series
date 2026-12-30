@@ -2,7 +2,8 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/07_decision_framework_and_production_guide.md)
 
-Ce guide synthétise les critères pour choisir, dimensionner et sécuriser une architecture PostgreSQL selon vos besoins de cohérence, de latence et de résilience. Voir les chapitres [05](05_architectures_poc_et_protocole_de_test.md), [06](06_resultats_tests_et_benchmarks.md) et [13](13_optimisation_production_et_benchmarks_realistes.md).
+Ce guide synthétise les critères pour choisir, dimensionner et sécuriser une architecture PostgreSQL selon vos besoins de cohérence, de latence et de résilience.
+Voir les chapitres [05](05_architectures_poc_et_protocole_de_test.md), [06](06_resultats_tests_et_benchmarks.md) et [13](13_optimisation_production_et_benchmarks_realistes.md).
 
 ---
 
@@ -48,38 +49,57 @@ flowchart TD
 ## 3. Les 5 anti-patterns majeurs à proscrire
 
 ### Anti-pattern 1 : Topologie paire à 2 nœuds sans arbitrage ni gestion de conflits
-Déployer 2 nœuds en logique natif (`#1`) sans suivi de `pg_stat_subscription_stats` provoque un arrêt silencieux sur `SQLSTATE 23505`. Les deux nœuds divergent ensuite durablement. De même, tout cluster Raft ou `etcd` à 2 nœuds est incapable de former une majorité stricte lors d'une coupure réseau : il faut impérativement **3 ou 5 nœuds votants** (ou un nœud arbitre/témoin).
+Déployer 2 nœuds en logique natif (`#1`) sans suivi de `pg_stat_subscription_stats` provoque un arrêt silencieux sur `SQLSTATE 23505`.
+Les deux nœuds divergent ensuite durablement.
+De même, tout cluster Raft ou `etcd` à 2 nœuds est incapable de former une majorité stricte lors d'une coupure réseau : il faut impérativement **3 ou 5 nœuds votants** (ou un nœud arbitre/témoin).
 
 ### Anti-pattern 2 : Séquences `SERIAL` / `IDENTITY` par défaut en multi-maîtres
-Conserver `id SERIAL PRIMARY KEY` à l'identique sur plusieurs nœuds actifs provoque une collision certaine (`P = 100 %`) dès les deux premières insertions concurrentes. Toute table multi-écrivains doit adopter soit des identifiants **Snowflake 64 bits** (`#2`), des `UUIDv7` ordonnables (PG 18+ ou fonction dédiée) ou des séquences à pas décalés (`INCREMENT BY N START WITH k` si le nombre de nœuds $N$ est figé).
+Conserver `id SERIAL PRIMARY KEY` à l'identique sur plusieurs nœuds actifs provoque une collision certaine (`P = 100 %`) dès les deux premières insertions concurrentes.
+Toute table multi-écrivains doit adopter soit des identifiants **Snowflake 64 bits** (`#2`), des `UUIDv7` ordonnables (PG 18+ ou fonction dédiée) ou des séquences à pas décalés (`INCREMENT BY N START WITH k` si le nombre de nœuds $N$ est figé).
 
 ### Anti-pattern 3 : Tables sans clé primaire sous réplication logique
-Une table sans clé primaire comme `pgbench_history` bloque `UPDATE`/`DELETE` en réplication logique (`SQLSTATE 55000`). Activer `REPLICA IDENTITY FULL` fait aussi exploser le WAL en sérialisant la ligne complète. Ajouter systématiquement une clé primaire artificielle (`BIGSERIAL` ou `UUIDv7`).
+Une table sans clé primaire comme `pgbench_history` bloque `UPDATE`/`DELETE` en réplication logique (`SQLSTATE 55000`).
+Activer `REPLICA IDENTITY FULL` fait aussi exploser le WAL en sérialisant la ligne complète.
+Ajouter systématiquement une clé primaire artificielle (`BIGSERIAL` ou `UUIDv7`).
 
 ### Anti-pattern 4 : Contention sur ligne chaude (*Hot Row*) sous consensus WAN
-Mettre à jour un compteur global (`UPDATE stats SET hits = hits + 1 WHERE id = 1`) sous Raft multi-régions (`#5`, `#6`, `#13`) sérialise les transactions au RTT WAN. Cela déclenche des annulations `SQLSTATE 40001` en cascade. Solution : partitionner les compteurs par nœud/shard (*sharded counters*) et agréger à la lecture, ou utiliser **Delta-Apply CRDT** (`#2`, `#4`) lorsque l'asynchrone est acceptable.
+Mettre à jour un compteur global (`UPDATE stats SET hits = hits + 1 WHERE id = 1`) sous Raft multi-régions (`#5`, `#6`, `#13`) sérialise les transactions au RTT WAN.
+Cela déclenche des annulations `SQLSTATE 40001` en cascade.
+Solution : partitionner les compteurs par nœud/shard (*sharded counters*) et agréger à la lecture, ou utiliser **Delta-Apply CRDT** (`#2`, `#4`) lorsque l'asynchrone est acceptable.
 
 ### Anti-pattern 5 : Diffusion SQL (*Statement-Broadcast*) sur SQL non déterministe
-Utiliser PgPool-II *Native Replication* pour diffuser `INSERT INTO logs VALUES (DEFAULT, NOW(), RANDOM())` crée des horodatages et aléas distincts par nœud. Les valeurs de séquences divergent aussi, corrompant les réplicas sans audit.
+Utiliser PgPool-II *Native Replication* pour diffuser `INSERT INTO logs VALUES (DEFAULT, NOW(), RANDOM())` crée des horodatages et aléas distincts par nœud.
+Les valeurs de séquences divergent aussi, corrompant les réplicas sans audit.
 
 ---
 
 ## 4. Dimensionnement, sauvegarde/PITR et stratégies de migration
 
 ### 4.1 Règles de dimensionnement critiques
-- **Quorum et réseau** : Prévoir un nombre impair de votants ($3$ ou $5$ nœuds) pour Raft/`etcd`. En réplication logique asynchrone, surveillez la taille des *slots* avec `pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)`. Bornez `max_slot_wal_keep_size` pour éviter la saturation WAL des survivants.
-- **Empreinte mémoire** : En PostgreSQL standard/Spock/Citus, allouer ~25 % de la RAM à `shared_buffers` (plus cache système OS). En YugabyteDB/CockroachDB, dimensionner généreusement la RAM pour les *block caches* RocksDB/Pebble et la coordination Raft (minimum 8–16 Go par nœud en production, loin des profils minimalistes de PoC).
+- **Quorum et réseau** : Prévoir un nombre impair de votants ($3$ ou $5$ nœuds) pour Raft/`etcd`.
+  En réplication logique asynchrone, surveillez la taille des *slots* avec `pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)`.
+  Bornez `max_slot_wal_keep_size` pour éviter la saturation WAL des survivants.
+- **Empreinte mémoire** : En PostgreSQL standard/Spock/Citus, allouer ~25 % de la RAM à `shared_buffers` (plus cache système OS).
+  En YugabyteDB/CockroachDB, dimensionner généreusement la RAM pour les *block caches* RocksDB/Pebble et la coordination Raft (minimum 8–16 Go par nœud en production, loin des profils minimalistes de PoC).
 - **Boucle de retry applicative** : Pour YugabyteDB et CockroachDB, intégrer dès la couche DAO/ORM une logique exponentielle de ré-essai idempotent sur `SQLSTATE 40001` (et `40P01` deadlock).
-- **Chiffrement au repos (TDE / KMS)** : En environnement régulé, utiliser un KMS externe (`KMIP`, `OpenBao`, KMS cloud), le chiffrement WAL et `pgBackRest` chiffré ([Ch. 14](14_chiffrement_transparent_tde.md)). Tester l'accès KMS sur chaque nœud de reprise avant tout PITR.
+- **Chiffrement au repos (TDE / KMS)** : En environnement régulé, utiliser un KMS externe (`KMIP`, `OpenBao`, KMS cloud), le chiffrement WAL et `pgBackRest` chiffré ([Ch. 14](14_chiffrement_transparent_tde.md)).
+  Tester l'accès KMS sur chaque nœud de reprise avant tout PITR.
 
 ### 4.2 Le piège de la sauvegarde et du PITR multi-maîtres
-Dans une architecture **mono-primaire** (`#15`), `pgBackRest` fournit un **PITR (*Point-in-Time Recovery*)** transactionnellement cohérent à la microseconde près sur l'ensemble de la base. Dans une topologie **logique multi-maîtres asynchrone** (`#1`, `#2`, `#3`, `#9`), restaurer $N_1$ et $N_2$ au même instant `T` rompt la cohérence globale. À cause du lag et de la dérive NTP, des écritures sur $N_1$ manquent sur $N_2$. Reconstruisez les pairs depuis un nœud de référence, ou utilisez une sauvegarde distribuée (`yb_backup`, `BACKUP`, Cloud Spanner).
+Dans une architecture **mono-primaire** (`#15`), `pgBackRest` fournit un **PITR (*Point-in-Time Recovery*)** transactionnellement cohérent à la microseconde près sur l'ensemble de la base.
+Dans une topologie **logique multi-maîtres asynchrone** (`#1`, `#2`, `#3`, `#9`), restaurer $N_1$ et $N_2$ au même instant `T` rompt la cohérence globale.
+À cause du lag et de la dérive NTP, des écritures sur $N_1$ manquent sur $N_2$.
+Reconstruisez les pairs depuis un nœud de référence, ou utilisez une sauvegarde distribuée (`yb_backup`, `BACKUP`, Cloud Spanner).
 
 ### 4.3 Playbooks de migration progressifs
-1. **Depuis PG Standalone $\rightarrow$ Patroni HA (`#15`)** : Aucune modification de schéma. Ajoutez etcd + HAProxy, lancez `pg_basebackup` puis basculez le DNS/VIP.
-2. **Depuis PG Mono-Primaire $\rightarrow$ Citus (`#7`)** : Identifiez la clé *tenant* et ajoutez-la aux PK/`UNIQUE` (évite `0A000`). Convertissez les petites tables en `reference tables`, puis basculez sans réécrire `libpq`.
-3. **Depuis PG Mono-Primaire $\rightarrow$ pgEdge / Spock (`#2`)** : Vérifiez la présence d'une PK sur 100 % des tables et remplacez `SERIAL` par `snowflake` ou pas décalés. Activez `Delta-Apply` sur les compteurs, puis déployez le *geo-sharding* applicatif.
-4. **Depuis PG $\rightarrow$ YugabyteDB / CockroachDB (`#5`, `#6`)** : Auditez les extensions C non portables (`PostGIS`, verrous consultatifs, `LISTEN/NOTIFY`). Ajoutez les retries `40001` côté client et revalidez la latence multi-tables avant production.
+1. **Depuis PG Standalone $\rightarrow$ Patroni HA (`#15`)** : Aucune modification de schéma.
+  Ajoutez etcd + HAProxy, lancez `pg_basebackup` puis basculez le DNS/VIP.
+2. **Depuis PG Mono-Primaire $\rightarrow$ Citus (`#7`)** : Identifiez la clé *tenant* et ajoutez-la aux PK/`UNIQUE` (évite `0A000`).
+  Convertissez les petites tables en `reference tables`, puis basculez sans réécrire `libpq`.
+3. **Depuis PG Mono-Primaire $\rightarrow$ pgEdge / Spock (`#2`)** : Vérifiez la présence d'une PK sur 100 % des tables et remplacez `SERIAL` par `snowflake` ou pas décalés.
+  Activez `Delta-Apply` sur les compteurs, puis déployez le *geo-sharding* applicatif.
+4. **Depuis PG $\rightarrow$ YugabyteDB / CockroachDB (`#5`, `#6`)** : Auditez les extensions C non portables (`PostGIS`, verrous consultatifs, `LISTEN/NOTIFY`).
+  Ajoutez les retries `40001` côté client et revalidez la latence multi-tables avant production.
 
 ---
 
@@ -105,5 +125,6 @@ Pour arbitrer entre **[#17 Clustering Natif PG 18.6](solutions/pg18_native_clust
 Appliquez cet arbre sur les mesures avec l'onglet **Sélecteur PACELC** de [`dashboard/index.html`](../../dashboard/index.html) (ou sur [GitHub Pages](https://jmrenouard.github.io/ClusterPostgreSQL-Series/) dès l'activation du workflow `#506`) :
 
 - **4 critères empiriques :** `RPO` (`0` vs `>0`), `WAN RTT` (`0`/`10`/`25`/`50 ms`), `Conflits` (`Mono`, `UUIDv7`, `CRDT`, `Forte`) et `TCO` (`Bas`/`Moy`/`Haut`), synchronisés avec `Baseline (S=2)` / `V5 Optimisé (S=20)`.
-- **Preuves & commandes :** Classe les 22 topologies de base (`24` profils, `0-100`), puis marque `INCOMPATIBLE` la dérive LWW (`-107K` à `-367K`). Affiche les codes `SQLSTATE` (`23505`, `40001`, `0A000`, `55409`), les commandes `make` / `./mdb` et les liens vers les fiches.
+- **Preuves & commandes :** Classe les 22 topologies de base (`24` profils, `0-100`), puis marque `INCOMPATIBLE` la dérive LWW (`-107K` à `-367K`).
+  Affiche les codes `SQLSTATE` (`23505`, `40001`, `0A000`, `55409`), les commandes `make` / `./mdb` et les liens vers les fiches.
 - **Vérification statique :** Exécutez `make dashboard && make pages-build && make pages-check` pour construire et contrôler `_site/`.
