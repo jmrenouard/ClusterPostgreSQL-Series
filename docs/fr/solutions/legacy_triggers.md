@@ -20,16 +20,21 @@
 
 ## 1. Description de la technologie et rôle
 
-Avant PG 9.0 (streaming) puis PG 9.4/10 (`pgoutput`), la réplication sélective utilisait des **triggers en base**. Ces triggers écrivaient dans des tables tampons lues par des daemons externes :
-- **Slony-I :** Moteur C/PLpgSQL (`_slony.logTrigger`) avec un daemon `slon` par nœud. Il offre des arbres **en cascade mono-origine** et des migrations par verrous DDL `EXECUTE SCRIPT`.
-- **Londiste (Skytools) + PGQ :** Système à files capturant les lignes par `pgq.logutriga` dans des tables **PGQ** rotatives. Le daemon **`pgq.ticker`** découpe les lots pour les workers `londiste`.
-- **RubyRep :** Outil Ruby/JRuby combinant triggers (`rr_pending_changes`) et sommes de contrôle. Abandonné vers 2012, il reste inadapté à l'OLTP concurrent.
+Avant PG 9.0 (streaming) puis PG 9.4/10 (`pgoutput`), la réplication sélective utilisait des **triggers en base**.
+Ces triggers écrivaient dans des tables tampons lues par des daemons externes :
+- **Slony-I :** Moteur C/PLpgSQL (`_slony.logTrigger`) avec un daemon `slon` par nœud.
+  Il offre des arbres **en cascade mono-origine** et des migrations par verrous DDL `EXECUTE SCRIPT`.
+- **Londiste (Skytools) + PGQ :** Système à files capturant les lignes par `pgq.logutriga` dans des tables **PGQ** rotatives.
+  Le daemon **`pgq.ticker`** découpe les lots pour les workers `londiste`.
+- **RubyRep :** Outil Ruby/JRuby combinant triggers (`rr_pending_changes`) et sommes de contrôle.
+  Abandonné vers 2012, il reste inadapté à l'OLTP concurrent.
 
 ---
 
 ## 2. Architecture et flux de données
 
-Ces systèmes interceptent le LMD dans les transactions par triggers SQL/C au lieu de lire le WAL. Cela double les écritures avant rejeu des lots :
+Ces systèmes interceptent le LMD dans les transactions par triggers SQL/C au lieu de lire le WAL.
+Cela double les écritures avant rejeu des lots :
 
 ```mermaid
 flowchart TB
@@ -48,19 +53,22 @@ flowchart TB
     end
 ```
 
-Contrairement à `pgoutput` (lecture WAL post-commit), le trigger s'exécute **dans** la transaction d'écriture. Cela double la charge heap/WAL et la pression `VACUUM`.
+Contrairement à `pgoutput` (lecture WAL post-commit), le trigger s'exécute **dans** la transaction d'écriture.
+Cela double la charge heap/WAL et la pression `VACUUM`.
 
 ---
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Capture par trigger vs rejeu asynchrone :** Chaque écriture LMD écrit la table métier et le journal (`sl_log_1`, `pgq.event_*`, `rr_pending_changes`). Le daemon scrute ensuite périodiquement :
+1. **Capture par trigger vs rejeu asynchrone :** Chaque écriture LMD écrit la table métier et le journal (`sl_log_1`, `pgq.event_*`, `rr_pending_changes`).
+  Le daemon scrute ensuite périodiquement :
 
 $$
 \text{Coût}_{\text{trigger}} \approx W_{\text{heap}} + W_{\text{file}} + 2 \cdot W_{\text{WAL}} + V_{\text{vacuum-file}}, \qquad L_{\text{lot}} \ge \Delta t_{\text{tick}} + \frac{Q_{\text{lot}}}{\mu_{\text{worker}}}
 $$
 
-2. **Schéma et clé primaire :** Chaque table exige une `PRIMARY KEY` et le DDL reste manuel. `Slony-I` impose `EXECUTE SCRIPT` par `slonik`, tandis que `Londiste` et `RubyRep` exigent une coordination manuelle.
+2. **Schéma et clé primaire :** Chaque table exige une `PRIMARY KEY` et le DDL reste manuel.
+  `Slony-I` impose `EXECUTE SCRIPT` par `slonik`, tandis que `Londiste` et `RubyRep` exigent une coordination manuelle.
 
 | Outil / Mode | Portée et mécanique | Chemin de commit et sync | Conflits / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -84,9 +92,11 @@ $$
 
 ## 5. Exclusion architecturale, comparatif des modes et base de référence
 
-**Pourquoi `#14 Systèmes à triggers` restent hors benchmark direct :** Slony-I, Londiste/PGQ et RubyRep sont des outils historiques EOL (`env/multi-db-docker-env/` les exclut). Aucun chiffre synthétique de TPS ou latence n'est inventé ici.
+**Pourquoi `#14 Systèmes à triggers` restent hors benchmark direct :** Slony-I, Londiste/PGQ et RubyRep sont des outils historiques EOL (`env/multi-db-docker-env/` les exclut).
+Aucun chiffre synthétique de TPS ou latence n'est inventé ici.
 
-**Désambiguïsation catalogue :** L'ID `#14` désigne ces systèmes historiques à triggers. La réplication logique native PostgreSQL 17 (`pg17-logical`) figure séparément sous `Niveau 3`.
+**Désambiguïsation catalogue :** L'ID `#14` désigne ces systèmes historiques à triggers.
+La réplication logique native PostgreSQL 17 (`pg17-logical`) figure séparément sous `Niveau 3`.
 
 À la place, ces architectures historiques à triggers se situent directement face aux références à triggers et logiques mesurées dans `results/benchmark_summary.csv`, `results/functional_limits_matrix.csv` et `results/extended_functional_matrix.csv` (la latence au 99e percentile n'est pas enregistrée dans `results/`) :
 
@@ -109,9 +119,11 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 | **Londiste (#14c)** | `Yes` -- `Primary` | [`pgq/londiste`](https://github.com/pgq/londiste) (`Org / 13`) | 26 / 8 / 5 | 195 / 8 | 5 / 2 | Python / `ISC` | `v3.12` / `2026-07-22T11:29:04Z` |
 | **RubyRep (#14d)** | `Yes` -- `Primary (Dormant)` | [`rubyrep/rubyrep`](https://github.com/rubyrep/rubyrep) (`User / 2`) | 179 / 74 / 6 | 556 / 0 | 2 / 58 | Ruby / `MIT` | `v2.0.0` / `2023-07-10T16:53:19Z` |
 
-- **Niveau de maintenance :** **Niveau D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) et `rubyrep` (`0`/12m, `58` issues) sont figés. `pgq/pgq` compte `12` commits/12m et `pgq/londiste` `8` commits/12m.
+- **Niveau de maintenance :** **Niveau D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) et `rubyrep` (`0`/12m, `58` issues) sont figés.
+  `pgq/pgq` compte `12` commits/12m et `pgq/londiste` `8` commits/12m.
 - **Fraîcheur / Actualité :** **Dormant / Maintenance minimale** -- Dernier push `2024-03-11T01:27:53Z` (`Slony-I`), `2023-07-10T16:53:19Z` (`RubyRep`), `2026-12-14T14:17:17Z` / `2026-07-22T11:29:04Z` (`PGQ`/`Londiste`), dernières versions `REL_2_2_11`, `v3.5.3`, `v3.12`, `v2.0.0`.
-- **Maintenabilité opérationnelle :** **Ne pas déployer** -- Surcoût de triggers, fragilité FK/DDL et absence de support PG 17+ bloquent la production. Migrer vers `pgoutput` natif, `#2 pgEdge Spock 5` ou `#10 SymmetricDS`.
+- **Maintenabilité opérationnelle :** **Ne pas déployer** -- Surcoût de triggers, fragilité FK/DDL et absence de support PG 17+ bloquent la production.
+  Migrer vers `pgoutput` natif, `#2 pgEdge Spock 5` ou `#10 SymmetricDS`.
 
 ---
 
