@@ -141,12 +141,14 @@ Unlike pure async meshes, PGD lets architects mix asynchronous geo-replication w
   - **CAMO (Commit At Most Once):** Pairs nodes so a client verifies commit status against a partner node if a primary dies mid-commit, preventing duplicate payment/order retries.
   - **Eager All-Node Replication:** Raft-backed global transaction synchronization across participating nodes (zero conflicts, high WAN RTT cost).
   - **Write-Lead:** PGD Proxy directs all writes to one Raft-elected Lead Master while keeping peer masters hot for sub-second failover.
-- **DDL & Global Sequences:** Global DDL locks acquired with Raft consensus prevent conflicting schema changes. `bdr.global_sequences` (`snowflakeid`, Raft `galloc`, and legacy `timeshard`) issue conflict-free IDs.
+- **DDL & Global Sequences:** Global DDL locks acquired with Raft consensus prevent conflicting schema changes.
+  `bdr.global_sequences` (`snowflakeid`, Raft `galloc`, and legacy `timeshard`) issue conflict-free IDs.
 
 ### Strengths & Limits
 
 - **Pros:** Most mature feature set on top of standard PostgreSQL (Raft DDL locks, CAMO, Write-Lead, CRDTs, enterprise PITR/proxy orchestration).
-- **Cons:** **Commercial/Proprietary licensing** requires an `EDB` subscription with per-core TCO. Raft DDL locks block WAN writes during migrations, and clusters require witness nodes plus PGD Proxy tuning.
+- **Cons:** **Commercial/Proprietary licensing** requires an `EDB` subscription with per-core TCO.
+  Raft DDL locks block WAN writes during migrations, and clusters require witness nodes plus PGD Proxy tuning.
 
 ---
 
@@ -160,14 +162,18 @@ Unlike pure async meshes, PGD lets architects mix asynchronous geo-replication w
 
 Any credible multi-master evaluation requires two single-primary baselines to quantify the exact **coordination tax** paid for multi-writer capability:
 
-1. **Standalone PostgreSQL 17:** Single server, local NVMe/filesystem WAL `fsync` (`synchronous_commit = on`). Delivers the theoretical maximum single-node TPS and minimum commit latency (`L_disk`) without network serialization.
-2. **Patroni + etcd (Raft DCS) + HAProxy Streaming HA:** One active Primary streams physical WAL to $N-1$ read-only Standby nodes. **Patroni** stores cluster state and a time-bounded **Leader Lease** in **etcd** (Raft quorum, minimum 3 nodes), enforcing strict single-writer exclusivity with OS watchdog fencing against split-brain. **HAProxy** polls Patroni's REST API (`/primary`, `/replica`) to route writes solely to the current leader.
+1. **Standalone PostgreSQL 17:** Single server, local NVMe/filesystem WAL `fsync` (`synchronous_commit = on`).
+  Delivers the theoretical maximum single-node TPS and minimum commit latency (`L_disk`) without network serialization.
+2. **Patroni + etcd (Raft DCS) + HAProxy Streaming HA:** One active Primary streams physical WAL to $N-1$ read-only Standby nodes.
+  **Patroni** stores cluster state and a time-bounded **Leader Lease** in **etcd** (Raft quorum, minimum 3 nodes), enforcing strict single-writer exclusivity with OS watchdog fencing against split-brain.
+  **HAProxy** polls Patroni's REST API (`/primary`, `/replica`) to route writes solely to the current leader.
 
 ### Consistency, DDL & Limits
 
 - **Zero Write Conflicts:** All DML, `SERIAL` sequences, `pg_largeobject`, `pg_advisory_lock`, `LISTEN/NOTIFY`, keyless tables, and arbitrary DDL execute with 100% PostgreSQL fidelity on one primary.
 - **Configurable `RPO`/`RTO`:** Setting `synchronous_standby_names = 'FIRST 1 (*)'` with `synchronous_commit = remote_apply` guarantees `RPO = 0` (`PC/EC`), while async streaming (`PA/EL`) keeps write latency local with millisecond `RPO` and `RTO ~ 10-30 s`.
-- **Limit:** Does not scale write throughput beyond one primary node's CPU/IOPS ceiling and incurs WAN latency for distant writers. Nevertheless, for **over 80% of enterprise OLTP workloads**, Patroni HA beats multi-master complexity decisively.
+- **Limit:** Does not scale write throughput beyond one primary node's CPU/IOPS ceiling and incurs WAN latency for distant writers.
+  Nevertheless, for **over 80% of enterprise OLTP workloads**, Patroni HA beats multi-master complexity decisively.
 
 ---
 
@@ -179,11 +185,14 @@ Any credible multi-master evaluation requires two single-primary baselines to qu
 
 ### Architecture & Limits (`T3`)
 
-Built into core PG (`wal_level = logical`, `pgoutput`), uni-directional `PUBLICATION` / `SUBSCRIPTION` streams decoded row changes (`INSERT`/`UPDATE`/`DELETE`). It replicates from one active publisher to writable subscribers (`PA/EL`, `T3`):
+Built into core PG (`wal_level = logical`, `pgoutput`), uni-directional `PUBLICATION` / `SUBSCRIPTION` streams decoded row changes (`INSERT`/`UPDATE`/`DELETE`).
+It replicates from one active publisher to writable subscribers (`PA/EL`, `T3`):
 
 - **Selective Replication & Zero-Downtime Upgrades:** Supports table subsets, `WHERE` row filters, column lists, and replication across different PostgreSQL major versions (`PG 15 -> 17 -> 18`), unlike block-level physical streaming.
-- **No Automatic DDL & Keyless Rejection:** DDL statements do not replicate automatically. Keyless `UPDATE` and `DELETE` fail on the publisher (`SQLSTATE 55000`) unless `REPLICA IDENTITY FULL` is configured.
-- **Sequence Trap (`SQLSTATE 23505`):** `nextval()` state stays local (`1|false` on subscribers in `T18`). Promoting a subscriber triggers `23505` PK collisions unless operators run `setval()` or use UUID/Snowflake keys.
+- **No Automatic DDL & Keyless Rejection:** DDL statements do not replicate automatically.
+  Keyless `UPDATE` and `DELETE` fail on the publisher (`SQLSTATE 55000`) unless `REPLICA IDENTITY FULL` is configured.
+- **Sequence Trap (`SQLSTATE 23505`):** `nextval()` state stays local (`1|false` on subscribers in `T18`).
+  Promoting a subscriber triggers `23505` PK collisions unless operators run `setval()` or use UUID/Snowflake keys.
 
 ---
 
@@ -195,16 +204,21 @@ Built into core PG (`wal_level = logical`, `pgoutput`), uni-directional `PUBLICA
 
 ### PG 16 -> PG 17 -> PG 18.6 Evolution & Capabilities
 
-Evaluated on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` across five native tiers (`pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep`, `87` rows in `results/benchmark_pg18.csv`). PG 18.6 upgrades PG 16 (`origin=none`, sync I/O, `checksums=off`) and PG 17 (`pg_createsubscriber`, `sync_replication_slots`, 6 `confl_*` counters):
+Evaluated on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` across five native tiers (`pg18-standalone`, `pg18-async-streaming`, `pg18-sync-streaming`, `pg18-logical`, `pg18-birep`, `87` rows in `results/benchmark_pg18.csv`).
+PG 18.6 upgrades PG 16 (`origin=none`, sync I/O, `checksums=off`) and PG 17 (`pg_createsubscriber`, `sync_replication_slots`, 6 `confl_*` counters):
 
-- **AIO & Data Integrity Defaults:** Enables `data_checksums=on` at `initdb` and `io_method=worker` (`io_workers=3`, `-18.5%` cold scan `829.4 ms` vs `1,018.3 ms` `sync`). `io_uring` fails with `EPERM` under default Docker seccomp, and `PGDATA` moves to `/var/lib/postgresql/18/docker` (`VOLUME /var/lib/postgresql`).
+- **AIO & Data Integrity Defaults:** Enables `data_checksums=on` at `initdb` and `io_method=worker` (`io_workers=3`, `-18.5%` cold scan `829.4 ms` vs `1,018.3 ms` `sync`).
+  `io_uring` fails with `EPERM` under default Docker seccomp, and `PGDATA` moves to `/var/lib/postgresql/18/docker` (`VOLUME /var/lib/postgresql`).
 - **Native `uuidv7()` Active-Active PKs:** Built-in RFC 9562 time-ordered UUIDs converged `50/50` concurrent dual-node `pg18-birep` inserts (`0` `23505`, `0` B-tree inversions) and drove `H_append_only_insert` to **`1,988.61 TPS`** (`pg18-logical` **`3,635.17 TPS`**).
-- **7 `confl_*` Counters & Parallel Apply:** Expands `pg_stat_subscription_stats` to 7 counters (`+confl_multiple_unique_conflicts`), defaults `substream=p`, and adds `publish_generated_columns=stored`. In benchmarks, `pg18-logical` reached `853.18 TPS` (`E_sysbench_oltp_rw`) and `3,635.17 TPS` (`H_append_only_insert`).
+- **7 `confl_*` Counters & Parallel Apply:** Expands `pg_stat_subscription_stats` to 7 counters (`+confl_multiple_unique_conflicts`), defaults `substream=p`, and adds `publish_generated_columns=stored`.
+  In benchmarks, `pg18-logical` reached `853.18 TPS` (`E_sysbench_oltp_rw`) and `3,635.17 TPS` (`H_append_only_insert`).
 
 ### Verified Native Limits (PG 18.6)
 
-- **Logical Sequence Sync Deferred (`SQLSTATE 42601`):** `FOR ALL SEQUENCES` and `REFRESH SEQUENCES` still fail (`SQLSTATE 42601`) in PG 18.6 (PG 19 resolves both). `T18` subscriber sequences remain `1|false` (`23505` trap without `setval()` or `uuidv7()`).
-- **No Auto-DDL, LWW, or CRDT:** `ALTER TABLE` stays local (`TRUNCATE` only) and keyless `UPDATE`/`DELETE` still raises `SQLSTATE 55000`. Overlapping writes on `pg18-birep` diverge (`B2` `+25,929`, `D` `-94,889`), while `pg18-birep` `T13` passed `10/10` cross-node FKs.
+- **Logical Sequence Sync Deferred (`SQLSTATE 42601`):** `FOR ALL SEQUENCES` and `REFRESH SEQUENCES` still fail (`SQLSTATE 42601`) in PG 18.6 (PG 19 resolves both).
+  `T18` subscriber sequences remain `1|false` (`23505` trap without `setval()` or `uuidv7()`).
+- **No Auto-DDL, LWW, or CRDT:** `ALTER TABLE` stays local (`TRUNCATE` only) and keyless `UPDATE`/`DELETE` still raises `SQLSTATE 55000`.
+  Overlapping writes on `pg18-birep` diverge (`B2` `+25,929`, `D` `-94,889`), while `pg18-birep` `T13` passed `10/10` cross-node FKs.
 
 ---
 
@@ -216,8 +230,11 @@ Evaluated on `PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2)` across five native tiers
 
 ### Architecture, License Split & Self-Run Jepsen Nuance
 
-- **MIT Core vs Closed `ytserv`:** `DBinvent/yt-cluster-lite` (MIT, `bus factor = 1`) ships `yt-core-proto`, `ytpgc`, and leaf `yt-lite`. The full coordinator **`ytserv`/`ytctl`** (`dbinvent/yt:1.21.23`, PG 18.7) is closed under PolyForm Noncommercial / Commercial.
-- **Trigger + XA 2PC + Leader Checkin:** Runs on unmodified PostgreSQL (`max_prepared_transactions >= 100`) using per-table `yt_synchronize()` row triggers and `XACT_EVENT_PRE_COMMIT` XA 2PC (`PREPARE TRANSACTION` / `COMMIT PREPARED`). Every node accepts writes, but a term/subterm elected Leader arbitrates global write order and write-time conflict checkin (`40001` / `55409`). Default `cluster_commit=half` enforces majority sync 2PC (`RPO=0`, `0` drift), while reads on non-party peers remain eventually consistent (`NO_SC`).
+- **MIT Core vs Closed `ytserv`:** `DBinvent/yt-cluster-lite` (MIT, `bus factor = 1`) ships `yt-core-proto`, `ytpgc`, and leaf `yt-lite`.
+  The full coordinator **`ytserv`/`ytctl`** (`dbinvent/yt:1.21.23`, PG 18.7) is closed under PolyForm Noncommercial / Commercial.
+- **Trigger + XA 2PC + Leader Checkin:** Runs on unmodified PostgreSQL (`max_prepared_transactions >= 100`) using per-table `yt_synchronize()` row triggers and `XACT_EVENT_PRE_COMMIT` XA 2PC (`PREPARE TRANSACTION` / `COMMIT PREPARED`).
+  Every node accepts writes, but a term/subterm elected Leader arbitrates global write order and write-time conflict checkin (`40001` / `55409`).
+  Default `cluster_commit=half` enforces majority sync 2PC (`RPO=0`, `0` drift), while reads on non-party peers remain eventually consistent (`NO_SC`).
 - **Self-Run Jepsen Elle Scope:** DBinvent self-ran Jepsen 0.3.14 + Elle (not Jepsen LLC) verifying **`cursor-stability` only** (strong writes with eventually consistent reads, not strict serializability/linearizable reads), finding and fixing 51 issues (`49/49` passing on retest).
 
 ### Live Reversibility & Benchmark Reality (`dbinvent/yt:1.21.23`, `PG_SCALE = 2`)
