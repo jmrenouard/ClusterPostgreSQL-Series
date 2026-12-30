@@ -20,16 +20,21 @@
 
 ## 1. Technology Description & What It Does
 
-Before PG 9.0 physical streaming and PG 9.4/10 `pgoutput` decoding, selective replication used **in-database triggers**. Triggers logged row changes into staging tables polled by external daemons:
-- **Slony-I:** C/PLpgSQL trigger engine (`_slony.logTrigger`) with one `slon` daemon per node. It supports **cascading single-origin** trees (not multi-master) and upgrades with `EXECUTE SCRIPT` DDL locks.
-- **Londiste (Skytools) + PGQ:** Queue system capturing changes with `pgq.logutriga` triggers into rotating **PGQ** tables. A **`pgq.ticker`** daemon cuts snapshot **batches** applied by Python `londiste` workers.
-- **RubyRep:** Ruby/JRuby bidirectional diff and trigger sync (`rr_pending_changes` plus full checksums). Abandoned around 2012, it is unsafe for concurrent OLTP.
+Before PG 9.0 physical streaming and PG 9.4/10 `pgoutput` decoding, selective replication used **in-database triggers**.
+Triggers logged row changes into staging tables polled by external daemons:
+- **Slony-I:** C/PLpgSQL trigger engine (`_slony.logTrigger`) with one `slon` daemon per node.
+  It supports **cascading single-origin** trees (not multi-master) and upgrades with `EXECUTE SCRIPT` DDL locks.
+- **Londiste (Skytools) + PGQ:** Queue system capturing changes with `pgq.logutriga` triggers into rotating **PGQ** tables.
+  A **`pgq.ticker`** daemon cuts snapshot **batches** applied by Python `londiste` workers.
+- **RubyRep:** Ruby/JRuby bidirectional diff and trigger sync (`rr_pending_changes` plus full checksums).
+  Abandoned around 2012, it is unsafe for concurrent OLTP.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-All three legacy engines capture DML inside user transactions with SQL/C triggers instead of reading WAL. This doubles write I/O before external daemons replay batches:
+All three legacy engines capture DML inside user transactions with SQL/C triggers instead of reading WAL.
+This doubles write I/O before external daemons replay batches:
 
 ```mermaid
 flowchart TB
@@ -60,7 +65,8 @@ $$
 \text{Write}_{\text{trigger}} \approx W_{\text{heap}} + W_{\text{queue}} + 2 \cdot W_{\text{WAL}} + V_{\text{vacuum-queue}}, \qquad L_{\text{batch}} \ge \Delta t_{\text{tick}} + \frac{Q_{\text{batch}}}{\mu_{\text{worker}}}
 $$
 
-2. **Schema & PK Discipline:** Every replicated table needs a `PRIMARY KEY`, and DDL never auto-propagates. `Slony-I` runs blocking `EXECUTE SCRIPT` with `slonik`, while `Londiste` and `RubyRep` need manual DDL.
+2. **Schema & PK Discipline:** Every replicated table needs a `PRIMARY KEY`, and DDL never auto-propagates.
+  `Slony-I` runs blocking `EXECUTE SCRIPT` with `slonik`, while `Londiste` and `RubyRep` need manual DDL.
 
 | Tool / Mode | Scope & Mechanism | Commit & Sync Path | Conflict / Failover | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -84,7 +90,8 @@ $$
 
 ## 5. Architectural Exclusion, Mode Comparison & Reference Baseline
 
-**Why `#14 Legacy Trigger Systems` Were Not Live-Benchmarked:** Slony-I, Londiste/PGQ, and RubyRep are historical/EOL pre-PG-9.4 architectures rather than viable PostgreSQL 17 production stacks (`env/multi-db-docker-env/` excludes EOL daemons). Zero synthetic TPS or latency figures are invented here.
+**Why `#14 Legacy Trigger Systems` Were Not Live-Benchmarked:** Slony-I, Londiste/PGQ, and RubyRep are historical/EOL pre-PG-9.4 architectures rather than viable PostgreSQL 17 production stacks (`env/multi-db-docker-env/` excludes EOL daemons).
+Zero synthetic TPS or latency figures are invented here.
 
 **Catalog Disambiguation:** Catalog `#14` is strictly reserved for these legacy trigger systems (Slony-I, Londiste/PGQ, RubyRep), whereas native PostgreSQL 17 uni-directional logical replication (`pg17-logical`) is cataloged separately (`pg17-logical`, `T3`).
 
@@ -109,9 +116,11 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 | **Londiste (#14c)** | `Yes` -- `Primary` | [`pgq/londiste`](https://github.com/pgq/londiste) (`Org / 13`) | 26 / 8 / 5 | 195 / 8 | 5 / 2 | Python / `ISC` | `v3.12` / `2026-07-22T11:29:04Z` |
 | **RubyRep (#14d)** | `Yes` -- `Primary (Dormant)` | [`rubyrep/rubyrep`](https://github.com/rubyrep/rubyrep) (`User / 2`) | 179 / 74 / 6 | 556 / 0 | 2 / 58 | Ruby / `MIT` | `v2.0.0` / `2023-07-10T16:53:19Z` |
 
-- **Maintenance Level:** **Tier D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) and `rubyrep` (`0`/12m, `58` issues) are unmaintained. `pgq/pgq` records `12` commits/12m and `pgq/londiste` `8` commits/12m.
+- **Maintenance Level:** **Tier D (EOL / Dormant)** -- `slony1-engine` (`0`/12m) and `rubyrep` (`0`/12m, `58` issues) are unmaintained.
+  `pgq/pgq` records `12` commits/12m and `pgq/londiste` `8` commits/12m.
 - **Currency / Freshness:** **Dormant / Minimal Maintenance** -- Last push `2024-03-11T01:27:53Z` (`Slony-I`), `2023-07-10T16:53:19Z` (`RubyRep`), `2026-12-14T14:17:17Z` / `2026-07-22T11:29:04Z` (`PGQ`/`Londiste`), latest releases `REL_2_2_11`, `v3.5.3`, `v3.12`, `v2.0.0`.
-- **Operational Manageability:** **Do Not Deploy** -- Trigger bloat, FK fragility, and absent PG 17+ support block production use. Migrate to native `pgoutput`, `#2 pgEdge Spock 5`, or `#10 SymmetricDS`.
+- **Operational Manageability:** **Do Not Deploy** -- Trigger bloat, FK fragility, and absent PG 17+ support block production use.
+  Migrate to native `pgoutput`, `#2 pgEdge Spock 5`, or `#10 SymmetricDS`.
 
 ---
 
