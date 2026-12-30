@@ -2,7 +2,8 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT | **Langue** : [English version](../en/04_comprehensive_feature_comparison.md)
 
-Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 PG 18.6 Natif](solutions/pg18_native_clustering.md)** ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)** et **[#19 PG 19.0 Natif](solutions/pg19_native_clustering.md)** ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) — sur **40 critères techniques** regroupés en six axes (détails TDE au [Ch. 14](14_chiffrement_transparent_tde.md)). Les identifiants `#1` à `#19` renvoient aux chapitres 03a, 03b, 14 et 15.
+Les six matrices ci-dessous évaluent les **16+ solutions** — incluant **[#17 PG 18.6 Natif](solutions/pg18_native_clustering.md)** ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)), **[#18 YT Cluster](solutions/yt_cluster_lite.md)** et **[#19 PG 19.0 Natif](solutions/pg19_native_clustering.md)** ([Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) — sur **40 critères techniques** regroupés en six axes (détails TDE au [Ch. 14](14_chiffrement_transparent_tde.md)).
+Les identifiants `#1` à `#19` renvoient aux chapitres 03a, 03b, 14 et 15.
 
 ---
 
