@@ -89,7 +89,8 @@ SHOW ssl;
 
 Les colonnes `SERIAL` ou `IDENTITY` non coordonnées génèrent des clés identiques sur les deux nœuds et provoquent une erreur `SQLSTATE 23505`.
 
-Créez l'Option A (`accounts`) sur toutes les versions, car les requêtes de vérification de l'étape 5 ciblent `accounts`. L'Option B (`orders_u7`) est un ajout optionnel sous PostgreSQL 18 et 19.
+Créez l'Option A (`accounts`) sur toutes les versions, car les requêtes de vérification de l'étape 5 ciblent `accounts`.
+L'Option B (`orders_u7`) est un ajout optionnel sous PostgreSQL 18 et 19.
 
 ### Option A : Séquences décalées (PG 17, 18 et 19)
 
@@ -154,15 +155,18 @@ Créez la publication sur **le Nœud 1 et le Nœud 2** en SQL nu :
 CREATE PUBLICATION pub_birep FOR ALL TABLES;
 ```
 
-Sous PG 18 et PG 19, `publish_generated_columns` vaut `none` par défaut. Ajoutez `WITH (publish_generated_columns = stored)` uniquement pour répliquer des colonnes générées `STORED` vers des colonnes cibles ordinaires.
+Sous PG 18 et PG 19, `publish_generated_columns` vaut `none` par défaut.
+Ajoutez `WITH (publish_generated_columns = stored)` uniquement pour répliquer des colonnes générées `STORED` vers des colonnes cibles ordinaires.
 
-Sous PG 19, `CREATE PUBLICATION ... FOR ALL SEQUENCES` sert aux bascules unidirectionnelles, pas aux séquences décalées actif-actif. Synchroniser les séquences en bidirectionnel écrase `last_value` et casse la parité pair/impair.
+Sous PG 19, `CREATE PUBLICATION ... FOR ALL SEQUENCES` sert aux bascules unidirectionnelles, pas aux séquences décalées actif-actif.
+Synchroniser les séquences en bidirectionnel écrase `last_value` et casse la parité pair/impair.
 
 **Résultat attendu :** `SELECT pubname, puballtables FROM pg_publication` affiche `pub_birep` avec `puballtables = t` sur les deux nœuds.
 
 ## Étape 4 : Créer les souscriptions bidirectionnelles (`origin = none`)
 
-Créez les souscriptions mutuelles avec `origin = none` pour bloquer les boucles de réplication. Utilisez `copy_data = true` si le pair cible est vide, et `copy_data = false` si les deux nœuds contiennent déjà des données identiques.
+Créez les souscriptions mutuelles avec `origin = none` pour bloquer les boucles de réplication.
+Utilisez `copy_data = true` si le pair cible est vide, et `copy_data = false` si les deux nœuds contiennent déjà des données identiques.
 
 Exécutez sur le **Nœud 1** (remplacez `${PG_LAB_PASSWORD:-pg_poc_ephemeral}` par le mot de passe exporté) :
 
@@ -227,9 +231,11 @@ for i in 1 2 3 4; do
 done
 ```
 
-Pour PG 18 et PG 19, remplacez le port `15440` par `15540` (`pg18-birep`) ou `15640` (`pg19-birep`). Les statistiques HAProxy écoutent sur les ports `15449`, `15549` et `15649`.
+Pour PG 18 et PG 19, remplacez le port `15440` par `15540` (`pg18-birep`) ou `15640` (`pg19-birep`).
+Les statistiques HAProxy écoutent sur les ports `15449`, `15549` et `15649`.
 
-**Résultat attendu :** Chaque ligne de `pg_subscription_rel` indique `srsubstate = 'r'`, et `accounts` contient `alice_n1` et `bob_n2` sur les deux nœuds. HAProxy alterne entre deux IP, et `make test-pg-birep` termine avec `0`.
+**Résultat attendu :** Chaque ligne de `pg_subscription_rel` indique `srsubstate = 'r'`, et `accounts` contient `alice_n1` et `bob_n2` sur les deux nœuds.
+HAProxy alterne entre deux IP, et `make test-pg-birep` termine avec `0`.
 
 ## Étape 6 : Nettoyer l'environnement
 
