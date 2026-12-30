@@ -21,14 +21,19 @@
 ## 1. Technology Description & What It Does
 
 Catalog `#13` groups two fundamentally distinct Google Cloud architectures to eliminate a recurring market confusion (`Ch. 01`, `Ch. 03b`):
-- **Google Cloud Spanner (PostgreSQL Interface)** is a globally distributed, horizontally sharded active-active `PC/EC` relational engine. Using **Multi-Paxos** per data split and **TrueTime** hardware clocks (GPS + atomic clocks bounding clock uncertainty $\varepsilon < 7\text{ ms}$), Spanner delivers **External Consistency (Strict Serializability)** across continents. Applications connect with standard PostgreSQL drivers through the **`PGAdapter`** gRPC sidecar proxy using Spanner's PostgreSQL dialect.
-- **Google Cloud AlloyDB for PostgreSQL (and AlloyDB Omni)** is **NOT active-active multi-master**. It is a **single-primary** PostgreSQL engine over disaggregated **LPS** storage, elastic **Read Pools**, and an in-memory **Columnar Engine**. `AlloyDB Omni` brings this stack to containers and Kubernetes.
+- **Google Cloud Spanner (PostgreSQL Interface)** is a globally distributed, horizontally sharded active-active `PC/EC` relational engine.
+  Using **Multi-Paxos** per data split and **TrueTime** hardware clocks (GPS + atomic clocks bounding clock uncertainty $\varepsilon < 7\text{ ms}$), Spanner delivers **External Consistency (Strict Serializability)** across continents.
+  Applications connect with standard PostgreSQL drivers through the **`PGAdapter`** gRPC sidecar proxy using Spanner's PostgreSQL dialect.
+- **Google Cloud AlloyDB for PostgreSQL (and AlloyDB Omni)** is **NOT active-active multi-master**.
+  It is a **single-primary** PostgreSQL engine over disaggregated **LPS** storage, elastic **Read Pools**, and an in-memory **Columnar Engine**.
+  `AlloyDB Omni` brings this stack to containers and Kubernetes.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-Spanner coordinates global writes using **PGAdapter**, **Multi-Paxos**, **2PC**, and **TrueTime**. Conversely, AlloyDB routes all writes through one primary to **LPS** storage shared with **Read Pools**:
+Spanner coordinates global writes using **PGAdapter**, **Multi-Paxos**, **2PC**, and **TrueTime**.
+Conversely, AlloyDB routes all writes through one primary to **LPS** storage shared with **Read Pools**:
 
 ```mermaid
 flowchart TB
@@ -50,19 +55,22 @@ flowchart TB
     end
 ```
 
-Spanner scales writes globally with strict serializability using Paxos and TrueTime. AlloyDB keeps single-writer semantics (`100%` extension parity) and scales reads plus HTAP analytics.
+Spanner scales writes globally with strict serializability using Paxos and TrueTime.
+AlloyDB keeps single-writer semantics (`100%` extension parity) and scales reads plus HTAP analytics.
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **TrueTime & Commit-Wait (`2\varepsilon`):** Google datacenters expose TrueTime intervals $[t_{\text{earliest}}, t_{\text{latest}}]$ bounded by $\varepsilon < 7\text{ ms}$. Before releasing write locks, Spanner executes a **commit-wait** of $2\varepsilon$ so any causally subsequent transaction receives a strictly larger timestamp, enabling **lock-free consistent reads** globally:
+1. **TrueTime & Commit-Wait (`2\varepsilon`):** Google datacenters expose TrueTime intervals $[t_{\text{earliest}}, t_{\text{latest}}]$ bounded by $\varepsilon < 7\text{ ms}$.
+  Before releasing write locks, Spanner executes a **commit-wait** of $2\varepsilon$ so any causally subsequent transaction receives a strictly larger timestamp, enabling **lock-free consistent reads** globally:
 
 $$
 L_{\text{Spanner-Write}} \approx L_{\text{Paxos-quorum}} + 2 \cdot \varepsilon_{\text{TrueTime}} + k_{\text{2PC}} \cdot \text{RTT}_{\text{2PC}}, \qquad \varepsilon_{\text{TrueTime}} < 7\text{ ms}
 $$
 
-2. **Spanner PG Dialect Constraints vs. AlloyDB LPS:** Spanner uses **Wound-Wait** concurrency control, **Interleaved Tables**, **bit-reversed sequences**, and **Change Streams** (`~65%` PG compatibility: zero C extensions, no triggers, mandatory PKs). Conversely, AlloyDB offloads dirty pages to **LPS** and speeds OLAP scans in Read Pools with its **Columnar Engine**.
+2. **Spanner PG Dialect Constraints vs. AlloyDB LPS:** Spanner uses **Wound-Wait** concurrency control, **Interleaved Tables**, **bit-reversed sequences**, and **Change Streams** (`~65%` PG compatibility: zero C extensions, no triggers, mandatory PKs).
+  Conversely, AlloyDB offloads dirty pages to **LPS** and speeds OLAP scans in Read Pools with its **Columnar Engine**.
 
 | Mode / Variant | Scope & Mechanism | Commit & Sync Path | Conflict / Failover | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -87,7 +95,9 @@ $$
 
 ## 5. Architectural Exclusion (`APP-005`), Mode Comparison & Reference Baseline
 
-**Why `#13 GCP Spanner & AlloyDB` Were Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), Cloud Spanner uses proprietary TrueTime hardware and Colossus storage. AlloyDB is a closed GCP service (`AlloyDB Omni` requires a commercial license). Zero synthetic TPS or latency figures are invented here.
+**Why `#13 GCP Spanner & AlloyDB` Were Not Live-Benchmarked (`APP-005`):** Per `docs/RCA_REGISTER.md` (`APP-005`), Cloud Spanner uses proprietary TrueTime hardware and Colossus storage.
+AlloyDB is a closed GCP service (`AlloyDB Omni` requires a commercial license).
+Zero synthetic TPS or latency figures are invented here.
 
 In our empirical baseline (`results/benchmark_summary.csv`, `results/functional_limits_matrix.csv`), Spanner maps onto `T5` (`PC/EC` Multi-Raft) while AlloyDB maps onto `T1/T2` single-primary HA (99th-percentile latency is not recorded in `results/`):
 
@@ -108,8 +118,10 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 | **Google Cloud Spanner & AlloyDB (#13)** | `Partial (PGAdapter only; engine proprietary)` -- `Proprietary (Managed Cloud)` | N/A (Proprietary) | N/A / N/A / N/A | N/A / N/A | N/A / N/A | N/A / Proprietary | N/A / N/A |
 | **Cloud Spanner PGAdapter (#13a)** | `Partial (Proxy only)` -- `Primary (Client Proxy; Engine Proprietary)` | [`GoogleCloudPlatform/pgadapter`](https://github.com/GoogleCloudPlatform/pgadapter) (`Org / 1562`) | 95 / 37 / 26 | 4179 / 1036 | 22 / 78 | Java / `Apache-2.0` | `v0.57.3` / `2026-12-24T15:02:28Z` |
 
-- **Maintenance Level:** **Closed / Managed Cloud (+ OSS Proxy)** -- Spanner and AlloyDB engines are closed GCP services (`N/A`). Open-source `GoogleCloudPlatform/pgadapter` logs `1,036` commits/12m (`4,179` total, `22` contributors, `95` stars, `78` open issues).
-- **Currency / Freshness:** **Opaque Engine + Active Proxy** -- Engine push is `N/A`. PGAdapter last push was `2026-12-24T15:02:28Z` (`1,036` commits/12m, release `v0.57.3`).
+- **Maintenance Level:** **Closed / Managed Cloud (+ OSS Proxy)** -- Spanner and AlloyDB engines are closed GCP services (`N/A`).
+  Open-source `GoogleCloudPlatform/pgadapter` logs `1,036` commits/12m (`4,179` total, `22` contributors, `95` stars, `78` open issues).
+- **Currency / Freshness:** **Opaque Engine + Active Proxy** -- Engine push is `N/A`.
+  PGAdapter last push was `2026-12-24T15:02:28Z` (`1,036` commits/12m, release `v0.57.3`).
 - **Operational Manageability:** **Vendor Lock-In** -- Requires managed GCP Spanner/AlloyDB services (or commercial `AlloyDB Omni`), `PGAdapter` sidecar ops, and Spanner dialect constraints.
 
 ---

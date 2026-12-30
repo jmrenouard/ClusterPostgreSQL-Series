@@ -22,7 +22,9 @@
 
 ## 1. Overview & Operating Principles (PG 17 vs PG 18 vs PG 19.0)
 
-**PostgreSQL 19.0** closes operational gaps in core replication and maintenance while keeping single-writer heap physics unchanged. Operators promote `effective_wal_level` from `replica` to `logical` online, reclaim bloat with `REPACK (CONCURRENTLY)`, and enforce standby read-your-writes with `WAIT FOR LSN`. It also adds `FOR ALL SEQUENCES` publications, manual `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, adaptive AIO (`io_min_workers=2`, `io_max_workers=4`), and `max_locks_per_transaction=128`.
+**PostgreSQL 19.0** closes operational gaps in core replication and maintenance while keeping single-writer heap physics unchanged.
+Operators promote `effective_wal_level` from `replica` to `logical` online, reclaim bloat with `REPACK (CONCURRENTLY)`, and enforce standby read-your-writes with `WAIT FOR LSN`.
+It also adds `FOR ALL SEQUENCES` publications, manual `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`, adaptive AIO (`io_min_workers=2`, `io_max_workers=4`), and `max_locks_per_transaction=128`.
 
 We quantify generational speedup $S_{19/18}$ and `PG_SCALE=20` tuning gain $G_{\text{opt}}$ as:
 
@@ -30,7 +32,8 @@ $$
 S_{19/18} = \frac{\text{TPS}_{\text{PG19}}}{\text{TPS}_{\text{PG18}}}, \qquad G_{\text{opt}} = \frac{\text{TPS}_{\text{opt}}(\text{scale}=20)}{\text{TPS}_{\text{base}}(\text{scale}=2)}
 $$
 
-- **Sequence Sync Reality (`T18` vs `L1`):** `FOR ALL SEQUENCES` + `REFRESH SEQUENCES` synchronized subscriber sequences to `75|true` (`next_id=76`, `PASS`). Because `REFRESH SEQUENCES` is snapshot-only, concurrent active-active `SERIAL` inserts (`L1`) still hit `SQLSTATE 23505`, so `uuidv7()` (`50/50` convergence) remains mandatory.
+- **Sequence Sync Reality (`T18` vs `L1`):** `FOR ALL SEQUENCES` + `REFRESH SEQUENCES` synchronized subscriber sequences to `75|true` (`next_id=76`, `PASS`).
+  Because `REFRESH SEQUENCES` is snapshot-only, concurrent active-active `SERIAL` inserts (`L1`) still hit `SQLSTATE 23505`, so `uuidv7()` (`50/50` convergence) remains mandatory.
 - **No Auto LWW/CRDT or DDL:** Core `pg19-birep` (`origin=none`) still diverges on shared counters (`B2` `27,870`, `D` `-95,197`) and omits `ALTER TABLE` propagation.
 
 | Capability / Default | PostgreSQL 17 | PostgreSQL 18 | PostgreSQL 19 (`19.0`) |
@@ -69,7 +72,9 @@ flowchart LR
 
 ## 4. Empirical Benchmarks & Verified Limits (`results/benchmark_pg19.csv` & `results/functional_limits_pg19.csv`)
 
-All 87 `PG_SCALE=2` rows (`results/benchmark_pg19.csv`) and 87 `PG_SCALE=20` rows (`results/benchmark_optimized.csv`) ran sequentially under TLS. Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is not measured). See [`chart_14`](../../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png) and [Ch. 15](../15_postgresql_19_clustering_and_benchmarks.md).
+All 87 `PG_SCALE=2` rows (`results/benchmark_pg19.csv`) and 87 `PG_SCALE=20` rows (`results/benchmark_optimized.csv`) ran sequentially under TLS.
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are recorded (`p99` latency is not measured).
+See [`chart_14`](../../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png) and [Ch. 15](../15_postgresql_19_clustering_and_benchmarks.md).
 
 | Topology | `A_single_rw` TPS (`Scale=20`) | `C_multinode_ro` TPS | `E_sysbench_oltp_rw` TPS (`Scale=20`) | `E3_wo` TPS | `H_append_only_insert` TPS (`Scale=20`) | `F_wan_netem_25ms` TPS (`Scale=20`) | `T11` Bulk (`rows/s`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -110,7 +115,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 
 - **Maintenance Level:** **Tier S (Core)** + **Tier A (Active OSS)** -- `postgres/postgres` (`3442`/12m, `58*` mirror committers per `APP-007`) and `patroni/patroni` (`173`/12m, `250` contributors, `60` issues).
 - **Currency / Freshness:** **Current -- Daily Active** -- Last push `2026-12-24T16:16:28Z` / `2026-12-24T19:32:20Z`, `3442` / `173` commits/12m, latest releases `REL_19_0` / `v5.0.0`.
-- **Operational Manageability:** **Low Risk** -- Multi-vendor core and MIT HA (`v5.0.0` supports PG 19). Preserve `uuidv7()` and explicit `REFRESH SEQUENCES` runbooks.
+- **Operational Manageability:** **Low Risk** -- Multi-vendor core and MIT HA (`v5.0.0` supports PG 19).
+  Preserve `uuidv7()` and explicit `REFRESH SEQUENCES` runbooks.
 
 ---
 
