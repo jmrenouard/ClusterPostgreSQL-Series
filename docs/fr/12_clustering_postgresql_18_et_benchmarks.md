@@ -71,8 +71,11 @@ $$
 Résultats clés `L1-L8` / `T11-T18` (`results/functional_limits_pg18.csv`) :
 - **`T11` Bulk 10k :** `pg18-logical` mène à **`85 858 lignes/s`** (`116 ms`, rattrapage `293,8 ms`), devant `pg18-async-streaming` `80 729` (`124 ms`, `97,2 ms`), `pg18-birep` `80 019` (`125 ms`, `301,6 ms`), `pg18-standalone` `76 240` (`131 ms`) et `pg18-sync-streaming` `74 175` (`135 ms`, `115,5 ms`).
 - **`T13` Course FK inter-nœuds :** `pg18-standalone`, `pg18-logical` et `pg18-birep` valident **`10/10`** (`0` erreur FK), tandis que le streaming rejette l'écriture (`25006x10`).
-- **`T14` / `T15` / `T16` / `T17` :** Tous valident `T14` bit-identique (`md5=00493e3a`, `BYTEA` `65 536 o`, `JSONB`, UTF-8). Le lag RAW `T15` mesure `0,81/1,29 ms` (`standalone`), `3,99/4,84 ms` (`async`), `0,79/1,23 ms` (`sync`), `0,83/1,72 ms` (`logical`) et `0,79/1,30 ms` (`birep`). Tous passent `T16` (`RPO=0`, `21/21`) et `T17` (`NO_DIRTY_READ`, `87-102 ms`).
-- **`T18` Séquences & `L7` WAL :** Le streaming garde `66|true` (`next_id=67`, sync gèle sur `wait_event=SyncRep`). `pg18-logical` et `pg18-birep` laissent les séquences distantes à `1|false` -> **`SQLSTATE 23505`** (résolu en [Ch. 15 PG 19.0](15_clustering_postgresql_19_et_benchmarks.md)).
+- **`T14` / `T15` / `T16` / `T17` :** Tous valident `T14` bit-identique (`md5=00493e3a`, `BYTEA` `65 536 o`, `JSONB`, UTF-8).
+  Le lag RAW `T15` mesure `0,81/1,29 ms` (`standalone`), `3,99/4,84 ms` (`async`), `0,79/1,23 ms` (`sync`), `0,83/1,72 ms` (`logical`) et `0,79/1,30 ms` (`birep`).
+  Tous passent `T16` (`RPO=0`, `21/21`) et `T17` (`NO_DIRTY_READ`, `87-102 ms`).
+- **`T18` Séquences & `L7` WAL :** Le streaming garde `66|true` (`next_id=67`, sync gèle sur `wait_event=SyncRep`).
+  `pg18-logical` et `pg18-birep` laissent les séquences distantes à `1|false` -> **`SQLSTATE 23505`** (résolu en [Ch. 15 PG 19.0](15_clustering_postgresql_19_et_benchmarks.md)).
 
 ---
 
@@ -114,9 +117,11 @@ Les 87 mesures PG 18.6 tournent séquentiellement à `PG_SCALE=2` dans le harnai
 
 ### Synthèse des performances
 
-1. **Gains étendus de PG 18.6 :** `substream=p`, `uuidv7()` et le groupement I/O accélèrent `C` (`+21,4 %` à `+34,0 %`), `E2` (`+15,9 %` à `+60,4 %`) et `E4` (`131,6k–138,0k QPS`). En écriture, `pg18-logical` progresse en `B1` (`+73,7 %`) et `H` (`+22,3 %`, `3 635,17 TPS`), tandis que `pg18-birep` mène en `A` (`841,13`), `B2` (`1 244,22`) et `T11` (`+29,5 %`).
+1. **Gains étendus de PG 18.6 :** `substream=p`, `uuidv7()` et le groupement I/O accélèrent `C` (`+21,4 %` à `+34,0 %`), `E2` (`+15,9 %` à `+60,4 %`) et `E4` (`131,6k–138,0k QPS`).
+  En écriture, `pg18-logical` progresse en `B1` (`+73,7 %`) et `H` (`+22,3 %`, `3 635,17 TPS`), tandis que `pg18-birep` mène en `A` (`841,13`), `B2` (`1 244,22`) et `T11` (`+29,5 %`).
 2. **Coût honnête sur micro-écritures :** `data_checksums=on` + IPC `worker` réduisent légèrement certains pics purs (`pg18-birep` `H` `-11,9 %`, `pg18-logical` `E3` `-12,2 %`, `pg18-standalone` `E3` `-12,8 %`), en phase avec la sonde A/B (`290,75` vs `323,98 TPS`).
-3. **Lois physiques inchangées :** `pg18-sync-streaming` chute de `-94,3 %` à `50 ms` WAN (`29,23 TPS`, `p95 = 727,62 ms`). `pg18-birep` diverge encore sur chevauchement (`B2` `+25 929`, `D` `-94 889`).
+3. **Lois physiques inchangées :** `pg18-sync-streaming` chute de `-94,3 %` à `50 ms` WAN (`29,23 TPS`, `p95 = 727,62 ms`).
+  `pg18-birep` diverge encore sur chevauchement (`B2` `+25 929`, `D` `-94 889`).
 
 ---
 
@@ -125,7 +130,9 @@ Les 87 mesures PG 18.6 tournent séquentiellement à `PG_SCALE=2` dans le harnai
 ### 4.1 Liste de contrôle (`PG 16/17 -> PG 18.6`)
 
 1. **Stockage conteneur :** Monter `/var/lib/postgresql` et résoudre `$PGDATA` (`/var/lib/postgresql/18/docker`) dans `pg_basebackup` et Patroni.
-2. **Checksums et AIO :** Activer les checksums avant `pg_upgrade` (`pg_checksums --enable`). Garder `io_method=worker` en mixte ou scans. Tester `sync` en micro-OLTP RAM et ouvrir `io_uring` dans seccomp avant bascule.
+2. **Checksums et AIO :** Activer les checksums avant `pg_upgrade` (`pg_checksums --enable`).
+  Garder `io_method=worker` en mixte ou scans.
+  Tester `sync` en micro-OLTP RAM et ouvrir `io_uring` dans seccomp avant bascule.
 3. **Séquences manuelles sur PG 18 :** Avant [PG 19.0 (`Ch. 15`)](15_clustering_postgresql_19_et_benchmarks.md), exécuter le script `setval()` (Ch. 10, §5.2) sur chaque bascule logique pour éviter `SQLSTATE 23505`.
 
 ### 4.2 Frontière honnête : PG 18 natif vs extensions et SQL distribué
