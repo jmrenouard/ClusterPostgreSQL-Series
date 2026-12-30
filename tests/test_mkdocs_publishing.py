@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -80,6 +81,8 @@ class TestMkDocsPublishing(unittest.TestCase):
         self.assertEqual((fr["theme"]["language"], {a["lang"] for a in fr["extra"]["alternate"]}), ("fr", {"en", "fr"}))
         self.assertTrue("en/" in fr["exclude_docs"] and len(fn) >= 36 and {"index.md", "overview-fr.md", "fr/14_chiffrement_transparent_tde.md", "fr/15_clustering_postgresql_19_et_benchmarks.md", "fr/solutions/pg19_native_clustering.md"}.issubset(fn))
         self.assertFalse(any(p == "overview-en.md" or p.startswith("en/") for p in fn))
+        fr_idx = (ROOT / "docs/fr/index.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(len(re.findall(r"^##\s+\S", fr_idx, re.M)), 4)
 
     def test_hooks_alerts_links_and_gfm_slugify(self) -> None:
         self.assertEqual(
@@ -264,6 +267,14 @@ class TestMkDocsPublishing(unittest.TestCase):
                     self.assertIn(f'href="{fr_u}" hreflang="fr"', txt)
                     self.assertIn(f'href="{en_u}" hreflang="x-default"', txt)
             self.assertTrue((out / "fr/overview-fr/index.html").is_file())
+            sec_m = re.search(
+                r'<nav\b[^>]*class="[^"]*\bmd-nav--secondary\b[^"]*"[^>]*>(.*?)</nav>\s*(?:</li>|</div>)',
+                fr_home,
+                re.S,
+            )
+            self.assertIsNotNone(sec_m, "Missing secondary TOC nav in fr/index.html")
+            toc_links = re.findall(r'<a\b[^>]*href="#[^"]+"[^>]*class="[^"]*\bmd-nav__link\b', sec_m.group(1))
+            self.assertGreaterEqual(len(toc_links), 4)
             self.assertEqual(build_mkdocs.verify_mkdocs_site(out), [])
 
     def test_readme_website_links(self) -> None:

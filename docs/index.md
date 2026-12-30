@@ -1,6 +1,7 @@
-# Documentation Portal — Diataxis Architecture
+# Documentation Portal — Four-Quadrant Architecture
 
-This portal maps all English documents across the four Diataxis quadrants. Use the top `Francais` switcher for `/fr/`.
+This portal maps all English documents across the four documentation quadrants.
+Use the top `Francais` switcher for `/fr/`.
 
 - **Overviews:** [English README](../README.md) | [16 Compose Stacks](../stacks/README.md) | [Interactive Explorer](../dashboard/index.html)
 

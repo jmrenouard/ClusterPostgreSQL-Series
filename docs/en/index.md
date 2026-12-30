@@ -1,4 +1,4 @@
-# English Documentation (Diataxis)
+# English Documentation
 
 Use these four quadrants to learn, run procedures, look up metrics, or study architecture trade-offs.
 

@@ -32,6 +32,12 @@
 
 ## 2. Completed Actions (`COMPLETED`)
 
+### ACT-303 - Fix FR Portal Secondary TOC Menu, Remove Diataxis Branding & Format Portals (`#1103`)
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1103` (`docs/issue-1103-fr-toc-diataxis-portal`)
+- **Request**: Restructure `docs/fr/index.md` with `##` section headings to restore the right-hand `.md-sidebar--secondary` TOC on `/fr/index.html`, remove visible `Diataxis` branding on portal/README files, apply sentence-per-line formatting to portal indexes, and add static + built regression assertions.
+- **Changes**: Restructured `docs/fr/index.md` with `## 1. Tutoriels`..`## 4. Explications` preserving `docs/fr/` relative links, updated `docs/index.md`, `docs/en/index.md`, `README.md`, and `README.fr.md`, added assertions in `tests/test_mkdocs_publishing.py`, and logged `RCA-039`.
+- **Result**: Full `unittest` suite and strict MkDocs EN/FR build pass (`< 15,000` chars diff).
+
 ### ACT-302 - PG 17-19 Bidirectional Special-Object Docs & Submodule `4532db2` (`#1063`-`#1101`)
 - **Date**: `2026-12-29` | **Status**: `COMPLETED` | **Issue / Branch**: `#1063`-`#1101` (`docs/issue-1101-birep-crosslinks-registers`)
 - **Summary**: Bumped `env/multi-db-docker-env` to `4532db2` (`#1064`, live `PASS=148 FAIL=0` across `pg-birep` 17.11, `pg18-birep` 18.6, `pg19-birep` 19.0), added EN/FR Tutorial 03 (`#1066`, `#1068`), How-To 03 (`#1070`, `#1072`), Ref 01 (`#1074`-`#1084`), Ch. 16 (`#1086`-`#1092`), MkDocs/SEO/test wiring (`#1094`, `312` files), portal/quadrant indexes (`#1096`), `00_*` (`#1098`), `README*` (`#1100`), Ch. `03a`/`10`/`15` links, and `RCA-038`/`APP-021` (`46/46` tests OK, Closes `#1101`).

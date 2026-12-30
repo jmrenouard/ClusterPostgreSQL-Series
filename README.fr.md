@@ -100,7 +100,7 @@ Ouvrez [**`dashboard/index.html`**](dashboard/index.html) hors-ligne (**bascule 
 
 ## 2. Plan complet de l'étude (Français / Anglais)
 
-Consultez le [Portail documentaire Diátaxis](docs/index.md) pour parcourir tutoriels, guides pratiques, références et explications.
+Consultez le [Portail documentaire](docs/index.md) pour parcourir tutoriels, guides pratiques, références et explications.
 Suivez le [Tutoriel 03](docs/fr/01-tutoriels/03-replication-bidirectionnelle-native-pg17-19.md), le [Guide 03](docs/fr/02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) et la [Référence 01](docs/fr/03-reference/01-catalogue-objets-speciaux-bidirectionnels.md).
 
 | # | Document Français (`docs/fr/`) | Document Anglais (`docs/en/`) | Thème couvert |
