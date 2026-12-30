@@ -89,7 +89,8 @@ SHOW ssl;
 
 Uncoordinated `SERIAL` or `IDENTITY` columns generate identical primary keys on both nodes and trigger `SQLSTATE 23505` collisions.
 
-Create Option A (`accounts`) on all versions because Step 5 verification queries target `accounts`. Option B (`orders_u7`) is an optional PostgreSQL 18 and 19 addition.
+Create Option A (`accounts`) on all versions because Step 5 verification queries target `accounts`.
+Option B (`orders_u7`) is an optional PostgreSQL 18 and 19 addition.
 
 ### Option A: Stepped Sequences (PG 17, 18, and 19)
 
@@ -154,15 +155,18 @@ Create a publication on **both Node 1 and Node 2** when running the bare-metal S
 CREATE PUBLICATION pub_birep FOR ALL TABLES;
 ```
 
-On PG 18 and PG 19, `publish_generated_columns` defaults to `none`. Add `WITH (publish_generated_columns = stored)` only when replicating stored generated columns to regular target columns.
+On PG 18 and PG 19, `publish_generated_columns` defaults to `none`.
+Add `WITH (publish_generated_columns = stored)` only when replicating stored generated columns to regular target columns.
 
-On PG 19, `CREATE PUBLICATION ... FOR ALL SEQUENCES` supports unidirectional snapshot cutovers, not active-active stepped sequences. Syncing sequence state bidirectionally overwrites `last_value` and breaks odd/even parity.
+On PG 19, `CREATE PUBLICATION ... FOR ALL SEQUENCES` supports unidirectional snapshot cutovers, not active-active stepped sequences.
+Syncing sequence state bidirectionally overwrites `last_value` and breaks odd/even parity.
 
 **Expected Output:** `SELECT pubname, puballtables FROM pg_publication` lists `pub_birep` with `puballtables = t` on both nodes.
 
 ## Step 4: Create Bidirectional Subscriptions (`origin = none`)
 
-Create mutual subscriptions with `origin = none` to prevent infinite replication loops. Use `copy_data = true` on empty or single-seeded peers, and `copy_data = false` when both nodes hold identical pre-loaded rows.
+Create mutual subscriptions with `origin = none` to prevent infinite replication loops.
+Use `copy_data = true` on empty or single-seeded peers, and `copy_data = false` when both nodes hold identical pre-loaded rows.
 
 Run on **Node 1** (replace `${PG_LAB_PASSWORD:-pg_poc_ephemeral}` with your exported password):
 
@@ -227,9 +231,11 @@ for i in 1 2 3 4; do
 done
 ```
 
-For PG 18 and PG 19, replace port `15440` with `15540` (`pg18-birep`) or `15640` (`pg19-birep`). HAProxy stats dashboards listen on ports `15449`, `15549`, and `15649`.
+For PG 18 and PG 19, replace port `15440` with `15540` (`pg18-birep`) or `15640` (`pg19-birep`).
+HAProxy stats dashboards listen on ports `15449`, `15549`, and `15649`.
 
-**Expected Output:** Every `pg_subscription_rel` row shows `srsubstate = 'r'`, and `accounts` holds both `alice_n1` and `bob_n2` on both nodes. HAProxy alternates across two backend IPs, and `make test-pg-birep` exits with `0`.
+**Expected Output:** Every `pg_subscription_rel` row shows `srsubstate = 'r'`, and `accounts` holds both `alice_n1` and `bob_n2` on both nodes.
+HAProxy alternates across two backend IPs, and `make test-pg-birep` exits with `0`.
 
 ## Step 6: Clean Up
 

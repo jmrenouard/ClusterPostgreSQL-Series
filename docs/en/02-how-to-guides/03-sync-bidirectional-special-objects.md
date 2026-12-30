@@ -9,13 +9,15 @@ Use this procedure to synchronize and repair special PostgreSQL objects across b
 - Verify that both subscriptions show `pid IS NOT NULL` in `pg_stat_subscription`.
 
 > [!WARNING]
-> Stop concurrent writes on affected tables before you repair conflicts or alter replication objects. Uncoordinated writes cause `23505` collisions and silent data divergence.
+> Stop concurrent writes on affected tables before you repair conflicts or alter replication objects.
+> Uncoordinated writes cause `23505` collisions and silent data divergence.
 
 ## Procedure
 
 ### 1. Sequences (PG 17, 18, and 19)
 
-1. On empty sequences, set stepped parity with `RESTART WITH`. For populated sequences, set `INCREMENT BY 2` and align `setval()` above `max(id)`:
+1. On empty sequences, set stepped parity with `RESTART WITH`.
+  For populated sequences, set `INCREMENT BY 2` and align `setval()` above `max(id)`:
 
 ```sql
 -- Empty sequences on Node 1 (odd) and Node 2 (even)
@@ -33,7 +35,8 @@ ALTER SEQUENCE public.app_id_seq INCREMENT BY 2 START WITH 2;
 SELECT setval('public.app_id_seq', (SELECT (COALESCE(max(id), 0) / 2) * 2 + 2 FROM public.app), false);
 ```
 
-2. Use verbatim `last_value` sync only for passive or cutover sequences (`increment_by = 1`). Use odd-even parity formulas for stepped peers (`increment_by = 2`):
+2. Use verbatim `last_value` sync only for passive or cutover sequences (`increment_by = 1`).
+  Use odd-even parity formulas for stepped peers (`increment_by = 2`):
 
 ```sql
 -- Passive or cutover sequences (increment_by = 1): verbatim last_value sync
@@ -75,7 +78,8 @@ ALTER SUBSCRIPTION sub_seq_cutover REFRESH SEQUENCES;
 ```
 
 > [!CAUTION]
-> Never run `FOR ALL SEQUENCES` or `REFRESH SEQUENCES` bidirectionally between active writers. Snapshot sync overwrites peer `last_value` and breaks odd-even parity.
+> Never run `FOR ALL SEQUENCES` or `REFRESH SEQUENCES` bidirectionally between active writers.
+> Snapshot sync overwrites peer `last_value` and breaks odd-even parity.
 
 ### 2. Primary Keys and `REPLICA IDENTITY`
 
@@ -251,7 +255,8 @@ ALTER SUBSCRIPTION sub_from_node2 ENABLE;
 ```
 
 > [!NOTE]
-> PostgreSQL 17 ignores `STORED` generated columns during publish. PostgreSQL 18 and 19 never publish `VIRTUAL` generated columns.
+> PostgreSQL 17 ignores `STORED` generated columns during publish.
+> PostgreSQL 18 and 19 never publish `VIRTUAL` generated columns.
 
 ### 9. Views and Materialized Views
 
