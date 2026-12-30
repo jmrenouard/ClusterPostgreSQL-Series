@@ -22,7 +22,9 @@
 
 La **réplication logique bidirectionnelle native PostgreSQL** (`pg-birep`) relie des primaires PostgreSQL 16/17/18 en maillage actif-actif avec `pgoutput` et `WITH (origin = none)`.
 
-Introduite dans PostgreSQL 16, l'option `origin = none` filtre les modifications portant déjà un `pg_replication_origin` distant, coupant les boucles infinies `Nœud 1 -> Nœud 2 -> Nœud 1` sans extension tierce. Derrière **HAProxy TCP round-robin**, chaque nœud acquitte localement au rythme du disque. Sans **aucune résolution automatique de conflit**, `pg-birep` exige des **espaces de clés disjoints**.
+Introduite dans PostgreSQL 16, l'option `origin = none` filtre les modifications portant déjà un `pg_replication_origin` distant, coupant les boucles infinies `Nœud 1 -> Nœud 2 -> Nœud 1` sans extension tierce.
+Derrière **HAProxy TCP round-robin**, chaque nœud acquitte localement au rythme du disque.
+Sans **aucune résolution automatique de conflit**, `pg-birep` exige des **espaces de clés disjoints**.
 
 ---
 
@@ -43,14 +45,16 @@ flowchart TB
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Suppression de boucle (`origin = none`) :** Les commits locaux gardent `origin = NULL` et sont diffusés. Les workers marquent les lignes reçues d'un `pg_replication_origin`, filtré au départ par `origin = none`.
+1. **Suppression de boucle (`origin = none`) :** Les commits locaux gardent `origin = NULL` et sont diffusés.
+  Les workers marquent les lignes reçues d'un `pg_replication_origin`, filtré au départ par `origin = none`.
 2. **Modèle de latence de commit :**
 
 $$
 L_{\text{N4-birep}} \approx L_{\text{disque}} \quad (\text{fsync WAL local ; application asynchrone sur le pair})
 $$
 
-3. **Zéro résolution (`23505` / `55000`) :** `track_commit_timestamp = on` trace l'horodatage, mais tout conflit PK/`UNIQUE` gèle le worker (`apply_error_count`). Débloquer par suppression ou `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`.
+3. **Zéro résolution (`23505` / `55000`) :** `track_commit_timestamp = on` trace l'horodatage, mais tout conflit PK/`UNIQUE` gèle le worker (`apply_error_count`).
+  Débloquer par suppression ou `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`.
 
 | Mode / Option | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -77,7 +81,8 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
+Tests à `pg_scale = 2` (`retries_40001 = 0`).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
