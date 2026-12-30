@@ -16,21 +16,25 @@
 | **Licence / Déploiement** | PostgreSQL License / 2 conteneurs (`docker-compose-pg-logical.yml`) |
 | **TDE / Chiffrement au repos** | Absent cœur ; KEK indépendantes Pub/Sub (`pg_tde`) ou LUKS + `hostssl` ([Ch. 14](../14_chiffrement_transparent_tde.md)) |
 
-> **Désambiguïsation (`#16` vs `#14`) :** `docs/fr/10_comparatif_streaming_logique_multimaster.md` attribue **`#16`** (`T3`) à `pg17-logical` et réserve `#14` aux systèmes à triggers historiques (`Slony-I / Londiste / RubyRep`). Certains tableaux CSV/chapitres (`results/functional_limits_matrix.csv`, `06`) mentionnent encore `#14 Baseline`.
+> **Désambiguïsation (`#16` vs `#14`) :** `docs/fr/10_comparatif_streaming_logique_multimaster.md` attribue **`#16`** (`T3`) à `pg17-logical` et réserve `#14` aux systèmes à triggers historiques (`Slony-I / Londiste / RubyRep`).
+> Certains tableaux CSV/chapitres (`results/functional_limits_matrix.csv`, `06`) mentionnent encore `#14 Baseline`.
 
 ---
 
 ## 1. Description de la technologie et rôle
 
-La **réplication logique native unidirectionnelle** (`pg17-logical`) décode le WAL validé (`wal_level = logical`) en tuples `INSERT`/`UPDATE`/`DELETE` avec `pgoutput`. Elle diffuse le flux de l'**Éditeur** (`CREATE PUBLICATION`) vers l'**Abonné** (`CREATE SUBSCRIPTION`).
+La **réplication logique native unidirectionnelle** (`pg17-logical`) décode le WAL validé (`wal_level = logical`) en tuples `INSERT`/`UPDATE`/`DELETE` avec `pgoutput`.
+Elle diffuse le flux de l'**Éditeur** (`CREATE PUBLICATION`) vers l'**Abonné** (`CREATE SUBSCRIPTION`).
 
-Contrairement au streaming physique (`#15b`), elle découple le stockage, l'OS/CPU et les versions majeures (`PG 15 -> 17 -> 18`). Elle permet les **upgrades majeurs sans coupure**, le filtrage et les abonnés inscriptibles.
+Contrairement au streaming physique (`#15b`), elle découple le stockage, l'OS/CPU et les versions majeures (`PG 15 -> 17 -> 18`).
+Elle permet les **upgrades majeurs sans coupure**, le filtrage et les abonnés inscriptibles.
 
 ---
 
 ## 2. Architecture et flux de données
 
-Dans `env/multi-db-docker-env/docker-compose-pg-logical.yml`, les clients écrivent sur `pg_logical_pub` (`127.0.0.1:15436:5432`). L'abonné `pg_logical_sub` (`127.0.0.1:15437:5432`) applique le flux sur `pg_logical_net` avec le slot `sub_logical` :
+Dans `env/multi-db-docker-env/docker-compose-pg-logical.yml`, les clients écrivent sur `pg_logical_pub` (`127.0.0.1:15436:5432`).
+L'abonné `pg_logical_sub` (`127.0.0.1:15437:5432`) applique le flux sur `pg_logical_net` avec le slot `sub_logical` :
 
 ```mermaid
 flowchart LR
@@ -51,7 +55,8 @@ $$
 L_{\text{N3-logique}} \approx L_{\text{disque}} \quad (\text{fsync WAL local éditeur ; application asynchrone})
 $$
 
-3. **Trois pièges opérationnels majeurs :** Sans PK, `UPDATE`/`DELETE` échoue (`55000`), et le DDL ne réplique pas. PG 15–17 ne synchronise pas non plus les séquences (`pub=50|true` vs `sub=1|false`), causant `23505` sans `setval()`.
+3. **Trois pièges opérationnels majeurs :** Sans PK, `UPDATE`/`DELETE` échoue (`55000`), et le DDL ne réplique pas.
+  PG 15–17 ne synchronise pas non plus les séquences (`pub=50|true` vs `sub=1|false`), causant `23505` sans `setval()`.
 
 | Mode / Option | Portée | Comportement et filtrage | Impact bascule / séquences | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,7 +83,8 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
+Tests à `pg_scale = 2` (`retries_40001 = 0`, `balance_drift = 0`).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence p99 n'est pas mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
@@ -151,7 +157,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau S (Cœur)** -- Le miroir `postgres/postgres` totalise `3 442` commits/12m (`66 389` total, `58` committeurs, `23 329` stars) sous gouvernance multi-éditeurs.
 - **Fraîcheur / Actualité :** **À jour -- Actif au quotidien** -- Dernier push `2026-12-24T16:16:28Z`, `3 442` commits/12m, dernière version `REL_19_0`.
-- **Maintenabilité opérationnelle :** **Risque faible** -- Fonction native (licence PostgreSQL, zéro extension). Prévoir seulement `setval()` au basculement et `max_slot_wal_keep_size`.
+- **Maintenabilité opérationnelle :** **Risque faible** -- Fonction native (licence PostgreSQL, zéro extension).
+  Prévoir seulement `setval()` au basculement et `max_slot_wal_keep_size`.
 
 ---
 
