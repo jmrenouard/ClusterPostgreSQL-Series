@@ -7,7 +7,8 @@
 
 ---
 
-This reference specifies native bidirectional logical replication (`pgoutput`, `origin = none`) behavior across **PostgreSQL 17.11**, **18.6**, and **19.0** for ten database object categories. Every behavior, `SQLSTATE`, and log line derives from live Docker runs (`PASS=148`, `FAIL=0`) against `pg-birep`, `pg18-birep`, and `pg19-birep`.
+This reference specifies native bidirectional logical replication (`pgoutput`, `origin = none`) behavior across **PostgreSQL 17.11**, **18.6**, and **19.0** for ten database object categories.
+Every behavior, `SQLSTATE`, and log line derives from live Docker runs (`PASS=148`, `FAIL=0`) against `pg-birep`, `pg18-birep`, and `pg19-birep`.
 
 For broader multi-topology failure modes and PoC test design, see [08 Limits & Failure Modes](../08_limits_and_failure_modes.md) and [05 PoC Architectures](../05_poc_architectures_and_test_protocol.md).
 
@@ -105,8 +106,10 @@ PGPASSWORD="${DB_ROOT_PASSWORD:-rootpass}" psql -h 127.0.0.1 -p 15441 -U postgre
 
 **Constraints & Hazards:**
 - Uncoordinated `SERIAL` or `GENERATED ALWAYS AS IDENTITY` sequences start at `1` on every node, halting the peer apply worker on the first concurrent write (`23505`).
-- In PostgreSQL 19.0, `CREATE PUBLICATION ... FOR ALL SEQUENCES` and `ALTER SUBSCRIPTION ... REFRESH SEQUENCES` copy sequence state at snapshot/refresh time only. Subsequent `nextval()` or `setval()` calls do not stream continuously.
-- **Bidirectional Parity Hazard (PG 19):** Running `REFRESH SEQUENCES` in an active-active bidirectional topology overwrites the peer `last_value` and destroys odd/even stepped offsets (`START WITH 1` vs `START WITH 2`), re-introducing `23505` collisions. Restrict `FOR ALL SEQUENCES` to unidirectional migrations or blue/green cutovers.
+- In PostgreSQL 19.0, `CREATE PUBLICATION ... FOR ALL SEQUENCES` and `ALTER SUBSCRIPTION ... REFRESH SEQUENCES` copy sequence state at snapshot/refresh time only.
+  Subsequent `nextval()` or `setval()` calls do not stream continuously.
+- **Bidirectional Parity Hazard (PG 19):** Running `REFRESH SEQUENCES` in an active-active bidirectional topology overwrites the peer `last_value` and destroys odd/even stepped offsets (`START WITH 1` vs `START WITH 2`), re-introducing `23505` collisions.
+  Restrict `FOR ALL SEQUENCES` to unidirectional migrations or blue/green cutovers.
 
 ```sql
 -- Stepped bidirectional sequence pattern (run on N1 with START 1, on N2 with START 2)
@@ -173,8 +176,10 @@ WHERE attrelid = 'pg_stat_subscription_stats'::regclass;
 
 **Execution Mechanics (PG 17.11, 18.6, 19.0):**
 - Apply workers set `session_replication_role = 'replica'` and assign `replorigin_session_origin` to the upstream node's replication origin OID (never `NULL`).
-- Apply workers execute with an empty `search_path`. Trigger functions firing under `ENABLE REPLICA` or `ENABLE ALWAYS` fail if relation names are not schema-qualified (e.g., `public.specobj_tl`).
-- True infinite trigger loops require out-of-band client connections or 3+ nodes configured without `origin = none`. On 2 nodes with `origin = none`, `ENABLE ALWAYS` causes duplicate execution or `23505` errors, while `ENABLE REPLICA` causes asymmetric divergence.
+- Apply workers execute with an empty `search_path`.
+  Trigger functions firing under `ENABLE REPLICA` or `ENABLE ALWAYS` fail if relation names are not schema-qualified (e.g., `public.specobj_tl`).
+- True infinite trigger loops require out-of-band client connections or 3+ nodes configured without `origin = none`.
+  On 2 nodes with `origin = none`, `ENABLE ALWAYS` causes duplicate execution or `23505` errors, while `ENABLE REPLICA` causes asymmetric divergence.
 
 ```sql
 -- Schema-qualified trigger function guarded against replica apply and nested depth
@@ -252,7 +257,8 @@ SELECT setval('specobj_s', 2, false);
 | `false` (default) | Leaf partitions (`specobj_p1`, `specobj_p2`) | Fails (`42P01` if peer leaf missing) | Replicated as leaf `DELETE` + `INSERT` | Manual DDL + `REFRESH PUBLICATION` on every peer |
 | `true` | Partitioned root (`specobj_d`) | Supported (`specobj_a`/`b` -> `specobj_x`) | Replicated cleanly as root `UPDATE` (`0:1` -> `k=2`) | Manual DDL on peers; root subscription stays intact |
 
-**Bidirectional Constraint:** Set `publish_via_partition_root = true` symmetrically on both nodes (`N1` and `N2`) whenever partition layouts differ or cross-partition row movement occurs. If one peer keeps `publish_via_partition_root = false`, reverse updates emit leaf relation names (`public.specobj_x`), raising `42P01`.
+**Bidirectional Constraint:** Set `publish_via_partition_root = true` symmetrically on both nodes (`N1` and `N2`) whenever partition layouts differ or cross-partition row movement occurs.
+If one peer keeps `publish_via_partition_root = false`, reverse updates emit leaf relation names (`public.specobj_x`), raising `42P01`.
 
 ```sql
 -- Enable root-level partition publishing for asymmetric layouts and row movement
@@ -268,7 +274,8 @@ ALTER PUBLICATION pub_birep SET (publish_via_partition_root = true);
 | **`VIRTUAL` Generated Columns** | Syntax error (`42601`) | Supported locally; **never** published (`-1`) | Supported locally; **never** published (`-1`) |
 | **`STORED` Published to `GENERATED ALWAYS` Target** | Not applicable | Apply halts (`55000`: incompatible generated column) | Apply halts (`55000`: incompatible generated column) |
 
-**Rule:** Use `publish_generated_columns = stored` only when the target column is a regular writable column (`DEFAULT -1` or plain column). Keep `publish_generated_columns = none` when both bidirectional peers define identical `GENERATED ALWAYS AS (...) STORED` expressions.
+**Rule:** Use `publish_generated_columns = stored` only when the target column is a regular writable column (`DEFAULT -1` or plain column).
+Keep `publish_generated_columns = none` when both bidirectional peers define identical `GENERATED ALWAYS AS (...) STORED` expressions.
 
 ```sql
 -- PG 18/19: publish STORED generated columns to a non-generated target column
@@ -285,7 +292,8 @@ ALTER TABLE specobj_e ALTER t DROP EXPRESSION;
 | Standard `VIEW` | No | Unsupported (not a table) | Evaluates live against replicated base tables |
 | `MATERIALIZED VIEW` | No (`0` rows in `pg_publication_tables`) | Fails (`22023`: cannot add relation) | Stale on peer (`25:10`) until local `REFRESH` |
 
-**Rule:** Replicate view and materialized view DDL manually to every node. Schedule `REFRESH MATERIALIZED VIEW CONCURRENTLY` (requiring a `UNIQUE INDEX`) independently on each node.
+**Rule:** Replicate view and materialized view DDL manually to every node.
+Schedule `REFRESH MATERIALIZED VIEW CONCURRENTLY` (requiring a `UNIQUE INDEX`) independently on each node.
 
 ```sql
 -- Create unique index once per node to permit non-blocking local refreshes

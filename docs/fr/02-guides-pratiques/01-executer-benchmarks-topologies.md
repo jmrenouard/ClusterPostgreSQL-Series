@@ -49,7 +49,8 @@ make dashboard
 ```
 
 > [!NOTE]
-> Une passe complète dure plus d'une heure. Lancez une seule suite si votre temps reste court.
+> Une passe complète dure plus d'une heure.
+> Lancez une seule suite si votre temps reste court.
 
 ## Validation
 
