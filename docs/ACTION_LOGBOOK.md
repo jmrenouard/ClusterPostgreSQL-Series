@@ -28,9 +28,13 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1197` (`docs/issue-1197-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (16_replication_logique_bidirectionnelle_native (partial)). |
+| *None* | - | - | - | All tracked actions archived below once verified. |
 
 ## 2. Completed Actions (`COMPLETED`)
+
+### ACT-306 - Complete 4C_fr_chapters R2 sentence-per-line formatting across FR chapters.
+- **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1199` (`docs/issue-1199-r2-4c`)
+- **Result**: All 46 unit tests pass, Ponytail review passed, diff < 15,000 chars.
 
 ### ACT-305 - Complete 4B_en_chapters R2 sentence-per-line formatting across EN chapters.
 - **Date**: `2026-12-30` | **Status**: `COMPLETED` | **Issue / Branch**: `#1155` (`docs/issue-1155-r2-4b`)

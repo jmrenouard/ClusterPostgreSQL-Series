@@ -118,13 +118,17 @@ Il ajoute aussi la transition en ligne `effective_wal_level` (`replica -> logica
 
 ### 3.1 Anti-patterns de cohérence
 
-- **Anomalies de mise à jour perdue (LWW) :** Sans extension CRDT (`spock.delta_apply`), les `UPDATE` concurrents (`balance = balance + delta`) écrasent l'état antérieur sous application asynchrone. La suite `D` a dérivé de `-107 336` en PG 17 et `-95 197` en PG 19.
-- **Absence de verrou distribué et de sérialisabilité globale :** `pg_advisory_lock()` et `LISTEN`/`NOTIFY` restent locaux au nœud. Chaque primaire valide localement sans validation distribuée à deux phases ni instantané `SERIALIZABLE` global.
-- **Aucune réplication DDL dans le cœur :** `CREATE TABLE`, `ALTER TABLE` et `DROP TABLE` ne se propagent pas en PG 17, 18 ou 19. Un écart de schéma bloque le worker jusqu'à l'application du DDL sur l'abonné suivie de `ALTER SUBSCRIPTION ... REFRESH PUBLICATION WITH (copy_data = false)`.
+- **Anomalies de mise à jour perdue (LWW) :** Sans extension CRDT (`spock.delta_apply`), les `UPDATE` concurrents (`balance = balance + delta`) écrasent l'état antérieur sous application asynchrone.
+  La suite `D` a dérivé de `-107 336` en PG 17 et `-95 197` en PG 19.
+- **Absence de verrou distribué et de sérialisabilité globale :** `pg_advisory_lock()` et `LISTEN`/`NOTIFY` restent locaux au nœud.
+  Chaque primaire valide localement sans validation distribuée à deux phases ni instantané `SERIALIZABLE` global.
+- **Aucune réplication DDL dans le cœur :** `CREATE TABLE`, `ALTER TABLE` et `DROP TABLE` ne se propagent pas en PG 17, 18 ou 19.
+  Un écart de schéma bloque le worker jusqu'à l'application du DDL sur l'abonné suivie de `ALTER SUBSCRIPTION ... REFRESH PUBLICATION WITH (copy_data = false)`.
 
 ### 3.2 Synthèse des 10 catégories d'objets spéciaux
 
-Dix familles d'objets PostgreSQL présentent des limites ou pièges sous `pgoutput` bidirectionnel. Les preuves `SQLSTATE` et les procédures de remédiation figurent dans [Référence 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md) et [Guide pratique 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md).
+Dix familles d'objets PostgreSQL présentent des limites ou pièges sous `pgoutput` bidirectionnel.
+Les preuves `SQLSTATE` et les procédures de remédiation figurent dans [Référence 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md) et [Guide pratique 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md).
 
 | # | Catégorie d'objet | Comportement bidirectionnel natif (PG 17–19) | Remédiation requise |
 | :-: | :--- | :--- | :--- |
