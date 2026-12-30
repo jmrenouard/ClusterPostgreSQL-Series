@@ -9,7 +9,8 @@
 
 ## 1. Execution Harness & Controlled Isolation
 
-Five runners under `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) generate **802 raw benchmark rows** sequentially on a 20-vCPU, 16.4 GiB WSL2 Docker host. They collect **397 baseline rows** at `PG_SCALE=2` (**388 deduplicated** across **22 topologies**) plus **405 V5 tuned rows** at `PG_SCALE=20` across **23 topologies** (incl. `cockroach-rc` and `pg19-*`):
+Five runners under `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) generate **802 raw benchmark rows** sequentially on a 20-vCPU, 16.4 GiB WSL2 Docker host.
+They collect **397 baseline rows** at `PG_SCALE=2` (**388 deduplicated** across **22 topologies**) plus **405 V5 tuned rows** at `PG_SCALE=20` across **23 topologies** (incl. `cockroach-rc` and `pg19-*`):
 - `scripts/bench_pg_v2_runner.sh`: **187 rows** across 10 PG 17 & Distributed SQL topologies (`results/benchmark_summary.csv` `70`, `results/benchmark_extended_workloads.csv` `40`, `results/benchmark_wan_sweep.csv` `27`, `results/benchmark_concurrency_sweep.csv` `50`).
 - `scripts/bench_pg18_runner.sh`: **87 rows** across 5 PG 18.6 native topologies (`results/benchmark_pg18.csv`).
 - `scripts/bench_pg19_runner.sh`: **87 rows** across 5 PG 19.0 native topologies (`results/benchmark_pg19.csv`, [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)).
@@ -18,14 +19,17 @@ Five runners under `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) generate
 
 - **One-Stack Isolation:** Exactly one cluster runs at a time (`up -> setup -> warm-up -> suites -> down -v`) to eliminate RAM/NVMe noise across RocksDB, Pebble, `ytserv`, and PostgreSQL `shared_buffers`.
 - **Zero NAT Skew:** `pgbench` and `sysbench` execute inside an ephemeral `bench_client` container (`multi-db-pgbench-sysbench:latest`) attached directly to each cluster's internal Docker bridge (`--cap-add NET_ADMIN`).
-- **Dataset Parity & Reconciliation:** Baseline suites run at `PG_SCALE = 2` (`200,000` `pgbench_accounts`, `20` `pgbench_tellers`, `2` `pgbench_branches`, `sysbench 4x10k`), whereas V5 tuned runs scale 10x to `PG_SCALE = 20` (`2,000,000` accounts, `sysbench 4x25k`). Between write suites, `reset_ds()` zeroes balances and truncates `pgbench_history`. Next, `conv_chk()` verifies `SUM(abalance) - SUM(delta)` on every node (`balance_drift`).
+- **Dataset Parity & Reconciliation:** Baseline suites run at `PG_SCALE = 2` (`200,000` `pgbench_accounts`, `20` `pgbench_tellers`, `2` `pgbench_branches`, `sysbench 4x10k`), whereas V5 tuned runs scale 10x to `PG_SCALE = 20` (`2,000,000` accounts, `sysbench 4x25k`).
+  Between write suites, `reset_ds()` zeroes balances and truncates `pgbench_history`.
+  Next, `conv_chk()` verifies `SUM(abalance) - SUM(delta)` on every node (`balance_drift`).
 - **Exact Tail Latency (`p95`):** Per-transaction logs (`pgbench -l`) yield exact mean, stddev, and 95th percentile (`lat_p95_ms`).
 
 ---
 
 ## 2. Schema Standardization Across Engines
 
-Standard `pgbench -i` leaves `pgbench_history` **keyless**, breaking logical replication `UPDATE`/`DELETE` (`SQLSTATE 55000`) and Bucardo sync validation. To evaluate all 22 baseline stacks fairly while testing keyless limits separately in `L2`, the harness injects an engine-idiomatic surrogate Primary Key `hid`:
+Standard `pgbench -i` leaves `pgbench_history` **keyless**, breaking logical replication `UPDATE`/`DELETE` (`SQLSTATE 55000`) and Bucardo sync validation.
+To evaluate all 22 baseline stacks fairly while testing keyless limits separately in `L2`, the harness injects an engine-idiomatic surrogate Primary Key `hid`:
 
 | Topology Group | `pgbench_history` Surrogate PK & Distribution Adaptation | `sysbench` Adaptation |
 | :--- | :--- | :--- |
@@ -58,18 +62,24 @@ All `pgbench` runs use `-n -r --max-tries=100 --failures-detailed -l` to count c
 
 Cross-validation runs `sysbench --db-driver=pgsql --tables=4 --table-size=10000` across four Lua workloads: **`E_sysbench_oltp_rw`** (`oltp_read_write`, `8` threads, `15–20 s`), **`E2_sysbench_oltp_ro`** (`oltp_read_only`, `8` threads, `12 s`), **`E3_sysbench_oltp_wo`** (`oltp_write_only`, `8` threads, `12 s`), and **`E4_sysbench_point_select`** (`oltp_point_select`, `16` threads, `12 s`).
 
-- **Critical `40001` & Async `55000` Handling:** Unlike MySQL runs using `--mysql-ignore-errors=all`, stock `sysbench --db-driver=pgsql` lacks `SQLSTATE 40001` retry loops (`1,715` errors alongside `2,067` commits on CockroachDB `E`, vs `1` error on YugabyteDB `READ COMMITTED` `115.72 TPS`). On unpatched `yt-cluster*`, `sysbench` `SAVEPOINT` rollbacks triggered `SQLSTATE 0A000` on `E` and sync `E3` (`28.45 TPS` async `E3` after isolated `prep_sb()` avoided `55000` `recon` locks). Point-select (`E4`) peaked at **`137,984.61 TPS`** (`0.12 ms` avg) on `pg18-logical` and **`134,188.19 TPS`** on `pg19-async-streaming` vs `9,731–15,496 TPS` on distributed engines.
+- **Critical `40001` & Async `55000` Handling:** Unlike MySQL runs using `--mysql-ignore-errors=all`, stock `sysbench --db-driver=pgsql` lacks `SQLSTATE 40001` retry loops (`1,715` errors alongside `2,067` commits on CockroachDB `E`, vs `1` error on YugabyteDB `READ COMMITTED` `115.72 TPS`).
+  On unpatched `yt-cluster*`, `sysbench` `SAVEPOINT` rollbacks triggered `SQLSTATE 0A000` on `E` and sync `E3` (`28.45 TPS` async `E3` after isolated `prep_sb()` avoided `55000` `recon` locks).
+  Point-select (`E4`) peaked at **`137,984.61 TPS`** (`0.12 ms` avg) on `pg18-logical` and **`134,188.19 TPS`** on `pg19-async-streaming` vs `9,731–15,496 TPS` on distributed engines.
 
 ### 3.3 WAN Latency Injection (`F_wan_netem_10ms / 25ms / 50ms`)
 
-Linux `tc qdisc netem` emulates WAN RTT (`~20`, `~50`, and `~100 ms`) inside peer network namespaces. Deterministic cleanup runs `tc qdisc del dev eth0 root`. In YT Cluster `r_wan`, targeting a non-Leader node `wn` prevents Leader-affinity bypass:
+Linux `tc qdisc netem` emulates WAN RTT (`~20`, `~50`, and `~100 ms`) inside peer network namespaces.
+Deterministic cleanup runs `tc qdisc del dev eth0 root`.
+In YT Cluster `r_wan`, targeting a non-Leader node `wn` prevents Leader-affinity bypass:
 
 ```bash
 docker run --rm --network container:<peer> --cap-add NET_ADMIN \
   multi-db-pgbench-sysbench:latest tc qdisc replace dev eth0 root netem delay 25ms
 ```
 
-Under `50 ms` egress delay (`~100 ms` RTT), `PC/EC` stacks dropped to **`29.23 TPS`** (`pg18-sync`), **`26.44`** (`pg19-sync`), and **`17.69`** (`pg17-sync`). Distributed and XA engines dropped to **`10.28`** (`citus`), **`7.36`** (`cockroach`), **`3.36`** (`yugabyte`), **`2.63`** (`yt-cluster-async`), and **`1.31 TPS`** (`yt-cluster`). In contrast, `PA/EL` async stacks held `462.79–837.92 TPS` (`pg18-logical` `837.92`, `pg19-logical` `790.13`).
+Under `50 ms` egress delay (`~100 ms` RTT), `PC/EC` stacks dropped to **`29.23 TPS`** (`pg18-sync`), **`26.44`** (`pg19-sync`), and **`17.69`** (`pg17-sync`).
+Distributed and XA engines dropped to **`10.28`** (`citus`), **`7.36`** (`cockroach`), **`3.36`** (`yugabyte`), **`2.63`** (`yt-cluster-async`), and **`1.31 TPS`** (`yt-cluster`).
+In contrast, `PA/EL` async stacks held `462.79–837.92 TPS` (`pg18-logical` `837.92`, `pg19-logical` `790.13`).
 
 ---
 
@@ -85,13 +95,16 @@ $$
 D_{\text{decades}} = \log_{10}\!\left(\frac{v_{\max}}{v_{\min}}\right), \qquad \Delta y_{\log} = \log_{10}(v_2) - \log_{10}(v_1) = \log_{10}\!\left(\frac{v_2}{v_1}\right)
 $$
 
-On a linear axis scaled to `49,675` or `137,985 TPS`, a `60.05 TPS` sync WAN bar occupies `< 0.05%` pixel height and `1.31 TPS` disappears completely (`0.00095%`). A `log10` axis maps every `2x` speedup to an identical step ($\log_{10}(2) \approx 0.301$), preserving multiplicative ratios across all decades.
+On a linear axis scaled to `49,675` or `137,985 TPS`, a `60.05 TPS` sync WAN bar occupies `< 0.05%` pixel height and `1.31 TPS` disappears completely (`0.00095%`).
+A `log10` axis maps every `2x` speedup to an identical step ($\log_{10}(2) \approx 0.301$), preserving multiplicative ratios across all decades.
 
 ---
 
 ## 5. Interactive Dashboard, 14 Logarithmic Charts & Master Traceability Matrix
 
-Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SCALE=2`), and **405 V5 tuned rows** (`PG_SCALE=20`) in [**Interactive Benchmark Explorer (`dashboard/index.html`)**](../../dashboard/index.html). It adds a Baseline/Optimized toggle, `log10`/linear axes, presets, and EN/FR UI. It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `YT`), Popularity tab, and CSV export.
+Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SCALE=2`), and **405 V5 tuned rows** (`PG_SCALE=20`) in [**Interactive Benchmark Explorer (`dashboard/index.html`)**](../../dashboard/index.html).
+It adds a Baseline/Optimized toggle, `log10`/linear axes, presets, and EN/FR UI.
+It also includes limit matrices (`L1–L8`, `T11–T18`, `PG 18.6`, `PG 19.0`, `YT`), Popularity tab, and CSV export.
 
 ### 5.1 Master Benchmark-to-Chart Traceability Matrix
 
@@ -176,5 +189,7 @@ Explore **23 topologies**, **388 deduplicated baseline rows** (`397` raw, `PG_SC
 
 - **Ecosystem Vitality (`chart_08`–`09`, [Ch. 11](11_ecosystem_popularity_and_vitality.md)):** Live GitHub telemetry (`22` entries / `19` public repos spanning `3+` decades) separates core `Tier A/S` platforms (`postgres`, `cockroachdb`, `yugabytedb`, `citus`, `patroni`) from young `Tier C` tools like `DBinvent/yt-cluster-lite` (`15` stars, `0` forks, `60` commits, `2` contributors).
 - **PG 18.6 & PG 19.0 Generational Shift (`chart_10`, `chart_14`, [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md), [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)):** `87` PG 18.6 rows plus `87` PG 19.0 rows quantify AIO `worker`, `uuidv7()`, native sequence sync, `REPACK (CONCURRENTLY)`, and `WAIT FOR LSN` (`pg18-logical` `H=3,635.17`, `pg19-standalone` `C=49,675.45 TPS`).
-- **YT Cluster Sync/Async vs Multi-Master (`chart_11`, [Ch. 06 §7](06_empirical_test_and_benchmark_results.md)):** `36` sequential rows (`18` `cc=half` + `18` `nodes>=0`) show YT's `2.0x–2.5x` WAN async speedup (`F_25ms` `2.02->5.08`, `F_50ms` `1.31->2.63 TPS`) with `0` drift. Native `E4` hits `125,262.95 TPS` while `ytserv` WAN RTT drops to `1.31–10.18 TPS`.
-- **V5 Production-Tuned Realistic Scale (`chart_12`–`13`, [Ch. 13](13_production_tuning_and_realistic_benchmarks.md)):** `405` sequential rows (`v2.8.0`, `PG_SCALE=20`, `sysbench 4x25k`, `-M prepared`, `5s` warm-up, `fsync=on`) compare all `23` topologies. `pg18-birep` hits `3,953.26 TPS` (`G_c32`), `pg19-logical` `3,855.53` (`G_c32`), `pgedge` `2,293.45` (`D`, `0` drift), `cockroach` `352.47` (`A`), `cockroach-rc` `153.76` (`E`, `0` retries), and `yt-cluster-async` `116,207.43 TPS` (`E4`).
+- **YT Cluster Sync/Async vs Multi-Master (`chart_11`, [Ch. 06 §7](06_empirical_test_and_benchmark_results.md)):** `36` sequential rows (`18` `cc=half` + `18` `nodes>=0`) show YT's `2.0x–2.5x` WAN async speedup (`F_25ms` `2.02->5.08`, `F_50ms` `1.31->2.63 TPS`) with `0` drift.
+  Native `E4` hits `125,262.95 TPS` while `ytserv` WAN RTT drops to `1.31–10.18 TPS`.
+- **V5 Production-Tuned Realistic Scale (`chart_12`–`13`, [Ch. 13](13_production_tuning_and_realistic_benchmarks.md)):** `405` sequential rows (`v2.8.0`, `PG_SCALE=20`, `sysbench 4x25k`, `-M prepared`, `5s` warm-up, `fsync=on`) compare all `23` topologies.
+  `pg18-birep` hits `3,953.26 TPS` (`G_c32`), `pg19-logical` `3,855.53` (`G_c32`), `pgedge` `2,293.45` (`D`, `0` drift), `cockroach` `352.47` (`A`), `cockroach-rc` `153.76` (`E`, `0` retries), and `yt-cluster-async` `116,207.43 TPS` (`E4`).
