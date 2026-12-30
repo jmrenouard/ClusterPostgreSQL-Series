@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1123` (`docs/issue-1123-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (2 EN chapters files). |
+| **ACT-305** | `2026-12-30` | `#1125` (`docs/issue-1125-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (05_poc_architectures_and_test_protocol). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
