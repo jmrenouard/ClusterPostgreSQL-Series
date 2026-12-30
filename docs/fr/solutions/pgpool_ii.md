@@ -20,15 +20,20 @@
 
 ## 1. Description de la technologie et rôle
 
-**PgPool-II** est un proxy middleware écrit en C compatible avec le protocole filaire PostgreSQL (`libpq`), intercalé entre les applications et les serveurs PostgreSQL. Il assure le pooling (`num_init_children * max_pool`), le routage R/W, les sondes santé et la bascule. Il gère aussi `pcp_recovery_node` et le quorum **Watchdog** multi-proxys.
+**PgPool-II** est un proxy middleware écrit en C compatible avec le protocole filaire PostgreSQL (`libpq`), intercalé entre les applications et les serveurs PostgreSQL.
+Il assure le pooling (`num_init_children * max_pool`), le routage R/W, les sondes santé et la bascule.
+Il gère aussi `pcp_recovery_node` et le quorum **Watchdog** multi-proxys.
 
-Point critique : PgPool-II couvre des modes de réplication incompatibles qu'il ne faut jamais confondre. En production moderne (**mode Streaming Replication**, utilisé dans le PoC Docker compagnon), PgPool-II pilote un **primaire unique** et des standbys en lecture seule (`pas multi-maîtres`). Seuls ses modes historiques **Native Replication** (diffusion d'instructions SQL) et **Snapshot Isolation (SI)** tentent l'écriture multi-nœuds côté proxy.
+Point critique : PgPool-II couvre des modes de réplication incompatibles qu'il ne faut jamais confondre.
+En production moderne (**mode Streaming Replication**, utilisé dans le PoC Docker compagnon), PgPool-II pilote un **primaire unique** et des standbys en lecture seule (`pas multi-maîtres`).
+Seuls ses modes historiques **Native Replication** (diffusion d'instructions SQL) et **Snapshot Isolation (SI)** tentent l'écriture multi-nœuds côté proxy.
 
 ---
 
 ## 2. Architecture et flux de données
 
-Dans `docker-compose-pgpool.yml`, `haproxy_pgpool` (`10.8.0.100`) expose `:5100`/`:5101`/`:8406` vers `pgpool` (`10.8.0.20:9999`). Celui-ci répartit les requêtes sur `pg_node1..3` en mode `streaming_replication` :
+Dans `docker-compose-pgpool.yml`, `haproxy_pgpool` (`10.8.0.100`) expose `:5100`/`:5101`/`:8406` vers `pgpool` (`10.8.0.20:9999`).
+Celui-ci répartit les requêtes sur `pg_node1..3` en mode `streaming_replication` :
 
 ```mermaid
 flowchart TB
@@ -46,14 +51,17 @@ flowchart TB
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Pooling et routage par parseur SQL :** PgPool-II pré-forke `num_init_children` (`32` dans le PoC) processus, chacun conservant jusqu'à `max_pool` (`4`) connexions backend par couple utilisateur/base (`connection_cache = on`). En `streaming_replication` avec `load_balance_mode = on`, le parseur envoie écritures, DDL et `BEGIN` au primaire. Il répartit les `SELECT` sous le seuil de retard `sr_check_period` (`5 s`).
+1. **Pooling et routage par parseur SQL :** PgPool-II pré-forke `num_init_children` (`32` dans le PoC) processus, chacun conservant jusqu'à `max_pool` (`4`) connexions backend par couple utilisateur/base (`connection_cache = on`).
+  En `streaming_replication` avec `load_balance_mode = on`, le parseur envoie écritures, DDL et `BEGIN` au primaire.
+  Il répartit les `SELECT` sous le seuil de retard `sr_check_period` (`5 s`).
 2. **Modèle de latence Streaming vs Diffusion :**
 
 $$
 L_{\text{PgPool-Stream-RW}} \approx L_{\text{disque}} + L_{\text{proxy}}, \qquad L_{\text{PgPool-Diffusion/SI}} \approx L_{\text{disque}} + \text{RTT}_{\text{max-backend}} + L_{\text{verrou/SI}}
 $$
 
-3. **Quorum Watchdog et reprise :** En production, `>= 3` nœuds PgPool-II avec `use_watchdog = on` évitent le SPOF proxy. Ensuite `pcp_recovery_node` lance `pg_basebackup` pour reconstruire un standby.
+3. **Quorum Watchdog et reprise :** En production, `>= 3` nœuds PgPool-II avec `use_watchdog = on` évitent le SPOF proxy.
+  Ensuite `pcp_recovery_node` lance `pg_basebackup` pour reconstruire un standby.
 
 | Mode (`backend_clustering_mode`) | Topologie d'écriture | Mécanique et stratégie | Conflit / Non-déterminisme / RPO | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,7 +86,9 @@ $$
 
 ## 5. Exclusion architecturale, spécification PoC et base de référence
 
-**Pourquoi `#11 PgPool-II` reste hors benchmark direct (Référence Architecturale) :** Les stacks `PG_STACKS` isolent les moteurs natifs (`#15b`, `#1`–`#9`) sans coût proxy dans `results/*.csv`. Le PoC (`docker-compose-pgpool.yml`, `scripts/pgpool/{Dockerfile,entrypoint.sh}`, `conf/pgpool/pg_primary.conf`, `conf/haproxy-pgpool.cfg`) valide `streaming_replication` (`multi-db-pgpool:latest`, `PgPool-II 4.7.4` Debian Trixie PGDG + `postgresql-client-19`, backends `postgres:19` `19.0` sur `5611..5613`, `haproxy:lts` `5100`/`5101`/`8406`, `num_init_children=32`, `max_pool=4`, `connection_cache=on`, `load_balance_mode=on`, `sr_check_period=5`, `health_check_period=10`, `health_check_max_retries=3`, `failover_on_backend_error=off`). Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#11` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
+**Pourquoi `#11 PgPool-II` reste hors benchmark direct (Référence Architecturale) :** Les stacks `PG_STACKS` isolent les moteurs natifs (`#15b`, `#1`–`#9`) sans coût proxy dans `results/*.csv`.
+Le PoC (`docker-compose-pgpool.yml`, `scripts/pgpool/{Dockerfile,entrypoint.sh}`, `conf/pgpool/pg_primary.conf`, `conf/haproxy-pgpool.cfg`) valide `streaming_replication` (`multi-db-pgpool:latest`, `PgPool-II 4.7.4` Debian Trixie PGDG + `postgresql-client-19`, backends `postgres:19` `19.0` sur `5611..5613`, `haproxy:lts` `5100`/`5101`/`8406`, `num_init_children=32`, `max_pool=4`, `connection_cache=on`, `load_balance_mode=on`, `sr_check_period=5`, `health_check_period=10`, `health_check_max_retries=3`, `failover_on_backend_error=off`).
+Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#11` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
 
 Les profils Streaming vs écriture multi-nœuds de PgPool-II s'ancrent directement sur les références mesurées de `results/benchmark_summary.csv` :
 
@@ -100,7 +110,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau B (Niche)** -- Le miroir `pgpool/pgpool2` enregistre `146` commits/12m (`4 653` total, `35` committeurs miroir selon `APP-007`, `449` stars, `102` issues).
 - **Fraîcheur / Actualité :** **À jour -- Régulier** -- Dernier push `2026-12-22T10:00:15Z`, `146` commits/12m, dernière version `V4_8_0`.
-- **Maintenabilité opérationnelle :** **Modéré** -- Proxy C régulier (licence Pgpool, SPDX `NOASSERTION`). Utiliser le mode streaming avec Watchdog et proscrire la diffusion SQL.
+- **Maintenabilité opérationnelle :** **Modéré** -- Proxy C régulier (licence Pgpool, SPDX `NOASSERTION`).
+  Utiliser le mode streaming avec Watchdog et proscrire la diffusion SQL.
 
 ---
 

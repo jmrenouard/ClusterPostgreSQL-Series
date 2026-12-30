@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-308** | `2026-12-30` | `#1219` (`docs/issue-1219-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (gcp_spanner_alloydb, pg17_logical_unidirectional). |
+| **ACT-308** | `2026-12-30` | `#1221` (`docs/issue-1221-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (pgpool_ii, yt_cluster_lite). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
