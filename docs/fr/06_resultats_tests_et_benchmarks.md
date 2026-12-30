@@ -106,9 +106,12 @@ La Suite F injecte **25 ms** de délai unidirectionnel (`tc qdisc ... netem dela
 Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`) confirment ces tendances.
 Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Chapitre 10](10_comparatif_streaming_logique_multimaster.md) et [**`dashboard/index.html`**](../../dashboard/index.html) :
 
-- **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`). Les moteurs distribués atteignent `66–650` (`E2`), `344–612` (`E3`) et `9 731–15 496 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`3 098,21 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
+- **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`).
+  Les moteurs distribués atteignent `66–650` (`E2`), `344–612` (`E3`) et `9 731–15 496 TPS` (`E4`).
+  L'append-only (`H`) brille sur `yugabyte` (`3 098,21 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
 - **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `541,2->567,8->462,8`, `pgedge` `766->714->642`, `bucardo` `656,6->514,8->684,1 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `122,2->60,1->17,7`, `citus` `43,9->18,8->10,3`, `cockroach` `40,8->21,2->7,4`, `yugabyte` `16,1->6,9->3,4 TPS`, `p95 = 4 962,9 ms`).
-- **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` culmine à `c = 8` (`410,5`, puis `295,5 TPS` à `c = 32`). `cockroach` culmine à `c = 16` (`165,03`) puis recule à `127,66 TPS` (`300` retries, `p95 = 1 203 ms`) à `c = 32`.
+- **Concurrence (`c = 1..32`) :** `standalone` grimpe de `408` à `783 TPS`, et `pg17-sync` culmine à `c = 8` (`410,5`, puis `295,5 TPS` à `c = 32`).
+  `cockroach` culmine à `c = 16` (`165,03`) puis recule à `127,66 TPS` (`300` retries, `p95 = 1 203 ms`) à `c = 32`.
 
 ![Débit Log10 toutes suites](../../assets/charts/chart_01_tps_log_all_suites.png)
 ![Latence Log10 toutes suites](../../assets/charts/chart_02_latency_log_all_suites.png)
@@ -119,14 +122,17 @@ Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Cha
 
 ## 6. Extension V3 : Benchmarks PostgreSQL 18.6 et Vitalité de l'Écosystème
 
-- **Face-à-face PostgreSQL 18.6 ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) :** **87 mesures séquentielles supplémentaires** sur les 5 piles natives PG 18.6 ([`results/benchmark_pg18.csv`](../../results/benchmark_pg18.csv), [`results/functional_limits_pg18.csv`](../../results/functional_limits_pg18.csv)) évaluent l'AIO (`-18,5 %` sur scan froid), `data_checksums=on`, `substream=p` et `uuidv7()`. En `H_append_only`, `pg18-birep` atteint **`1 988,61 TPS`** (`1,33x` vs `pg18-sync-streaming` `1 499,93`) et `pg18-logical` **`3 635,17 TPS`** (`+22,3 %` vs PG 17 `2 971,58`). `pg18-sync-streaming` gagne `+5,4 %` en `A` (`508,40`) et `+25,6 %` en `E3` (`1 163,78`), avec `T11` à **`85 858 lignes/s`** (`pg18-logical`) et **`80 729 lignes/s`** (`pg18-async-streaming`).
+- **Face-à-face PostgreSQL 18.6 ([Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) :** **87 mesures séquentielles supplémentaires** sur les 5 piles natives PG 18.6 ([`results/benchmark_pg18.csv`](../../results/benchmark_pg18.csv), [`results/functional_limits_pg18.csv`](../../results/functional_limits_pg18.csv)) évaluent l'AIO (`-18,5 %` sur scan froid), `data_checksums=on`, `substream=p` et `uuidv7()`.
+  En `H_append_only`, `pg18-birep` atteint **`1 988,61 TPS`** (`1,33x` vs `pg18-sync-streaming` `1 499,93`) et `pg18-logical` **`3 635,17 TPS`** (`+22,3 %` vs PG 17 `2 971,58`).
+  `pg18-sync-streaming` gagne `+5,4 %` en `A` (`508,40`) et `+25,6 %` en `E3` (`1 163,78`), avec `T11` à **`85 858 lignes/s`** (`pg18-logical`) et **`80 729 lignes/s`** (`pg18-async-streaming`).
 - **Vitalité Git et graphiques Log10 V3 ([Ch. 11](11_popularite_et_vitalite_ecosysteme.md)) :** Croisez performances et cadence d'ingénierie GitHub (`22` entrées) avec [`chart_08_popularity_stars_forks_log.png`](../../assets/charts/chart_08_popularity_stars_forks_log.png), [`chart_09_popularity_commits_activity_log.png`](../../assets/charts/chart_09_popularity_commits_activity_log.png) et [`chart_10_pg18_vs_pg17_log.png`](../../assets/charts/chart_10_pg18_vs_pg17_log.png).
 
 ---
 
 ## 7. Extension V4 : YT Cluster 1.21.23 (`cc=half` et `cc=nodes>=0`) vs Multi-Maîtres et Raft (18/18 Suites)
 
-La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../results/benchmark_yt_cluster.csv) (`18` `yt-cluster` + `18` `yt-cluster-async` sur `dbinvent/yt:1.21.23`, PG 18.7, [Fiche #18](solutions/yt_cluster_lite.md)) couvre 18 suites. Elle compare YT à `pg18-birep`, `pgedge` (LWW), `yugabyte` et `cockroach` :
+La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../results/benchmark_yt_cluster.csv) (`18` `yt-cluster` + `18` `yt-cluster-async` sur `dbinvent/yt:1.21.23`, PG 18.7, [Fiche #18](solutions/yt_cluster_lite.md)) couvre 18 suites.
+Elle compare YT à `pg18-birep`, `pgedge` (LWW), `yugabyte` et `cockroach` :
 
 | Topologie (`PG_SCALE=2`) | `A` RW (`c=8`) | `B1` Disjoint | `B2` Overlap (`Dérive`) | `D` Chaud 50 (`Dérive`) | `C` RO (`c=16`) | `E1` SB RW | `E3` SB WO | `E4` Point Sel | `H` Append `uuidv7()` | WAN `10->25->50ms` | `G` `c=1->4->32` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -140,10 +146,18 @@ La complétion des **36 lignes** de [`results/benchmark_yt_cluster.csv`](../../r
 ![Comparatif YT Cluster vs Multi-Maîtres et Raft Log10](../../assets/charts/chart_11_yt_cluster_vs_multimaster_log.png)
 
 ### Quatre enseignements empiriques sur YT Cluster
-1. **Sync vs Async dans YT Cluster :** Passer de `cc=half` à `cc=nodes>=0` accélère le WAN **`2,0x` à `2,5x`** (`10ms : 4,68->10,18`, `25ms : 2,02->5,08`, `50ms : 1,31->2,63 TPS`). `E3` atteint `28,45 TPS` avec **`0` dérive**. Le coût reste plus de retries (`B2` : `341` vs `261`, `G_c32` : `44` vs `97`) et `RPO > 0`.
-2. **Lectures au niveau de PG natif (`125,3k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`125 262,95 TPS`** (`E4`, `12,9x` CockroachDB) et `39 071,39 TPS` (`C`). Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`24,65` vs `145,25 TPS`) et `14,6x` sous YugabyteDB en `D` (`50,69` vs `741,05`). Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-247 809`).
-3. **Affinité Leader WAN et limites `sysbench` `E1`/`E3` (`0A000` / `55409`) :** Sur WAN (`10/25/50 ms`), `yt-cluster` chute `4,68 -> 2,02 -> 1,31 TPS`. Le mode `yt-cluster-async` paie le checkin Leader (`10,18 -> 5,08 -> 2,63 TPS`). En `E1`, `SQLSTATE 0A000` (`SAVEPOINT` absent) déclenche `EXPECTED_LIMITATION_UNSUPPORTED`. Sous `cc=nodes>=0`, `E3` atteint **`28,45 TPS`** (`0` dérive).
-4. **Traçabilité visuelle sur 22 topologies :** Les 22 topologies de base (`397` brutes / `388` dédupliquées) figurent dans [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17–19` + `YT`). Le filtrage interactif passe par [`dashboard/index.html`](../../dashboard/index.html) et la lignée CSV au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md).
+1. **Sync vs Async dans YT Cluster :** Passer de `cc=half` à `cc=nodes>=0` accélère le WAN **`2,0x` à `2,5x`** (`10ms : 4,68->10,18`, `25ms : 2,02->5,08`, `50ms : 1,31->2,63 TPS`).
+  `E3` atteint `28,45 TPS` avec **`0` dérive**.
+  Le coût reste plus de retries (`B2` : `341` vs `261`, `G_c32` : `44` vs `97`) et `RPO > 0`.
+2. **Lectures au niveau de PG natif (`125,3k` `E4`), écritures en retrait face à Raft :** Les lectures atteignent **`125 262,95 TPS`** (`E4`, `12,9x` CockroachDB) et `39 071,39 TPS` (`C`).
+  Le checkin `ytserv` place `yt-cluster` (`cc=half`) sous CockroachDB en `A` (`24,65` vs `145,25 TPS`) et `14,6x` sous YugabyteDB en `D` (`50,69` vs `741,05`).
+  Pourtant YT garde `0` dérive face à `pg18-birep` (`-94 889`) et `pgedge` LWW (`-247 809`).
+3. **Affinité Leader WAN et limites `sysbench` `E1`/`E3` (`0A000` / `55409`) :** Sur WAN (`10/25/50 ms`), `yt-cluster` chute `4,68 -> 2,02 -> 1,31 TPS`.
+  Le mode `yt-cluster-async` paie le checkin Leader (`10,18 -> 5,08 -> 2,63 TPS`).
+  En `E1`, `SQLSTATE 0A000` (`SAVEPOINT` absent) déclenche `EXPECTED_LIMITATION_UNSUPPORTED`.
+  Sous `cc=nodes>=0`, `E3` atteint **`28,45 TPS`** (`0` dérive).
+4. **Traçabilité visuelle sur 22 topologies :** Les 22 topologies de base (`397` brutes / `388` dédupliquées) figurent dans [`chart_01`](../../assets/charts/chart_01_tps_log_all_suites.png)–[`chart_07`](../../assets/charts/chart_07_integrity_vs_throughput.png) (`PG17–19` + `YT`).
+  Le filtrage interactif passe par [`dashboard/index.html`](../../dashboard/index.html) et la lignée CSV au [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md).
 
 ---
 
