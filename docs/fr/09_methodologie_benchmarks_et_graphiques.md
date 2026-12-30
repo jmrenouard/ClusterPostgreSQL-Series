@@ -9,7 +9,8 @@
 
 ## 1. Harnais d'exécution et isolation expérimentale
 
-Cinq scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) produisent **802 lignes brutes** sur hôte Docker WSL2 (20 vCPU, 16,4 Gio RAM). Ils collectent **397 lignes baseline** à `PG_SCALE=2` (**388 dédupliquées**, **22 topologies**) et **405 lignes V5 optimisées** à `PG_SCALE=20` (**23 topologies**, incl. `cockroach-rc` et `pg19-*`) :
+Cinq scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) produisent **802 lignes brutes** sur hôte Docker WSL2 (20 vCPU, 16,4 Gio RAM).
+Ils collectent **397 lignes baseline** à `PG_SCALE=2` (**388 dédupliquées**, **22 topologies**) et **405 lignes V5 optimisées** à `PG_SCALE=20` (**23 topologies**, incl. `cockroach-rc` et `pg19-*`) :
 - `scripts/bench_pg_v2_runner.sh` : **187 lignes** sur 10 topologies PG 17 et SQL distribué (`results/benchmark_summary.csv` `70`, `results/benchmark_extended_workloads.csv` `40`, `results/benchmark_wan_sweep.csv` `27`, `results/benchmark_concurrency_sweep.csv` `50`).
 - `scripts/bench_pg18_runner.sh` : **87 lignes** sur 5 topologies natives PG 18.6 (`results/benchmark_pg18.csv`).
 - `scripts/bench_pg19_runner.sh` : **87 lignes** sur 5 topologies natives PG 19.0 (`results/benchmark_pg19.csv`, [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)).
@@ -18,14 +19,17 @@ Cinq scripts de `env/multi-db-docker-env` (`v2.4.1` -> **`v2.8.0`**) produisent 
 
 - **Isolation stricte :** Une seule pile tourne à la fois (`up -> setup -> chauffe -> suites -> down -v`) pour exclure toute contention RAM/NVMe entre RocksDB, Pebble, `ytserv` et `shared_buffers`.
 - **Zéro biais NAT :** `pgbench` et `sysbench` tournent dans un conteneur éphémère `bench_client` (`multi-db-pgbench-sysbench:latest`) relié au pont Docker interne de chaque cluster (`--cap-add NET_ADMIN`).
-- **Parité de jeu et réconciliation :** Les baselines tournent à `PG_SCALE = 2` (`200 000` comptes, `sysbench 4x10k`), tandis que V5 passe à `PG_SCALE = 20` (`2 000 000` comptes, `sysbench 4x25k`). Entre chaque suite d'écriture, `reset_ds()` réinitialise les soldes. Ensuite, `conv_chk()` contrôle `SUM(abalance) - SUM(delta)` sur chaque nœud (`balance_drift`).
+- **Parité de jeu et réconciliation :** Les baselines tournent à `PG_SCALE = 2` (`200 000` comptes, `sysbench 4x10k`), tandis que V5 passe à `PG_SCALE = 20` (`2 000 000` comptes, `sysbench 4x25k`).
+  Entre chaque suite d'écriture, `reset_ds()` réinitialise les soldes.
+  Ensuite, `conv_chk()` contrôle `SUM(abalance) - SUM(delta)` sur chaque nœud (`balance_drift`).
 - **Latence exacte (`p95`) :** Les journaux par transaction (`pgbench -l`) fournissent moyenne, écart-type et 95e centile (`lat_p95_ms`).
 
 ---
 
 ## 2. Adaptations de schéma par moteur
 
-Par défaut, `pgbench -i` crée `pgbench_history` **sans clé primaire**, ce qui bloque `UPDATE`/`DELETE` en logique (`SQLSTATE 55000`) et Bucardo. Pour comparer les 22 piles baseline équitablement tout en testant `L2` à part, l'initialiseur ajoute une clé primaire artificielle `hid` idiomatique :
+Par défaut, `pgbench -i` crée `pgbench_history` **sans clé primaire**, ce qui bloque `UPDATE`/`DELETE` en logique (`SQLSTATE 55000`) et Bucardo.
+Pour comparer les 22 piles baseline équitablement tout en testant `L2` à part, l'initialiseur ajoute une clé primaire artificielle `hid` idiomatique :
 
 | Groupe de topologies | Clé primaire artificielle `pgbench_history` et distribution | Adaptation `sysbench` |
 | :--- | :--- | :--- |
@@ -58,18 +62,23 @@ Chaque suite `pgbench` utilise `-n -r --max-tries=100 --failures-detailed -l` po
 
 La validation croisée exécute `sysbench --db-driver=pgsql --tables=4 --table-size=10000` sur quatre profils Lua : **`E_sysbench_oltp_rw`** (`oltp_read_write`, `8` threads, `15–20 s`), **`E2_sysbench_oltp_ro`** (`oltp_read_only`, `8` threads, `12 s`), **`E3_sysbench_oltp_wo`** (`oltp_write_only`, `8` threads, `12 s`) et **`E4_sysbench_point_select`** (`oltp_point_select`, `16` threads, `12 s`).
 
-- **Contraste critique `40001` et `0A000` asynchrone :** Contrairement à MySQL (`--mysql-ignore-errors=all`), `sysbench --db-driver=pgsql` ne ré-essaie pas `SQLSTATE 40001` (`1 715` erreurs pour `2 067` commits sous CockroachDB `E`, contre `1` erreur en `READ COMMITTED` YugabyteDB `115,72 TPS`). Sur `yt-cluster*` non patché, les `SAVEPOINT` `sysbench` déclenchent `SQLSTATE 0A000` en `E` et `E3` sync (`28,45 TPS` `E3` async une fois `prep_sb()` isolé sans verrou `55000` `recon`). En `E4`, `pg18-logical` atteint **`137 984,61 TPS`** (`0,12 ms` moy.) et `pg19-async-streaming` **`134 188,19 TPS`** contre `9 731–15 496 TPS` en moteurs distribués.
+- **Contraste critique `40001` et `0A000` asynchrone :** Contrairement à MySQL (`--mysql-ignore-errors=all`), `sysbench --db-driver=pgsql` ne ré-essaie pas `SQLSTATE 40001` (`1 715` erreurs pour `2 067` commits sous CockroachDB `E`, contre `1` erreur en `READ COMMITTED` YugabyteDB `115,72 TPS`).
+  Sur `yt-cluster*` non patché, les `SAVEPOINT` `sysbench` déclenchent `SQLSTATE 0A000` en `E` et `E3` sync (`28,45 TPS` `E3` async une fois `prep_sb()` isolé sans verrou `55000` `recon`).
+  En `E4`, `pg18-logical` atteint **`137 984,61 TPS`** (`0,12 ms` moy.) et `pg19-async-streaming` **`134 188,19 TPS`** contre `9 731–15 496 TPS` en moteurs distribués.
 
 ### 3.3 Injection de latence WAN (`F_wan_netem_10ms / 25ms / 50ms`)
 
-La physique WAN (`~20`, `~50` et `~100 ms` RTT) s'émule avec `tc qdisc netem` sur les pairs et se nettoie avec `tc qdisc del dev eth0 root`. Dans `bench_yt_runner.sh`, cibler un nœud non-Leader `wn` empêche le contournement Leader :
+La physique WAN (`~20`, `~50` et `~100 ms` RTT) s'émule avec `tc qdisc netem` sur les pairs et se nettoie avec `tc qdisc del dev eth0 root`.
+Dans `bench_yt_runner.sh`, cibler un nœud non-Leader `wn` empêche le contournement Leader :
 
 ```bash
 docker run --rm --network container:<peer> --cap-add NET_ADMIN \
   multi-db-pgbench-sysbench:latest tc qdisc replace dev eth0 root netem delay 25ms
 ```
 
-À `50 ms` unidirectionnels (`~100 ms` RTT), `PC/EC` et `ytserv` tombent à **`29,23 TPS`** (`pg18-sync`), **`26,44`** (`pg19-sync`) et **`17,69`** (`pg17-sync`). Les moteurs distribués chutent à **`10,28`** (`citus`), **`7,36`** (`cockroach`), **`3,36`** (`yugabyte`), **`2,63`** (`yt-cluster-async`) et **`1,31 TPS`** (`yt-cluster`). En face, `PA/EL` maintient `462,79–837,92 TPS` (`pg18-logical` `837,92`, `pg19-logical` `790,13`).
+À `50 ms` unidirectionnels (`~100 ms` RTT), `PC/EC` et `ytserv` tombent à **`29,23 TPS`** (`pg18-sync`), **`26,44`** (`pg19-sync`) et **`17,69`** (`pg17-sync`).
+Les moteurs distribués chutent à **`10,28`** (`citus`), **`7,36`** (`cockroach`), **`3,36`** (`yugabyte`), **`2,63`** (`yt-cluster-async`) et **`1,31 TPS`** (`yt-cluster`).
+En face, `PA/EL` maintient `462,79–837,92 TPS` (`pg18-logical` `837,92`, `pg19-logical` `790,13`).
 
 ---
 
@@ -85,13 +94,15 @@ $$
 D_{\text{décades}} = \log_{10}\!\left(\frac{v_{\max}}{v_{\min}}\right), \qquad \Delta y_{\log} = \log_{10}(v_2) - \log_{10}(v_1) = \log_{10}\!\left(\frac{v_2}{v_1}\right)
 $$
 
-Sur un axe linéaire à `49 675` ou `137 985 TPS`, une barre à `60,05 TPS` représente `< 0,05 %` de hauteur et `1,31 TPS` disparaît (`0,00095 %`). L'axe `log10` associe à tout gain `2x` un pas constant ($\log_{10}(2) \approx 0,301$), préservant tous les rapports relatifs.
+Sur un axe linéaire à `49 675` ou `137 985 TPS`, une barre à `60,05 TPS` représente `< 0,05 %` de hauteur et `1,31 TPS` disparaît (`0,00095 %`).
+L'axe `log10` associe à tout gain `2x` un pas constant ($\log_{10}(2) \approx 0,301$), préservant tous les rapports relatifs.
 
 ---
 
 ## 5. Explorateur interactif, 14 graphiques logarithmiques et Matrice de traçabilité
 
-Explorez **23 topologies**, **388 lignes baseline dédupliquées** (`397` brutes, `PG_SCALE=2`) et **405 lignes V5 optimisées** (`PG_SCALE=20`) dans [**Explorateur interactif hors-ligne (`dashboard/index.html`)**](../../dashboard/index.html). Il inclut bascule Baseline/Optimisé, axes `log10`/linéaire, préréglages, UI EN/FR, matrices `L1–L8`/`T11–T18`/`PG 18.6`/`PG 19.0`/`YT`, onglet Popularité et export CSV.
+Explorez **23 topologies**, **388 lignes baseline dédupliquées** (`397` brutes, `PG_SCALE=2`) et **405 lignes V5 optimisées** (`PG_SCALE=20`) dans [**Explorateur interactif hors-ligne (`dashboard/index.html`)**](../../dashboard/index.html).
+Il inclut bascule Baseline/Optimisé, axes `log10`/linéaire, préréglages, UI EN/FR, matrices `L1–L8`/`T11–T18`/`PG 18.6`/`PG 19.0`/`YT`, onglet Popularité et export CSV.
 
 ### 5.1 Matrice maîtresse de traçabilité Benchmarks -> Graphiques
 
