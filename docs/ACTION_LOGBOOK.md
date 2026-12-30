@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-308** | `2026-12-30` | `#1229` (`docs/issue-1229-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (3 FR solutions files). |
+| **ACT-308** | `2026-12-30` | `#1231` (`docs/issue-1231-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (bucardo, aws_aurora_limitless, edb_pgd). |
 
 ## 2. Completed Actions (`COMPLETED`)
 

@@ -20,9 +20,12 @@
 
 ## 1. Description de la technologie et rôle
 
-**Bucardo 5** est un démon Perl asynchrone externe (`Bucardo 5.6.0`) qui orchestre la réplication multi-maîtres sous PostgreSQL sans plugin C WAL. Bucardo installe des triggers `PL/pgSQL` `bucardo_delta*` qui consignent les clés primaires modifiées dans `bucardo.delta_*`.
+**Bucardo 5** est un démon Perl asynchrone externe (`Bucardo 5.6.0`) qui orchestre la réplication multi-maîtres sous PostgreSQL sans plugin C WAL.
+Bucardo installe des triggers `PL/pgSQL` `bucardo_delta*` qui consignent les clés primaires modifiées dans `bucardo.delta_*`.
 
-Sur signal `LISTEN/NOTIFY` ou timer, `bucardo_daemon` (MCP/CTL/KID) extrait les deltas depuis un `dbgroup` (`db1:source db2:source`). Il arbitre les conflits avec `bucardo_latest` et fusionne les lignes. Dans le PoC, `bucardo_node1` héberge à la fois les données et la base de métadonnées `bucardo` (`plperlu`), créant un couplage structurel sur le nœud 1.
+Sur signal `LISTEN/NOTIFY` ou timer, `bucardo_daemon` (MCP/CTL/KID) extrait les deltas depuis un `dbgroup` (`db1:source db2:source`).
+Il arbitre les conflits avec `bucardo_latest` et fusionne les lignes.
+Dans le PoC, `bucardo_node1` héberge à la fois les données et la base de métadonnées `bucardo` (`plperlu`), créant un couplage structurel sur le nœud 1.
 
 ---
 
@@ -44,14 +47,16 @@ Les tables sans clé primaire sont refusées d'emblée par `bucardo add sync` (`
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Capture par trigger et boucle démon :** Les écritures locales déclenchent `bucardo_delta*` (`5/5` en `F1`), insérant les PK modifiées dans `bucardo.delta_public_*`. `bucardo_daemon` réagit à `NOTIFY` (`Autokick = Yes`) ou au polling (`T15` `p50=544.63 ms`, `p95=1267.87 ms`, max `1286.92 ms`).
+1. **Capture par trigger et boucle démon :** Les écritures locales déclenchent `bucardo_delta*` (`5/5` en `F1`), insérant les PK modifiées dans `bucardo.delta_public_*`.
+  `bucardo_daemon` réagit à `NOTIFY` (`Autokick = Yes`) ou au polling (`T15` `p50=544.63 ms`, `p95=1267.87 ms`, max `1286.92 ms`).
 2. **Modèle de latence de commit :**
 
 $$
 L_{\text{N4-bucardo}} \approx L_{\text{disque}} + L_{\text{trigger}} \quad (\text{écriture trigger locale ; polling et fusion asynchrones})
 $$
 
-3. **`dbgroup` multi-sources, `plperlu` & blocage PG 19 :** Bucardo 5 unifie les rôles `dbgroup` (`source:source` vs `source:target`) avec `postgresql-plperl-18` (`plperlu`). Il reste **bloqué sur `postgres:18`** (`18.7`) car `bucardo install` échoue sur `postgres:19` à `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
+3. **`dbgroup` multi-sources, `plperlu` & blocage PG 19 :** Bucardo 5 unifie les rôles `dbgroup` (`source:source` vs `source:target`) avec `postgresql-plperl-18` (`plperlu`).
+  Il reste **bloqué sur `postgres:18`** (`18.7`) car `bucardo install` échoue sur `postgres:19` à `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
 
 | Mode / Gestionnaire | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -76,7 +81,9 @@ $$
 
 ## 5. Résultats empiriques, limites fonctionnelles et spec PoC
 
-Tests V1/V2 à `pg_scale = 2` (`retries_40001 = 0`). En V5 (`PG_SCALE=20`, Ch. 13) : `623.82` (`A`), `1162.01` (`D`, dérive `-345485`), `926.32` (`E`), `764.29` (`F_25ms`), `692.37` (`G_c32`). Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence `p99` n'est pas mesurée).
+Tests V1/V2 à `pg_scale = 2` (`retries_40001 = 0`).
+En V5 (`PG_SCALE=20`, Ch. 13) : `623.82` (`A`), `1162.01` (`D`, dérive `-345485`), `926.32` (`E`), `764.29` (`F_25ms`), `692.37` (`G_c32`).
+Seules `Avg`, `Stddev` (`0` pour `sysbench`) et `p95` sont mesurées (la latence `p99` n'est pas mesurée).
 
 ### Tableau A — Charges principales et étendues (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
