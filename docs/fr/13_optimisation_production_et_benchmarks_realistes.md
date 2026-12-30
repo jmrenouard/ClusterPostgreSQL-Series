@@ -7,11 +7,13 @@
 
 ## 1. Passage de `PG_SCALE=2` aux réglages durables de production (`v2.8.0`)
 
-Les suites V1–V6 ([Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md)) testaient les défauts à `PG_SCALE=2` (`200k` lignes), `sysbench` `4x10k`, protocole simple et `0s` de chauffe. Avec `env/multi-db-docker-env` **`v2.8.0`** (`scripts/bench_pg_optimized_runner.sh`), les 16 piles PG appliquent des **réglages durables** (`fsync=on`, `full_page_writes=on`, `RPO=0` en sync/Raft/XA), produisant **405 lignes** sur **23 topologies** (`3` standalone x `15` + `20` répliquées x `18`) dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log v2.6.1 archivé](../../results/logs/benchmark-optimized.log), [log v2.8.0 `pg19-birep`](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [log `yt-cluster`](../../results/logs_optimized/yt-cluster.log)) :
+Les suites V1–V6 ([Ch. 06](06_resultats_tests_et_benchmarks.md), [Ch. 09](09_methodologie_benchmarks_et_graphiques.md)) testaient les défauts à `PG_SCALE=2` (`200k` lignes), `sysbench` `4x10k`, protocole simple et `0s` de chauffe.
+Avec `env/multi-db-docker-env` **`v2.8.0`** (`scripts/bench_pg_optimized_runner.sh`), les 16 piles PG appliquent des **réglages durables** (`fsync=on`, `full_page_writes=on`, `RPO=0` en sync/Raft/XA), produisant **405 lignes** sur **23 topologies** (`3` standalone x `15` + `20` répliquées x `18`) dans [`results/benchmark_optimized.csv`](../../results/benchmark_optimized.csv) ([log v2.6.1 archivé](../../results/logs/benchmark-optimized.log), [log v2.8.0 `pg19-birep`](../../results/logs_optimized/pg19-birep.log), [`pg19-standalone`](../../results/logs_optimized/pg19-standalone.log), [log `yt-cluster`](../../results/logs_optimized/yt-cluster.log)) :
 
 - **Volume 10x & Sysbench 2,5x :** `PG_SCALE=20` (`2M` `pgbench_accounts`, `20` agences, `200` guichets) + `sysbench` `4x25k` (`100k` lignes) sous plafond `15 Gio` (`2048m` x3 Citus, `3072m` x3 Yugabyte/Cockroach).
 - **Préparé + Chauffe + HOT :** `pgbench -M prepared --max-tries=200` après `WARMUP_S=5` (`A`–`D`, `F`, `G_conc_c1`), plus `WITH (fillfactor=90)` sur `pgbench_{accounts,branches,tellers}` (omis sur DocDB LSM YugabyteDB).
-- **Retries & HAProxy :** `sysbench` utilise `/tmp/sb_wrap.lua` (`sql_error_ignorable` sur `55409`/`40001`/`40P01` + `ROLLBACK`). YugabyteDB (`2026.1.3.3-b3`, `:15470`) et CockroachDB (`v26.4.3`, `:15480`) utilisent HAProxy TCP, ajoutant `cockroach-rc` (`READ COMMITTED`).
+- **Retries & HAProxy :** `sysbench` utilise `/tmp/sb_wrap.lua` (`sql_error_ignorable` sur `55409`/`40001`/`40P01` + `ROLLBACK`).
+  YugabyteDB (`2026.1.3.3-b3`, `:15470`) et CockroachDB (`v26.4.3`, `:15480`) utilisent HAProxy TCP, ajoutant `cockroach-rc` (`READ COMMITTED`).
 
 ```mermaid
 flowchart LR
@@ -82,11 +84,21 @@ Mesures verbatim `results/benchmark_optimized.csv` (`405` lignes, `PG_SCALE=20`,
 
 ## 4. Cinq enseignements architecturaux sous charge réaliste (`PG_SCALE=20`)
 
-1. **Préparé + LZ4 + `fillfactor=90` libèrent la concurrence (`1.7x-6.7x`) :** Sans re-parsing et avec 10 % HOT, `pg18-standalone` `A` monte à **`2.50x`** (`1912.36`) et `pg19-logical` `G_conc_c32` à **`5.53x`** (`3855.53`). En `G_conc_c32`, `pg17-sync-streaming` bondit **`6.71x`** (`1981.60`) et `pg19-async-streaming` **`5.74x`** (`3085.44`). En `25ms` WAN, `pg19-sync-streaming` quintuple (**`5.39x`**, `199.90 TPS`).
-2. **pgEdge Spock `5.0.15` `delta_apply` tient `0` dérive à `2293.45 TPS` :** `spock.delta_apply` atteint **`1432.11 TPS`** (`B2`) et **`2293.45 TPS`** (`D`) avec **`0` dérive** sur 3 nœuds. Face à lui, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`) et `bucardo` (`-2424` `B2`, `-345485` `D`) dérivent. `PG_SCALE=20` dilue les collisions `B2` sur `birep`, mais `D` confirme la corruption LWW sur clés chaudes.
-3. **Essor du SQL distribué (`CRDB v26.4.3`, `YB 2026.1.3.3-b3`, `Citus 15.0`) :** CockroachDB `v26.4.3` + HAProxy `:15480` bondit **`2.43x`** en `A` (`352.47 TPS`) et **`4.93x`** en `25ms` WAN (`104.67`). `cockroach-rc` (`PGOPTIONS` RC) supprime les `834` retries `40001` V5 de `sysbench` (`115.25->153.76 TPS`, `rt=0`, contre `102.99` / `1 715` échecs V2). YugabyteDB (`2026.1.3.3-b3`, `:15470`, `CACHE 1000`) atteint `296.80` (`A`), `566.21` (`G_conc_c32`) et **`3117.98`** (`H`), tandis que Citus `15.0.0-pg19` atteint `449.05` (`A`) et `1059.54` (`G_conc_c32`).
-4. **Régressions honnêtes d'échelle `10x`/`2.5x` :** `sysbench` `4x25k` plafonne les scans sur `citus` (`72.58->69.67`) et `yugabyte` (`115.72->71.80`, `tserver 1.5GiB` + HAProxy). `pg18-standalone` et `pg19-sync` restent proches en `H` (`3495.86->2933.91` et `1695.89->1575.84`) sous tas 10x plus grand. En revanche, `pg19-standalone` progresse en `H` (`3143.38->3741.93`) grâce aux workers AIO configurables (`io_min_workers=2`, `io_max_workers=4`).
-5. **YT Cluster `1.21.23` (`PG 18.7`) en XA :** `YT_MAX_PREPARED=300`, `ytctl` parallèle et le hook `55409` débloquent `sysbench` `E` (`0->23.98` sync, `0->27.89` async). `B2` atteint `50.72` / `51.08 TPS` avec `0` dérive. En `A` (`27.74` / `27.65 TPS`), `H` (`58.13` / `58.17`) et `25ms` WAN (`3.50` / `8.83`), les triggers XA restent loin derrière CockroachDB (`352.47`) et pgEdge Spock (`1784.63`).
+1. **Préparé + LZ4 + `fillfactor=90` libèrent la concurrence (`1.7x-6.7x`) :** Sans re-parsing et avec 10 % HOT, `pg18-standalone` `A` monte à **`2.50x`** (`1912.36`) et `pg19-logical` `G_conc_c32` à **`5.53x`** (`3855.53`).
+  En `G_conc_c32`, `pg17-sync-streaming` bondit **`6.71x`** (`1981.60`) et `pg19-async-streaming` **`5.74x`** (`3085.44`).
+  En `25ms` WAN, `pg19-sync-streaming` quintuple (**`5.39x`**, `199.90 TPS`).
+2. **pgEdge Spock `5.0.15` `delta_apply` tient `0` dérive à `2293.45 TPS` :** `spock.delta_apply` atteint **`1432.11 TPS`** (`B2`) et **`2293.45 TPS`** (`D`) avec **`0` dérive** sur 3 nœuds.
+  Face à lui, `pg-birep` (`-108117`), `pg18-birep` (`-123160`), `pg19-birep` (`-103725`) et `bucardo` (`-2424` `B2`, `-345485` `D`) dérivent.
+  `PG_SCALE=20` dilue les collisions `B2` sur `birep`, mais `D` confirme la corruption LWW sur clés chaudes.
+3. **Essor du SQL distribué (`CRDB v26.4.3`, `YB 2026.1.3.3-b3`, `Citus 15.0`) :** CockroachDB `v26.4.3` + HAProxy `:15480` bondit **`2.43x`** en `A` (`352.47 TPS`) et **`4.93x`** en `25ms` WAN (`104.67`).
+  `cockroach-rc` (`PGOPTIONS` RC) supprime les `834` retries `40001` V5 de `sysbench` (`115.25->153.76 TPS`, `rt=0`, contre `102.99` / `1 715` échecs V2).
+  YugabyteDB (`2026.1.3.3-b3`, `:15470`, `CACHE 1000`) atteint `296.80` (`A`), `566.21` (`G_conc_c32`) et **`3117.98`** (`H`), tandis que Citus `15.0.0-pg19` atteint `449.05` (`A`) et `1059.54` (`G_conc_c32`).
+4. **Régressions honnêtes d'échelle `10x`/`2.5x` :** `sysbench` `4x25k` plafonne les scans sur `citus` (`72.58->69.67`) et `yugabyte` (`115.72->71.80`, `tserver 1.5GiB` + HAProxy).
+  `pg18-standalone` et `pg19-sync` restent proches en `H` (`3495.86->2933.91` et `1695.89->1575.84`) sous tas 10x plus grand.
+  En revanche, `pg19-standalone` progresse en `H` (`3143.38->3741.93`) grâce aux workers AIO configurables (`io_min_workers=2`, `io_max_workers=4`).
+5. **YT Cluster `1.21.23` (`PG 18.7`) en XA :** `YT_MAX_PREPARED=300`, `ytctl` parallèle et le hook `55409` débloquent `sysbench` `E` (`0->23.98` sync, `0->27.89` async).
+  `B2` atteint `50.72` / `51.08 TPS` avec `0` dérive.
+  En `A` (`27.74` / `27.65 TPS`), `H` (`58.13` / `58.17`) et `25ms` WAN (`3.50` / `8.83`), les triggers XA restent loin derrière CockroachDB (`352.47`) et pgEdge Spock (`1784.63`).
 
 ---
 
