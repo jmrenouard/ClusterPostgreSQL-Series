@@ -109,21 +109,32 @@ Every code cited below was directly observed against running clusters.
 
 Eight edge-case probes (`results/extended_functional_matrix.csv`, `functional_limits_matrix.csv`) add **`pg17-async-streaming`** and **`pg17-logical`** across all 10 topologies:
 
-- **`T11` Bulk 10k & Catch-Up:** Throughput spanned `22,654` (`citus`) to `86,468 rows/s` (`pg17-standalone`, `81,118` `pgedge`). Catch-up took `94.5–94.6 ms` (streaming and `bucardo`), `281.3–295.1 ms` (`pg-birep`/`pg17-logical`), `519.3 ms` (`pgedge`), `536.1 ms` (`cockroach`), and `694.3 ms` (`yugabyte`).
-- **`T12` `UPDATE` vs `DELETE` Tombstone:** **`pg17-logical` DIVERGED** (`pub=upd_n1`, `sub=DELETED`). Async meshes dropped `UPDATE` (`DELETED`), streaming rejected standby `DELETE` (`25006`), and Citus/YB/CRDB converged.
-- **`T13` Cross-Node FK Race:** Streaming blocked standby writes (`25006x10`), and **`bucardo` failed `0/10` (`23503x10`)**. Raft/Citus and LAN logical/Spock passed `10/10`.
-- **`T14` Rich Fidelity (64 KiB `BYTEA`, `JSONB`, UTF-8):** `9/10` matched bit-identical (`md5=00493e3a`). The `pgedge` image uses **`SQL_ASCII`** (`chr(20013)` hit `54000`, escaped UTF-8 matched `3/3` `md5=f798eb5a`).
-- **`T15` RAW Lag (`n=30`, `p50/p95` ms):** `standalone` hit `0.71/1.02`, `pg-birep` `0.81/1.08`, `pgedge` `0.85/1.06`, `pg17-logical` `0.91/1.36`, and `pg17-sync` `0.98/1.43`. `citus` ran `1.21/10.87`, `yugabyte` `1.83/2.10`, `cockroach` `2.38/7.30`, `pg17-async` `3.77/4.46`, and `bucardo` `544.63/1,267.87`.
-- **`T16` `SIGKILL` & RPO:** Eight stacks passed `20/20` (`RPO=0` LAN) and `21/21` recovery. `citus` `worker2` raised **`08006`** then recovered `21/21`, while `bucardo` `node1` metadata crash ended `20/21`.
-- **`T17` 3s Open TX:** All `10/10` showed `NO_DIRTY_READ`. `cockroach` blocked the reader with intent wait (`serializable_intent_wait=2.3s`).
-- **`T18` Sequence Sync (50 inserts):** Streaming (`66|true`, `next=67`), `yugabyte` (`101`), and `cockroach`/`citus` (`51`) stayed safe. All 4 logical/trigger stacks stayed at `1|false` -> **`23505`** (`pg17-logical` retained `27,320 B` WAL vs `3,088 B` streaming).
+- **`T11` Bulk 10k & Catch-Up:** Throughput spanned `22,654` (`citus`) to `86,468 rows/s` (`pg17-standalone`, `81,118` `pgedge`).
+  Catch-up took `94.5–94.6 ms` (streaming and `bucardo`), `281.3–295.1 ms` (`pg-birep`/`pg17-logical`), `519.3 ms` (`pgedge`), `536.1 ms` (`cockroach`), and `694.3 ms` (`yugabyte`).
+- **`T12` `UPDATE` vs `DELETE` Tombstone:** **`pg17-logical` DIVERGED** (`pub=upd_n1`, `sub=DELETED`).
+  Async meshes dropped `UPDATE` (`DELETED`), streaming rejected standby `DELETE` (`25006`), and Citus/YB/CRDB converged.
+- **`T13` Cross-Node FK Race:** Streaming blocked standby writes (`25006x10`), and **`bucardo` failed `0/10` (`23503x10`)**.
+  Raft/Citus and LAN logical/Spock passed `10/10`.
+- **`T14` Rich Fidelity (64 KiB `BYTEA`, `JSONB`, UTF-8):** `9/10` matched bit-identical (`md5=00493e3a`).
+  The `pgedge` image uses **`SQL_ASCII`** (`chr(20013)` hit `54000`, escaped UTF-8 matched `3/3` `md5=f798eb5a`).
+- **`T15` RAW Lag (`n=30`, `p50/p95` ms):** `standalone` hit `0.71/1.02`, `pg-birep` `0.81/1.08`, `pgedge` `0.85/1.06`, `pg17-logical` `0.91/1.36`, and `pg17-sync` `0.98/1.43`.
+  `citus` ran `1.21/10.87`, `yugabyte` `1.83/2.10`, `cockroach` `2.38/7.30`, `pg17-async` `3.77/4.46`, and `bucardo` `544.63/1,267.87`.
+- **`T16` `SIGKILL` & RPO:** Eight stacks passed `20/20` (`RPO=0` LAN) and `21/21` recovery.
+  `citus` `worker2` raised **`08006`** then recovered `21/21`, while `bucardo` `node1` metadata crash ended `20/21`.
+- **`T17` 3s Open TX:** All `10/10` showed `NO_DIRTY_READ`.
+  `cockroach` blocked the reader with intent wait (`serializable_intent_wait=2.3s`).
+- **`T18` Sequence Sync (50 inserts):** Streaming (`66|true`, `next=67`), `yugabyte` (`101`), and `cockroach`/`citus` (`51`) stayed safe.
+  All 4 logical/trigger stacks stayed at `1|false` -> **`23505`** (`pg17-logical` retained `27,320 B` WAL vs `3,088 B` streaming).
 
 ---
 
 ## 4. PostgreSQL 18.6 & 19.0 Limits Verification & Ecosystem Sustainability
 
 Live PG 18.6 (`functional_limits_pg18.csv`, [Ch. 12](12_postgresql_18_clustering_and_benchmarks.md)) and PG 19.0 (`functional_limits_pg19.csv`, [Ch. 15](15_postgresql_19_clustering_and_benchmarks.md)) runs refine these boundaries:
-- **Resolved in PG 18.6:** Native `uuidv7()` converged **50/50 active-active inserts** (`0` `23505`, `0` B-tree inversions). `data_checksums=on` prevents silent corruption, and `pg_stat_subscription_stats` exposes **7 `confl_*` counters** (`confl_multiple_unique_conflicts=1`).
-- **Resolved in PG 19.0:** `FOR ALL SEQUENCES` and `REFRESH SEQUENCES` succeed natively (`75|true` in `T18`, removing the PG 18 `42601` gap). Dynamic `effective_wal_level`, online `REPACK (CONCURRENTLY)`, and standby `WAIT FOR LSN` pass (`Bucardo` breaks on PG 19 `escape_string_warning`).
-- **Still Open in PG 19.0:** `REFRESH SEQUENCES` is snapshot-only, so live concurrent `SERIAL` writers still hit `23505` (`L2`). `pg19-birep` diverges on shared keys (`B2` `+27,870`, `D` `-95,197`), and `ALTER TABLE` stays local (`TRUNCATE` OK).
+- **Resolved in PG 18.6:** Native `uuidv7()` converged **50/50 active-active inserts** (`0` `23505`, `0` B-tree inversions).
+  `data_checksums=on` prevents silent corruption, and `pg_stat_subscription_stats` exposes **7 `confl_*` counters** (`confl_multiple_unique_conflicts=1`).
+- **Resolved in PG 19.0:** `FOR ALL SEQUENCES` and `REFRESH SEQUENCES` succeed natively (`75|true` in `T18`, removing the PG 18 `42601` gap).
+  Dynamic `effective_wal_level`, online `REPACK (CONCURRENTLY)`, and standby `WAIT FOR LSN` pass (`Bucardo` breaks on PG 19 `escape_string_warning`).
+- **Still Open in PG 19.0:** `REFRESH SEQUENCES` is snapshot-only, so live concurrent `SERIAL` writers still hit `23505` (`L2`).
+  `pg19-birep` diverges on shared keys (`B2` `+27,870`, `D` `-95,197`), and `ALTER TABLE` stays local (`TRUNCATE` OK).
 - **Vitality & Charts:** Cross-check long-term maintenance risk (`pgEdge/spock` vs dormant `bucardo`/`slony`/`rubyrep` `0`/12m) in [Ch. 11](11_ecosystem_popularity_and_vitality.md) and [`chart_08`](../../assets/charts/chart_08_popularity_stars_forks_log.png) / [`chart_09`](../../assets/charts/chart_09_popularity_commits_activity_log.png) / [`chart_10`](../../assets/charts/chart_10_pg18_vs_pg17_log.png) / [`chart_14`](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png).
