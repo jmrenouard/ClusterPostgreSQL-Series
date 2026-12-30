@@ -96,14 +96,22 @@ Trois problèmes d'intégration reproductibles ont également été documentés 
 
 Les huit tests avancés (`results/extended_functional_matrix.csv`, `functional_limits_matrix.csv`) intègrent **`pg17-async-streaming`** et **`pg17-logical`** :
 
-- **`T11` Bulk 10k & rattrapage :** Le débit va de `22 654` (`citus`) à `86 468 lignes/s` (`pg17-standalone`, `81 118` `pgedge`). Le rattrapage dure `94,5–94,6 ms` (streaming et `bucardo`), `281,3–295,1 ms` (`pg-birep`/`pg17-logical`), `519,3 ms` (`pgedge`), `536,1 ms` (`cockroach`) et `694,3 ms` (`yugabyte`).
-- **`T12` `UPDATE` vs `DELETE` :** **`pg17-logical` diverge** (`pub=upd_n1` vs `sub=DELETED`). Les maillages async retiennent `DELETED`, streaming rejette (`25006`) et Citus/YB/CRDB convergent.
-- **`T13` Course FK inter-nœuds :** Streaming bloque (`25006x10`), et **`bucardo` échoue `0/10` (`23503x10`)**. Raft/Citus et logique LAN passent `10/10`.
-- **`T14` Fidélité (64 Kio `BYTEA`, `JSONB`, UTF-8) :** `9/10` concordent (`md5=00493e3a`). L'image `pgedge` reste en **`SQL_ASCII`** (`chr(20013)` -> `54000`, UTF-8 échappé `3/3` `md5=f798eb5a`).
-- **`T15` Lag RAW (`n=30`, `p50/p95` ms) :** `standalone` mesure `0,71/1,02`, `pg-birep` `0,81/1,08`, `pgedge` `0,85/1,06`, `pg17-logical` `0,91/1,36` et `pg17-sync` `0,98/1,43`. `citus` atteint `1,21/10,87`, `yugabyte` `1,83/2,10`, `cockroach` `2,38/7,30`, `pg17-async` `3,77/4,46` et `bucardo` `544,63/1 267,87`.
-- **`T16` Crash `SIGKILL` & `RPO` :** Huit piles valident `20/20` (`RPO=0`) et `21/21`. `citus` `worker2` lève **`08006`** puis reprend `21/21`, tandis que `bucardo` `node1` finit à `20/21`.
-- **`T17` TX ouverte 3 s :** Les 10/10 confirment `NO_DIRTY_READ`. `cockroach` bloque le lecteur par attente d'intention (`serializable_intent_wait=2,3 s`).
-- **`T18` Séquences (50 inserts) :** Streaming (`66|true`), `yugabyte` (`101`) et `cockroach`/`citus` (`51`) restent sûrs. Les 4 piles logiques ou triggers restent à `1|false` -> **`23505`** (`pg17-logical` retient `27 320 o` WAL vs `3 088 o` en streaming).
+- **`T11` Bulk 10k & rattrapage :** Le débit va de `22 654` (`citus`) à `86 468 lignes/s` (`pg17-standalone`, `81 118` `pgedge`).
+  Le rattrapage dure `94,5–94,6 ms` (streaming et `bucardo`), `281,3–295,1 ms` (`pg-birep`/`pg17-logical`), `519,3 ms` (`pgedge`), `536,1 ms` (`cockroach`) et `694,3 ms` (`yugabyte`).
+- **`T12` `UPDATE` vs `DELETE` :** **`pg17-logical` diverge** (`pub=upd_n1` vs `sub=DELETED`).
+  Les maillages async retiennent `DELETED`, streaming rejette (`25006`) et Citus/YB/CRDB convergent.
+- **`T13` Course FK inter-nœuds :** Streaming bloque (`25006x10`), et **`bucardo` échoue `0/10` (`23503x10`)**.
+  Raft/Citus et logique LAN passent `10/10`.
+- **`T14` Fidélité (64 Kio `BYTEA`, `JSONB`, UTF-8) :** `9/10` concordent (`md5=00493e3a`).
+  L'image `pgedge` reste en **`SQL_ASCII`** (`chr(20013)` -> `54000`, UTF-8 échappé `3/3` `md5=f798eb5a`).
+- **`T15` Lag RAW (`n=30`, `p50/p95` ms) :** `standalone` mesure `0,71/1,02`, `pg-birep` `0,81/1,08`, `pgedge` `0,85/1,06`, `pg17-logical` `0,91/1,36` et `pg17-sync` `0,98/1,43`.
+  `citus` atteint `1,21/10,87`, `yugabyte` `1,83/2,10`, `cockroach` `2,38/7,30`, `pg17-async` `3,77/4,46` et `bucardo` `544,63/1 267,87`.
+- **`T16` Crash `SIGKILL` & `RPO` :** Huit piles valident `20/20` (`RPO=0`) et `21/21`.
+  `citus` `worker2` lève **`08006`** puis reprend `21/21`, tandis que `bucardo` `node1` finit à `20/21`.
+- **`T17` TX ouverte 3 s :** Les 10/10 confirment `NO_DIRTY_READ`.
+  `cockroach` bloque le lecteur par attente d'intention (`serializable_intent_wait=2,3 s`).
+- **`T18` Séquences (50 inserts) :** Streaming (`66|true`), `yugabyte` (`101`) et `cockroach`/`citus` (`51`) restent sûrs.
+  Les 4 piles logiques ou triggers restent à `1|false` -> **`23505`** (`pg17-logical` retient `27 320 o` WAL vs `3 088 o` en streaming).
 
 ---
 
@@ -111,6 +119,7 @@ Les huit tests avancés (`results/extended_functional_matrix.csv`, `functional_l
 
 La vérification sous PG 18.6 (`functional_limits_pg18.csv`, [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et PG 19.0 (`functional_limits_pg19.csv`, [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)) actualise ces limites :
 - **Résolu en PG 18.6 :** `uuidv7()` natif converge **50/50 insertions actif-actif** (`0` `23505`, `0` inversion B-tree), `data_checksums=on` protège contre les corruptions silencieuses, et `pg_stat_subscription_stats` expose **7 compteurs `confl_*`** (`confl_multiple_unique_conflicts=1`).
-- **Résolu en PG 19.0 :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` réussissent nativement (`75|true` en `T18`), levant l'erreur `42601` de PG 18. `effective_wal_level` dynamique, `REPACK (CONCURRENTLY)` et `WAIT FOR LSN` passent (`Bucardo` échoue sur PG 19 `escape_string_warning`).
+- **Résolu en PG 19.0 :** `FOR ALL SEQUENCES` et `REFRESH SEQUENCES` réussissent nativement (`75|true` en `T18`), levant l'erreur `42601` de PG 18.
+  `effective_wal_level` dynamique, `REPACK (CONCURRENTLY)` et `WAIT FOR LSN` passent (`Bucardo` échoue sur PG 19 `escape_string_warning`).
 - **Toujours ouvert en PG 19.0 :** `REFRESH SEQUENCES` reste par instantané (`23505` sur écritures `SERIAL` concurrentes en `L2`), `pg19-birep` dérive sur clés partagées (`B2` `+27 870`, `D` `-95 197`), et `ALTER TABLE` reste local (`TRUNCATE` seul).
 - **Vitalité et graphiques :** Évaluez le risque de maintenance (`pgEdge/spock` vs `bucardo`/`slony`/`rubyrep` `0`/12m) au [Ch. 11](11_popularite_et_vitalite_ecosysteme.md) et dans [`chart_08`](../../assets/charts/chart_08_popularity_stars_forks_log.png) / [`chart_09`](../../assets/charts/chart_09_popularity_commits_activity_log.png) / [`chart_10`](../../assets/charts/chart_10_pg18_vs_pg17_log.png) / [`chart_14`](../../assets/charts/chart_14_pg19_vs_pg18_vs_pg17_log.png).

@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-306** | `2026-12-30` | `#1189` (`docs/issue-1189-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (08_limites_et_modes_de_defaillance (partial)). |
+| **ACT-306** | `2026-12-30` | `#1191` (`docs/issue-1191-r2-4c`) | `IN PROGRESS` | 4C_fr_chapters R2 formatting (08_limites_et_modes_de_defaillance). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
