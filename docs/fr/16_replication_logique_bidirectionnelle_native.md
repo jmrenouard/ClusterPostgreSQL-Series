@@ -10,7 +10,10 @@
 
 ## 1. Architecture centrale et mécanismes internes
 
-La réplication logique bidirectionnelle native relie deux ou plusieurs primaires PostgreSQL inscriptibles par des publications et souscriptions `pgoutput`. Chaque nœud publie ses écritures locales et souscrit aux flux pairs avec `WITH (origin = none)`. Sans extension tierce, ce maillage `AP / PA-EL` offre une latence de validation locale sur disque, même sur WAN. Comme le cœur PostgreSQL ne résout pas les conflits automatiquement, cette topologie vise des espaces de clés disjoints ou des insertions `uuidv7()`.
+La réplication logique bidirectionnelle native relie deux ou plusieurs primaires PostgreSQL inscriptibles par des publications et souscriptions `pgoutput`.
+Chaque nœud publie ses écritures locales et souscrit aux flux pairs avec `WITH (origin = none)`.
+Sans extension tierce, ce maillage `AP / PA-EL` offre une latence de validation locale sur disque, même sur WAN.
+Comme le cœur PostgreSQL ne résout pas les conflits automatiquement, cette topologie vise des espaces de clés disjoints ou des insertions `uuidv7()`.
 
 ```mermaid
 flowchart LR
@@ -25,14 +28,19 @@ flowchart LR
 
 Chaque pair s'appuie sur quatre mécanismes internes du cœur PostgreSQL :
 
-- **Décodage logique (`pgoutput`) :** Le paramètre `wal_level = logical` ajoute l'identité des lignes aux journaux WAL. En PG 19, `effective_wal_level` bascule en ligne de `replica` vers `logical` lors de la création d'un slot, sans redémarrage.
-- **Origines de réplication (`pg_replication_origin`) :** Les transactions locales s'exécutent avec `replorigin_session_origin = NULL`. Le worker d'application crée une origine nommée (`pg_<suboid>`) et marque chaque tuple reçu avec cette origine distante.
-- **Filtrage anti-boucle (`origin = none`) :** Le greffon `pgoutput` inspecte l'identifiant d'origine de chaque enregistrement WAL. Avec `origin = none`, le diffuseur ignore toute ligne marquée d'une origine non nulle, évitant la boucle `N1 -> N2 -> N1`.
-- **Contexte du worker d'application :** Le worker applique les changements avec `session_replication_role = 'replica'` tout en conservant le `replorigin_session_origin` distant. Les triggers standards (`ENABLE TRIGGER`) sont ignorés, tandis que `ENABLE ALWAYS` et `ENABLE REPLICA` s'exécutent avec l'origine distante attachée.
+- **Décodage logique (`pgoutput`) :** Le paramètre `wal_level = logical` ajoute l'identité des lignes aux journaux WAL.
+  En PG 19, `effective_wal_level` bascule en ligne de `replica` vers `logical` lors de la création d'un slot, sans redémarrage.
+- **Origines de réplication (`pg_replication_origin`) :** Les transactions locales s'exécutent avec `replorigin_session_origin = NULL`.
+  Le worker d'application crée une origine nommée (`pg_<suboid>`) et marque chaque tuple reçu avec cette origine distante.
+- **Filtrage anti-boucle (`origin = none`) :** Le greffon `pgoutput` inspecte l'identifiant d'origine de chaque enregistrement WAL.
+  Avec `origin = none`, le diffuseur ignore toute ligne marquée d'une origine non nulle, évitant la boucle `N1 -> N2 -> N1`.
+- **Contexte du worker d'application :** Le worker applique les changements avec `session_replication_role = 'replica'` tout en conservant le `replorigin_session_origin` distant.
+  Les triggers standards (`ENABLE TRIGGER`) sont ignorés, tandis que `ENABLE ALWAYS` et `ENABLE REPLICA` s'exécutent avec l'origine distante attachée.
 
 ### 1.2 Paramètres GUC requis et amorçage initial
 
-Un nœud bidirectionnel requiert `track_commit_timestamp = on` pour le diagnostic et un dimensionnement explicite des workers (`max_logical_replication_workers`, `max_replication_slots`, `max_wal_senders`). Fixez `max_slot_wal_keep_size` pour borner la rétention WAL lors d'une coupure d'un pair.
+Un nœud bidirectionnel requiert `track_commit_timestamp = on` pour le diagnostic et un dimensionnement explicite des workers (`max_logical_replication_workers`, `max_replication_slots`, `max_wal_senders`).
+Fixez `max_slot_wal_keep_size` pour borner la rétention WAL lors d'une coupure d'un pair.
 
 ```sql
 -- Verify bidirectional node readiness and active replication origins
@@ -45,8 +53,10 @@ ORDER BY subname;
 
 Deux modes d'amorçage gouvernent la création initiale des souscriptions :
 
-- **Schéma vide (`copy_data = true`) :** Exécutez le DDL à l'identique sur les nœuds vides, puis créez les souscriptions avec `origin = none, copy_data = true`. La copie initiale synchronise zéro ligne et place `pg_subscription_rel.srsubstate` à `r` (`ready`).
-- **Amorçage par phases (`copy_data = false`) :** Restaurez un instantané de référence vers le second nœud, ou alignez-le via `pg_basebackup` et un LSN de slot logique. Activez ensuite les souscriptions avec `copy_data = false` pour éviter une collision `SQLSTATE 23505` au double chargement.
+- **Schéma vide (`copy_data = true`) :** Exécutez le DDL à l'identique sur les nœuds vides, puis créez les souscriptions avec `origin = none, copy_data = true`.
+  La copie initiale synchronise zéro ligne et place `pg_subscription_rel.srsubstate` à `r` (`ready`).
+- **Amorçage par phases (`copy_data = false`) :** Restaurez un instantané de référence vers le second nœud, ou alignez-le via `pg_basebackup` et un LSN de slot logique.
+  Activez ensuite les souscriptions avec `copy_data = false` pour éviter une collision `SQLSTATE 23505` au double chargement.
 
 ### 1.3 Modèle de latence et de visibilité
 
@@ -75,23 +85,32 @@ En environnement LAN (`T15`), la médiane $L_{\text{vis}}$ reste comprise entre 
 
 ### 2.1 Socle PostgreSQL 17 (`17.11`)
 
-PostgreSQL 17 a introduit `failover = true` sur les slots de réplication afin de préserver les curseurs logiques après promotion d'un standby physique. Dans `pg_stat_subscription_stats`, PG 17 expose `apply_error_count` et `sync_error_count`, avec `0` colonne `confl_*`. PG 17 ignore `publish_generated_columns` ainsi que `FOR ALL SEQUENCES`, et le passage à `wal_level = logical` impose un redémarrage.
+PostgreSQL 17 a introduit `failover = true` sur les slots de réplication afin de préserver les curseurs logiques après promotion d'un standby physique.
+Dans `pg_stat_subscription_stats`, PG 17 expose `apply_error_count` et `sync_error_count`, avec `0` colonne `confl_*`.
+PG 17 ignore `publish_generated_columns` ainsi que `FOR ALL SEQUENCES`, et le passage à `wal_level = logical` impose un redémarrage.
 
 ### 2.2 Apports de PostgreSQL 18 (`18.6`)
 
 PostgreSQL 18 apporte quatre avancées majeures aux maillages actif-actif :
 
-- **Colonnes générées :** `CREATE PUBLICATION ... WITH (publish_generated_columns = stored)` réplique les colonnes `STORED` vers des colonnes cibles ordinaires. Les nouvelles colonnes `VIRTUAL` restent strictement locales et ne sont jamais publiées.
+- **Colonnes générées :** `CREATE PUBLICATION ... WITH (publish_generated_columns = stored)` réplique les colonnes `STORED` vers des colonnes cibles ordinaires.
+  Les nouvelles colonnes `VIRTUAL` restent strictement locales et ne sont jamais publiées.
 - **`uuidv7()` natif :** Les UUID RFC 9562 ordonnés dans le temps suppriment les collisions `SERIAL` (`23505`) et la fragmentation B-tree sans extension tierce.
-- **Observabilité des conflits :** Les logs émettent un format structuré (`conflict=insert_exists`). PG 18 introduit aussi sept compteurs `confl_*` dans `pg_stat_subscription_stats` (`confl_insert_exists`, `confl_update_origin_differs`, `confl_update_exists`, `confl_update_missing`, `confl_delete_origin_differs`, `confl_delete_missing`, `confl_multiple_unique_conflicts`).
+- **Observabilité des conflits :** Les logs émettent un format structuré (`conflict=insert_exists`).
+  PG 18 introduit aussi sept compteurs `confl_*` dans `pg_stat_subscription_stats` (`confl_insert_exists`, `confl_update_origin_differs`, `confl_update_exists`, `confl_update_missing`, `confl_delete_origin_differs`, `confl_delete_missing`, `confl_multiple_unique_conflicts`).
 - **AIO & Checksums :** `io_method = worker` (`io_workers = 3`) et `data_checksums = on` renforcent les lectures à froid et l'intégrité, avec `streaming = parallel` actif par défaut.
 
 ### 2.3 Nouveautés PostgreSQL 19 (`19.0`) et mise en garde
 
-PostgreSQL 19 introduit `CREATE PUBLICATION ... FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`. Dans `pg_stat_subscription_stats`, PG 19 passe à huit compteurs `confl_*` plus `sync_seq_error_count` (`9` au total). Il ajoute aussi la transition en ligne `effective_wal_level` (`replica -> logical`) et le dimensionnement adaptatif AIO (`io_min_workers`, `io_max_workers`).
+PostgreSQL 19 introduit `CREATE PUBLICATION ... FOR ALL SEQUENCES` et `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`.
+Dans `pg_stat_subscription_stats`, PG 19 passe à huit compteurs `confl_*` plus `sync_seq_error_count` (`9` au total).
+Il ajoute aussi la transition en ligne `effective_wal_level` (`replica -> logical`) et le dimensionnement adaptatif AIO (`io_min_workers`, `io_max_workers`).
 
 > [!WARNING]
-> N'exécutez JAMAIS `FOR ALL SEQUENCES` ni `REFRESH SEQUENCES` en mode bidirectionnel entre pairs actifs. `REFRESH SEQUENCES` copie un instantané figé et ne diffuse pas les appels `nextval()` en continu. Une synchronisation de N1 vers N2 écrase `last_value` sur N2, casse la parité pair/impair (`INCREMENT BY 2`, `START WITH 1` vs `2`) et déclenche des collisions `SQLSTATE 23505`. Réservez `FOR ALL SEQUENCES` aux bascules unidirectionnelles.
+> N'exécutez JAMAIS `FOR ALL SEQUENCES` ni `REFRESH SEQUENCES` en mode bidirectionnel entre pairs actifs.
+> `REFRESH SEQUENCES` copie un instantané figé et ne diffuse pas les appels `nextval()` en continu.
+> Une synchronisation de N1 vers N2 écrase `last_value` sur N2, casse la parité pair/impair (`INCREMENT BY 2`, `START WITH 1` vs `2`) et déclenche des collisions `SQLSTATE 23505`.
+> Réservez `FOR ALL SEQUENCES` aux bascules unidirectionnelles.
 
 ---
 
