@@ -11,7 +11,8 @@
 
 ### 1. Public cible et prérequis
 
-Ce programme guide les architectes données, DBA PostgreSQL, SRE et ingénieurs plateforme évaluant les topologies actif-actif. Il relie la mécanique interne mono-écrivain aux sondes Docker et au réglage de production.
+Ce programme guide les architectes données, DBA PostgreSQL, SRE et ingénieurs plateforme évaluant les topologies actif-actif.
+Il relie la mécanique interne mono-écrivain aux sondes Docker et au réglage de production.
 
 Prérequis : maîtrise SQL/ACID/`pg_stat_*`, pratique Linux et Docker Compose, notions de latence `RTT` et hôte Docker `16 Go` RAM.
 
@@ -75,7 +76,8 @@ Six compétences mesurables en fin de parcours :
 - **`Vector Clock` :** Vecteur de compteurs par nœud traçant l'ordre causal sans horloges physiques synchronisées.
 - **`Linearizability` :** Toute lecture observe la dernière écriture validée en temps réel.
 - **`Serializability` (`SQLSTATE 40001`) :** Isolation équivalente à un ordre séquentiel (défaut CockroachDB).
-- **`Snapshot Isolation` (`SI`) :** Isolation `MVCC` sur instantané figé. Bloque lectures sales/non répétables, pas *Write Skew*.
+- **`Snapshot Isolation` (`SI`) :** Isolation `MVCC` sur instantané figé.
+  Bloque lectures sales/non répétables, pas *Write Skew*.
 - **`Read Committed` (`RC`) :** Isolation par défaut lisant les données validées avant chaque instruction.
 - **`Quorum` (`RF=3`) :** Majorité ($\lfloor N/2 \rfloor + 1$, `2` sur `3`) requise par Raft/Paxos avant commit.
 - **`RPO` :** Fenêtre maximale de perte sur panne (`0` sous quorum synchrone, `> 0` en asynchrone).
@@ -93,7 +95,8 @@ $$
 
 ### B. Mécanique des conflits, extensions et convergence
 
-- **`LWW` (Last-Write-Wins) :** Garde le `commit_timestamp` le plus récent. Sensible aux dérives NTP et pertes.
+- **`LWW` (Last-Write-Wins) :** Garde le `commit_timestamp` le plus récent.
+  Sensible aux dérives NTP et pertes.
 - **`CRDT` / `Delta-Apply` (`delta_apply`) :** Type sans conflit transmettant des deltas ($\Delta = v_{\text{new}} - v_{\text{old}}$) pour faire converger les compteurs (`spock.delta_apply`).
 - **`Lost Update` :** Anomalie où deux écritures `balance = balance + delta` concurrentes s'écrasent sous `LWW`.
 - **`Tombstone` :** Marqueur de suppression empêchant un `UPDATE` tardif de ressusciter une ligne effacée.
@@ -122,7 +125,8 @@ $$
 - **`Physical Streaming Replication` :** Envoi octet par octet des blocs WAL de 8 Kio (`walreceiver`) vers des secondaires en lecture seule (`25006`).
 - **`SyncRep` :** Mode synchrone (`synchronous_standby_names`, `synchronous_commit`) attendant le WAL secondaire (`wait_event=SyncRep`).
 - **`Replication Slot` :** Curseur persistant retenant le WAL sur le primaire (à borner par `max_slot_wal_keep_size`).
-- **`Logical Replication` (`pgoutput`, `origin=none`, `substream=p`) :** Décodage logique par lignes. `origin=none` évite les boucles et `substream=p` parallélise l'application.
+- **`Logical Replication` (`pgoutput`, `origin=none`, `substream=p`) :** Décodage logique par lignes.
+  `origin=none` évite les boucles et `substream=p` parallélise l'application.
 - **`uuidv7()` :** Générateur natif RFC 9562 (PG 18+) supprimant collisions `23505` et dispersion B-tree.
 - **`FOR ALL SEQUENCES` / `REFRESH SEQUENCES` (PG 19) :** Syntaxe PG 19 synchronisant les séquences nativement (lève `42601` sous PG 18).
 - **`REPACK (CONCURRENTLY)` (PG 19) :** Commande native PG 19 compactant tables et index en ligne sans `pg_repack`.
