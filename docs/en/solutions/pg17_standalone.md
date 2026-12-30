@@ -102,7 +102,8 @@ Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` latencies are measured (p99
 | `E4_sysbench_point_select` | 16 / 12s | 119469.95 | 119469.95 | 0.13 / 0 / 0.3 | 1434918 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 3344.79 | N/A | 2.378 / 2.309 / 2.768 | 40090 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 
-*(Sysbench `tx_failed` = `103` in `E`, `267` in `E3` are `ignored errors`. Zero `SQLSTATE` aborts occurred in `pgbench`.)*
+*(Sysbench `tx_failed` = `103` in `E`, `267` in `E3` are `ignored errors`.
+Zero `SQLSTATE` aborts occurred in `pgbench`.)*
 
 ### Table B — Concurrency Sweep (`results/benchmark_concurrency_sweep.csv`, `8s` RW)
 

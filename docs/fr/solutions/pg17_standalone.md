@@ -103,7 +103,8 @@ La suite `F_wan_netem_*` est `N/A` (aucun pair distant).
 | `E4_sysbench_point_select` | 16 / 12s | 119469.95 | 119469.95 | 0.13 / 0 / 0.3 | 1434918 (0) | 0 | `PASS` |
 | `H_append_only_insert` | 8 / 12s | 3344.79 | N/A | 2.378 / 2.309 / 2.768 | 40090 (0) | 0 | `PASS_SINGLE_PRIMARY` |
 
-*(Les `tx_failed` `103` en `E` et `267` en `E3` sont des `ignored errors` Sysbench sous contention d'index. Zéro erreur `SQLSTATE` sous `pgbench`.)*
+*(Les `tx_failed` `103` en `E` et `267` en `E3` sont des `ignored errors` Sysbench sous contention d'index.
+Zéro erreur `SQLSTATE` sous `pgbench`.)*
 
 ### Tableau B — Balayage de concurrence (`results/benchmark_concurrency_sweep.csv`, `8s` RW)
 

@@ -101,7 +101,8 @@ Seules `Avg`, `Stddev` (`0` `sysbench`) et `p95` sont mesurées (`p99` non mesur
 | `H_append_only_insert` | 8 / 12s | 654.63 | N/A | 12.197 / 14.186 / 17.079 | 7855 (0) | 0 | `PASS_CONVERGED` |
 | `F_wan_netem_25ms` | 8 / 15s | 21.24 | N/A | 372.832 / 731.929 / 2078.042 | 325 (0) | 0 | `PASS_NETEM_25MS` |
 
-*(Reprises `retries_40001` mesurées : `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` ailleurs. `E` note `1715` échecs sans reprise client.)*
+*(Reprises `retries_40001` mesurées : `A=167`, `B1=240`, `B2=148`, `F_wan_netem_25ms=25`, `0` ailleurs.
+`E` note `1715` échecs sans reprise client.)*
 
 ### Tableau B — Balayages concurrence & WAN (`benchmark_concurrency_sweep.csv`, `benchmark_wan_sweep.csv`)
 
