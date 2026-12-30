@@ -20,9 +20,12 @@
 
 ## 1. Technology Description & What It Does
 
-**Bucardo 5** is an external asynchronous Perl replication daemon (`Bucardo 5.6.0`) that orchestrates multi-master and primary-replica PostgreSQL synchronization without custom C WAL output plugins. Instead of decoding WAL streams, Bucardo installs `PL/pgSQL` `bucardo_delta*` triggers that record modified primary keys into shadow `bucardo.delta_*` tables inside each participating database.
+**Bucardo 5** is an external asynchronous Perl replication daemon (`Bucardo 5.6.0`) that orchestrates multi-master and primary-replica PostgreSQL synchronization without custom C WAL output plugins.
+Instead of decoding WAL streams, Bucardo installs `PL/pgSQL` `bucardo_delta*` triggers that record modified primary keys into shadow `bucardo.delta_*` tables inside each participating database.
 
-When a `LISTEN/NOTIFY` kick or timer fires, `bucardo_daemon` (MCP/CTL/KID) pulls delta keys from `dbgroup` peers (`db1:source db2:source`). It resolves conflicts with `bucardo_latest` and merges rows asynchronously. In the PoC, `bucardo_node1` hosts both user data and the `bucardo` metadata database (`plperlu`), creating a structural metadata coupling on node 1.
+When a `LISTEN/NOTIFY` kick or timer fires, `bucardo_daemon` (MCP/CTL/KID) pulls delta keys from `dbgroup` peers (`db1:source db2:source`).
+It resolves conflicts with `bucardo_latest` and merges rows asynchronously.
+In the PoC, `bucardo_node1` hosts both user data and the `bucardo` metadata database (`plperlu`), creating a structural metadata coupling on node 1.
 
 ---
 
@@ -44,14 +47,16 @@ Keyless tables are rejected upfront by `bucardo add sync` (`validate_sync`), enf
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Trigger Capture & Daemon Loop:** Local writes fire `bucardo_delta*` triggers (`5/5` verified in `F1`), inserting changed PKs into `bucardo.delta_public_*` tables. `bucardo_daemon` wakes on `NOTIFY` (`Autokick = Yes`) or polling (`T15` `p50=544.63 ms`, `p95=1,267.87 ms`, max `1,286.92 ms`).
+1. **Trigger Capture & Daemon Loop:** Local writes fire `bucardo_delta*` triggers (`5/5` verified in `F1`), inserting changed PKs into `bucardo.delta_public_*` tables.
+  `bucardo_daemon` wakes on `NOTIFY` (`Autokick = Yes`) or polling (`T15` `p50=544.63 ms`, `p95=1,267.87 ms`, max `1,286.92 ms`).
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T4-bucardo}} \approx L_{\text{disk}} + L_{\text{trigger}} \quad (\text{local trigger write; daemon poll and merge are async})
 $$
 
-3. **`dbgroup` Multi-Source, `plperlu` & PG 19 Block:** Bucardo 5 replaces legacy `swap`/`pushdelta` syncs with unified `dbgroup` roles (`source:source` vs `source:target`), requiring `postgresql-plperl-18` (`plperlu`). It stays **pinned to `postgres:18`** (`18.7`) because `bucardo install` fails on `postgres:19` at `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
+3. **`dbgroup` Multi-Source, `plperlu` & PG 19 Block:** Bucardo 5 replaces legacy `swap`/`pushdelta` syncs with unified `dbgroup` roles (`source:source` vs `source:target`), requiring `postgresql-plperl-18` (`plperlu`).
+  It stays **pinned to `postgres:18`** (`18.7`) because `bucardo install` fails on `postgres:19` at `bucardo.schema:41` (`unrecognized configuration parameter "escape_string_warning"`).
 
 | Mode / Handler | Scope | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -76,7 +81,9 @@ $$
 
 ## 5. Empirical Benchmark Results, Functional Limits & PoC Spec
 
-V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`). V5 (`PG_SCALE=20`, Ch. 13) hits `623.82` (`A`), `1,162.01` (`D`, `-345,485` drift), `926.32` (`E`), `764.29` (`F_25ms`), `692.37` (`G_c32`). Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (`p99` latency is unmeasured).
+V1/V2 ran at `pg_scale = 2` (`retries_40001 = 0`).
+V5 (`PG_SCALE=20`, Ch. 13) hits `623.82` (`A`), `1,162.01` (`D`, `-345,485` drift), `926.32` (`E`), `764.29` (`F_25ms`), `692.37` (`G_c32`).
+Only `Avg`, `Stddev` (`0` for `sysbench`), and `p95` are measured (`p99` latency is unmeasured).
 
 ### Table A — Core & Extended Workloads (`benchmark_summary.csv`, `benchmark_extended_workloads.csv`)
 
