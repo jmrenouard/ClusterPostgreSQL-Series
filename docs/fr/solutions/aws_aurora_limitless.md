@@ -20,15 +20,20 @@
 
 ## 1. Description de la technologie et rôle
 
-**Amazon Aurora PostgreSQL** supprime le disque local couplé par un stockage désagrégé (*log-is-the-database*). Le calcul envoie uniquement le WAL vers un volume répliqué **6 fois sur 3 AZ**, avec quorum d'écriture **4/6** et lecture **3/6**. Toutefois, l'architecture Aurora standard reste strictement **mono-écrivain**.
+**Amazon Aurora PostgreSQL** supprime le disque local couplé par un stockage désagrégé (*log-is-the-database*).
+Le calcul envoie uniquement le WAL vers un volume répliqué **6 fois sur 3 AZ**, avec quorum d'écriture **4/6** et lecture **3/6**.
+Toutefois, l'architecture Aurora standard reste strictement **mono-écrivain**.
 
-Pour passer les écritures à l'échelle, AWS propose **Aurora PostgreSQL Limitless Database** (GA 2024) sur **DB Shard Groups**. Les **Transaction Routers** sans état pilotent les **Data Access Shards** avec **AWS Time Sync Service** et **2PC**. Cette approche remplace l'ancien **Aurora Multi-Master v1** (limité à MySQL 5.6, jamais GA sur PostgreSQL et retiré en 2024), victime de tempêtes d'invalidation de pages partagées entre écrivains concurrents.
+Pour passer les écritures à l'échelle, AWS propose **Aurora PostgreSQL Limitless Database** (GA 2024) sur **DB Shard Groups**.
+Les **Transaction Routers** sans état pilotent les **Data Access Shards** avec **AWS Time Sync Service** et **2PC**.
+Cette approche remplace l'ancien **Aurora Multi-Master v1** (limité à MySQL 5.6, jamais GA sur PostgreSQL et retiré en 2024), victime de tempêtes d'invalidation de pages partagées entre écrivains concurrents.
 
 ---
 
 ## 2. Architecture et flux de données
 
-Aurora Limitless achemine le SQL par les **Transaction Routers** et obtient ses bornes MVCC d'**AWS Time Sync Service**. Il valide en chemin mono-shard ou en 2PC sur le stockage 6 voies :
+Aurora Limitless achemine le SQL par les **Transaction Routers** et obtient ses bornes MVCC d'**AWS Time Sync Service**.
+Il valide en chemin mono-shard ou en 2PC sur le stockage 6 voies :
 
 ```mermaid
 flowchart TB
@@ -51,7 +56,9 @@ flowchart TB
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Quorum de stockage désagrégé 6 voies :** Chaque groupe de protection de 10 Gio répartit 6 segments sur 3 AZ. Tout commit attend **4/6 acquittements d'écriture** (`RPO = 0` face à une perte d'AZ + 1 nœud). La reprise lit **3/6** segments sans rejeu complet de pages.
+1. **Quorum de stockage désagrégé 6 voies :** Chaque groupe de protection de 10 Gio répartit 6 segments sur 3 AZ.
+  Tout commit attend **4/6 acquittements d'écriture** (`RPO = 0` face à une perte d'AZ + 1 nœud).
+  La reprise lit **3/6** segments sans rejeu complet de pages.
 2. **MVCC temporel et modèle de latence :** Limitless remplace le coordinateur `XID` monolithique par des horodatages physiques bornés par **AWS Time Sync Service** ($\varepsilon_{\text{TimeSync}}$) :
 
 $$
@@ -84,7 +91,8 @@ où $k_{\text{2PC}} = 0$ pour une écriture mono-shard et $k_{\text{2PC}} = 1$ p
 
 ## 5. Exclusion architecturale (`APP-005`), comparatif des modes et base de référence
 
-**Pourquoi `#12 AWS Aurora Limitless` reste hors benchmark direct (`APP-005`) :** Selon `docs/RCA_REGISTER.md`, Limitless dépend du stockage AWS, de Time Sync et d'API managées absents d'`env/multi-db-docker-env/`. Aucun chiffre synthétique de TPS ou latence n'est inventé ici.
+**Pourquoi `#12 AWS Aurora Limitless` reste hors benchmark direct (`APP-005`) :** Selon `docs/RCA_REGISTER.md`, Limitless dépend du stockage AWS, de Time Sync et d'API managées absents d'`env/multi-db-docker-env/`.
+Aucun chiffre synthétique de TPS ou latence n'est inventé ici.
 
 Limitless se positionne directement face aux références `T5` (`PC/EC`) et au témoin mono-nœud mesurés dans `results/benchmark_summary.csv` et `results/functional_limits_matrix.csv` (la latence au 99e percentile n'est pas enregistrée dans `results/`) :
 
