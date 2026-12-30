@@ -4,16 +4,21 @@
 
 ## 1. Synthèse exécutive
 
-PostgreSQL s'impose comme le SGBD relationnel open-source de référence grâce à son extensibilité et son moteur MVCC (*Multi-Version Concurrency Control*). Conçu autour d'un modèle **mono-écrivain** sur journal WAL unique, il excelle en Haute Disponibilité **Primaire-Secondaire** avec Patroni, etcd et HAProxy.
+PostgreSQL s'impose comme le SGBD relationnel open-source de référence grâce à son extensibilité et son moteur MVCC (*Multi-Version Concurrency Control*).
+Conçu autour d'un modèle **mono-écrivain** sur journal WAL unique, il excelle en Haute Disponibilité **Primaire-Secondaire** avec Patroni, etcd et HAProxy.
 
-À l'inverse, l'**écriture multi-nœuds** (*Active-Active* ou *Multi-Master*) heurte directement les invariants internes du noyau PostgreSQL. La géo-distribution, l'isolation multi-régions et le sharding butent sur quatre verrous : `XID` 32 bits locaux, `LWLock`, `LSN` unique et séquences locales.
+À l'inverse, l'**écriture multi-nœuds** (*Active-Active* ou *Multi-Master*) heurte directement les invariants internes du noyau PostgreSQL.
+La géo-distribution, l'isolation multi-régions et le sharding butent sur quatre verrous : `XID` 32 bits locaux, `LWLock`, `LSN` unique et séquences locales.
 
-Cette étude évalue **PostgreSQL 16, 17 (`17.11`), 18.6 et 19.0** aux côtés de **16+ solutions** en **7 familles**. Elle réunit **20 fiches bilingues**, **16 piles Compose** et **802 mesures brutes** (`397` baseline `PG_SCALE=2` + `405` optimisées `PG_SCALE=20` sur **23 topologies**).
+Cette étude évalue **PostgreSQL 16, 17 (`17.11`), 18.6 et 19.0** aux côtés de **16+ solutions** en **7 familles**.
+Elle réunit **20 fiches bilingues**, **16 piles Compose** et **802 mesures brutes** (`397` baseline `PG_SCALE=2` + `405` optimisées `PG_SCALE=20` sur **23 topologies**).
 
-**Sauts générationnels PG 18.6 & 19.0 (`#17` & `#19`) :** Mesurés sur `PostgreSQL 18.6` ([Fiche #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et `PostgreSQL 19.0` ([Fiche #19](solutions/pg19_native_clustering.md) | [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)), PG 18.6 ajoute **`uuidv7()`** (`50/50` convergence, `0` `23505`, **`1 988,61 TPS`** `H`), **`io_method=worker`**, **`data_checksums=on`**, **7 compteurs `confl_*`** et `substream=p`. **PostgreSQL 19.0** ajoute **`wal_level` dynamique**, **`REPACK (CONCURRENTLY)`**, **`WAIT FOR LSN`**, AIO adaptatif (`io_min_workers=2`, `io_max_workers=4`), **`FOR ALL SEQUENCES`** / **`REFRESH SEQUENCES`** (`75|true`, synchronisation par instantané) et une latence logique `T15` p50 de `0,82 ms`, sans LWW/CRDT ni Auto-DDL.
+**Sauts générationnels PG 18.6 & 19.0 (`#17` & `#19`) :** Mesurés sur `PostgreSQL 18.6` ([Fiche #17](solutions/pg18_native_clustering.md) | [Ch. 12](12_clustering_postgresql_18_et_benchmarks.md)) et `PostgreSQL 19.0` ([Fiche #19](solutions/pg19_native_clustering.md) | [Ch. 15](15_clustering_postgresql_19_et_benchmarks.md)), PG 18.6 ajoute **`uuidv7()`** (`50/50` convergence, `0` `23505`, **`1 988,61 TPS`** `H`), **`io_method=worker`**, **`data_checksums=on`**, **7 compteurs `confl_*`** et `substream=p`.
+**PostgreSQL 19.0** ajoute **`wal_level` dynamique**, **`REPACK (CONCURRENTLY)`**, **`WAIT FOR LSN`**, AIO adaptatif (`io_min_workers=2`, `io_max_workers=4`), **`FOR ALL SEQUENCES`** / **`REFRESH SEQUENCES`** (`75|true`, synchronisation par instantané) et une latence logique `T15` p50 de `0,82 ms`, sans LWW/CRDT ni Auto-DDL.
 
 > [!IMPORTANT]
-> **Thèse centrale de l'étude** : Il n'existe pas de réplication multi-maîtres magique sur PostgreSQL. Toute architecture multi-écrivains choisit explicitement entre **cohérence forte coordonnée par consensus** (soumise à la latence réseau WAN et aux annulations par sérialisation) et **réplication asynchrone optimiste** (exposée aux conflits Write-Write, à la dérive d'horloge et à la perte de mises à jour sans logique CRDT).
+> **Thèse centrale de l'étude** : Il n'existe pas de réplication multi-maîtres magique sur PostgreSQL.
+> Toute architecture multi-écrivains choisit explicitement entre **cohérence forte coordonnée par consensus** (soumise à la latence réseau WAN et aux annulations par sérialisation) et **réplication asynchrone optimiste** (exposée aux conflits Write-Write, à la dérive d'horloge et à la perte de mises à jour sans logique CRDT).
 
 ---
 
@@ -26,7 +31,8 @@ Dans un nœud PostgreSQL standard, la cohérence ACID repose sur quatre mécanis
 3. **Verrouillage et contraintes en mémoire partagée** : La détection des conflits sur clés primaires (`PK`), index `UNIQUE` et clés étrangères (`FK`) s'effectue dans la mémoire partagée d'une seule instance.
 4. **Séquences locales et état de session** : `nextval()`, `pg_advisory_lock()`, `LISTEN/NOTIFY` et les tables temporaires ne traversent pas nativement les frontières d'une instance.
 
-Lorsque deux nœuds acceptent simultanément `INSERT`, `UPDATE` ou `DELETE`, le moteur arbitre deux approches. Il **coordonne chaque validation avant le commit** (Raft/Paxos ou 2PC), ou il **réconcilie a posteriori** par décodage logique ou déclencheurs.
+Lorsque deux nœuds acceptent simultanément `INSERT`, `UPDATE` ou `DELETE`, le moteur arbitre deux approches.
+Il **coordonne chaque validation avant le commit** (Raft/Paxos ou 2PC), ou il **réconcilie a posteriori** par décodage logique ou déclencheurs.
 
 ---
 
@@ -107,4 +113,6 @@ Pour exploiter cette étude selon votre rôle (architecte, DBA, SRE ou décideur
 
 ## 5. Avertissement méthodologique
 
-Aucune architecture ne supprime gratuitement les lois de la physique réseau : la vitesse de la lumière dans la fibre impose environ 5 ms par tranche de 1 000 km aller simple. Un consensus synchrone intercontinental subit donc toujours la latence RTT (*Round-Trip Time*). À l'inverse, la réplication logique asynchrone offre une faible latence locale contre un RPO non nul et des conflits d'écriture.
+Aucune architecture ne supprime gratuitement les lois de la physique réseau : la vitesse de la lumière dans la fibre impose environ 5 ms par tranche de 1 000 km aller simple.
+Un consensus synchrone intercontinental subit donc toujours la latence RTT (*Round-Trip Time*).
+À l'inverse, la réplication logique asynchrone offre une faible latence locale contre un RPO non nul et des conflits d'écriture.
