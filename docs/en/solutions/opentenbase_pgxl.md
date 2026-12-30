@@ -20,15 +20,19 @@
 
 ## 1. Technology Description & What It Does
 
-**OpenTenBase**, **Postgres-XL**, and their retired ancestor **Postgres-XC** (originally developed by NTT) form a **shared-nothing Massively Parallel Processing (MPP)** PostgreSQL lineage. Unlike `#7 Citus` (a pure C extension layered onto unmodified PostgreSQL 17), this family forks the PostgreSQL server kernel to split query processing into three dedicated node roles: stateless **Coordinators (CN)**, hash-sharded **Datanodes (DN)**, and a centralized **Global Transaction Manager (GTM)**.
+**OpenTenBase**, **Postgres-XL**, and their retired ancestor **Postgres-XC** (originally developed by NTT) form a **shared-nothing Massively Parallel Processing (MPP)** PostgreSQL lineage.
+Unlike `#7 Citus` (a pure C extension layered onto unmodified PostgreSQL 17), this family forks the PostgreSQL server kernel to split query processing into three dedicated node roles: stateless **Coordinators (CN)**, hash-sharded **Datanodes (DN)**, and a centralized **Global Transaction Manager (GTM)**.
 
-The GTM issues cluster-wide `GXID` IDs, global `CSN` snapshots, and global sequences. This gives cross-shard snapshot isolation and parallel analytical push-down joins (`HTAP`/`OLAP`). Today, **Postgres-XC** is retired, **Postgres-XL** is frozen at `PG 10` (~2018), and **OpenTenBase** (Tencent's fork of TBase under the OpenAtom Foundation) is the sole actively maintained open-source descendant.
+The GTM issues cluster-wide `GXID` IDs, global `CSN` snapshots, and global sequences.
+This gives cross-shard snapshot isolation and parallel analytical push-down joins (`HTAP`/`OLAP`).
+Today, **Postgres-XC** is retired, **Postgres-XL** is frozen at `PG 10` (~2018), and **OpenTenBase** (Tencent's fork of TBase under the OpenAtom Foundation) is the sole actively maintained open-source descendant.
 
 ---
 
 ## 2. Architecture & Data Flow
 
-An OpenTenBase or Postgres-XL cluster routes SQL through stateless **Coordinators**. Coordinators fetch `GXID`/snapshots from the **GTM** (or **GTM-Proxy**) and commit across **Datanodes** with 2PC:
+An OpenTenBase or Postgres-XL cluster routes SQL through stateless **Coordinators**.
+Coordinators fetch `GXID`/snapshots from the **GTM** (or **GTM-Proxy**) and commit across **Datanodes** with 2PC:
 
 ```mermaid
 flowchart TB
@@ -42,20 +46,23 @@ flowchart TB
     CN2 <-->|"MPP Push-Down + 2PC"| DN2
 ```
 
-Because every distributed `BEGIN`, snapshot read, and 2PC `COMMIT` hits the GTM, WAN links raise latency sharply. Single-shard Citus and decentralized Raft engines (`#5`, `#6`) avoid this bottleneck.
+Because every distributed `BEGIN`, snapshot read, and 2PC `COMMIT` hits the GTM, WAN links raise latency sharply.
+Single-shard Citus and decentralized Raft engines (`#5`, `#6`) avoid this bottleneck.
 
 ---
 
 ## 3. Operating Principles & Implementation Modes
 
-1. **Centralized GTM (`GXID` / `CSN`) & `GTM-Proxy`:** The GTM assigns strictly ordered `GXID` values and global snapshots across all Coordinators and Datanodes. `GTM-Proxy` processes co-located on CN/DN hosts batch multiple concurrent requests over fewer GTM sockets to ease thread/network saturation.
+1. **Centralized GTM (`GXID` / `CSN`) & `GTM-Proxy`:** The GTM assigns strictly ordered `GXID` values and global snapshots across all Coordinators and Datanodes.
+  `GTM-Proxy` processes co-located on CN/DN hosts batch multiple concurrent requests over fewer GTM sockets to ease thread/network saturation.
 2. **Commit Latency Model:**
 
 $$
 L_{\text{T5-MPP-GTM}} \approx L_{\text{disk-DN}} + \text{RTT}_{\text{CN-GTM}} + 2 \cdot \text{RTT}_{\text{CN-DN}}
 $$
 
-3. **Distribution & Lineage Modes:** Use `DISTRIBUTE BY HASH(col)` or `MODULO(col)` for horizontal sharding, and `DISTRIBUTE BY REPLICATION` for 2PC reference tables. Distributed `PK`/`UNIQUE` keys must include the distribution column (`Ch. 04`).
+3. **Distribution & Lineage Modes:** Use `DISTRIBUTE BY HASH(col)` or `MODULO(col)` for horizontal sharding, and `DISTRIBUTE BY REPLICATION` for 2PC reference tables.
+  Distributed `PK`/`UNIQUE` keys must include the distribution column (`Ch. 04`).
 
 | Lineage / Mode | Status & Kernel | Mechanics & Key Strategy | Conflict / Failover Impact | Trade-Off |
 | :--- | :--- | :--- | :--- | :--- |
@@ -80,7 +87,10 @@ $$
 
 ## 5. Architectural Exclusion, Mode Comparison & Reference Baseline
 
-**Why `#8 OpenTenBase / Postgres-XL / Postgres-XC` Was Not Live-Benchmarked:** The Docker PoC (`env/multi-db-docker-env/`, `Makefile` `PG_STACKS`) evaluates 9 live stacks anchored on **PostgreSQL 17** and modern distributed SQL engines. Postgres-XC is retired, and Postgres-XL is frozen on EOL `PG 10`. OpenTenBase targets intra-DC MPP/HTAP on a forked `PG 10–11` kernel rather than stock `PG 17` OLTP. Zero synthetic TPS or latency figures are invented here.
+**Why `#8 OpenTenBase / Postgres-XL / Postgres-XC` Was Not Live-Benchmarked:** The Docker PoC (`env/multi-db-docker-env/`, `Makefile` `PG_STACKS`) evaluates 9 live stacks anchored on **PostgreSQL 17** and modern distributed SQL engines.
+Postgres-XC is retired, and Postgres-XL is frozen on EOL `PG 10`.
+OpenTenBase targets intra-DC MPP/HTAP on a forked `PG 10–11` kernel rather than stock `PG 17` OLTP.
+Zero synthetic TPS or latency figures are invented here.
 
 Instead, `#8` maps cleanly onto the live-benchmarked `T5` (`CP / PC-EC`) and single-node control baselines in `results/benchmark_summary.csv` and `results/functional_limits_matrix.csv` (99th-percentile latency is not recorded in `results/`):
 
@@ -100,7 +110,8 @@ Live GitHub telemetry (`2026-12-24T19:44:06Z`, `archived = false` unless `N/A`):
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **OpenTenBase (#8)** | `Yes` -- `Primary (PG-XL/XC Successor)` | [`OpenTenBase/OpenTenBase`](https://github.com/OpenTenBase/OpenTenBase) (`Org / 14`) | 1304 / 749 / 112 | 817 / 14 | 64 / 428 | C / `NOASSERTION` | `v5.0` / `2026-11-09T13:23:30Z` |
 
-- **Maintenance Level:** **Tier C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` records `14` commits/12m (`817` total, `64` contributors, `1,304` stars, `428` open issues). Postgres-XC is retired and Postgres-XL is frozen on PG 10.
+- **Maintenance Level:** **Tier C (Fragile / Maintenance)** -- `OpenTenBase/OpenTenBase` records `14` commits/12m (`817` total, `64` contributors, `1,304` stars, `428` open issues).
+  Postgres-XC is retired and Postgres-XL is frozen on PG 10.
 - **Currency / Freshness:** **Low Cadence** -- Last push `2026-11-09T13:23:30Z`, `14` commits/12m, latest release `v5.0`.
 - **Operational Manageability:** **High Risk** -- Forked `PG 10-11` kernel (`MulanPSL-2.0` / `NOASSERTION` SPDX) and 4-role GTM/CN/DN stack impose heavy SRE burden vs. `#7 Citus`.
 
