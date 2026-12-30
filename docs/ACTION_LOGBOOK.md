@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-308** | `2026-12-30` | `#1225` (`docs/issue-1225-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (opentenbase_pgxl, pglogical2). |
+| **ACT-308** | `2026-12-30` | `#1227` (`docs/issue-1227-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (symmetricds, citus, pg17_physical_streaming_patroni). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
