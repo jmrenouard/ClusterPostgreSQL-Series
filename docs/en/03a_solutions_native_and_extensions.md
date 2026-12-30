@@ -33,7 +33,9 @@
 
 ### Architecture & Internals
 
-Introduced in PostgreSQL 16 with `origin = none`, native bidirectional logical replication connects PostgreSQL servers into an async active-active mesh. Each node uses built-in `pgoutput` logical decoding. Each node creates a `PUBLICATION` for shared tables and subscribes to peer publications using:
+Introduced in PostgreSQL 16 with `origin = none`, native bidirectional logical replication connects PostgreSQL servers into an async active-active mesh.
+Each node uses built-in `pgoutput` logical decoding.
+Each node creates a `PUBLICATION` for shared tables and subscribes to peer publications using:
 
 ```sql
 CREATE SUBSCRIPTION sub_from_peer
@@ -42,18 +44,25 @@ CREATE SUBSCRIPTION sub_from_peer
   WITH (origin = none, copy_data = true);
 ```
 
-Setting `origin = none` instructs the logical decoding `walsender` to emit **only locally generated changes** (records lacking a `pg_replication_origin` tag) and ignore changes previously applied by a remote subscription worker. This breaks infinite `A -> B -> A` replication loops natively inside the core engine without triggers or extensions. PostgreSQL 17 added `pg_createsubscriber` and `sync_replication_slots` for HA slot preservation, while PostgreSQL 18 expanded conflict telemetry (`pg_stat_subscription_stats` counters and detailed conflict logging with `track_commit_timestamp = on`).
+Setting `origin = none` instructs the logical decoding `walsender` to emit **only locally generated changes** (records lacking a `pg_replication_origin` tag) and ignore changes previously applied by a remote subscription worker.
+This breaks infinite `A -> B -> A` replication loops natively inside the core engine without triggers or extensions.
+PostgreSQL 17 added `pg_createsubscriber` and `sync_replication_slots` for HA slot preservation, while PostgreSQL 18 expanded conflict telemetry (`pg_stat_subscription_stats` counters and detailed conflict logging with `track_commit_timestamp = on`).
 
 ### Conflict Resolution, DDL & Sequences
 
-- **Conflicts:** Core PostgreSQL 16/17 provides **no autonomous conflict resolution** (no LWW, no CRDTs). Any `PRIMARY KEY` or `UNIQUE` collision (`SQLSTATE 23505`) **halts the apply worker** and retains WAL in the slot. An operator must delete the row or skip it with `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`. Missing-row writes drift silently.
-- **DDL & Sequences:** Neither DDL statements nor sequence increments (`nextval()`) replicate natively. Applications must deploy stepped sequences (`INCREMENT BY N START WITH node_id`) or UUIDv7/Snowflake IDs, and coordinate DDL manually in strict topological order.
+- **Conflicts:** Core PostgreSQL 16/17 provides **no autonomous conflict resolution** (no LWW, no CRDTs).
+  Any `PRIMARY KEY` or `UNIQUE` collision (`SQLSTATE 23505`) **halts the apply worker** and retains WAL in the slot.
+  An operator must delete the row or skip it with `ALTER SUBSCRIPTION ... SKIP (lsn = '...')`.
+  Missing-row writes drift silently.
+- **DDL & Sequences:** Neither DDL statements nor sequence increments (`nextval()`) replicate natively.
+  Applications must deploy stepped sequences (`INCREMENT BY N START WITH node_id`) or UUIDv7/Snowflake IDs, and coordinate DDL manually in strict topological order.
 - **Keyless Tables:** `UPDATE` and `DELETE` fail on tables without a `PRIMARY KEY` or `REPLICA IDENTITY FULL` (`SQLSTATE 55000`).
 
 ### Strengths & Limits
 
 - **Pros:** Zero external dependencies, zero licensing cost, full PG 17/18 extension ecosystem, native performance.
-- **Cons:** Halts on `23505` collisions and breaks competing multi-node writes without partitioned routing. Lacks DDL and `pg_largeobject` sync, and offline peer slots can fill disk WAL if `max_slot_wal_keep_size` is uncapped.
+- **Cons:** Halts on `23505` collisions and breaks competing multi-node writes without partitioned routing.
+  Lacks DDL and `pg_largeobject` sync, and offline peer slots can fill disk WAL if `max_slot_wal_keep_size` is uncapped.
 
 ---
 
@@ -65,18 +74,23 @@ Setting `origin = none` instructs the logical decoding `walsender` to emit **onl
 
 ### Architecture & Internals
 
-Built by pgEdge for PostgreSQL 15–17, **Spock v5** updates `pglogical` into a multi-master extension suite (`shared_preload_libraries = 'spock,snowflake'`, plus `lolor`). Each node joins a peer-to-peer mesh (`spock.node_create`, `spock.sub_create`) reading WAL with a custom origin-tagging plugin.
+Built by pgEdge for PostgreSQL 15–17, **Spock v5** updates `pglogical` into a multi-master extension suite (`shared_preload_libraries = 'spock,snowflake'`, plus `lolor`).
+Each node joins a peer-to-peer mesh (`spock.node_create`, `spock.sub_create`) reading WAL with a custom origin-tagging plugin.
 
 ### Conflict Resolution, DDL & Sequences
 
-- **LWW & Delta-Apply CRDTs:** With `track_commit_timestamp = on` and `spock.conflict_resolution = 'last_update_wins'`, Spock compares commit timestamps (breaking ties deterministically by node ID) instead of halting on conflicts. Critically, Spock implements **Delta-Apply** for numeric columns: when `balance = balance + 50` executes, Spock transmits the old and new column values so the remote node applies `target_val + (remote_new - remote_old)`, eliminating non-commutative **Lost Updates**.
+- **LWW & Delta-Apply CRDTs:** With `track_commit_timestamp = on` and `spock.conflict_resolution = 'last_update_wins'`, Spock compares commit timestamps (breaking ties deterministically by node ID) instead of halting on conflicts.
+  Critically, Spock implements **Delta-Apply** for numeric columns: when `balance = balance + 50` executes, Spock transmits the old and new column values so the remote node applies `target_val + (remote_new - remote_old)`, eliminating non-commutative **Lost Updates**.
 - **Snowflake Sequences (`snowflake`):** Generates 64-bit K-sortable global IDs encoding timestamp, `snowflake.node` (`1..1023`), and per-millisecond counter, eliminating `23505` PK collisions without cross-node locking.
-- **Auto-DDL & Large Objects:** Setting `spock.enable_ddl_replication = on` captures schema changes with event triggers and pushes them over replication sets. `lolor` replicates `pg_largeobject` operations that native logical decoding ignores.
+- **Auto-DDL & Large Objects:** Setting `spock.enable_ddl_replication = on` captures schema changes with event triggers and pushes them over replication sets.
+  `lolor` replicates `pg_largeobject` operations that native logical decoding ignores.
 
 ### Strengths & Limits
 
-- **Pros:** 100% open-source PG 17 storage and extensions. Solves native PG's three biggest gaps (LWW + Delta-Apply CRDTs, Snowflake IDs, Auto-DDL).
-- **Cons:** Async (`PA/EL`) design leaves non-delta columns exposed to LWW overwrites and `chrony`/NTP drift. Secondary `UNIQUE` collisions drop one winning row, and concurrent DDL lacks Raft serialization.
+- **Pros:** 100% open-source PG 17 storage and extensions.
+  Solves native PG's three biggest gaps (LWW + Delta-Apply CRDTs, Snowflake IDs, Auto-DDL).
+- **Cons:** Async (`PA/EL`) design leaves non-delta columns exposed to LWW overwrites and `chrony`/NTP drift.
+  Secondary `UNIQUE` collisions drop one winning row, and concurrent DDL lacks Raft serialization.
 
 ---
 
@@ -88,17 +102,23 @@ Built by pgEdge for PostgreSQL 15–17, **Spock v5** updates `pglogical` into a 
 
 ### Architecture & Internals
 
-Created by 2ndQuadrant prior to PostgreSQL 10's built-in logical replication, **pglogical 2** exposes `pglogical.create_node`, replication sets (`default`, `default_insert_only`, `ddl_sql`), and `pglogical.create_subscription` with background worker processes. It remains widely deployed for zero-downtime major version upgrades and legacy active-active topologies.
+Created by 2ndQuadrant prior to PostgreSQL 10's built-in logical replication, **pglogical 2** exposes `pglogical.create_node`, replication sets (`default`, `default_insert_only`, `ddl_sql`), and `pglogical.create_subscription` with background worker processes.
+It remains widely deployed for zero-downtime major version upgrades and legacy active-active topologies.
 
 ### Conflict Resolution, DDL & Sequences
 
-- **Conflicts:** Supports `pglogical.conflict_resolution` policies (`error`, `apply_remote`, `keep_local`, `last_update_wins`, `first_update_wins`), requiring `track_commit_timestamp = on` for timestamp-ordered resolution. Lacks Delta-Apply CRDTs.
-- **DDL & Sequences:** DDL does **not** replicate transparently on raw SQL execution. Operators must wrap DDL inside `SELECT pglogical.replicate_ddl_command('...')`. Sequences can sync periodically in batches (`synchronize_structure` / `add_all_sequences`), which does not protect against simultaneous uncoordinated `INSERT` collisions.
+- **Conflicts:** Supports `pglogical.conflict_resolution` policies (`error`, `apply_remote`, `keep_local`, `last_update_wins`, `first_update_wins`), requiring `track_commit_timestamp = on` for timestamp-ordered resolution.
+  Lacks Delta-Apply CRDTs.
+- **DDL & Sequences:** DDL does **not** replicate transparently on raw SQL execution.
+  Operators must wrap DDL inside `SELECT pglogical.replicate_ddl_command('...')`.
+  Sequences can sync periodically in batches (`synchronize_structure` / `add_all_sequences`), which does not protect against simultaneous uncoordinated `INSERT` collisions.
 
 ### Strengths & Limits
 
-- **Pros:** Battle-tested table, column, and row filtering. Supports older PostgreSQL releases (`PG 9.4–16/17` bridges).
-- **Cons:** Superseded by Spock v5 (for OSS CRDTs/auto-DDL) and native PG 17+ (for simple subscriptions). Lacks CRDTs and Snowflake IDs out of the box.
+- **Pros:** Battle-tested table, column, and row filtering.
+  Supports older PostgreSQL releases (`PG 9.4–16/17` bridges).
+- **Cons:** Superseded by Spock v5 (for OSS CRDTs/auto-DDL) and native PG 17+ (for simple subscriptions).
+  Lacks CRDTs and Snowflake IDs out of the box.
 
 ---
 
@@ -110,7 +130,9 @@ Created by 2ndQuadrant prior to PostgreSQL 10's built-in logical replication, **
 
 ### Architecture & Internals
 
-**EDB Postgres Distributed (PGD)** — evolved from BDR — pairs async logical replication with an embedded **Raft consensus layer** across data and witness nodes. **PGD Proxy** handles smart client routing. Unlike pure async meshes, PGD lets architects mix asynchronous geo-replication with Raft-coordinated synchronous guarantees per node group or transaction.
+**EDB Postgres Distributed (PGD)** — evolved from BDR — pairs async logical replication with an embedded **Raft consensus layer** across data and witness nodes.
+**PGD Proxy** handles smart client routing.
+Unlike pure async meshes, PGD lets architects mix asynchronous geo-replication with Raft-coordinated synchronous guarantees per node group or transaction.
 
 ### Conflict Resolution, DDL & Sequences
 
