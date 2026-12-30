@@ -2,13 +2,15 @@
 
 > **Auteur** : Jean-Marie Renouard (`jmrenouard`) - [LightPath](https://www.lightpath.fr) | **Licence** : MIT
 
-Ce chapitre rapporte les mesures empiriques collectées séquentiellement dans notre laboratoire Docker WSL2 (20 vCPU, 16,4 Go RAM) à échelle uniforme (`PG_SCALE = 2`, soit $200\,000$ lignes `pgbench_accounts`, clé primaire artificielle `hid` sur `pgbench_history`). Les jeux de données complets sont archivés dans `results/benchmark_summary.csv`, `results/benchmark_summary_part1.json` et `results/benchmark_summary_part2.json`.
+Ce chapitre rapporte les mesures empiriques collectées séquentiellement dans notre laboratoire Docker WSL2 (20 vCPU, 16,4 Go RAM) à échelle uniforme (`PG_SCALE = 2`, soit $200\,000$ lignes `pgbench_accounts`, clé primaire artificielle `hid` sur `pgbench_history`).
+Les jeux de données complets sont archivés dans `results/benchmark_summary.csv`, `results/benchmark_summary_part1.json` et `results/benchmark_summary_part2.json`.
 
 ---
 
 ## 1. Synthèse des suites TPC-B (`pgbench` A, B1, B2, C)
 
-Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture disjointe (`B1`) et l'écriture chevauchante (`B2`). La Suite `C` mesure la lecture pure (`16` clients).
+Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture disjointe (`B1`) et l'écriture chevauchante (`B2`).
+La Suite `C` mesure la lecture pure (`16` clients).
 
 | Topologie | A : Single RW (TPS / lat) | B1 : Disjoint RW (TPS / lat) | B2 : Overlap RW (TPS / lat) | Dérive B2 (`balance_drift`) | C : Read-Only 16c (TPS / lat) |
 |:---|---:|---:|---:|---:|---:|
@@ -26,9 +28,12 @@ Les quatre premières suites comparent le débit sur un nœud (`A`), l'écriture
 *Désambiguïsation des ID : `#16` (`N3`) désigne `pg17-logical` (le fichier historique `results/functional_limits_matrix.csv` mentionne `#14 Baseline`), tandis que `#14` est réservé aux systèmes historiques à triggers (`Slony-I / Londiste / RubyRep`).*
 
 ### Enseignements majeurs des suites A à C
-1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `pgedge` (1 017,54 TPS) et `pg-birep` (1 004,79 TPS) devancent `bucardo` (991,07 TPS) sur `B2`, car chaque nœud acquitte localement sans coordination. Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `-308 387` (`acc=256728` vs `exp_delta=565115`), `pgedge` LWW de `-41 154` (`1061503` vs `1102657`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
-2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**. Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 167 (`A`), 240 (`B1`) et 148 (`B2`) ré-essais `SQLSTATE 40001`.
-3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A). Le standby garde 34 745 TPS en lecture seule (`C`).
+1. **L'illusion de la vitesse en asynchrone sous chevauchement (`B2`)** : `pgedge` (1 017,54 TPS) et `pg-birep` (1 004,79 TPS) devancent `bucardo` (991,07 TPS) sur `B2`, car chaque nœud acquitte localement sans coordination.
+  Mais le bilan comptable révèle l'ampleur de la corruption : `bucardo` perd/fausse le solde global de `-308 387` (`acc=256728` vs `exp_delta=565115`), `pgedge` LWW de `-41 154` (`1061503` vs `1102657`), et `pg-birep` laisse les deux nœuds diverger durablement (`node1=678983` vs `node2=593871`, `branches=-16153` vs `-34572`, `exp_delta=633991`).
+2. **Convergence parfaite des systèmes à coordination** : `pg17-sync-streaming`, `citus`, `yugabyte` et `cockroach` maintiennent une dérive **rigoureusement nulle (`0`)**.
+  Sous CockroachDB (`SERIALIZABLE`), `pgbench` absorbe 167 (`A`), 240 (`B1`) et 148 (`B2`) ré-essais `SQLSTATE 40001`.
+3. **Coût de la réplication synchrone physique (`pg17-sync-streaming`)** : La garantie `RPO = 0` réduit le débit d'écriture de `38,8 %` (482,52 vs 788,23 TPS en Suite A).
+  Le standby garde 34 745 TPS en lecture seule (`C`).
 
 ---
 
@@ -51,13 +56,16 @@ La Suite D concentre 8 clients concurrents sur 50 comptes chauds (`aid = random(
 | **`cockroach`** | 371,27 | 21,499 | 44,712 | 5 574 | 279 485 | 279 485 | **0** | `PASS_CONVERGED` |
 
 ### Preuve empirique du Delta-Apply CRDT
-Sous LWW, `bucardo_latest` perd **49,0 %** (`-366 798` sur `747 939`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`). Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 2 050,63 TPS (+3,1 % vs LWW)**. La dérive vaut exactement **`0`** sur les 3 nœuds (`1 557 577` partout).
+Sous LWW, `bucardo_latest` perd **49,0 %** (`-366 798` sur `747 939`), `pgedge` (`1 989,65 TPS`) perd **16,4 %** (`-247 809`), et `pg-birep` diverge (`1 360 116` vs `1 360 097`).
+Avec `log_old_value = true` et `delta_apply_function = spock.delta_apply` sur `pgbench_accounts.abalance`, **`pgedge-delta-apply` maintient 2 050,63 TPS (+3,1 % vs LWW)**.
+La dérive vaut exactement **`0`** sur les 3 nœuds (`1 557 577` partout).
 
 ---
 
 ## 3. Suite E (`sysbench`) et Suite F (`tc netem 25ms` simulé WAN)
 
-La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 tables $\times$ 10 000 lignes, 8 threads, 20 s). La Suite F injecte **25 ms** de délai unidirectionnel (`tc qdisc ... netem delay 25ms`, ~50 ms RTT) sur les pairs.
+La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 tables $\times$ 10 000 lignes, 8 threads, 20 s).
+La Suite F injecte **25 ms** de délai unidirectionnel (`tc qdisc ... netem delay 25ms`, ~50 ms RTT) sur les pairs.
 
 | Topologie | E : `sysbench` TPS | E : `sysbench` QPS | E : Lat. avg / p95 | E : Erreurs ignorées | F : TPS sous `netem 25ms` | F : Lat. avg / p95 (`netem`) | Ratio F / A |
 |:---|---:|---:|---:|---:|---:|---:|---:|
@@ -73,23 +81,30 @@ La Suite E mesure un profil OLTP multi-requêtes (`sysbench oltp_read_write`, 4 
 | **`cockroach` (`#6`)** | 102,99 | 3 677,03 | 77,53 / 204,11 ms | **1 715** (sur 3 782 ; 2 067 val.) | **21,24** | 372,83 / 2 078,04 ms | **-85,4 %** (25 retries) |
 
 ### Analyse de l'effondrement WAN et du comportement `sysbench`
-1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 172,04 -> **6,85 TPS**, `-96,0 %`, `p95` `2,98 s`). `cockroach` tombe à **21,24 TPS** (`p95` `2,08 s`), `citus` à **18,84 TPS** (`p95` `863,51 ms`) et `pg17-sync-streaming` à **60,05 TPS**. À l'opposé, les architectures **PA/EL** (`pg17-logical` 755,98 TPS, `pgedge` 713,82 TPS, `pg-birep` 617,50 TPS, `bucardo` 514,83 TPS) conservent une latence locale sous 16 ms.
-2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB. À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **1 715 erreurs** (`tx_failed`), limitant le débit à 102,99 TPS (`p95` `204,11 ms`). Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **1 seule erreur ignorée** (`2 325` val.), au prix d'une latence moyenne de 68,96 ms.
-3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers. Ce coût d'orchestration limite le débit local à 292,14 TPS (`A`) et 72,58 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
+1. **Validation physique de l'équation WAN (`Suite F`)** : L'ajout de 25 ms effondre toute architecture **PC/EC** (`yugabyte` 172,04 -> **6,85 TPS**, `-96,0 %`, `p95` `2,98 s`).
+  `cockroach` tombe à **21,24 TPS** (`p95` `2,08 s`), `citus` à **18,84 TPS** (`p95` `863,51 ms`) et `pg17-sync-streaming` à **60,05 TPS**.
+  À l'opposé, les architectures **PA/EL** (`pg17-logical` 755,98 TPS, `pgedge` 713,82 TPS, `pg-birep` 617,50 TPS, `bucardo` 514,83 TPS) conservent une latence locale sous 16 ms.
+2. **Piège `sysbench` sous `SERIALIZABLE` (`Suite E`)** : `pgbench --max-tries=100` gère les ré-essais `40001` sur CockroachDB.
+  À l'inverse, `sysbench oltp_read_write` ne ré-essaie pas et subit **1 715 erreurs** (`tx_failed`), limitant le débit à 102,99 TPS (`p95` `204,11 ms`).
+  Sous `yugabyte` (`read_committed` activé dans l'image `2026.1.3.0`), le mode *Wait-on-Conflict* absorbe la charge avec **1 seule erreur ignorée** (`2 325` val.), au prix d'une latence moyenne de 68,96 ms.
+3. **Surcharge de coordination multi-requêtes** : Sur `citus`, une transaction TPC-B modifie `accounts`, `tellers` et `branches` sur plusieurs workers.
+  Ce coût d'orchestration limite le débit local à 292,14 TPS (`A`) et 72,58 TPS (`E`), vs 788,23 TPS (`A`) en standalone.
 
 ---
 
 ## 4. Synthèse visuelle : Débit local vs WAN vs Intégrité comptable
 
 - **Zone à risque silencieux** (`#1`, `#2 LWW`, `#9`) : Débit local élevé et insensibilité au RTT WAN, mais **dérive financière garantie** dès que deux nœuds écrivent sur des clés communes.
-- **Compromis applicatif ciblé** (`#2 Spock Delta-Apply`) : Garde les performances locales avec une dérive nulle sur les compteurs CRDT. N'offre toutefois aucune cohérence globale sur FK ou `UNIQUE`.
+- **Compromis applicatif ciblé** (`#2 Spock Delta-Apply`) : Garde les performances locales avec une dérive nulle sur les compteurs CRDT.
+  N'offre toutefois aucune cohérence globale sur FK ou `UNIQUE`.
 - **Zone ACID distribuée** (`#5`, `#6`, `#7`, `#15 sync`) : Intégrité comptable stricte (`balance_drift = 0`), mais soumission directe aux lois de la latence RTT inter-nœuds et obligation d'implémenter le retry `40001` pour les moteurs optimistes/sérialisables.
 
 ---
 
 ## 5. Balayages étendus V2 (`E2–E4`, `H`, WAN `10/25/50 ms`, `c=1..32`) et Graphiques Log10
 
-Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`) confirment ces tendances. Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Chapitre 10](10_comparatif_streaming_logique_multimaster.md) et [**`dashboard/index.html`**](../../dashboard/index.html) :
+Les 187 mesures sur 10 topologies (`benchmark_extended_workloads.csv`, `benchmark_wan_sweep.csv`, `benchmark_concurrency_sweep.csv`) confirment ces tendances.
+Consultez le [Chapitre 09](09_methodologie_benchmarks_et_graphiques.md), le [Chapitre 10](10_comparatif_streaming_logique_multimaster.md) et [**`dashboard/index.html`**](../../dashboard/index.html) :
 
 - **`sysbench` étendu (`E2–E4`) et `H_append_only` :** PG natif atteint `1 235–1 723` (`E2`), `927–2 167` (`E3`, `pg17-sync` `926,85`) et `91 698–120 460 TPS` (`E4`). Les moteurs distribués atteignent `66–650` (`E2`), `344–612` (`E3`) et `9 731–15 496 TPS` (`E4`). L'append-only (`H`) brille sur `yugabyte` (`3 098,21 TPS`) et `pg-birep` (`2 257,24`) près de `standalone` (`3 344,79`).
 - **Balayage WAN (`10 -> 25 -> 50 ms`) :** Les piles asynchrones restent stables (`pg17-async` `541,2->567,8->462,8`, `pgedge` `766->714->642`, `bucardo` `656,6->514,8->684,1 TPS`), tandis que les moteurs `PC/EC` décrochent (`pg17-sync` `122,2->60,1->17,7`, `citus` `43,9->18,8->10,3`, `cockroach` `40,8->21,2->7,4`, `yugabyte` `16,1->6,9->3,4 TPS`, `p95 = 4 962,9 ms`).
