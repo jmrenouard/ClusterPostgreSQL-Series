@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-305** | `2026-12-30` | `#1149` (`docs/issue-1149-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (10_streaming_vs_logical_vs_multimaster (partial)). |
+| **ACT-305** | `2026-12-30` | `#1151` (`docs/issue-1151-r2-4b`) | `IN PROGRESS` | 4B_en_chapters R2 formatting (10_streaming_vs_logical_vs_multimaster). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
