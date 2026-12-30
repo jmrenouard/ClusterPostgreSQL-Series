@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-307** | `2026-12-30` | `#1205` (`docs/issue-1205-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (pglogical2, legacy_triggers). |
+| **ACT-307** | `2026-12-30` | `#1207` (`docs/issue-1207-r2-4d`) | `IN PROGRESS` | 4D_en_solutions R2 formatting (pgpool_ii, symmetricds). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
