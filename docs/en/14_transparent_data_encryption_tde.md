@@ -9,12 +9,17 @@
 
 ## 1. Encryption Layers and Threat Model
 
-Compliance frameworks (PCI-DSS, HIPAA, GDPR, DORA) require strong encryption for stored database files and backups. Community PostgreSQL (`15` through `19.0`) ships without native storage TDE. Teams therefore combine four security layers:
+Compliance frameworks (PCI-DSS, HIPAA, GDPR, DORA) require strong encryption for stored database files and backups.
+Community PostgreSQL (`15` through `19.0`) ships without native storage TDE.
+Teams therefore combine four security layers:
 
 1. **Transport Encryption (`TLS 1.3`):** `hostssl` and `sslmode=verify-full` protect SQL clients, physical WAL shipping, and logical `pgoutput` streams on the wire.
-2. **OS and Block Encryption:** `dm-crypt`/LUKS, ZFS dataset encryption, or cloud volume KMS (EBS/PD) encrypts raw disks at rest. Once mounted, the kernel serves plaintext blocks to any host root user.
-3. **Storage-Engine TDE (`KEK / DEK`):** The database engine encrypts heap pages, indexes, and WAL inside database memory before writing to disk. Raw storage snapshots, `pg_wal`, and cold copies stay unreadable without the KMS key.
-4. **Application-Layer Encryption:** Client libraries or `pgcrypto` encrypt sensitive columns before `INSERT`. This protects data even against privileged SQL superusers (`postgres`) reading memory or `pg_dump` exports.
+2. **OS and Block Encryption:** `dm-crypt`/LUKS, ZFS dataset encryption, or cloud volume KMS (EBS/PD) encrypts raw disks at rest.
+  Once mounted, the kernel serves plaintext blocks to any host root user.
+3. **Storage-Engine TDE (`KEK / DEK`):** The database engine encrypts heap pages, indexes, and WAL inside database memory before writing to disk.
+  Raw storage snapshots, `pg_wal`, and cold copies stay unreadable without the KMS key.
+4. **Application-Layer Encryption:** Client libraries or `pgcrypto` encrypt sensitive columns before `INSERT`.
+  This protects data even against privileged SQL superusers (`postgres`) reading memory or `pg_dump` exports.
 
 | Threat Vector | TLS 1.3 Only | OS / LUKS / Cloud Disk | Engine TDE (`KMS`) | Client Column Encryption |
 | :--- | :---: | :---: | :---: | :---: |
@@ -24,13 +29,15 @@ Compliance frameworks (PCI-DSS, HIPAA, GDPR, DORA) require strong encryption for
 | **Logical Dump (`pg_dump`) or `SELECT` by Superuser** | Exposed | Exposed | Exposed | **Protected** |
 
 > [!IMPORTANT]
-> **Lab Boundary Note:** The `env/multi-db-docker-env` Compose PoCs run without external KMS or TDE enabled by default. Production clusters must attach an external KMS (`OpenBao`, `KMIP`, `AWS KMS`, `GCP Cloud KMS`, `Azure KMS`, or `OCI KMS`).
+> **Lab Boundary Note:** The `env/multi-db-docker-env` Compose PoCs run without external KMS or TDE enabled by default.
+> Production clusters must attach an external KMS (`OpenBao`, `KMIP`, `AWS KMS`, `GCP Cloud KMS`, `Azure KMS`, or `OCI KMS`).
 
 ---
 
 ## 2. TDE Key Hierarchy (`KEK` / `DEK`)
 
-Modern database TDE separates long-lived master keys from high-volume page encryption keys. Envelope encryption lets teams rotate master keys without rewriting terabytes of heap files:
+Modern database TDE separates long-lived master keys from high-volume page encryption keys.
+Envelope encryption lets teams rotate master keys without rewriting terabytes of heap files:
 
 ```mermaid
 flowchart LR
@@ -47,7 +54,8 @@ $$
 O_{\text{TDE}} \approx L_{\text{AES-NI}}(b) + P_{\text{miss}} \cdot \text{RTT}_{\text{KMS}}, \qquad T_{\text{effective}} = \frac{T_{\text{plain}}}{1 + \delta_{\text{CPU}}}
 $$
 
-With AES-NI or ARMv8 Crypto extensions enabled, $\delta_{\text{CPU}}$ stays near `2%` to `8%` on OLTP workloads. Cold KMS fetches ($P_{\text{miss}}$) occur only on startup, key rotation, or new table creation.
+With AES-NI or ARMv8 Crypto extensions enabled, $\delta_{\text{CPU}}$ stays near `2%` to `8%` on OLTP workloads.
+Cold KMS fetches ($P_{\text{miss}}$) occur only on startup, key rotation, or new table creation.
 
 ---
 
@@ -55,26 +63,34 @@ With AES-NI or ARMv8 Crypto extensions enabled, $\delta_{\text{CPU}}$ stays near
 
 ### 3.1 Community PostgreSQL (`15`, `16`, `17`, `18.6`, `19.0`)
 
-Upstream community PostgreSQL (`#1`, `#15`, `#16`, `#17`, `#19`) does **not** include built-in TDE in core. PostgreSQL 18.6 and 19.0 ship default `data_checksums=on` and asynchronous I/O (`io_method=worker`). Those features detect media corruption and speed scans, yet stored heap and WAL files remain unencrypted on disk.
+Upstream community PostgreSQL (`#1`, `#15`, `#16`, `#17`, `#19`) does **not** include built-in TDE in core.
+PostgreSQL 18.6 and 19.0 ship default `data_checksums=on` and asynchronous I/O (`io_method=worker`).
+Those features detect media corruption and speed scans, yet stored heap and WAL files remain unencrypted on disk.
 
 ### 3.2 Open-Source `pg_tde` 2.1 (Percona Server for PostgreSQL)
 
 **Percona `pg_tde` 2.1** provides open-source (Apache 2.0 / PostgreSQL License) TDE for **Percona Server for PostgreSQL 17** and **18.1+** (with native PostgreSQL 18 AIO support):
 
-- **Table & WAL Encryption:** Uses the `tde_heap` table access method (`AES-128` or `AES-256-GCM`) plus **GA WAL encryption** (`pg_tde.wal_encrypt = on`). Internal tables not using `tde_heap` (such as temporary relations or `pg_stat_*` files) require OS encryption for total coverage.
+- **Table & WAL Encryption:** Uses the `tde_heap` table access method (`AES-128` or `AES-256-GCM`) plus **GA WAL encryption** (`pg_tde.wal_encrypt = on`).
+  Internal tables not using `tde_heap` (such as temporary relations or `pg_stat_*` files) require OS encryption for total coverage.
 - **External KMS Integration:** Supports **KMIP** (`mTLS`) and **OpenBao** namespaces for cluster-wide and per-database KEKs (`file` provider suits lab tests only).
-- **Dedicated Binaries:** Standard upstream `pg_basebackup`, `pg_waldump`, `pg_rewind`, and `pg_upgrade` cannot decrypt `pg_tde` files. Operators must run `pg_tde_basebackup`, `pg_tde_waldump`, `pg_tde_rewind`, `pg_tde_resetwal`, `pg_tde_checksums`, and `pg_tde_upgrade`.
+- **Dedicated Binaries:** Standard upstream `pg_basebackup`, `pg_waldump`, `pg_rewind`, and `pg_upgrade` cannot decrypt `pg_tde` files.
+  Operators must run `pg_tde_basebackup`, `pg_tde_waldump`, `pg_tde_rewind`, `pg_tde_resetwal`, `pg_tde_checksums`, and `pg_tde_upgrade`.
 
 ### 3.3 Commercial PostgreSQL Forks (EDB & Cybertec PGEE)
 
-- **EDB Postgres (`EPAS` / `PGE`, powering `#4 EDB PGD`):** Enables cluster-wide `AES-128`/`AES-256` TDE at initialization (`initdb --data-encryption`). Wraps the cluster DEK with `--key-wrap-command` and `--key-unwrap-command` against KMIP, OpenBao, or cloud KMS, covering heap, WAL, and temporary files.
+- **EDB Postgres (`EPAS` / `PGE`, powering `#4 EDB PGD`):** Enables cluster-wide `AES-128`/`AES-256` TDE at initialization (`initdb --data-encryption`).
+  Wraps the cluster DEK with `--key-wrap-command` and `--key-unwrap-command` against KMIP, OpenBao, or cloud KMS, covering heap, WAL, and temporary files.
 - **Cybertec PGEE:** Delivers commercial cluster-wide `AES-256` encryption covering heap pages, WAL segments, temporary files, and `pgBackRest` integration.
 
 ### 3.4 Distributed SQL and Cloud Managed Engines
 
-- **#5 YugabyteDB (`DocDB`):** Includes open-source native encryption at rest (`AES-128`/`256`) using a Universe Key (`KEK`) and per-tablet/file DEKs. Encrypts RocksDB SSTables, Raft WAL logs, and distributed backups using KMIP, OpenBao, AWS KMS, GCP Cloud KMS, or Azure KMS.
-- **#6 CockroachDB:** Supports node-level AES-CTR encryption of Pebble SSTables, Raft logs, and backups with `--enterprise-encryption`. Free BSL core builds omit this flag unless licensed for Enterprise or hosted on CockroachDB Cloud (`CMEK`).
-- **#12 AWS Aurora Limitless & #13 GCP Spanner / AlloyDB:** Encrypt disaggregated cloud storage (`Aurora` 6-way volumes, `Spanner` Colossus splits, `AlloyDB` LPS) with `AWS KMS` CMKs or `GCP Cloud KMS` CMEKs (`Cloud HSM` / `EKM`). Self-hosted `AlloyDB Omni` relies on host LUKS or Kubernetes CSI KMS drivers.
+- **#5 YugabyteDB (`DocDB`):** Includes open-source native encryption at rest (`AES-128`/`256`) using a Universe Key (`KEK`) and per-tablet/file DEKs.
+  Encrypts RocksDB SSTables, Raft WAL logs, and distributed backups using KMIP, OpenBao, AWS KMS, GCP Cloud KMS, or Azure KMS.
+- **#6 CockroachDB:** Supports node-level AES-CTR encryption of Pebble SSTables, Raft logs, and backups with `--enterprise-encryption`.
+  Free BSL core builds omit this flag unless licensed for Enterprise or hosted on CockroachDB Cloud (`CMEK`).
+- **#12 AWS Aurora Limitless & #13 GCP Spanner / AlloyDB:** Encrypt disaggregated cloud storage (`Aurora` 6-way volumes, `Spanner` Colossus splits, `AlloyDB` LPS) with `AWS KMS` CMKs or `GCP Cloud KMS` CMEKs (`Cloud HSM` / `EKM`).
+  Self-hosted `AlloyDB Omni` relies on host LUKS or Kubernetes CSI KMS drivers.
 
 ---
 
@@ -108,7 +124,13 @@ The matrix below summarizes encryption-at-rest support across `#1` through `#19`
 
 ## 5. Replication, Backup, and Compliance Guardrails
 
-1. **Physical Streaming vs. Logical Replication Keys:** Physical WAL streaming (`#15`, `#17`) replicates raw 8 KiB blocks byte-for-byte. Primary and standby nodes must access the same KEK/keyring (`pg_tde` or EDB TDE). Logical replication (`#1`, `#2`, `#16`) decodes decrypted rows and sends tuples over TLS. That allows different KMS keys or live migrations from unencrypted PG 15/16 to encrypted PG 18 targets.
-2. **Never Leak Plaintext Backups or Dumps:** A TDE database backed up with plain `pg_dump` or unencrypted storage snapshots loses confidentiality. Pair `pg_tde_basebackup` or `pgBackRest` (`repo1-cipher-type=aes-256-cbc`) with an isolated `repo1-cipher-pass` stored outside `PGDATA`.
-3. **Separate Key Storage from Data Storage:** Never store local keyring files or KEK passphrases on the same volume as `PGDATA`. Configure mutual TLS (`mTLS`) to an external **KMIP** appliance, **OpenBao** cluster, or cloud KMS.
-4. **Harden Logs, `pg_stat_statements`, and Temp Files:** Engines encrypting only `tde_heap` tables leave query literals in logs or `pg_stat_statements`. Scrub logs, use parameterized queries, and add OS LUKS on temporary tablespaces and `/var/log`.
+1. **Physical Streaming vs. Logical Replication Keys:** Physical WAL streaming (`#15`, `#17`) replicates raw 8 KiB blocks byte-for-byte.
+  Primary and standby nodes must access the same KEK/keyring (`pg_tde` or EDB TDE).
+  Logical replication (`#1`, `#2`, `#16`) decodes decrypted rows and sends tuples over TLS.
+  That allows different KMS keys or live migrations from unencrypted PG 15/16 to encrypted PG 18 targets.
+2. **Never Leak Plaintext Backups or Dumps:** A TDE database backed up with plain `pg_dump` or unencrypted storage snapshots loses confidentiality.
+  Pair `pg_tde_basebackup` or `pgBackRest` (`repo1-cipher-type=aes-256-cbc`) with an isolated `repo1-cipher-pass` stored outside `PGDATA`.
+3. **Separate Key Storage from Data Storage:** Never store local keyring files or KEK passphrases on the same volume as `PGDATA`.
+  Configure mutual TLS (`mTLS`) to an external **KMIP** appliance, **OpenBao** cluster, or cloud KMS.
+4. **Harden Logs, `pg_stat_statements`, and Temp Files:** Engines encrypting only `tde_heap` tables leave query literals in logs or `pg_stat_statements`.
+  Scrub logs, use parameterized queries, and add OS LUKS on temporary tablespaces and `/var/log`.
