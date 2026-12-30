@@ -28,7 +28,7 @@
 
 | Action ID | Date (ISO) | Issue / Branch | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| *None* | - | - | - | All tracked actions archived below once verified. |
+| **ACT-308** | `2026-12-30` | `#1219` (`docs/issue-1219-r2-4e`) | `IN PROGRESS` | 4E_fr_solutions R2 formatting (gcp_spanner_alloydb, pg17_logical_unidirectional). |
 
 ## 2. Completed Actions (`COMPLETED`)
 
