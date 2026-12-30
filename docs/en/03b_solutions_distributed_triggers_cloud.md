@@ -158,13 +158,16 @@ It packs rows into `sym_outgoing_batch` payloads and pushes batches over HTTP/HT
 
 ### Architecture & Internals
 
-**PgPool-II** is a C proxy positioned between clients and PostgreSQL backends. Crucially, its common **Streaming Replication Mode** is single-primary + read standbys (not multi-master). True multi-node writes occur only in two specialized modes:
+**PgPool-II** is a C proxy positioned between clients and PostgreSQL backends.
+Crucially, its common **Streaming Replication Mode** is single-primary + read standbys (not multi-master).
+True multi-node writes occur only in two specialized modes:
 1. **Native Replication Mode (Statement Broadcast):** Replays every write SQL statement simultaneously onto all backend PostgreSQL nodes.
 2. **Snapshot Isolation (SI) Mode:** Adds centralized transaction commit/visibility orchestration inside PgPool-II to ensure backends read consistent cross-node snapshots.
 
 ### Critical Non-Determinism Hazard
 
-Statement broadcast breaks silently whenever SQL produces different values across nodes: `NOW()`, `CURRENT_TIMESTAMP`, `RANDOM()`, `gen_random_uuid()`, trigger side-effects, or concurrent `nextval()` interleaving. Although PgPool-II attempts regex timestamp rewriting and table locking (`insert_lock`), stored functions and concurrent workloads frequently trigger silent data divergence or proxy-serialized lock stalls.
+Statement broadcast breaks silently whenever SQL produces different values across nodes: `NOW()`, `CURRENT_TIMESTAMP`, `RANDOM()`, `gen_random_uuid()`, trigger side-effects, or concurrent `nextval()` interleaving.
+Although PgPool-II attempts regex timestamp rewriting and table locking (`insert_lock`), stored functions and concurrent workloads frequently trigger silent data divergence or proxy-serialized lock stalls.
 
 ---
 
@@ -176,7 +179,10 @@ Statement broadcast breaks silently whenever SQL produces different values acros
 
 ### History & Architecture
 
-AWS previously launched **Aurora Multi-Master (v1)** on MySQL (never GA on Aurora PostgreSQL, retired completely in 2024) because cross-writer shared-page invalidation caused severe abort storms under contention. AWS replaced that design with **Aurora PostgreSQL Limitless Database** (GA 2024). It splits **Transaction Routers** from **Data Access Shards** over multi-AZ storage, using **AWS Time Sync Service** and 2PC for distributed commits. Vendor lock-in and cross-shard 2PC latency remain the primary constraints.
+AWS previously launched **Aurora Multi-Master (v1)** on MySQL (never GA on Aurora PostgreSQL, retired completely in 2024) because cross-writer shared-page invalidation caused severe abort storms under contention.
+AWS replaced that design with **Aurora PostgreSQL Limitless Database** (GA 2024).
+It splits **Transaction Routers** from **Data Access Shards** over multi-AZ storage, using **AWS Time Sync Service** and 2PC for distributed commits.
+Vendor lock-in and cross-shard 2PC latency remain the primary constraints.
 
 ---
 
@@ -188,8 +194,12 @@ AWS previously launched **Aurora Multi-Master (v1)** on MySQL (never GA on Auror
 
 ### Spanner vs AlloyDB Disambiguation
 
-- **Cloud Spanner (PostgreSQL Interface):** Achieves **External Consistency** across continents using **Multi-Paxos** splits and **TrueTime** (GPS + atomic clocks bounding global uncertainty $\varepsilon < 7\text{ ms}$). Writes wait out $2\varepsilon$ before releasing locks (`commit-wait`), guaranteeing linearizable timestamps without cross-region read locks. However, Spanner's PG Interface supports only a subset of PostgreSQL SQL/types (zero C extensions, limited PL/pgSQL).
-- **Google Cloud AlloyDB:** **Not active-active multi-master.** AlloyDB uses a **single primary compute writer** paired with disaggregated Log-Processing Storage and elastic read pools. It belongs in architectural matrices purely to prevent misclassifying shared-storage HA as multi-writer active-active.
+- **Cloud Spanner (PostgreSQL Interface):** Achieves **External Consistency** across continents using **Multi-Paxos** splits and **TrueTime** (GPS + atomic clocks bounding global uncertainty $\varepsilon < 7\text{ ms}$).
+  Writes wait out $2\varepsilon$ before releasing locks (`commit-wait`), guaranteeing linearizable timestamps without cross-region read locks.
+  However, Spanner's PG Interface supports only a subset of PostgreSQL SQL/types (zero C extensions, limited PL/pgSQL).
+- **Google Cloud AlloyDB:** **Not active-active multi-master.**
+  AlloyDB uses a **single primary compute writer** paired with disaggregated Log-Processing Storage and elastic read pools.
+  It belongs in architectural matrices purely to prevent misclassifying shared-storage HA as multi-writer active-active.
 
 ---
 
@@ -201,9 +211,12 @@ AWS previously launched **Aurora Multi-Master (v1)** on MySQL (never GA on Auror
 
 ### Technical Heritage & Retirement Status
 
-- **RubyRep:** Ruby bidirectional table-diff and trigger sync. Unmaintained, CPU-bound, and unsafe for concurrent OLTP.
-- **Slony-I:** C/SQL trigger replication built before PG 9.0 streaming replication. Strictly single-origin per replication set, not multi-master.
-- **Londiste (Skytools):** Python daemon draining `PgQ` trigger queues. Superseded by core PG 10+ `pgoutput` logical replication, so avoid all three in production.
+- **RubyRep:** Ruby bidirectional table-diff and trigger sync.
+  Unmaintained, CPU-bound, and unsafe for concurrent OLTP.
+- **Slony-I:** C/SQL trigger replication built before PG 9.0 streaming replication.
+  Strictly single-origin per replication set, not multi-master.
+- **Londiste (Skytools):** Python daemon draining `PgQ` trigger queues.
+  Superseded by core PG 10+ `pgoutput` logical replication, so avoid all three in production.
 
 ---
 
