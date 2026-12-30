@@ -20,9 +20,12 @@
 
 ## 1. Description de la technologie et rôle
 
-**SymmetricDS** est un moteur Java de réplication et synchronisation asynchrone conçu pour les topologies **multi-maîtres**, **en étoile multi-niveaux (*hub-and-spoke*)** et **hétérogènes**. Plutôt que de décoder le journal WAL PostgreSQL, SymmetricDS utilise JDBC et installe des triggers SQL (`INSERT`/`UPDATE`/`DELETE`) sur les tables suivies.
+**SymmetricDS** est un moteur Java de réplication et synchronisation asynchrone conçu pour les topologies **multi-maîtres**, **en étoile multi-niveaux (*hub-and-spoke*)** et **hétérogènes**.
+Plutôt que de décoder le journal WAL PostgreSQL, SymmetricDS utilise JDBC et installe des triggers SQL (`INSERT`/`UPDATE`/`DELETE`) sur les tables suivies.
 
-Son atout majeur reste la **portabilité multi-SGBD et la résilience hors-ligne**. Un nœud SymmetricDS synchronise PostgreSQL avec MySQL, MariaDB, Oracle, SQL Server, SQLite ou DB2 par HTTP/HTTPS (Push ou Pull). Il stocke les lots compressés durant des jours de coupure sans retenir de slot WAL.
+Son atout majeur reste la **portabilité multi-SGBD et la résilience hors-ligne**.
+Un nœud SymmetricDS synchronise PostgreSQL avec MySQL, MariaDB, Oracle, SQL Server, SQLite ou DB2 par HTTP/HTTPS (Push ou Pull).
+Il stocke les lots compressés durant des jours de coupure sans retenir de slot WAL.
 
 ---
 
@@ -45,14 +48,16 @@ Des gardes anti-boucle dans les déclencheurs identifient les sessions entrantes
 
 ## 3. Principes de fonctionnement et modes d'implémentation
 
-1. **Capture par triggers, canaux et transport par lots :** Les écritures déclenchent des triggers `AFTER` écrivant l'image CSV des lignes dans `sym_data`. Des tâches de routage regroupent les événements par `sym_channel` (priorité, `max_batch_size`, chargeur) en lots `sym_outgoing_batch` transmis par HTTP/HTTPS Push ou Pull et suivis côté cible dans `sym_incoming_batch`.
+1. **Capture par triggers, canaux et transport par lots :** Les écritures déclenchent des triggers `AFTER` écrivant l'image CSV des lignes dans `sym_data`.
+  Des tâches de routage regroupent les événements par `sym_channel` (priorité, `max_batch_size`, chargeur) en lots `sym_outgoing_batch` transmis par HTTP/HTTPS Push ou Pull et suivis côté cible dans `sym_incoming_batch`.
 2. **Modèle de latence de commit :**
 
 $$
 L_{\text{SymmetricDS-local}} \approx L_{\text{disque}} + L_{\text{trigger}}, \qquad T_{\text{lag-synchro}} \approx T_{\text{routage}} + T_{\text{lot-HTTP}} + T_{\text{apply}}
 $$
 
-3. **Détection, résolution de conflits, chargement initial et DDL :** `sym_conflict` combine des modes de détection (`USE_PK_DATA`, `USE_CHANGED_DATA`, `USE_TIMESTAMP`, `USE_VERSION`) et de résolution (`FALLBACK`, `NEWER_WINS`, `MANUAL` en quarantaine, `IGNORE`), sans CRDT delta-apply natif (`spock.delta_apply`). Le chargement initial utilise `symadmin reload-node` et le DDL utilise `symadmin send-schema`.
+3. **Détection, résolution de conflits, chargement initial et DDL :** `sym_conflict` combine des modes de détection (`USE_PK_DATA`, `USE_CHANGED_DATA`, `USE_TIMESTAMP`, `USE_VERSION`) et de résolution (`FALLBACK`, `NEWER_WINS`, `MANUAL` en quarantaine, `IGNORE`), sans CRDT delta-apply natif (`spock.delta_apply`).
+  Le chargement initial utilise `symadmin reload-node` et le DDL utilise `symadmin send-schema`.
 
 | Mode / Politique | Portée | Mécanique et stratégie de clés | Impact conflit / bascule | Compromis |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,7 +83,10 @@ $$
 
 ## 5. Exclusion architecturale, comparatif des modes et base de référence
 
-**Pourquoi `#10 SymmetricDS` n'a pas été benchmarké en direct :** Le PoC Docker (`env/multi-db-docker-env/`, `Makefile` `PG_STACKS`) évalue des piles homogènes **PostgreSQL 17** actives-actives et SQL distribuées. SymmetricDS vise la **synchronisation hétérogène multi-moteurs** et l'Edge HTTP/HTTPS intermittent plutôt que l'OLTP PG 17 homogène. Aucun module Compose n'existe dans `env/multi-db-docker-env/`. Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#10` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
+**Pourquoi `#10 SymmetricDS` n'a pas été benchmarké en direct :** Le PoC Docker (`env/multi-db-docker-env/`, `Makefile` `PG_STACKS`) évalue des piles homogènes **PostgreSQL 17** actives-actives et SQL distribuées.
+SymmetricDS vise la **synchronisation hétérogène multi-moteurs** et l'Edge HTTP/HTTPS intermittent plutôt que l'OLTP PG 17 homogène.
+Aucun module Compose n'existe dans `env/multi-db-docker-env/`.
+Aucun chiffre synthétique de TPS ou latence n'est inventé pour `#10` (et la latence au 99e percentile n'est pas enregistrée dans `results/`).
 
 La physique Famille 5 de SymmetricDS (`PA/EL`, amplification par triggers, latence de lots et pertes LWW) se projette directement sur les bases Famille 5 / Niveau 4 mesurées dans `results/benchmark_summary.csv` et `results/extended_functional_matrix.csv` :
 
@@ -100,7 +108,8 @@ Télémétrie GitHub en direct (`2026-12-24T19:44:06Z`, `archived = false` sauf 
 
 - **Niveau de maintenance :** **Niveau B (Niche)** -- `jumpmindinc/symmetric-ds` totalise `441` commits/12m (`14 957` total, `97` contributeurs, `882` stars, `34` issues).
 - **Fraîcheur / Actualité :** **À jour -- Actif** -- Dernier push `2026-12-24T19:35:17Z`, `441` commits/12m, dernière version `3.18.5`.
-- **Maintenabilité opérationnelle :** **Modéré** -- Moteur Java actif (double licence LGPL/GPLv3, SPDX `N/A`). Les agents JVM et purges `sym_data` demandent un suivi strict.
+- **Maintenabilité opérationnelle :** **Modéré** -- Moteur Java actif (double licence LGPL/GPLv3, SPDX `N/A`).
+  Les agents JVM et purges `sym_data` demandent un suivi strict.
 
 ---
 
