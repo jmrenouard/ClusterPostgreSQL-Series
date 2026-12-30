@@ -9,7 +9,8 @@
 
 ## 1. Les cinq niveaux de réplication PostgreSQL
 
-Les équipes envisagent souvent le multi-maîtres actif-actif avant d'évaluer les deux niveaux natifs mono-écrivain du cœur PostgreSQL : la **réplication physique en streaming** (async ou sync) et la **réplication logique native unidirectionnelle**. Chaque saut vers la droite échange la simplicité du WAL unique contre le filtrage sélectif, l'écriture multi-nœuds ou le consensus distribué.
+Les équipes envisagent souvent le multi-maîtres actif-actif avant d'évaluer les deux niveaux natifs mono-écrivain du cœur PostgreSQL : la **réplication physique en streaming** (async ou sync) et la **réplication logique native unidirectionnelle**.
+Chaque saut vers la droite échange la simplicité du WAL unique contre le filtrage sélectif, l'écriture multi-nœuds ou le consensus distribué.
 
 ```mermaid
 flowchart LR
@@ -32,15 +33,21 @@ $$
 
 ### Niveau 1 — Streaming physique asynchrone (`pg17-async-streaming`)
 
-- **Mécanisme :** `walsender` expédie octet par octet les blocs WAL 8 Kio vers `walreceiver` par un slot physique (`pg_basebackup`). Le standby rejoue des pages heap/index identiques en recouvrement continu.
+- **Mécanisme :** `walsender` expédie octet par octet les blocs WAL 8 Kio vers `walreceiver` par un slot physique (`pg_basebackup`).
+  Le standby rejoue des pages heap/index identiques en recouvrement continu.
 - **Forces :** Zéro limite de schéma — tables sans PK, DDL, séquences `SERIAL`/`IDENTITY`, `pg_largeobject`, `TRUNCATE` et 100 % des extensions (`PostGIS`, `pgvector`) répliquent à vitesse locale sans conflit.
-- **Limites :** Standby strictement en **lecture seule** (**`SQLSTATE 25006`** en écriture). Impose même version majeure PG, architecture CPU et `glibc`. Une panne induit $\text{RPO} > 0$ (WAL non transmis).
+- **Limites :** Standby strictement en **lecture seule** (**`SQLSTATE 25006`** en écriture).
+  Impose même version majeure PG, architecture CPU et `glibc`.
+  Une panne induit $\text{RPO} > 0$ (WAL non transmis).
 
 ### Niveau 2 — Streaming physique synchrone (`pg17-sync-streaming`)
 
 - **Mécanisme :** Transport WAL physique complété par `synchronous_standby_names` et `synchronous_commit = on` (flush disque standby) ou `remote_apply` (visibilité lecture avant retour `COMMIT`).
-- **Forces :** **`RPO = 0`** strict, fidélité PostgreSQL totale, zéro conflit. Avec **Patroni + etcd** (`#15`), basculement automatisé avec fencing OS (`RTO ~ 10–30 s`).
-- **Limites :** Chaque commit paie le RTT standby : en local (`results/benchmark_summary.csv`), Suite A chute de **`38,8 %`** (`788,23 -> 482,52 TPS`). À `25 ms` WAN (`Suite F`), elle chute de **`-87,6 %`** (`60,05 TPS`, `p95 = 330,72 ms`). Sans quorum `FIRST 1 (s1, s2)`, la perte du standby synchrone **gèle toutes les écritures du primaire**.
+- **Forces :** **`RPO = 0`** strict, fidélité PostgreSQL totale, zéro conflit.
+  Avec **Patroni + etcd** (`#15`), basculement automatisé avec fencing OS (`RTO ~ 10–30 s`).
+- **Limites :** Chaque commit paie le RTT standby : en local (`results/benchmark_summary.csv`), Suite A chute de **`38,8 %`** (`788,23 -> 482,52 TPS`).
+  À `25 ms` WAN (`Suite F`), elle chute de **`-87,6 %`** (`60,05 TPS`, `p95 = 330,72 ms`).
+  Sans quorum `FIRST 1 (s1, s2)`, la perte du standby synchrone **gèle toutes les écritures du primaire**.
 
 ### Niveau 3 — Réplication logique native unidirectionnelle (`pg17-logical`)
 
@@ -48,19 +55,26 @@ $$
 - **Forces :** Granularité par table, filtres `WHERE`/colonnes, abonné inscriptible pour tables locales, portabilité OS/CPU et **upgrade inter-versions majeures sans coupure** (PG 15 -> 19).
 - **Trois pièges majeurs :**
   1. **Tables sans PK (`SQLSTATE 55000`) :** `UPDATE`/`DELETE` échoue côté éditeur sans clé primaire ni `REPLICA IDENTITY FULL`.
-  2. **Zéro Auto-DDL :** `ALTER TABLE ADD COLUMN` ne se propage pas. Appliquer le DDL sur l'abonné d'abord sinon le worker se bloque.
-  3. **Piège des séquences (`SQLSTATE 23505`) :** La réplication logique PG 15–17 **ne synchronise pas `last_value`**. Après `50` insertions éditeur (`id = 1..50`), la séquence abonné reste à `1`. Promouvoir sans `setval()` déclenche aussitôt **`23505`**.
+  2. **Zéro Auto-DDL :** `ALTER TABLE ADD COLUMN` ne se propage pas.
+     Appliquer le DDL sur l'abonné d'abord sinon le worker se bloque.
+  3. **Piège des séquences (`SQLSTATE 23505`) :** La réplication logique PG 15–17 **ne synchronise pas `last_value`**.
+     Après `50` insertions éditeur (`id = 1..50`), la séquence abonné reste à `1`.
+     Promouvoir sans `setval()` déclenche aussitôt **`23505`**.
 
 ### Niveau 4 — Bidirectionnel natif (`pg-birep`) vs Extensions (`pgEdge`, `Bucardo`, `EDB PGD`)
 
 - **Guides Birep :** [Ch. 16](16_replication_logique_bidirectionnelle_native.md) · [Guide 03](02-guides-pratiques/03-synchroniser-objets-speciaux-bidirectionnel.md) · [Réf 01](03-reference/01-catalogue-objets-speciaux-bidirectionnels.md)
-- **Bidirectionnel natif (`#1 pg-birep`, `origin = none`) :** Coupe les boucles `A -> B -> A` (PG 16–19, `695,30 TPS` Suite A, `617,50` WAN `25 ms`). Sans résolution de conflit, PK/`UNIQUE` fige (`23505`) et les soldes divergent (`-107 336` en D) hors clés disjointes.
-- **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`) :** Ajoutent LWW, IDs globaux (`snowflake`/`timeshard`) et Auto-DDL (`Spock`, `PGD`). Seuls **CRDT Delta-Apply** (`spock.delta_apply` : `2 050,63 TPS`, dérive **`0`** en Suite D) ou **EDB PGD CAMO/Eager Raft** évitent les *Lost Updates* (`-247 809` Spock LWW, `-366 798` Bucardo).
+- **Bidirectionnel natif (`#1 pg-birep`, `origin = none`) :** Coupe les boucles `A -> B -> A` (PG 16–19, `695,30 TPS` Suite A, `617,50` WAN `25 ms`).
+  Sans résolution de conflit, PK/`UNIQUE` fige (`23505`) et les soldes divergent (`-107 336` en D) hors clés disjointes.
+- **Extensions (`#2 pgEdge Spock 5`, `#9 Bucardo 5`, `#4 EDB PGD`) :** Ajoutent LWW, IDs globaux (`snowflake`/`timeshard`) et Auto-DDL (`Spock`, `PGD`).
+  Seuls **CRDT Delta-Apply** (`spock.delta_apply` : `2 050,63 TPS`, dérive **`0`** en Suite D) ou **EDB PGD CAMO/Eager Raft** évitent les *Lost Updates* (`-247 809` Spock LWW, `-366 798` Bucardo).
 
 ### Niveau 5 — SQL distribué (`YugabyteDB`, `CockroachDB`) et Sharding (`Citus`)
 
-- **Consensus Raft (`#5 YugabyteDB`, `#6 CockroachDB`) :** Raft par tablette (`RF = 3`) garantit `UNIQUE` global, `RPO = 0` et survie 1/3. Les coûts incluent les retries `40001` (`1 715` échecs `sysbench` CockroachDB), le gel 2/3 (`57014`) et la chute WAN (`6,85` / `21,24 TPS`).
-- **Sharding (`#7 Citus`) :** Scale les écritures par tenant sur PG 17–19 (`0` dérive), mais bloque `UNIQUE` hors clé (`0A000`). Il exige une HA Coordinateur et perd `-93,6 %` (`18,84 TPS`) en 2PC à `25 ms` WAN.
+- **Consensus Raft (`#5 YugabyteDB`, `#6 CockroachDB`) :** Raft par tablette (`RF = 3`) garantit `UNIQUE` global, `RPO = 0` et survie 1/3.
+  Les coûts incluent les retries `40001` (`1 715` échecs `sysbench` CockroachDB), le gel 2/3 (`57014`) et la chute WAN (`6,85` / `21,24 TPS`).
+- **Sharding (`#7 Citus`) :** Scale les écritures par tenant sur PG 17–19 (`0` dérive), mais bloque `UNIQUE` hors clé (`0A000`).
+  Il exige une HA Coordinateur et perd `-93,6 %` (`18,84 TPS`) en 2PC à `25 ms` WAN.
 
 ---
 
@@ -111,7 +125,8 @@ Résultats vérifiés issus de `results/benchmark_summary.csv`, `results/benchma
 | **`citus`** | N5 | `292,14` | `43,9 / 18,8 / 10,3` | `0` | `1,21 / 10,87 ms` | Sûr : coord. unique (`next=51`) |
 | **`yugabyte` / `cockroach`** | N5 | `172,0 / 145,3` | `16,1/6,9/3,4` vs `40,8/21,2/7,4` | `0` / `0` | `1,8/2,1` vs `2,4/7,3 ms` | Sûr : Raft (`next=101` / `51`) |
 
-Preuve empirique (`T12`, `T18`, `L7`) : le streaming retient `3 088 o` de WAL, réplique DDL et DML sans PK, bloque le standby (`25006`) et préserve `66|true` après `pg_promote()`. À l'inverse, `pg17-logical` **diverge** sur `T12` (`pub=upd_n1` vs `sub=DELETED`), échoue sans PK (`55000`), retient `27 320 o` de WAL et frappe **`23505`** jusqu'à `setval()` (`id=51`).
+Preuve empirique (`T12`, `T18`, `L7`) : le streaming retient `3 088 o` de WAL, réplique DDL et DML sans PK, bloque le standby (`25006`) et préserve `66|true` après `pg_promote()`.
+À l'inverse, `pg17-logical` **diverge** sur `T12` (`pub=upd_n1` vs `sub=DELETED`), échoue sans PK (`55000`), retient `27 320 o` de WAL et frappe **`23505`** jusqu'à `setval()` (`id=51`).
 
 ---
 
@@ -121,13 +136,15 @@ Preuve empirique (`T12`, `T18`, `L7`) : le streaming retient `3 088 o` de WAL, r
 
 1. Isoler l'ancien primaire (watchdog Patroni / STONITH) contre tout split-brain.
 2. Promouvoir (`SELECT pg_promote(wait => true);` ou Patroni DCS) et vérifier `pg_is_in_recovery() = f`.
-3. Zéro recalage de séquence ou DDL requis. Basculer HAProxy ou PgBouncer aussitôt.
+3. Zéro recalage de séquence ou DDL requis.
+  Basculer HAProxy ou PgBouncer aussitôt.
 
 ### 5.2 Bascule Logique et Upgrade Majeur Zero-Downtime (`PG 15 -> 19`)
 
 1. **Préparation :** Vérifier une PK sur 100 % des tables, importer `pg_dump --schema-only` sur la cible PG 18/19, créer `PUBLICATION` + `SUBSCRIPTION` (`copy_data = true`).
 2. **Gel et vidange :** Basculer la source en lecture seule (`SET default_transaction_read_only = on`) jusqu'à `replay_lsn = sent_lsn`.
-3. **Sync obligatoire des séquences (évite `23505`) :** Sous PG 19, exécuter `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`. Sous PG <= 18, avancer chaque séquence sur la cible avant réouverture :
+3. **Sync obligatoire des séquences (évite `23505`) :** Sous PG 19, exécuter `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`.
+  Sous PG <= 18, avancer chaque séquence sur la cible avant réouverture :
 
 ```sql
 SELECT format('SELECT setval(%L, %s, true);', schemaname || '.' || sequencename, COALESCE(last_value, start_value) + 1000)
