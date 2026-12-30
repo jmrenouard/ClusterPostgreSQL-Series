@@ -8,13 +8,18 @@
 
 ## 1. Test Environment, Isolation & Resource Guardrails
 
-To remove hidden vendor assumptions, all probes, failure drills, and benchmarks execute on one dedicated Docker host. Deterministic `Makefile` targets orchestrate every run. See the [Stacks Matrix](../../stacks/README.md) for live stack definitions and `./mdb` targets.
+To remove hidden vendor assumptions, all probes, failure drills, and benchmarks execute on one dedicated Docker host.
+Deterministic `Makefile` targets orchestrate every run.
+See the [Stacks Matrix](../../stacks/README.md) for live stack definitions and `./mdb` targets.
 
 ### 1.1 Host Profile & Execution Constraints
 
 - **Compute & Memory Envelope:** 20 vCPU cores and **16.4 GiB RAM** running inside an isolated WSL2 Linux kernel Docker daemon.
-- **Strict Sequential Topology Execution:** Distributed SQL engines (YugabyteDB `yb-tserver`/`yb-master`, CockroachDB `cockroach`, Citus workers) allocate multi-gigabyte RocksDB/Pebble block caches and JVM/C++ memory arenas. Running two clusters simultaneously exhausts 16.4 GiB RAM, triggers Linux OOM kills, or injects noisy-neighbor I/O jitter. Every topology therefore executes strictly **one stack at a time** (`up -> setup -> tests -> benchmarks -> down -v`).
-- **Intra-Network Client Execution (Zero NAT Skew):** Host-to-container TCP forwarding across virtualization bridges introduces variable NAT overhead and socket exhaustion under high `pgbench` concurrency. All benchmark drivers (`pgbench`, `sysbench`) execute inside an ephemeral client container attached directly to each stack's internal Docker bridge network.
+- **Strict Sequential Topology Execution:** Distributed SQL engines (YugabyteDB `yb-tserver`/`yb-master`, CockroachDB `cockroach`, Citus workers) allocate multi-gigabyte RocksDB/Pebble block caches and JVM/C++ memory arenas.
+  Running two clusters simultaneously exhausts 16.4 GiB RAM, triggers Linux OOM kills, or injects noisy-neighbor I/O jitter.
+  Every topology therefore executes strictly **one stack at a time** (`up -> setup -> tests -> benchmarks -> down -v`).
+- **Intra-Network Client Execution (Zero NAT Skew):** Host-to-container TCP forwarding across virtualization bridges introduces variable NAT overhead and socket exhaustion under high `pgbench` concurrency.
+  All benchmark drivers (`pgbench`, `sysbench`) execute inside an ephemeral client container attached directly to each stack's internal Docker bridge network.
 - **Explicit Memory Caps:** Container flags explicitly bound memory-hungry engines (such as `--memory_limit_hard_bytes`, `--cache`, and `--max-sql-memory`) so container OOM interference never skews comparative runs.
 - **Zero Static Secrets:** All lab instances use ephemeral environment variables (`${PG_LAB_PASSWORD:-pg_poc_ephemeral}`) injected only at container runtime.
 
@@ -45,8 +50,10 @@ The harness instantiates **16 Docker Compose stacks** covering **23 active bench
 Standard `pgbench -i -s 10` initializes four tables: `pgbench_branches`, `pgbench_tellers`, `pgbench_accounts` (all with `PRIMARY KEY`), and **`pgbench_history`** — which ships **without a Primary Key or `REPLICA IDENTITY`**.
 
 That schema quirk is analytically critical:
-1. During **empirical limits testing (`L2`)**, `pgbench_history` stays keyless. This setup proves exact failures (`SQLSTATE 55000` on logical `UPDATE`/`DELETE`, or Bucardo sync rejection).
-2. During **throughput benchmarking (`Suites A–D`)**, we add a standardized surrogate Primary Key (`hid BIGSERIAL` stepped per node, `snowflake.nextval()`, or `unique_rowid()`). Every multi-master engine then replicates TPC-B history appends cleanly without schema disqualification.
+1. During **empirical limits testing (`L2`)**, `pgbench_history` stays keyless.
+  This setup proves exact failures (`SQLSTATE 55000` on logical `UPDATE`/`DELETE`, or Bucardo sync rejection).
+2. During **throughput benchmarking (`Suites A–D`)**, we add a standardized surrogate Primary Key (`hid BIGSERIAL` stepped per node, `snowflake.nextval()`, or `unique_rowid()`).
+  Every multi-master engine then replicates TPC-B history appends cleanly without schema disqualification.
 
 ---
 
@@ -88,12 +95,14 @@ Rather than hiding edge cases behind green happy-path tests, each PoC executes e
 
 ## 6. Performance Benchmark Suites (`Suites A–H`, `V1–V5`)
 
-After `F1–F10` and `L1–L8` complete cleanly, each cluster runs standardized workload suites. Baseline waves (`V1–V2`) use `PG_SCALE=2`, whereas V5 production-tuned waves use `PG_SCALE=20` with warmed cache:
+After `F1–F10` and `L1–L8` complete cleanly, each cluster runs standardized workload suites.
+Baseline waves (`V1–V2`) use `PG_SCALE=2`, whereas V5 production-tuned waves use `PG_SCALE=20` with warmed cache:
 
 - **Suite A — `pgbench` TPC-B-like Read-Write:** Measures mixed `SELECT`/`UPDATE`/`INSERT` throughput (`TPS`) and `p50`/`p95`/`p99` latency across concurrency tiers (`1, 4, 16, 32` clients) routed across active nodes.
 - **Suite B — `pgbench -S` Select-Only & `B2` Overlap RW:** Isolates horizontal read scaling across multi-node endpoints and tests concurrent overlapping write contention.
 - **Suite C — `pgbench -N` Simple-Update:** Removes `pgbench_branches`/`pgbench_tellers` global lock contention to measure pure multi-node indexed row update scaling.
-- **Suite D — Custom Hot-Row Conflict & Contention Script:** Directs competing writers at overlapping or partitioned key ranges. This probe measures `SQLSTATE 40001` retry tax, lock amplification, and Lost Update drift.
+- **Suite D — Custom Hot-Row Conflict & Contention Script:** Directs competing writers at overlapping or partitioned key ranges.
+  This probe measures `SQLSTATE 40001` retry tax, lock amplification, and Lost Update drift.
 - **Suite E — `sysbench` OLTP (`--db-driver=pgsql`):** Cross-validates `oltp_read_write`, `oltp_read_only`, and `oltp_write_only` multi-table range scans and point lookups outside `pgbench` biases.
 - **Suites H, F_wan & G_conc (`V2–V5`):** Measure append-only `INSERT` scaling (`H`), `tc netem 10/25/50 ms` WAN delay (`F_wan`), and tuned concurrency scaling (`G_conc`, `PG_SCALE=20`).
 
@@ -105,8 +114,10 @@ After `F1–F10` and `L1–L8` complete cleanly, each cluster runs standardized 
 
 Honest interpretation of Chapter 06 requires acknowledging five structural gaps between a single-host Docker lab and multi-AZ/WAN production clusters:
 
-1. **Sub-Millisecond Loopback RTT:** Docker bridge round-trips measure `< 0.5 ms` compared to `1–3 ms` cross-AZ or `40–150 ms` transoceanic WAN links. Consensus penalties (`2 * RTT`) that look modest locally dominate WAN deployments.
-2. **Shared CPU & NVMe Contention:** Three database containers share host CPU threads, Linux page cache, and one physical storage stack. Contention therefore amplifies throughput collapse at high concurrency.
+1. **Sub-Millisecond Loopback RTT:** Docker bridge round-trips measure `< 0.5 ms` compared to `1–3 ms` cross-AZ or `40–150 ms` transoceanic WAN links.
+  Consensus penalties (`2 * RTT`) that look modest locally dominate WAN deployments.
+2. **Shared CPU & NVMe Contention:** Three database containers share host CPU threads, Linux page cache, and one physical storage stack.
+  Contention therefore amplifies throughput collapse at high concurrency.
 3. **Virtualization Storage Stack:** WSL2 virtual disk/overlayfs layers alter `fsync()` durability timing compared to dedicated bare-metal NVMe RAID or cloud EBS volumes.
 4. **Correlated Failure Domain:** Stopping containers simulates process/network loss cleanly, not independent host kernel panics or asymmetric split-brain partitions with asymmetric routing.
 5. **Memory Capping:** Tight container memory caps protect host stability (`16.4 GiB`) but constrain large RocksDB/Pebble compactions and PostgreSQL `shared_buffers` below production sizing.
